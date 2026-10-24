@@ -1,0 +1,186 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Manrope', sans-serif;
+  color: #202923;
+  background: #f4f5f1;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background-image: radial-gradient(#cbd2c8 0.65px, transparent 0.65px);
+  background-size: 18px 18px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 0 7.2%;
+}
+
+.topbar,
+.page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar {
+  height: 84px;
+  border-bottom: 1px solid #d9ded7;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.brand-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  background: #d6e55b;
+  font-size: 16px;
+}
+
+.brand-light {
+  color: #738075;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #667168;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #779b55;
+  box-shadow: 0 0 0 3px #e1e9d9;
+}
+
+.welcome {
+  width: min(100%, 680px);
+  margin: auto;
+  padding: 100px 0 120px;
+  animation: arrive 600ms ease-out both;
+}
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: #667168;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(48px, 8vw, 88px);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.description {
+  max-width: 470px;
+  margin: 24px 0 0;
+  color: #667168;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.welcome-footer {
+  display: flex;
+  max-width: 260px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 52px;
+  color: #78827a;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.footer-line {
+  width: 32px;
+  height: 1px;
+  background: #bbc3ba;
+}
+
+.page-footer {
+  min-height: 58px;
+  border-top: 1px solid #d9ded7;
+  color: #78827a;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 0 6%;
+  }
+
+  .topbar {
+    height: 70px;
+  }
+
+  .welcome {
+    padding: 72px 0 88px;
+  }
+
+  .description {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
