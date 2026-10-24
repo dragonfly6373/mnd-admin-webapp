@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Plan:** [Foundation and contract discovery](../../plans/01-foundation-and-contract-discovery.md)
 - **Specification:** [Platform architecture](../../specs/platform-architecture.md)
-- **Depends on:** [TASK-001](./TASK-001-verify-stack-and-api-contracts.md)
+- **Depends on:** [TASK-001](../completed/TASK-001-verify-stack-and-api-contracts.md)
 
 ## Scope
 

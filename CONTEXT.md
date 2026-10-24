@@ -1,5 +1,7 @@
 # React Architecture and Page Routing Specification: admin-webapp
 
+> **Verification status (2026-10-24):** This document is an architectural proposal, not a verified implementation or backend contract. Backend design documentation and partial IAM implementation are available in the sibling `../mnd-store-api/` repository, but no OpenAPI artifact was found. The API design matrix is not proof that every route is implemented. Treat its routes, roles, entities, payloads, and dependency choices as candidates except where the discovery record cites backend documentation and code. See [Platform Architecture](./.rules/specs/platform-architecture.md), [Identity and Routing](./.rules/specs/identity-and-routing.md), and [Data and API](./.rules/specs/data-and-api.md).
+
 ## 1. Executive Architecture Strategy & Modular Monolith Alignment
 
 ### Context & Strategic Importance
@@ -24,7 +26,7 @@ The frontend application architecture mirrors the nine functional backend domain
 
 To enforce domain isolation at build time, cross-feature imports are governed through explicit feature public API boundaries (src/features/<domain>/index.ts). Direct internal sub-directory imports across feature boundaries are strictly prohibited and enforced via ESLint import rules and TypeScript path aliases (@/features/<domain>).
 
-### Core Technology Stack Specification
+### Proposed Core Technology Stack (Unverified)
 
 | Layer / Component | Technology Choice | Architectural Purpose & Enforcement Strategy |
 | --- | --- | --- |
@@ -190,7 +192,9 @@ To preserve domain isolation, cross-feature interaction is strictly governed by 
 
 With directory boundaries physically enforced, identity verification, authorization mechanics, and role-based route access controls can be securely integrated into the application routing layout.
 
-## 3. Authentication, RBAC Route Guards, & Identity Management
+## 3. Proposed Authentication, RBAC Route Guards, & Identity Management
+
+The flows, role names, and policies below are candidates only. The backend IAM SAD and current controllers differ in several places; see the verification notes in `.rules/specs/identity-and-routing.md`.
 
 ### Context & Strategic Importance
 
@@ -252,7 +256,7 @@ These authorization controls serve as the foundational security perimeter for th
 
 A declarative, nested routing architecture built on React Router v6 (using Data APIs) enables clean layout inheritance, automated error boundary catching, dynamic breadcrumbs, deep-linking, and performance optimization through route-level code splitting (React.lazy).
 
-### Comprehensive Route Specification Table
+### Proposed Route Table (Not Verified Against Implemented Backend Routes)
 
 | Route Path URL | Page Component Name | Primary Backend API Endpoint & Gateway Method | Allowed RBAC Role Scope | Primary Database Entities | Layout Assignment |
 | --- | --- | --- | --- | --- | --- |
@@ -675,7 +679,9 @@ Consistent structural layout templates reduce user cognitive overhead, enforce w
 
 These UI component specs map directly to backend API specifications and persistence schemas, forming complete end-to-end integration contracts.
 
-## 7. Backend API Mapping & End-to-End Integration Matrix
+## 7. Proposed Backend API Mapping & End-to-End Integration Matrix
+
+The rows below are proposed integrations, not a complete or verified API contract. Use `.rules/specs/data-and-api.md` for the distinction between documented endpoint designs and current controller implementations.
 
 ### Context & Strategic Importance
 

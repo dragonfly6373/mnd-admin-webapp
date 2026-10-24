@@ -11,3 +11,7 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | 5 | [Integration and readiness](./05-integration-and-readiness.md) | Cross-domain recovery, end-to-end verification, and release readiness |
 
 This is a proposed order, not a delivery commitment. Actual priorities and scope should be re-ranked after backend contracts, product priorities, and security requirements are confirmed.
+
+## Static design track
+
+The user-requested [Static Admin Design Plans](../design/README.md) live in `.rules/design/`. They sequence shared SCSS, a static home page, and reusable component/domain HTML pages. This design-only track preserves the React application and does not require feature APIs or resolve outstanding role/product decisions.

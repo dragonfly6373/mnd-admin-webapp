@@ -18,13 +18,39 @@ The proposal names `iam`, `customer`, `catalog`, `pricing`, `cart`, `oms`, `paym
 
 The source proposal mentions React 18, React Router 6, TanStack Query 5, Zustand or Context, React Hook Form, Zod, Tailwind/Headless UI, Axios or fetch wrappers, and TypeScript 5/OpenAPI generation. These are candidate choices, not approved dependencies.
 
+## TASK-001 discovery record (2026-10-24)
+
+### Verified repository baseline
+
+- `package.json` declares React and React DOM `^19.1.0` and Vite `^6.3.5`; `npm ls --depth=0` resolves React/React DOM `19.3.1` and Vite `6.4.5` in the current install.
+- The application is JavaScript/JSX (`src/App.jsx`, `src/main.jsx`) with a single global CSS file (`src/style.css`). There is no TypeScript configuration.
+- The only declared dependencies are React, React DOM, and Vite. No router, query/state, form, component/styling, API transport, test, lint, or OpenAPI-generation package is declared.
+- Available npm scripts are `dev`, `build`, and `preview`; no test, lint, or type-check script is configured.
+- The implementation is a starter page, not an administrative application or API client.
+
+### Decisions and evidence status
+
+| Area | Proposal in `CONTEXT.md` | Evidence and disposition | Owner |
+| --- | --- | --- | --- |
+| React version | React 18 | Conflicts with the declared React `^19.1.0` baseline and installed `19.3.1`. Retain React 19 or downgrade: unresolved; no compatibility requirement justifying a change is recorded. | Project/engineering owner unresolved |
+| TypeScript | TypeScript 5 and OpenAPI-generated types | Current source is JSX; no TypeScript configuration or contract source exists. Migration scope and generation approach unresolved. | Frontend owner unresolved |
+| Routing | React Router v6 Data APIs | No router is installed. Package/version and adoption are unresolved. | Frontend owner unresolved |
+| Server and UI state | TanStack Query v5 plus Zustand or React Context | Neither option is installed; the UI-state alternatives are not selected. | Frontend owner unresolved |
+| Forms | React Hook Form and Zod | Neither is installed; contract-derived validation requirements are unavailable. | Frontend owner unresolved |
+| Styling/UI | Tailwind CSS and Headless UI | Current styling is plain CSS; neither is installed. Selection is unresolved. | Product/design and frontend owners unresolved |
+| HTTP transport | Axios or fetch wrappers | No frontend client exists. Backend IAM controllers currently use `Authorization: Bearer`; the frontend transport choice and broader gateway/header behavior remain unresolved. | Frontend and security owners unresolved |
+| Test/lint tooling | Not selected | Only build/dev/preview scripts exist; test runner, lint rules, and type-check approach are unresolved. | Engineering owner unresolved |
+| Domain boundaries | Nine backend-aligned feature areas | The backend SAD confirms nine modules, including cart, catalog/inventory, and OMS/fulfillment. Frontend route/API coverage and product ownership remain incomplete; see [Data and API](./data-and-api.md). | Product/domain owners unresolved |
+
+No dependency choice above is approved by this discovery. The repository manifest and source are evidence only for the current baseline, not for what the final product should adopt.
+
 ### Needs confirmation before implementation
 
-1. The repository currently declares React 19.1 and JavaScript JSX, with Vite 6.3; no TypeScript config, router, query, form, styling, test, or lint dependencies are declared.
-2. Choose whether to retain React 19 or align to React 18, and whether/how to migrate JavaScript to TypeScript.
-3. Choose one implementation for each alternative (Context vs Zustand; Axios vs fetch; Tailwind vs another styling approach).
-4. Confirm backend module ownership and obtain authoritative API/OpenAPI contracts.
-5. Determine whether OpenAPI generation is available and where its source/schema lives.
+1. Decide whether to retain React 19 and whether/how to migrate JavaScript to TypeScript.
+2. Select the router, server/UI state, form/validation, styling, transport, test, lint, and type-check tooling.
+3. Confirm frontend route coverage and product ownership for `cart`, inventory, and fulfillment.
+4. Use the sibling backend SAD and current controller implementations as the available source of record; request a canonical OpenAPI artifact if generated contracts are required.
+5. Decide whether OpenAPI generation is available and where its source/schema should live.
 
 ## Quality constraints
 

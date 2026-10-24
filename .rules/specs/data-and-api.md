@@ -9,9 +9,22 @@
 
 ## Transport contract
 
-The proposed response envelope is `data`, optional pagination `meta`, and optional `errors` containing `code` and `message`. Confirm this against the backend before generating shared types or response parsing.
+The current backend implementation defines `ApiResponse<T>` with `data`, `meta`, and `errors`; `ApiError` contains `code` and `message`, and `PaginationMetadata` contains `total`, `page`, `limit`, and `cursor`. Success and failure factories populate these fields differently. Preserve the backend DTO semantics when generating types; serialization details and endpoint-specific pagination behavior still need review.
 
 The shared client may attach the authenticated user token and channel-scoped publishable key as confirmed by backend contracts. Keep high-privilege secret credentials out of the browser unless a reviewed architecture explicitly requires otherwise.
+
+### TASK-001 contract source inventory (2026-10-24)
+
+- **Backend design sources:** [`../mnd-store-api/.rules/docs/02_System Architecture Design Document (Final).md`](../../../mnd-store-api/.rules/docs/02_System%20Architecture%20Design%20Document%20%28Final%29.md) provides the gateway proposal, endpoint matrix, method-level authorization summary, and response wrapper design. [`../mnd-store-api/.rules/docs/02-1_SAD_IAM_Management.md`](../../../mnd-store-api/.rules/docs/02-1_SAD_IAM_Management.md) provides detailed IAM and API-key contracts. Domain SADs document ownership and workflows but are not complete HTTP schemas.
+- **Current backend implementation:** IAM controllers exist for login/verification, invites, and API keys, alongside health endpoints. No other domain controller mappings were found in `mnd-store-api/src/main/java`; no OpenAPI/Swagger schema was found in that repository. Treat the SAD endpoint matrix as a design proposal unless a controller or explicit DTO contract verifies it.
+- **Implemented IAM routes:** `POST /auth/login`, `POST /auth/verification`, `POST /auth/verification/completion`, `POST /invites`, `POST /invites/accept`, `POST /keys`, `GET /keys`, and `DELETE /keys/{keyId}`. Health routes are `GET /health`, `/health/liveness`, and `/health/readiness`.
+- **Documented response shape:** the backend `ApiResponse<T>` contains `data`, `meta`, and `errors`; `ApiError` contains `code` and `message`; `PaginationMetadata` contains `total`, `page`, `limit`, and `cursor`. The success/error factories and DTOs are available in backend source. This is evidence for the wrapper shape, not a complete error/pagination policy for every endpoint.
+- **Unimplemented or conflicting proposal routes:** `POST /auth/mfa` appears in the architecture SAD but has no controller; `GET /invites` appears in that endpoint table and the frontend proposal but conflicts with the documented/implemented `POST /invites` and `POST /invites/accept`; many catalog, cart, pricing, order, payment, store, and system routes in `CONTEXT.md` have no current controller implementation.
+- The frontend route and integration matrices remain incomplete/inconsistent: cart lacks UI/API coverage; several settings, campaign, and operational routes have no corresponding integration row; inventory and fulfillment grouping differs between the frontend matrices and backend module ownership.
+- Login/invite/key operations have detailed request/response contracts in the IAM SAD and backend DTOs. Other proposed endpoint payloads, pagination/filter conventions, CORS, gateway base URL, and workflow-recovery requests are not fully specified. The backend login contract uses an OIDC ID token and returns identity plus `AUTHENTICATED`/`MFA_PENDING` state, not a newly issued JWT. Current IAM controller auth uses `Authorization: Bearer`; do not assume the frontend proposal's JWT refresh cookie or `X-Secret-Key`/`X-Publishable-Key` headers.
+- Frontend transport, query/UI state, generation, and other stack choices remain product/engineering decisions; see [Platform Architecture](./platform-architecture.md).
+
+**Status:** backend sources are identified and current documented/implemented contracts have been compared. Unimplemented feature APIs and incomplete policies remain explicitly unresolved; do not generate types or implement endpoint callers from proposal-only rows. Product/domain owners are needed to finalize frontend route coverage and the API backlog.
 
 ## Error behavior
 
@@ -26,7 +39,7 @@ The Axios example in `CONTEXT.md` calls a React hook from an interceptor, which 
 ## Needs confirmation
 
 - Actual gateway base URL configuration, auth refresh endpoint/cookie behavior, key headers, CORS, and envelope semantics.
-- Pagination/filter conventions and authoritative OpenAPI source.
+- Endpoint-specific pagination/filter conventions and whether an authoritative OpenAPI source will be maintained.
 - Query library and UI-state library choices; none are currently installed.
 - Error ownership: global transport failures versus domain/page-specific recovery.
 
