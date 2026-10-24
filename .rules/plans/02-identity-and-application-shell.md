@@ -1,0 +1,20 @@
+# Plan 2: Identity and Application Shell
+
+## Outcome
+
+Provide the access lifecycle and common authenticated experience used by all feature routes.
+
+## Sequence
+
+1. [TASK-004: Implement authentication lifecycle](../tasks/backlog/TASK-004-implement-authentication-lifecycle.md)
+2. [TASK-005: Add route access and navigation rules](../tasks/backlog/TASK-005-add-route-access-and-navigation-rules.md)
+3. [TASK-006: Build responsive application shells](../tasks/backlog/TASK-006-build-responsive-application-shells.md)
+
+## Dependencies and risks
+
+All tasks depend on TASK-003. TASK-005 depends on TASK-004. Route permissions must match verified backend policy; UI guards are not a security boundary.
+
+## Exit criteria
+
+- Public and protected routes handle anonymous, MFA-pending, authenticated, expired, and invite-pending states.
+- Operational/settings shells are responsive, accessible, and provide consistent route feedback.
