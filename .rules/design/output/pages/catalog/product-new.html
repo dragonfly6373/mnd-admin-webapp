@@ -98,8 +98,8 @@
           <section class="card stack" aria-labelledby="pn-basic">
             <h2 id="pn-basic">Basics</h2>
             <div class="form-grid">
-              <div class="field"><label class="field-label" for="pn-title">Title <span aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label><input class="field-control" id="pn-title" value="Sample hoodie" required /></div>
-              <div class="field"><label class="field-label" for="pn-handle">Handle</label><input class="field-control text-mono" id="pn-handle" value="sample-hoodie" aria-describedby="pn-handle-help" /><p id="pn-handle-help" class="field-help">Used in the storefront URL.</p></div>
+              <div class="field"><label class="field-label" for="pn-title">Title <span aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label><input type="text" class="field-control" id="pn-title" value="Sample hoodie" required /></div>
+              <div class="field"><label class="field-label" for="pn-handle">Handle</label><input type="text" class="field-control text-mono" id="pn-handle" value="sample-hoodie" aria-describedby="pn-handle-help" /><p id="pn-handle-help" class="field-help">Used in the storefront URL.</p></div>
               <div class="field"><label class="field-label" for="pn-cat">Category</label><select class="field-control" id="pn-cat"><option>Apparel › T-shirts</option><option>Apparel › Bags</option></select></div>
               <div class="field"><label class="field-label" for="pn-status">Status</label><select class="field-control" id="pn-status"><option>Draft</option><option>Published</option></select></div>
             </div>
@@ -108,14 +108,14 @@
           <section class="card stack" aria-labelledby="pn-options">
             <h2 id="pn-options">Options and variants</h2>
             <div class="form-grid">
-              <div class="field"><label class="field-label" for="pn-o1">Option 1: Size</label><input class="field-control" id="pn-o1" value="S, M, L" /></div>
-              <div class="field"><label class="field-label" for="pn-o2">Option 2: Colour</label><input class="field-control" id="pn-o2" value="Grey, Navy" /></div>
+              <div class="field"><label class="field-label" for="pn-o1">Option 1: Size</label><input type="text" class="field-control" id="pn-o1" value="S, M, L" /></div>
+              <div class="field"><label class="field-label" for="pn-o2">Option 2: Colour</label><input type="text" class="field-control" id="pn-o2" value="Grey, Navy" /></div>
             </div>
-            <div class="table-scroll" role="region" aria-labelledby="pn-matrix" tabindex="0">
+            <section class="table-scroll" aria-labelledby="pn-matrix" tabindex="0">
                 <table class="data-table"><caption id="pn-matrix">Generated variants: 3 sizes × 2 colours = 6</caption>
                   <thead><tr><th scope="col">Size</th><th scope="col">Grey</th><th scope="col">Navy</th></tr></thead>
                   <tbody><tr><th scope="row">S</th><td class="text-mono">HD-GRY-S</td><td class="text-mono">HD-NVY-S</td></tr><tr><th scope="row">M</th><td class="text-mono">HD-GRY-M</td><td class="text-mono">HD-NVY-M</td></tr><tr><th scope="row">L</th><td class="text-mono">HD-GRY-L</td><td class="text-mono">HD-NVY-L</td></tr></tbody></table>
-              </div>
+              </section>
           </section>
           <section class="card stack" aria-labelledby="pn-media">
             <h2 id="pn-media">Media</h2>

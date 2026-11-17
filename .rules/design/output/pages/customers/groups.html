@@ -96,11 +96,11 @@
 <div class="alert alert--info" role="note"><p><strong>Backend status: Backed by an existing endpoint.</strong> <code>/customer-groups</code> (list, create, membership) is a real staff API, store-scoped and gated by <code>customer.groups.manage</code>. The app still needs the store ID from <code>GET /iam/me</code>.</p></div>
           <div class="content-grid content-grid--main">
             <section class="card stack" aria-labelledby="g-list"><h2 id="g-list">Groups</h2>
-              <div class="table-scroll" role="region" aria-labelledby="g-caption" tabindex="0">
+              <section class="table-scroll" aria-labelledby="g-caption" tabindex="0">
                 <table class="data-table"><caption id="g-caption">Sample customer groups</caption>
                   <thead><tr><th scope="col">Group</th><th scope="col">Members</th></tr></thead>
                   <tbody><tr><th scope="row">Members</th><td class="text-numeric">42</td></tr><tr><th scope="row">Wholesale</th><td class="text-numeric">3</td></tr></tbody></table>
-              </div>
+              </section>
               <div class="inline"><button class="button" type="button" disabled aria-describedby="g-help">New group</button></div>
             </section>
             <section class="card stack" aria-labelledby="g-members"><h2 id="g-members">Members: Members (sample)</h2>

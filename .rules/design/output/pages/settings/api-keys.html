@@ -100,7 +100,7 @@
             <div class="alert alert--danger" role="note"><p><strong>Capability boundary.</strong> The browser never shows, stores or sends a secret key. A secret key would be shown once, at creation, by a server-side flow; here it only ever appears redacted.</p></div>
             <section class="card stack" aria-labelledby="keys-list">
               <h2 id="keys-list">API keys</h2>
-              <div class="table-scroll" role="region" aria-labelledby="keys-caption" tabindex="0">
+              <section class="table-scroll" aria-labelledby="keys-caption" tabindex="0">
                 <table class="data-table"><caption id="keys-caption">Sample keys (redacted)</caption>
                   <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Key</th><th scope="col">Last used</th><th scope="col">Status</th></tr></thead>
                   <tbody>
@@ -108,7 +108,7 @@
                     <tr><th scope="row">ERP sync (sample)</th><td>Secret</td><td class="text-mono">sk_••••••••</td><td>16 Nov 2026</td><td><span class="badge badge--success">Active</span></td></tr>
                     <tr><th scope="row">Old import (sample)</th><td>Secret</td><td class="text-mono">sk_••••••••</td><td>2 Oct 2026</td><td><span class="badge badge--danger">Revoked</span></td></tr>
                   </tbody></table>
-              </div>
+              </section>
               <div class="inline"><button class="button" type="button" disabled aria-describedby="keys-help">Create publishable key</button><button class="button button--danger" type="button" disabled aria-describedby="keys-help">Revoke</button></div>
               <p id="keys-help" class="field-help">Unavailable: key management is server-key only today.</p>
             </section>

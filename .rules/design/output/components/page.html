@@ -119,7 +119,7 @@
             <div class="form-grid">
               <div class="field">
                 <label class="field-label" for="f-name">Store name <span aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label>
-                <input class="field-control" id="f-name" value="Sample Store" required aria-describedby="f-name-help" />
+                <input type="text" class="field-control" id="f-name" value="Sample Store" required aria-describedby="f-name-help" />
                 <p id="f-name-help" class="field-help">Shown to customers.</p>
               </div>
               <div class="field">
@@ -133,7 +133,7 @@
               </div>
               <div class="field">
                 <label class="field-label" for="f-id">Store ID (read-only)</label>
-                <input class="field-control text-mono" id="f-id" value="store_sample_01" readonly />
+                <input type="text" class="field-control text-mono" id="f-id" value="store_sample_01" readonly />
               </div>
             </div>
             <div class="field">
@@ -186,7 +186,7 @@
               </div>
             </div>
             <p id="t-help" class="field-help">Filters are presentation only in static designs.</p>
-            <div class="table-scroll" role="region" aria-labelledby="t-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="t-caption" tabindex="0">
               <table class="data-table">
                 <caption id="t-caption">Sample orders with row selection and row links</caption>
                 <thead><tr><th scope="col"><span class="visually-hidden">Select</span></th><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col">Total</th></tr></thead>
@@ -195,17 +195,17 @@
                   <tr><td><input type="checkbox" aria-label="Select SAMPLE-2042" checked /></td><th scope="row"><a href="../pages/orders/order-detail.html">SAMPLE-2042</a></th><td>Sample customer B</td><td><span class="badge badge--info">Awaiting fulfillment</span></td><td class="text-numeric">1.200.000 ₫</td></tr>
                 </tbody>
               </table>
-            </div>
+            </section>
             <nav class="pagination" aria-label="Pagination specimen">
               <span class="text-small">Showing 1–2 of 2 sample orders</span>
               <div class="inline"><button class="button" type="button" disabled>Previous</button><button class="button" type="button" disabled>Next</button></div>
             </nav>
             <h3>Sortable headers and filter chips (DataTable, FilterBar)</h3>
-            <div class="table-scroll" role="region" aria-labelledby="ts-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="ts-caption" tabindex="0">
               <table class="data-table"><caption id="ts-caption">Sortable header specimen</caption>
                 <thead><tr><th scope="col" aria-sort="ascending"><button type="button" class="sort-button">Order<span class="mdi mdi-menu-up" aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button type="button" class="sort-button">Total<span class="mdi mdi-swap-vertical" aria-hidden="true"></span></button></th></tr></thead>
                 <tbody><tr><th scope="row">SAMPLE-2041</th><td class="text-numeric">450.000 ₫</td></tr></tbody></table>
-            </div>
+            </section>
             <div class="inline"><span class="text-small text-muted">Active filters:</span><ul class="inline list-reset"><li><button type="button" class="chip" aria-label="Remove filter Status: Pending payment">Status: Pending payment<span class="mdi mdi-close" aria-hidden="true"></span></button></li></ul></div>
             <p class="text-small text-muted">Classes: <code>toolbar</code>, <code>table-scroll</code>, <code>data-table</code>, <code>sort-button</code>, <code>cell--end</code>, <code>pagination</code>, <code>chip</code>.</p>
             <p class="text-small text-muted">React: <code>DataTable</code>, <code>Pagination</code>, <code>FilterBar</code> + <code>useUrlFilters</code>, <code>SearchInput</code>, <code>DateRangeField</code>. Working versions at <code>/__ui</code>.</p>
@@ -280,17 +280,17 @@
               </div>
             </div>
             <h3>Variant matrix</h3>
-            <div class="table-scroll" role="region" aria-labelledby="vm-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="vm-caption" tabindex="0">
               <table class="data-table"><caption id="vm-caption">Size × colour variants of the sample T-shirt</caption>
                 <thead><tr><th scope="col">Size</th><th scope="col">White</th><th scope="col">Black</th></tr></thead>
                 <tbody><tr><th scope="row">S</th><td class="text-mono">TS-WHT-S</td><td class="text-mono">TS-BLK-S</td></tr><tr><th scope="row">M</th><td class="text-mono">TS-WHT-M</td><td class="text-mono">TS-BLK-M</td></tr></tbody></table>
-            </div>
+            </section>
             <h3>Stock balance</h3>
-            <div class="table-scroll" role="region" aria-labelledby="sb-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="sb-caption" tabindex="0">
               <table class="data-table"><caption id="sb-caption">Sample stock for TS-WHT-M</caption>
                 <thead><tr><th scope="col">Location</th><th scope="col">Stocked</th><th scope="col">Reserved</th><th scope="col">Available</th></tr></thead>
                 <tbody><tr><th scope="row">Hanoi warehouse</th><td class="text-numeric">10</td><td class="text-numeric">8</td><td class="text-numeric">2 <span class="badge badge--warning">Low</span></td></tr></tbody></table>
-            </div>
+            </section>
             <div class="content-grid content-grid--main">
               <div class="stack">
                 <h3>Order summary</h3>
@@ -302,15 +302,16 @@
               </div>
             </div>
             <h3>Return items</h3>
-            <div class="table-scroll" role="region" aria-labelledby="ri-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="ri-caption" tabindex="0">
               <table class="data-table"><caption id="ri-caption">Sample return request</caption>
                 <thead><tr><th scope="col">Item</th><th scope="col">Quantity</th><th scope="col">Reason</th></tr></thead>
                 <tbody><tr><th scope="row">Sample T-shirt, M</th><td class="text-numeric">1</td><td>Wrong size</td></tr></tbody></table>
-            </div>
+            </section>
             <h3>Combobox and file drop</h3>
             <div class="content-grid content-grid--main">
               <div class="field"><label class="field-label" for="cb-spec">Category</label>
-                <div class="combobox"><input id="cb-spec" class="field-control" role="combobox" aria-expanded="false" aria-controls="cb-spec-list" aria-autocomplete="list" value="Apparel › Bags › Totes" />
+                <div class="combobox"><input type="text" id="cb-spec" class="field-control" role="combobox" aria-expanded="false" aria-controls="cb-spec-list" aria-autocomplete="list" value="Apparel › Bags › Totes" />
+                  <!-- [html-validate-disable-next prefer-native-element -- listbox popup of an APG combobox; a select cannot filter] -->
                   <ul id="cb-spec-list" role="listbox" aria-label="Category" class="listbox" hidden><li role="option" aria-selected="true" class="option">Apparel › Bags › Totes</li></ul></div>
                 <p class="text-small text-muted">Open list specimen (static):</p>
                 <ul class="list-reset disclosure-panel"><li class="option option--active">Apparel › T-shirts</li><li class="option">Apparel › Bags › Totes<span class="mdi mdi-check" aria-hidden="true"></span></li></ul>

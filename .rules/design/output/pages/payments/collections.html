@@ -96,11 +96,11 @@
 <div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> Payment collections and sessions exist as commands, but nothing lists them for staff. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §5.</p></div>
           <section class="card stack" aria-labelledby="pc-title">
             <h2 id="pc-title" class="visually-hidden">Payment collections</h2>
-            <div class="table-scroll" role="region" aria-labelledby="pc-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="pc-caption" tabindex="0">
                 <table class="data-table"><caption id="pc-caption">Sample payment collections</caption>
                   <thead><tr><th scope="col">Order</th><th scope="col">Provider</th><th scope="col">Amount</th><th scope="col">Captured</th><th scope="col">Status</th></tr></thead>
                   <tbody><tr><th scope="row"><a href="../orders/order-detail.html">SAMPLE-2042</a></th><td>VNPAY</td><td class="text-numeric">1.200.000 ₫</td><td class="text-numeric">1.200.000 ₫</td><td><span class="badge badge--success">Captured</span></td></tr><tr><th scope="row">SAMPLE-2043</th><td>MoMo</td><td class="text-numeric">320.000 ₫</td><td class="text-numeric">0 ₫</td><td><span class="badge badge--warning">Awaiting payment</span></td></tr><tr><th scope="row">SAMPLE-2045</th><td>COD</td><td class="text-numeric">890.000 ₫</td><td class="text-numeric">0 ₫</td><td><span class="badge badge--info">Capture on delivery</span></td></tr></tbody></table>
-              </div>
+              </section>
           </section>
           <section class="card stack" aria-labelledby="ph-title"><h2 id="ph-title">Payment history: SAMPLE-2042</h2>
             <ol class="timeline"><li><strong>Captured 1.200.000 ₫</strong><p class="text-small text-muted">VNPAY, 10:16</p></li><li><strong>Authorized 1.200.000 ₫</strong><p class="text-small text-muted">VNPAY, 10:15</p></li><li><strong>Session created</strong><p class="text-small text-muted">10:14</p></li></ol>

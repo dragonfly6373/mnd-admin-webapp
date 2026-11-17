@@ -120,7 +120,7 @@ export function OperationalLayout() {
       <div className="app-shell">
         <aside className="app-sidebar stack">
           <div className="app-sidebar-header">
-            <NavLink className="brand" to="/" aria-label={`${APP_NAME} home`} onClick={closeNav}>
+            <NavLink className="brand" to="/" onClick={closeNav}>
               <span className="brand-mark" aria-hidden="true">M</span>
               <span>{APP_NAME}</span>
             </NavLink>

@@ -96,19 +96,19 @@
 <div class="alert alert--warning" role="note"><p><strong>Backend status: Server-key only today.</strong> Creating promotions (<code>POST /promotions</code>) accepts secret API keys only, and there is no list API. Requested: <code>ADMIN-REQ-2026-11-17-human-session-admin-endpoints</code> and <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §3.</p></div>
           <section class="card stack" aria-labelledby="pr-title">
             <h2 id="pr-title" class="visually-hidden">Promotions</h2>
-            <div class="table-scroll" role="region" aria-labelledby="pr-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="pr-caption" tabindex="0">
                 <table class="data-table"><caption id="pr-caption">Sample promotions</caption>
                   <thead><tr><th scope="col">Code</th><th scope="col">Rule</th><th scope="col">Campaign</th><th scope="col">Used</th><th scope="col">Status</th></tr></thead>
                   <tbody><tr><th scope="row" class="text-mono">WELCOME10</th><td>10% off first order</td><td><a href="campaigns.html">New customers (sample)</a></td><td class="text-numeric">128</td><td><span class="badge badge--success">Active</span></td></tr><tr><th scope="row" class="text-mono">FREESHIP</th><td>Free shipping over 500.000 ₫</td><td>None</td><td class="text-numeric">54</td><td><span class="badge badge--success">Active</span></td></tr><tr><th scope="row" class="text-mono">SUMMER25</th><td>25% off Summer basics</td><td>None</td><td class="text-numeric">300</td><td><span class="badge badge--danger">Ended</span></td></tr></tbody></table>
-              </div>
+              </section>
           </section>
           <section class="card stack" aria-labelledby="pr-form">
             <h2 id="pr-form">New promotion rule (specimen)</h2>
             <div class="form-grid">
-              <div class="field"><label class="field-label" for="pr-code">Code</label><input class="field-control text-mono" id="pr-code" value="TET2027" disabled aria-describedby="pr-help" /></div>
+              <div class="field"><label class="field-label" for="pr-code">Code</label><input type="text" class="field-control text-mono" id="pr-code" value="TET2027" disabled aria-describedby="pr-help" /></div>
               <div class="field"><label class="field-label" for="pr-type">Discount</label><select class="field-control" id="pr-type" disabled aria-describedby="pr-help"><option>Percentage</option><option>Fixed amount</option><option>Free shipping</option></select></div>
-              <div class="field"><label class="field-label" for="pr-val">Value</label><input class="field-control" id="pr-val" value="15" disabled aria-describedby="pr-help" /></div>
-              <div class="field"><label class="field-label" for="pr-min">Minimum subtotal</label><input class="field-control" id="pr-min" value="300.000 ₫" disabled aria-describedby="pr-help" /></div>
+              <div class="field"><label class="field-label" for="pr-val">Value</label><input type="text" class="field-control" id="pr-val" value="15" disabled aria-describedby="pr-help" /></div>
+              <div class="field"><label class="field-label" for="pr-min">Minimum subtotal</label><input type="text" class="field-control" id="pr-min" value="300.000 ₫" disabled aria-describedby="pr-help" /></div>
             </div>
             <p id="pr-help" class="field-help">Unavailable: creation is server-key only today.</p>
           </section>

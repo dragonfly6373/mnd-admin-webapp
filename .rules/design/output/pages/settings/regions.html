@@ -99,19 +99,19 @@
 <div class="alert alert--info" role="note"><p><strong>Backend status: Partly backed.</strong> <code>GET /regions</code> and <code>GET /regions/&#123;id&#125;</code> are readable by signed-in staff. There is no staff write endpoint, so editing stays unavailable.</p></div>
             <section class="card stack" aria-labelledby="regions-list">
               <h2 id="regions-list">Regions</h2>
-              <div class="table-scroll" role="region" aria-labelledby="reg-caption" tabindex="0">
+              <section class="table-scroll" aria-labelledby="reg-caption" tabindex="0">
                 <table class="data-table"><caption id="reg-caption">Sample regions</caption>
                   <thead><tr><th scope="col">Region</th><th scope="col">Currency</th><th scope="col">Automatic taxes</th><th scope="col">Payment providers</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Vietnam</th><td>VND (0 digits)</td><td><span class="badge badge--success">On</span></td><td>VNPAY, MoMo, ZaloPay, COD</td></tr>
                     <tr><th scope="row">International</th><td>USD (2 digits)</td><td><span class="badge badge--warning">Off</span></td><td>None</td></tr>
                   </tbody></table>
-              </div>
+              </section>
             </section>
             <section class="card stack" aria-labelledby="region-form">
               <h2 id="region-form">Edit region (specimen)</h2>
               <div class="form-grid">
-                <div class="field"><label class="field-label" for="r-name">Name</label><input class="field-control" id="r-name" value="Vietnam" disabled aria-describedby="r-help" /></div>
+                <div class="field"><label class="field-label" for="r-name">Name</label><input type="text" class="field-control" id="r-name" value="Vietnam" disabled aria-describedby="r-help" /></div>
                 <div class="field"><label class="field-label" for="r-cur">Currency</label><select class="field-control" id="r-cur" disabled aria-describedby="r-help"><option>VND</option></select></div>
               </div>
               <label class="choice"><input type="checkbox" role="switch" checked disabled aria-describedby="r-help" />Calculate taxes automatically</label>

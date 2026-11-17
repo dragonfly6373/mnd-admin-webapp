@@ -102,11 +102,11 @@
               <div class="field"><label class="field-label" for="st-0">Location</label><select class="field-control" id="st-0" disabled aria-describedby="st-help"><option>Hanoi warehouse</option></select></div>
             </div>
             <p id="st-help" class="field-help">Search and filters are presentation only in static designs.</p>
-            <div class="table-scroll" role="region" aria-labelledby="st-caption" tabindex="0">
+            <section class="table-scroll" aria-labelledby="st-caption" tabindex="0">
                 <table class="data-table"><caption id="st-caption">Sample stock at Hanoi warehouse</caption>
                   <thead><tr><th scope="col">Variant</th><th scope="col">SKU</th><th scope="col">Stocked</th><th scope="col">Reserved</th><th scope="col">Available</th><th scope="col">Threshold</th></tr></thead>
                   <tbody><tr><th scope="row">Sample T-shirt, White / M</th><td class="text-mono">TS-WHT-M</td><td class="text-numeric">10</td><td class="text-numeric">8</td><td class="text-numeric">2 <span class="badge badge--warning">Low</span></td><td class="text-numeric">5</td></tr><tr><th scope="row">Sample mug, Blue</th><td class="text-mono">MG-BLU</td><td class="text-numeric">3</td><td class="text-numeric">2</td><td class="text-numeric">1 <span class="badge badge--warning">Low</span></td><td class="text-numeric">5</td></tr><tr><th scope="row">Sample tote bag</th><td class="text-mono">TB-NAT</td><td class="text-numeric">6</td><td class="text-numeric">2</td><td class="text-numeric">4 <span class="badge badge--warning">Low</span></td><td class="text-numeric">5</td></tr><tr><th scope="row">Sample T-shirt, Black / M</th><td class="text-mono">TS-BLK-M</td><td class="text-numeric">25</td><td class="text-numeric">4</td><td class="text-numeric">21</td><td class="text-numeric">5</td></tr></tbody></table>
-              </div>
+              </section>
           </section>
           <section class="specimen stack" aria-labelledby="adj-title">
             <p class="eyebrow">Drawer specimen</p>
@@ -118,11 +118,11 @@
               </div>
               <p id="adj-help" class="field-help">Unavailable: no adjustment API. Reason codes are a proposal.</p>
               <h3>Reservations (2 sample)</h3>
-              <div class="table-scroll" role="region" aria-labelledby="rsv-caption" tabindex="0">
+              <section class="table-scroll" aria-labelledby="rsv-caption" tabindex="0">
                 <table class="data-table"><caption id="rsv-caption">Active reservations for TS-WHT-M</caption>
                   <thead><tr><th scope="col">Order</th><th scope="col">Quantity</th><th scope="col">Expires</th></tr></thead>
                   <tbody><tr><th scope="row">SAMPLE-2042</th><td class="text-numeric">1</td><td>Held until shipped</td></tr><tr><th scope="row">SAMPLE-2043</th><td class="text-numeric">1</td><td>10:30 <span class="badge badge--danger">Expired</span></td></tr></tbody></table>
-              </div>
+              </section>
               <p class="text-small text-muted">Recovery actions (re-reserve, move to another location) are shown only once the backend confirms them.</p>
             </div>
           </section>

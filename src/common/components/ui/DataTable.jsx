@@ -110,7 +110,8 @@ export function DataTable({
     });
 
   return (
-    <div className="table-scroll" role="region" aria-labelledby={captionId} tabIndex={0}>
+    // A named <section> is a region landmark natively; tabIndex lets keyboard users scroll it.
+    <section className="table-scroll" aria-labelledby={captionId} tabIndex={0}>
       <table className={['data-table', stickyHeader && 'data-table--sticky'].filter(Boolean).join(' ')} aria-busy={loading || undefined}>
         <caption id={captionId}>{caption}</caption>
         <thead>
@@ -161,6 +162,6 @@ export function DataTable({
         </thead>
         <tbody>{body}</tbody>
       </table>
-    </div>
+    </section>
   );
 }

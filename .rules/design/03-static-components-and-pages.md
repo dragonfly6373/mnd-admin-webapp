@@ -1,6 +1,6 @@
 # Design Plan 3: Shared Components and Static Pages
 
-- **Status:** In progress (2026-11-17). Batches 1–4 are delivered; batch 5 (review) is pending.
+- **Status:** Complete (2026-11-17). All five batches are delivered and reviewed.
 - **Depends on:** [Global SCSS Foundation](./01-global-styling.md), [Static Home Page](./02-static-home-page.md)
 - **Output location:** `.rules/design/output/components/` and `.rules/design/output/pages/`
 
@@ -121,11 +121,37 @@ Compile the shared stylesheet once, serve the static directory locally, check th
 - [x] **Batch 2:** identity (login, mfa, accept-invite, unauthorized, plus `device.html` for the ADR-029 new-device check) and settings (store, regions, sales channels, API keys).
 - [x] **Batch 3:** catalog (5), inventory (2), pricing (3), customers (3).
 - [x] **Batch 4:** orders (5), fulfillment (3), payments (4), system (3).
-- [ ] **Batch 5:** cross-page consistency, keyboard and 200% zoom pass on representative pages, and HTML validation (tooling still to be chosen).
+- [x] **Batch 5:** cross-page review of all 39 documents (see the record below).
 
 Navigation entries and the Menu summary carry Material Design Icons, and the component reference has an icon gallery generated from `icons.scss` (ADR-001).
 
 Every domain page carries a **backend status** note: it says whether a staff API exists and which ADMIN-REQ tracks it. The theme changed after batch 4 (see [Plan 4](./04-storefront-theme.md)); all pages share the stylesheet, so no page markup changed.
 
 Static checks run after every batch: one `h1`, no inline styles or scripts, unique ids, a single stylesheet link, and every local link and fragment resolving. All 39 documents pass.
+
+## Batch 5 review record (2026-11-17)
+
+Every check covers **all 39 documents**: 37 routes, `pages/identity/device.html`, and the component reference.
+
+- **HTML validation:** `html-validate` 11.18.0, run from a scratch directory, so it is not a project dependency.
+  - Config: `html-validate:recommended`, with `doctype-style` off and `void-style` set to self-closing (the house style).
+  - Result: **0 errors**, after these fixes:
+    - 31 `div role="region"` table wrappers became named `<section>` elements (the React `DataTable` changed the same way);
+    - 18 inputs gained an explicit `type`;
+    - one deliberate suppression with its reason: the listbox popup of the combobox specimen (a filtering combobox cannot be a `<select>`).
+- **Static checks** (generator `check.py`): one `h1`, no inline styles or scripts, unique ids, one stylesheet link, and every link and fragment resolving. No problems.
+- **axe-core 4.14.0 in headless Chrome:** WCAG 2.1 A/AA **including colour contrast**. Results:
+  - **No contrast failures**, and no other violations, except one known false positive: `scrollable-region-focusable` on the wide-screen sidebar of the 33 pages with a long navigation.
+  - **Why it is a false positive:** the navigation sits in a `<details>` shown open through `::details-content`. Real Chrome reaches every link with Tab (skip link → Dashboard → Workflows → …), and all 30 links are in its accessibility tree, but axe's focusability check treats a closed `<details>` as hidden.
+- **Structure:**
+  - 30 operational, 4 settings and 5 auth documents classified correctly.
+  - Operational and settings pages share the shell (sidebar `nav[aria-label=Main]` with 27 links, header, `main#main-content`), and the skip link is the first element and the first Tab stop.
+  - Settings pages have their section nav; auth pages use `auth-layout` without the shell.
+- **Keyboard and focus:** the first Tab stop on every page shows the 2 px focus ring.
+- **Responsive and zoom:** no horizontal overflow at 360, 720 (≈200% zoom of 1440), 768 or 1440 px on any document. Order detail and store settings were also screenshotted at 768 px.
+- **Reduced motion:** with `prefers-reduced-motion: reduce`, transitions compute to 0.01 ms.
+- **Requests:** only local files (fonts included); no external requests and no 404s except the favicon probe.
+- **Carried into the React app:** the same Chrome axe run on the app found `label-content-name-mismatch` (WCAG 2.5.3) on the shell's brand link (`aria-label` "MND Admin home" against the visible "MND Admin"). The `aria-label` was removed. The sign-in page, signed-in shell and `/__ui` are now axe-clean, contrast included.
+
+**Not covered:** real assistive-technology testing (a screen reader on desktop and mobile) and Firefox/Safari rendering of `::details-content`; older browsers show the Menu disclosure on wide screens as well. Real browser zoom was approximated by viewport width.
 
