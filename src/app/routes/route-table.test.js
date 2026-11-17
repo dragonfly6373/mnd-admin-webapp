@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { matchRoutes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { allRoutes, Layout, navigationFor, protectedRoutes, publicRoutes } from './route-table.js';
@@ -69,3 +70,18 @@ describe('navigationFor', () => {
     expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/regions']);
   });
 });
+
+describe('navigation icons', () => {
+  const declared = new Set(
+    // Vitest runs from the project root; jsdom's import.meta.url is not a file: URL.
+    [...readFileSync('src/styles/icons.scss', 'utf8').matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]),
+  );
+
+  it('every navigation entry has an icon that icons.scss declares', () => {
+    for (const entry of protectedRoutes.filter((r) => r.nav)) {
+      expect(entry.icon, entry.path).toBeTruthy();
+      expect(declared.has(entry.icon), `${entry.path}: ${entry.icon}`).toBe(true);
+    }
+  });
+});
+

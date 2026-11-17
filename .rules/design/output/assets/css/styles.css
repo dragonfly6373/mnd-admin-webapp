@@ -84,6 +84,37 @@
   --tab-indicator-width: 2px;
 }
 
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter/inter-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Material Design Icons";
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+  src: url("fonts/mdi/materialdesignicons-webfont.woff2") format("woff2");
+}
 .app-shell {
   display: grid;
   min-block-size: 100vh;
@@ -135,6 +166,7 @@
   display: inline-flex;
   min-block-size: var(--control-height);
   align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   border: var(--border-width) solid var(--color-sidebar-raised-border);
   border-radius: var(--radius-sm);
@@ -285,6 +317,289 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
+.mdi {
+  display: inline-block;
+  flex-shrink: 0;
+  font: normal normal normal 1.25em/1 "Material Design Icons";
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  vertical-align: -0.2em;
+  speak: never;
+}
+
+.mdi::before {
+  display: inline-block;
+}
+
+.mdi-menu::before {
+  content: "\F035C";
+}
+
+.mdi-close::before {
+  content: "\F0156";
+}
+
+.mdi-chevron-down::before {
+  content: "\F0140";
+}
+
+.mdi-chevron-up::before {
+  content: "\F0143";
+}
+
+.mdi-chevron-left::before {
+  content: "\F0141";
+}
+
+.mdi-chevron-right::before {
+  content: "\F0142";
+}
+
+.mdi-arrow-left::before {
+  content: "\F004D";
+}
+
+.mdi-dots-vertical::before {
+  content: "\F01D9";
+}
+
+.mdi-open-in-new::before {
+  content: "\F03CC";
+}
+
+.mdi-logout::before {
+  content: "\F0343";
+}
+
+.mdi-account-circle::before {
+  content: "\F0009";
+}
+
+.mdi-bell-outline::before {
+  content: "\F009C";
+}
+
+.mdi-cog-outline::before {
+  content: "\F08BB";
+}
+
+.mdi-help-circle-outline::before {
+  content: "\F0625";
+}
+
+.mdi-view-dashboard-outline::before {
+  content: "\F0A1D";
+}
+
+.mdi-sitemap-outline::before {
+  content: "\F199C";
+}
+
+.mdi-database-search-outline::before {
+  content: "\F1636";
+}
+
+.mdi-bell-ring-outline::before {
+  content: "\F009F";
+}
+
+.mdi-package-variant-closed::before {
+  content: "\F03D7";
+}
+
+.mdi-shape-outline::before {
+  content: "\F0832";
+}
+
+.mdi-folder-multiple-outline::before {
+  content: "\F0255";
+}
+
+.mdi-warehouse::before {
+  content: "\F0F81";
+}
+
+.mdi-map-marker-outline::before {
+  content: "\F07D9";
+}
+
+.mdi-tag-outline::before {
+  content: "\F04FC";
+}
+
+.mdi-sale-outline::before {
+  content: "\F1A06";
+}
+
+.mdi-bullhorn-outline::before {
+  content: "\F0B23";
+}
+
+.mdi-account-multiple-outline::before {
+  content: "\F000F";
+}
+
+.mdi-account-group-outline::before {
+  content: "\F0B58";
+}
+
+.mdi-receipt-text-outline::before {
+  content: "\F19DC";
+}
+
+.mdi-truck-delivery-outline::before {
+  content: "\F129B";
+}
+
+.mdi-truck-outline::before {
+  content: "\F129D";
+}
+
+.mdi-transit-connection-variant::before {
+  content: "\F0D3D";
+}
+
+.mdi-credit-card-outline::before {
+  content: "\F019B";
+}
+
+.mdi-cash-check::before {
+  content: "\F14EE";
+}
+
+.mdi-cash-refund::before {
+  content: "\F0A9C";
+}
+
+.mdi-bitcoin::before {
+  content: "\F0813";
+}
+
+.mdi-storefront-outline::before {
+  content: "\F10C1";
+}
+
+.mdi-earth::before {
+  content: "\F01E7";
+}
+
+.mdi-store-cog-outline::before {
+  content: "\F18C8";
+}
+
+.mdi-key-outline::before {
+  content: "\F0DD6";
+}
+
+.mdi-palette-swatch-outline::before {
+  content: "\F135C";
+}
+
+.mdi-plus::before {
+  content: "\F0415";
+}
+
+.mdi-pencil-outline::before {
+  content: "\F0CB6";
+}
+
+.mdi-delete-outline::before {
+  content: "\F09E7";
+}
+
+.mdi-magnify::before {
+  content: "\F0349";
+}
+
+.mdi-filter-variant::before {
+  content: "\F0236";
+}
+
+.mdi-refresh::before {
+  content: "\F0450";
+}
+
+.mdi-download::before {
+  content: "\F01DA";
+}
+
+.mdi-upload::before {
+  content: "\F0552";
+}
+
+.mdi-content-copy::before {
+  content: "\F018F";
+}
+
+.mdi-check::before {
+  content: "\F012C";
+}
+
+.mdi-drag-vertical::before {
+  content: "\F01DD";
+}
+
+.mdi-check-circle-outline::before {
+  content: "\F05E1";
+}
+
+.mdi-alert-outline::before {
+  content: "\F002A";
+}
+
+.mdi-alert-circle-outline::before {
+  content: "\F05D6";
+}
+
+.mdi-information-outline::before {
+  content: "\F02FD";
+}
+
+.mdi-close-circle-outline::before {
+  content: "\F015A";
+}
+
+.mdi-lock-outline::before {
+  content: "\F0341";
+}
+
+.mdi-shield-check-outline::before {
+  content: "\F0CC8";
+}
+
+.mdi-cellphone-message::before {
+  content: "\F08D3";
+}
+
+.mdi-eye-outline::before {
+  content: "\F06D0";
+}
+
+.mdi-eye-off-outline::before {
+  content: "\F06D1";
+}
+
+.mdi-image-outline::before {
+  content: "\F0976";
+}
+
+.mdi-calendar-outline::before {
+  content: "\F0B67";
+}
+
+.mdi-clock-outline::before {
+  content: "\F0150";
+}
+
+.mdi-email-outline::before {
+  content: "\F01F0";
+}
+
+.mdi-phone-outline::before {
+  content: "\F0DF0";
+}
+
 *,
 *::before,
 *::after {
@@ -431,6 +746,12 @@ img {
   font-size: var(--text-sm);
 }
 
+/* A semantic list laid out by another class (e.g. a grid) without bullets or indent. */
+.list-reset {
+  padding: 0;
+  list-style: none;
+}
+
 .text-mono {
   font-family: var(--font-mono);
 }
@@ -492,7 +813,9 @@ img {
 
 .nav-list a,
 .nav-list .nav-label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
@@ -546,6 +869,15 @@ img {
   background: var(--color-sidebar-active);
   box-shadow: inset var(--nav-indicator-width) 0 0 var(--color-sidebar-indicator);
   color: var(--color-on-primary);
+}
+
+.app-sidebar .nav-list .mdi {
+  color: var(--color-sidebar-text-muted);
+}
+
+.app-sidebar .nav-list a:hover .mdi,
+.app-sidebar .nav-list a[aria-current] .mdi {
+  color: var(--color-sidebar-focus);
 }
 
 .app-sidebar :focus-visible {

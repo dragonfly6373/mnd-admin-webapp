@@ -123,6 +123,8 @@ Compile the shared stylesheet once, serve the static directory locally, check th
 - [x] **Batch 4:** orders (5), fulfillment (3), payments (4), system (3).
 - [ ] **Batch 5:** cross-page consistency, keyboard and 200% zoom pass on representative pages, and HTML validation (tooling still to be chosen).
 
+Navigation entries and the Menu summary carry Material Design Icons, and the component reference has an icon gallery generated from `icons.scss` (ADR-001).
+
 Every domain page carries a **backend status** note: it says whether a staff API exists and which ADMIN-REQ tracks it. The theme changed after batch 4 (see [Plan 4](./04-storefront-theme.md)); all pages share the stylesheet, so no page markup changed.
 
 Static checks run after every batch: one `h1`, no inline styles or scripts, unique ids, a single stylesheet link, and every local link and fragment resolving. All 39 documents pass.

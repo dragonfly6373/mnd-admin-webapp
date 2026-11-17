@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Icon } from '@common/components/ui/Icon.jsx';
 import { useSession } from '../hooks/session-context.js';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
@@ -39,6 +40,7 @@ export function AccountMenu() {
         }}
       >
         <button ref={buttonRef} className="button" type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
+          <Icon name="account-circle" />
           Account
         </button>
         <div id={panelId} className="disclosure-panel stack" hidden={!open}>

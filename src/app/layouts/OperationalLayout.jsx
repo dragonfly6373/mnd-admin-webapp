@@ -4,6 +4,7 @@
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
+import { Icon } from '@common/components/ui/Icon.jsx';
 import { PageChromeContext } from '@common/components/layout/PageChrome.jsx';
 import { AccountMenu, useAccess } from '@features/iam';
 import { breadcrumbsFor } from '../routes/breadcrumbs.js';
@@ -84,7 +85,10 @@ function MainNavigation({ open, onNavigate, onEscape, id }) {
           <ul className="nav-list" aria-labelledby={`${id}-${section}`}>
             {items.map((item) => (
               <li key={item.path}>
-                <NavLink to={item.path} end onClick={onNavigate}>{item.title}</NavLink>
+                <NavLink to={item.path} end onClick={onNavigate}>
+                  {item.icon && <Icon name={item.icon} />}
+                  {item.title}
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -127,6 +131,7 @@ export function OperationalLayout() {
               aria-controls={navId}
               onClick={() => setNavOpen((open) => !open)}
             >
+              <Icon name={navOpen ? 'close' : 'menu'} />
               {navOpen ? 'Close menu' : 'Menu'}
             </button>
           </div>
@@ -162,7 +167,10 @@ export function SettingsLayout() {
         <ul className="nav-list">
           {items.map((item) => (
             <li key={item.path}>
-              <NavLink to={item.path}>{item.title}</NavLink>
+              <NavLink to={item.path}>
+                {item.icon && <Icon name={item.icon} />}
+                {item.title}
+              </NavLink>
             </li>
           ))}
         </ul>

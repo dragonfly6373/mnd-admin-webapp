@@ -60,7 +60,7 @@ The discovery table above is kept as the 2026-10-24 record. These decisions have
 | Server state | TanStack Query 5.107.1 (`createQueryClient`, `createQueryKeys`). | User decision, TASK-003 |
 | HTTP transport | Native `fetch` wrapper in `src/common/api/http-client.js`; no Axios. | User decision, TASK-003 |
 
-UI-state library, forms/validation, and OpenAPI generation remain unresolved. (Router: decided in TASK-005.)
+UI-state library, forms/validation, and OpenAPI generation remain unresolved. (Router: decided in TASK-005. Styling and UI components: decided by ADR-001, which rules out Tailwind and Headless UI; the widgets are our own and the fonts and icons are self-hosted.)
 
 ### Needs confirmation before implementation
 

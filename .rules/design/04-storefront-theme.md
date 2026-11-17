@@ -30,7 +30,7 @@ The sample is a storefront, not an admin screen. Only its **visual language** is
 | Focus | blue | `--color-focus` | `#2563eb` | `--color-sidebar-focus` `#60a5fa` on the dark sidebar |
 | Success / warning / danger / info | emerald, amber, red, blue tints | `--color-{tone}` / `-surface` | `#047857`, `#b45309`, `#b91c1c`, `#1d4ed8` on `-50` tints | All at least 4.8:1 |
 | Sidebar | `#1e1e1e`, `#2a2a2a` hover, `#2c2c2c` active, `#2e2e2e` divider | `--color-sidebar*` | same | Text `#d1d5db`, muted `#9ca3af`, indicator `#3b82f6` |
-| Type | Inter; 11–14 px | `--font-body`, `--text-*` | Inter first, system fallback; xs 12, sm 13, base 14, lg 16, xl 18, 2xl 24 px | |
+| Type | Inter; 11–14 px | `--font-body`, `--text-*` | Inter (self-hosted, ADR-001), system fallback; xs 12, sm 13, base 14, lg 16, xl 18, 2xl 24 px | |
 | Shape | rounded / -md / -lg | `--radius-sm/md/lg` | 4 / 6 / 8 px | |
 | Shadow | `shadow-sm`, `shadow-2xl` | `--shadow-sm`, `--shadow-lg` | Tailwind-equivalent values | |
 | Sizes | — | `--control-height`, `--nav-indicator-width`, `--tab-indicator-width`, `--focus-width` | 36, 4, 2, 2 px | |
@@ -50,7 +50,7 @@ Contrast was computed for every text/background and non-text pair above (WCAG 2.
 ## Not adopted
 
 - **Tailwind CDN and utility classes:** RULES §6 forbids utility frameworks without an ADR. Everything is expressed as tokens and the existing semantic classes.
-- **Google Fonts request:** pages must make no external requests. `Inter` is first in the font stack and used where installed; otherwise the system UI font. Self-hosting Inter (for example `@fontsource/inter` in the app and font files in `output/assets/`) is an **open decision**.
+- **Google Fonts request:** pages make no external requests. *Update 2026-11-17 (ADR-001):* Inter is now **downloaded from Google Fonts and self-hosted** (`latin`, `latin-ext` and `vietnamese` subsets, variable 400–700) in `src/styles/fonts/inter/`. Icons use the self-hosted Material Design Icons webfont.
 - **Storefront content and behaviour:** product grid, cart drawer, store credit, B2B tiers, the currency switcher, and its `onclick` scripts. These belong to a storefront, not this admin.
 - **Dark toasts:** toasts keep the tone colours, because danger and warning must stay distinguishable.
 - **Off-canvas mobile sidebar with backdrop:** the existing Menu disclosure is kept (keyboard and no-JS friendly).

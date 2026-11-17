@@ -1,0 +1,52 @@
+// Icons: Material Design Icons webfont (ADR-001). Usage: <span class="mdi mdi-magnify" aria-hidden="true"></span>
+// - Decorative icons (next to visible text) are aria-hidden. An icon-only control needs a text label
+//   (aria-label or .visually-hidden text); see the React <Icon> widget.
+// - Only icons listed in $used get a class. Add a name from https://pictogrammers.com/library/mdi/ to use it;
+//   an unknown name fails the build.
+@use "sass:string";
+@use "sass:map";
+@use "vendor/mdi-icons" as mdi;
+
+$used: (
+  // shell and navigation
+  "menu", "close", "chevron-down", "chevron-up", "chevron-left", "chevron-right", "arrow-left", "dots-vertical",
+  "open-in-new", "logout", "account-circle", "bell-outline", "cog-outline", "help-circle-outline",
+  // sections (route table navigation)
+  "view-dashboard-outline", "sitemap-outline", "database-search-outline", "bell-ring-outline",
+  "package-variant-closed", "shape-outline", "folder-multiple-outline", "warehouse", "map-marker-outline",
+  "tag-outline", "sale-outline", "bullhorn-outline", "account-multiple-outline", "account-group-outline",
+  "receipt-text-outline", "truck-delivery-outline", "truck-outline", "transit-connection-variant",
+  "credit-card-outline", "cash-check", "cash-refund", "bitcoin", "storefront-outline", "earth",
+  "store-cog-outline", "key-outline", "palette-swatch-outline",
+  // actions
+  "plus", "pencil-outline", "delete-outline", "magnify", "filter-variant", "refresh", "download", "upload",
+  "content-copy", "check", "drag-vertical",
+  // states and feedback
+  "check-circle-outline", "alert-outline", "alert-circle-outline", "information-outline", "close-circle-outline",
+  "lock-outline", "shield-check-outline", "cellphone-message", "eye-outline", "eye-off-outline",
+  "image-outline", "calendar-outline", "clock-outline", "email-outline", "phone-outline"
+);
+
+.mdi {
+  display: inline-block;
+  flex-shrink: 0;
+  font: normal normal normal 1.25em/1 "Material Design Icons";
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  vertical-align: -0.2em;
+  speak: never;
+}
+
+.mdi::before {
+  display: inline-block;
+}
+
+@each $name in $used {
+  @if not map.has-key(mdi.$icons, $name) {
+    @error "Unknown Material Design Icon \"#{$name}\" (MDI #{mdi.$version}).";
+  }
+  .mdi-#{$name}::before {
+    content: string.unquote('"\\#{map.get(mdi.$icons, $name)}"');
+  }
+}

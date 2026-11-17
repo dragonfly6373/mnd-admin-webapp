@@ -1,5 +1,7 @@
 @use "variable";
+@use "fonts";
 @use "layout";
+@use "icons";
 
 *,
 *::before,
@@ -147,6 +149,12 @@ img {
   font-size: var(--text-sm);
 }
 
+/* A semantic list laid out by another class (e.g. a grid) without bullets or indent. */
+.list-reset {
+  padding: 0;
+  list-style: none;
+}
+
 .text-mono {
   font-family: var(--font-mono);
 }
@@ -208,7 +216,9 @@ img {
 
 .nav-list a,
 .nav-list .nav-label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
@@ -262,6 +272,15 @@ img {
   background: var(--color-sidebar-active);
   box-shadow: inset var(--nav-indicator-width) 0 0 var(--color-sidebar-indicator);
   color: var(--color-on-primary);
+}
+
+.app-sidebar .nav-list .mdi {
+  color: var(--color-sidebar-text-muted);
+}
+
+.app-sidebar .nav-list a:hover .mdi,
+.app-sidebar .nav-list a[aria-current] .mdi {
+  color: var(--color-sidebar-focus);
 }
 
 .app-sidebar :focus-visible {

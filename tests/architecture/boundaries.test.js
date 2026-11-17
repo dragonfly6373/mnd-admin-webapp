@@ -26,6 +26,9 @@ const CASES = [
   ['src/common/bad-imports-app.js', 'boundaries/dependencies'],
   ['src/stray/bad-unknown-file.js', 'boundaries/no-unknown-files'],
   ['src/common/api/bad-plain-module-imports-react.js', 'no-restricted-imports'],
+  // ADR-001: UI/CSS frameworks are rejected everywhere, including files with their own import restrictions.
+  ['src/features/catalog/bad-imports-ui-library.js', 'no-restricted-imports'],
+  ['src/common/api/bad-plain-module-imports-ui-library.js', 'no-restricted-imports'],
 ];
 
 const readPaths = (dir) => JSON.parse(readFileSync(`${dir}jsconfig.json`, 'utf8')).compilerOptions.paths;

@@ -52,13 +52,15 @@ At the start of a cycle, do not treat an empty task folder as permission to inve
 These rules are mandatory for every developer and agent working on the React app. Do not bypass them.
 
 ### Default stylesheet files
-The app's default styling comes from these three files in `src/styles/`. The visual theme (colours, type, density) follows `.rules/design/04-storefront-theme.md`; change it there and in the tokens together.
+The app's default styling comes from these files in `src/styles/`. The visual theme (colours, type, density) follows `.rules/design/04-storefront-theme.md`; change it there and in the tokens together.
 
 | File | Owns |
 | --- | --- |
 | `src/styles/variable.scss` | Design tokens only: CSS custom properties on `:root` (colors, typography, spacing, borders, radii, shadows, layers, widths, motion) and Sass breakpoint variables (`$breakpoint-medium`, `$breakpoint-wide`). |
 | `src/styles/layout.scss` | Page structure: `app-shell`, `app-sidebar`, `app-main`, `app-header`, `page-content`, `page-header`, `page-actions`, `content-grid`, `form-grid`, `settings-layout`, `auth-layout`, `stack`, and their responsive breakpoints. |
 | `src/styles/style.scss` | The single entry point. Loads `variable` and `layout` via `@use`, then defines the reset/base, typography, components (`card`, `button`, `field`, `badge`, `alert`, `data-table`, `pagination`, `timeline`, etc.), states, and small utilities. |
+| `src/styles/fonts.scss` | `@font-face` rules for the self-hosted Inter and Material Design Icons fonts (ADR-001). Binaries and licences live in `src/styles/fonts/`. |
+| `src/styles/icons.scss` | The `.mdi` icon base and one class per icon listed in `$used`, looked up in `src/styles/vendor/mdi-icons.scss` (vendored data). Unknown names fail the build. |
 
 `style.scss` is imported exactly once, in `src/main.jsx` (`import './styles/style.scss';`). No component or page imports a stylesheet of its own.
 
@@ -68,9 +70,11 @@ The app's default styling comes from these three files in `src/styles/`. The vis
 3. **Put new styles in the right file.** New tokens go in `variable.scss`; new structural/layout classes go in `layout.scss`; new components, states, and utilities go in `style.scss`. Do not create other global stylesheets, per-page `.css`/`.scss` files, or CSS-in-JS.
 4. **No inline styles.** Do not use the `style={{…}}` prop for visual styling. The only exception is a value computed at runtime (e.g., a progress width), and it must still reference a token where one applies.
 5. **Use Sass modules.** Use `@use`/`@forward`, never `@import`. Media queries use the Sass breakpoint variables from `variable.scss` (e.g., `@media (min-width: tokens.$breakpoint-medium)`), not new magic numbers.
-6. **Naming.** Plain, semantic class names in kebab-case; modifiers use `--` (e.g., `button--primary`, `badge--warning`). No component-scoped hashes or utility-framework classes (Tailwind, Bootstrap, etc.) unless an ADR approves them.
+6. **Naming.** Plain, semantic class names in kebab-case; modifiers use `--` (e.g., `button--primary`, `badge--warning`). No component-scoped hashes.
 7. **Accessibility is part of the style.** Keep the shared `:focus-visible` ring, reduced-motion support, and non-color-only state indicators. Never remove focus outlines.
-8. **Stay in sync with the design track.** `src/styles/` was ported from `.rules/design/output/scss/`. If a shared token or component changes in one place, make the same change in the other, or record why they diverge.
+8. **Stay in sync with the design track.** `src/styles/` and `.rules/design/output/scss/` must be identical (the only differences are the file names `variable(s).scss` and `style(s).scss`). `tests/styles/design-sync.test.js` enforces this. Run `npm run design:build` after changes; it also copies the fonts.
+9. **No CSS or UI frameworks, no CDNs (ADR-001).** Do not use Tailwind or any other utility framework, or any external UI component library; `npm run lint` rejects their imports. Fonts and icons are self-hosted; never load anything from Google Fonts or another CDN.
+10. **Icons.** Use only the Material Design Icons webfont: `<Icon name>` in React, or `<span class="mdi mdi-name" aria-hidden="true">` in static HTML. To use a new icon, add its name to `$used` in `icons.scss`. Decorative icons are hidden from assistive technology; an icon-only control needs a text label.
 
 ### Review checklist
 A UI change is not complete until:
@@ -188,6 +192,7 @@ Inside a feature, use `api/`, `components/`, `hooks/`, `pages/`, `utils/` as nee
 5. **Export deliberately.** Add to a feature's `index.js` only what other features or `app` genuinely need. Keep everything else private.
 
 ### Tooling
+- UI widgets are our own, in `src/common/components/ui/` ([Plan 6](plans/06-custom-ui-widgets.md), ADR-001). Never add a UI component library.
 - Language: JavaScript/JSX (no TypeScript for now). JSX uses the automatic runtime through `@vitejs/plugin-react`, so no `import React` is needed.
 - `eslint.config.js` contains `@eslint/js` recommended, `eslint-plugin-react-hooks` recommended, and the `eslint-plugin-boundaries` rules above. Unresolvable imports are not lint errors; `npm run build` rejects them.
 - Do not disable boundary rules inline (`eslint-disable`). If a boundary is wrong, change it through an ADR and update this section.

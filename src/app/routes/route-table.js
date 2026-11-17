@@ -14,7 +14,8 @@ const SECRET_KEY_ONLY = Object.freeze({
   request: 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
 });
 
-const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, ...extra });
+// `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
+const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, icon: null, ...extra });
 const op = (path, title, access, extra) => route(path, title, Layout.OPERATIONAL, access, extra);
 const settings = (path, title, access, extra) => route(path, title, Layout.SETTINGS, access, extra);
 
@@ -30,46 +31,46 @@ export const publicRoutes = Object.freeze([
 
 /** Protected feature routes. `nav` = the navigation section; null = not listed (detail/sub pages). */
 export const protectedRoutes = Object.freeze([
-  op('/', 'Dashboard', Access.SESSION, { nav: 'Overview' }),
-  op('/system/workflows', 'Workflows', Access.SESSION, { nav: 'System' }),
-  op('/system/search-indexes', 'Search indexes', Access.SESSION, { nav: 'System' }),
-  op('/system/notifications', 'Notifications', Access.SESSION, { nav: 'System' }),
+  op('/', 'Dashboard', Access.SESSION, { icon: 'view-dashboard-outline', nav: 'Overview' }),
+  op('/system/workflows', 'Workflows', Access.SESSION, { icon: 'sitemap-outline', nav: 'System' }),
+  op('/system/search-indexes', 'Search indexes', Access.SESSION, { icon: 'database-search-outline', nav: 'System' }),
+  op('/system/notifications', 'Notifications', Access.SESSION, { icon: 'bell-ring-outline', nav: 'System' }),
 
-  op('/catalog/products', 'Products', Access.SESSION, { nav: 'Catalog' }),
+  op('/catalog/products', 'Products', Access.SESSION, { icon: 'package-variant-closed', nav: 'Catalog' }),
   op('/catalog/products/new', 'New product', Access.SESSION),
   op('/catalog/products/:id', 'Product', Access.SESSION),
-  op('/catalog/categories', 'Categories', Access.SESSION, { nav: 'Catalog' }),
-  op('/catalog/collections', 'Collections', Access.SESSION, { nav: 'Catalog' }),
-  op('/inventory/stock-levels', 'Stock levels', Access.SESSION, { nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
-  op('/inventory/locations', 'Stock locations', Access.SESSION, { nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
+  op('/catalog/categories', 'Categories', Access.SESSION, { icon: 'shape-outline', nav: 'Catalog' }),
+  op('/catalog/collections', 'Collections', Access.SESSION, { icon: 'folder-multiple-outline', nav: 'Catalog' }),
+  op('/inventory/stock-levels', 'Stock levels', Access.SESSION, { icon: 'warehouse', nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
+  op('/inventory/locations', 'Stock locations', Access.SESSION, { icon: 'map-marker-outline', nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
 
-  op('/pricing/price-lists', 'Price lists', Access.SESSION, { nav: 'Pricing' }),
+  op('/pricing/price-lists', 'Price lists', Access.SESSION, { icon: 'tag-outline', nav: 'Pricing' }),
   // Listing is open to sessions; creating (POST /promotions) is API-key-only. TASK-008 must not offer "create" yet.
-  op('/pricing/promotions', 'Promotions', Access.SESSION, { nav: 'Pricing' }),
-  op('/pricing/campaigns', 'Campaigns', Access.SESSION, { nav: 'Pricing' }),
+  op('/pricing/promotions', 'Promotions', Access.SESSION, { icon: 'sale-outline', nav: 'Pricing' }),
+  op('/pricing/campaigns', 'Campaigns', Access.SESSION, { icon: 'bullhorn-outline', nav: 'Pricing' }),
 
-  op('/customers', 'Customers', Access.SESSION, { nav: 'Customers' }),
-  op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { nav: 'Customers' }),
+  op('/customers', 'Customers', Access.SESSION, { icon: 'account-multiple-outline', nav: 'Customers' }),
+  op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { icon: 'account-group-outline', nav: 'Customers' }),
   op('/customers/:id', 'Customer', Access.SESSION),
 
-  op('/orders', 'Orders', Access.SESSION, { nav: 'Orders' }),
+  op('/orders', 'Orders', Access.SESSION, { icon: 'receipt-text-outline', nav: 'Orders' }),
   op('/orders/:id', 'Order', Access.SESSION),
   op('/orders/:id/changes', 'Order changes', Access.SESSION),
   op('/orders/:id/returns', 'Returns', Access.SESSION),
   op('/orders/:id/claims', 'Claims', Access.SESSION),
-  op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { nav: 'Orders' }),
-  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { nav: 'Orders' }),
-  op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { nav: 'Orders' }),
+  op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { icon: 'truck-delivery-outline', nav: 'Orders' }),
+  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { icon: 'truck-outline', nav: 'Orders' }),
+  op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { icon: 'transit-connection-variant', nav: 'Orders' }),
 
-  op('/payments/collections', 'Payment collections', Access.SESSION, { nav: 'Payments' }),
-  op('/payments/captures', 'Captures', Access.SESSION, { nav: 'Payments' }),
-  op('/payments/refunds', 'Refunds', Access.SESSION, { nav: 'Payments' }),
-  op('/payments/blockchain-transactions', 'Blockchain transactions', Access.SESSION, { nav: 'Payments' }),
+  op('/payments/collections', 'Payment collections', Access.SESSION, { icon: 'credit-card-outline', nav: 'Payments' }),
+  op('/payments/captures', 'Captures', Access.SESSION, { icon: 'cash-check', nav: 'Payments' }),
+  op('/payments/refunds', 'Refunds', Access.SESSION, { icon: 'cash-refund', nav: 'Payments' }),
+  op('/payments/blockchain-transactions', 'Blockchain transactions', Access.SESSION, { icon: 'bitcoin', nav: 'Payments' }),
 
-  settings('/settings/store', 'Store', Access.SESSION, { nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
-  settings('/settings/regions', 'Regions', Access.SESSION, { nav: 'Settings' }),
-  settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
-  settings('/settings/api-keys', 'API keys', Access.SESSION, { nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  settings('/settings/store', 'Store', Access.SESSION, { icon: 'store-cog-outline', nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  settings('/settings/regions', 'Regions', Access.SESSION, { icon: 'earth', nav: 'Settings' }),
+  settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { icon: 'storefront-outline', nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
 ]);
 
 export const allRoutes = Object.freeze([...publicRoutes, ...protectedRoutes]);

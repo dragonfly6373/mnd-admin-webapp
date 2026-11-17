@@ -11,6 +11,18 @@ import globals from 'globals';
 // A feature's public API is its root `index.js`. Imports inside one element are always allowed.
 const PUBLIC_API = 'index.js';
 
+// ADR-001: no CSS utility frameworks and no external UI component or icon libraries. Widgets live in
+// src/common/components/ui; icons use the self-hosted MDI webfont through <Icon>.
+const UI_FRAMEWORK_IMPORTS = {
+  group: [
+    'tailwindcss', 'tailwindcss/*', '@tailwindcss/*', 'bootstrap', 'bootstrap/*', 'react-bootstrap',
+    '@mui/*', '@material-ui/*', 'antd', 'antd/*', '@ant-design/*', '@chakra-ui/*', '@mantine/*', '@headlessui/*',
+    '@radix-ui/*', 'react-aria', 'react-aria-components', '@react-aria/*', '@nextui-org/*', '@heroui/*',
+    'primereact', 'primereact/*', '@fluentui/*', '@blueprintjs/*', 'semantic-ui-react', '@mdi/react', '@mdi/js',
+  ],
+  message: 'ADR-001: no UI or CSS frameworks. Build the widget in src/common/components/ui (see .rules/plans/06-custom-ui-widgets.md).',
+};
+
 export default [
   // tests/architecture/fixture/ holds deliberate violations; boundaries.test.js lints it with `ignore: false`.
   { ignores: ['dist/', 'node_modules/', '.rules/', 'tests/architecture/fixture/'] },
@@ -32,7 +44,13 @@ export default [
     languageOptions: { globals: globals.node },
   },
 
+  {
+    files: ['src/**/*.{js,jsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [UI_FRAMEWORK_IMPORTS] }] },
+  },
+
   // Transport and query-client modules are plain JS so they can run outside React (TASK-003):
+  // (this block replaces the rule's options for these files, so it repeats UI_FRAMEWORK_IMPORTS)
   // they may not import React or any hook.
   {
     files: ['src/common/api/**/*.js', 'src/common/query/**/*.js'],
@@ -43,7 +61,7 @@ export default [
           { name: 'react', message: 'Plain transport/query modules must not use React. Put React code in a .jsx provider or hook.' },
           { name: 'react-dom', message: 'Plain transport/query modules must not use React.' },
         ],
-        patterns: [{
+        patterns: [UI_FRAMEWORK_IMPORTS, {
           group: ['@tanstack/react-query'],
           importNamePattern: '^use',
           message: 'Hooks may only be called inside React components or hooks, not in plain modules.',

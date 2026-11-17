@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "design:build": "sass --no-source-map --fatal-deprecation=import,global-builtin .rules/design/output/scss/styles.scss .rules/design/output/assets/css/styles.css",
-    "design:watch": "npm run design:build -- --watch",
+    "design:build": "npm run design:fonts && sass --no-source-map --fatal-deprecation=import,global-builtin .rules/design/output/scss/styles.scss .rules/design/output/assets/css/styles.css",
+    "design:watch": "sass --no-source-map --fatal-deprecation=import,global-builtin --watch .rules/design/output/scss/styles.scss .rules/design/output/assets/css/styles.css",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "design:fonts": "node -e \"require('node:fs').cpSync('src/styles/fonts', '.rules/design/output/assets/css/fonts', { recursive: true })\""
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",
