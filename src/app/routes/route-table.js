@@ -62,6 +62,10 @@ export const protectedRoutes = Object.freeze([
   op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { icon: 'truck-outline', nav: 'Orders' }),
   op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { icon: 'transit-connection-variant', nav: 'Orders' }),
 
+  // Feedback (TASK-019): real staff APIs, gated by the store permission feedback.moderate.
+  op('/feedback/reviews', 'Reviews', Access.store('feedback.moderate'), { icon: 'star-outline', nav: 'Feedback' }),
+  op('/feedback/reports', 'Review reports', Access.store('feedback.moderate'), { icon: 'flag-outline', nav: 'Feedback' }),
+
   op('/payments/collections', 'Payment collections', Access.SESSION, { icon: 'credit-card-outline', nav: 'Payments' }),
   op('/payments/captures', 'Captures', Access.SESSION, { icon: 'cash-check', nav: 'Payments' }),
   op('/payments/refunds', 'Refunds', Access.SESSION, { icon: 'cash-refund', nav: 'Payments' }),

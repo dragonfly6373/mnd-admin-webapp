@@ -75,3 +75,9 @@ The Axios example in `CONTEXT.md` calls a React hook from an interceptor, which 
 ## Source mapping
 
 `CONTEXT.md` sections 5 and 7.
+
+## Observed contract variations (TASK-019, 2026-11-17)
+
+- **Nested pagination.** The feedback list endpoints (`GET /stores/{id}/reviews`, `GET /stores/{id}/review-reports`) return pagination **inside** `data` (`{ data: [...], total, page, limit }`) instead of the envelope `meta` used by catalog lists. Normalize these in the feature's API module, as `features/feedback/api/moderation-api.js` does, rather than in the shared client.
+- **Version-guarded writes.** Store review replies use an integer `version`: omitted on create, required on replace, 409 when stale. Re-send the version from the latest fetched data, never one cached from when the form opened.
+

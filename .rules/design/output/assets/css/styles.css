@@ -252,6 +252,11 @@
   margin-block-start: var(--space-5);
 }
 
+/* Tight stack: lines that belong together, e.g. a title, excerpt and badge inside one table cell. */
+.stack--tight > * + * {
+  margin-block-start: var(--space-1);
+}
+
 .auth-layout {
   display: grid;
   min-block-size: 100vh;
@@ -564,6 +569,30 @@
   content: "\F0A4E";
 }
 
+.mdi-star::before {
+  content: "\F04CE";
+}
+
+.mdi-star-outline::before {
+  content: "\F04D2";
+}
+
+.mdi-flag-outline::before {
+  content: "\F023D";
+}
+
+.mdi-message-reply-text-outline::before {
+  content: "\F173E";
+}
+
+.mdi-store-outline::before {
+  content: "\F1361";
+}
+
+.mdi-eye-off::before {
+  content: "\F0209";
+}
+
 .mdi-check-circle-outline::before {
   content: "\F05E1";
 }
@@ -653,7 +682,8 @@ p,
 ul,
 ol,
 dl,
-figure {
+figure,
+blockquote {
   margin: 0;
 }
 
@@ -1102,6 +1132,7 @@ fieldset {
 
 .badge {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   padding: 0 var(--space-2);
   border: var(--border-width) solid color-mix(in srgb, currentColor 25%, transparent);
@@ -1680,6 +1711,8 @@ progress {
 
 .data-table th,
 .data-table td {
+  /* Cells wrap between words only; the table's scroll area absorbs the extra width, so no word breaks mid-letter. */
+  overflow-wrap: normal;
   padding: var(--space-3) var(--space-4);
   border-block-start: var(--border-width) solid var(--color-border);
   vertical-align: top;
@@ -1718,6 +1751,11 @@ progress {
 
 .sort-button .mdi {
   font-size: var(--text-base);
+}
+
+/* Secondary lines inside a row-header cell stay regular weight. */
+.data-table th .text-small {
+  font-weight: 400;
 }
 
 .data-table .cell--end {

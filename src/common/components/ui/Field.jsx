@@ -58,10 +58,10 @@ export function Field({ label, help, error, required = false, id: idProp, classN
   );
 }
 
-export function TextInput({ label, help, error, required, id, className, ref, ...inputProps }) {
+export function TextInput({ label, help, error, required, id, className, type = 'text', ref, ...inputProps }) {
   return (
     <Field label={label} help={help} error={error} required={required} id={id}>
-      {(control) => <input ref={ref} className={['field-control', className].filter(Boolean).join(' ')} {...inputProps} {...control} />}
+      {(control) => <input ref={ref} type={type} className={['field-control', className].filter(Boolean).join(' ')} {...inputProps} {...control} />}
     </Field>
   );
 }

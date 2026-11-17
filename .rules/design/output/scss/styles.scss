@@ -32,7 +32,8 @@ p,
 ul,
 ol,
 dl,
-figure {
+figure,
+blockquote {
   margin: 0;
 }
 
@@ -481,6 +482,7 @@ fieldset {
 
 .badge {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   padding: 0 var(--space-2);
   border: var(--border-width) solid color-mix(in srgb, currentColor 25%, transparent);
@@ -1022,6 +1024,8 @@ progress {
 
 .data-table th,
 .data-table td {
+  /* Cells wrap between words only; the table's scroll area absorbs the extra width, so no word breaks mid-letter. */
+  overflow-wrap: normal;
   padding: var(--space-3) var(--space-4);
   border-block-start: var(--border-width) solid var(--color-border);
   vertical-align: top;
@@ -1060,6 +1064,11 @@ progress {
 
 .sort-button .mdi {
   font-size: var(--text-base);
+}
+
+/* Secondary lines inside a row-header cell stay regular weight. */
+.data-table th .text-small {
+  font-weight: 400;
 }
 
 .data-table .cell--end {

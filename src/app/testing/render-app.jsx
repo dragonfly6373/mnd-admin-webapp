@@ -18,7 +18,7 @@ export function stubBackend() {
   const calls = [];
   const fetchImpl = vi.fn(async (url, init) => {
     const key = `${init.method} ${url.replace(/^\/api/, '').split('?')[0]}`;
-    calls.push({ key, headers: init.headers, body: init.body && JSON.parse(init.body) });
+    calls.push({ key, url, headers: init.headers, body: init.body && JSON.parse(init.body) });
     const next = routes.get(key)?.shift();
     if (!next) throw new Error(`unexpected ${key}`);
     return next();

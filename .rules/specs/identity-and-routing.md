@@ -43,7 +43,7 @@ Backend source moved on after TASK-001: `/auth/mfa`, device verification, an IAM
 The route table lives in `src/app/routes/route-table.js`, and `src/app/routes/router.jsx` builds the router from it. Each entry has a layout (`public`, `operational` or `settings`), an access rule (`public`, `session`, `store(codes)` or `platform(codes)`), an optional `unavailable` reason, and a navigation section. It differs from `CONTEXT.md` §4 as follows:
 - **No role names.** Two routes have permission rules: `/customers/groups` (`customer.groups.manage`) and `/fulfillments` (`fulfillment.*`). Every other protected route is `session`, because the backend defines no permission code for it.
 - **Unavailable routes.** The secret-key-only areas are marked unavailable and left out of navigation: `/settings/store`, `/settings/sales-channels`, `/settings/api-keys`, `/inventory/stock-levels` and `/inventory/locations`. `ADMIN-REQ-2026-11-17-human-session-admin-endpoints` tracks them.
-- **New routes.** `/login/device` (ADR-029) and `/auth/callback` (OIDC) were added. `/accept-invite` uses `POST /invites/accept`, not `GET /invites`.
+- **New routes.** `/login/device` (ADR-029) and `/auth/callback` (OIDC) were added. *TASK-019:* `/feedback/reviews` and `/feedback/reports`, gated by `feedback.moderate`. `/accept-invite` uses `POST /invites/accept`, not `GET /invites`.
 
 Guards: `RequireSession` sends each session status to its step and remembers a safe return path. `AuthStepRoute` keeps the auth steps in order. `RequireAccess` shows access-denied in place. Guards control rendering only; the backend authorizes every request.
 

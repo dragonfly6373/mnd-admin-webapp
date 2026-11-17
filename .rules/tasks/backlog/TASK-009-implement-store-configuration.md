@@ -15,3 +15,8 @@ Implement approved store defaults, currencies/locales, regions/tax configuration
 - Settings forms read and update only verified backend-supported fields.
 - Save/cancel, validation, and unsaved-change behavior are tested.
 - Channel, currency, and locale context updates affect dependent views predictably.
+
+## Note from TASK-019 (2026-11-17)
+
+`features/storeconfig` now provides the current-store context: `StoreProvider`, `useCurrentStore`, `StorePicker` in the header, and `RequireStore`. The store ID is **provisional**: typed in by hand until `GET /iam/me`. Build store selection on this context instead of a second one.
+

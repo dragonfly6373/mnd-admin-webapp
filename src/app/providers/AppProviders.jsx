@@ -13,6 +13,7 @@ import {
   SessionProvider,
   StepUpProvider,
 } from '@features/iam';
+import { StoreProvider } from '@features/storeconfig';
 
 /**
  * Builds one HTTP client, query client and session per app instance, wired together:
@@ -57,7 +58,9 @@ export function AppProviders({ children, services: provided }) {
         <QueryClientProvider client={queryClient}>
           <NotificationProvider>
             <SessionProvider store={session}>
-              <StepUpProvider>{children}</StepUpProvider>
+              <StoreProvider>
+                <StepUpProvider>{children}</StepUpProvider>
+              </StoreProvider>
             </SessionProvider>
           </NotificationProvider>
         </QueryClientProvider>

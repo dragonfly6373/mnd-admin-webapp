@@ -8,6 +8,7 @@ import { Button } from '@common/components/ui/Button.jsx';
 import { Icon } from '@common/components/ui/Icon.jsx';
 import { PageChromeContext } from '@common/components/layout/PageChrome.jsx';
 import { AccountMenu, useAccess } from '@features/iam';
+import { StorePicker } from '@features/storeconfig';
 import { breadcrumbsFor } from '../routes/breadcrumbs.js';
 import { navigationFor } from '../routes/route-table.js';
 
@@ -139,8 +140,8 @@ export function OperationalLayout() {
         </aside>
         <div className="app-main">
           <header className="app-header">
-            {/* TASK-009: store / sales-channel / currency context goes here. */}
-            <span aria-hidden="true" />
+            {/* Store context (provisional until GET /iam/me, TASK-019 D2); channel and currency follow with TASK-009. */}
+            <StorePicker />
             <AccountMenu />
           </header>
           <main id="main-content" className="page-content" tabIndex={-1}>

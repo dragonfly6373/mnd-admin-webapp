@@ -27,7 +27,10 @@ const UiReviewPage = import.meta.env.DEV ? lazy(() => import('../pages/UiReviewP
 const devRoutes = UiReviewPage
   ? [{ path: '__ui', element: <Suspense fallback={<LoadingState />}><UiReviewPage /></Suspense>, handle: { title: 'UI widgets' } }]
   : [];
-const pageComponents = {};
+const pageComponents = {
+  '/feedback/reviews': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReviewsPage }))),
+  '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
+};
 
 function protectedElement(entry) {
   if (entry.unavailable) return <UnavailablePage route={entry} />;

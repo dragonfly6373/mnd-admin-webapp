@@ -133,6 +133,11 @@
   margin-block-start: var(--space-5);
 }
 
+/* Tight stack: lines that belong together, e.g. a title, excerpt and badge inside one table cell. */
+.stack--tight > * + * {
+  margin-block-start: var(--space-1);
+}
+
 .auth-layout {
   display: grid;
   min-block-size: 100vh;

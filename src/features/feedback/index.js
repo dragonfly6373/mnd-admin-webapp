@@ -1,0 +1,7 @@
+// Public API of the `feedback` feature. Other features and src/app may import ONLY from this file
+// (as '@features/feedback'). Everything else in this folder is private. See .rules/RULES.md §8.
+
+// Review moderation (TASK-019). Pages are lazy-loaded by src/app/routes/router.jsx.
+export { ReviewsPage } from './pages/ReviewsPage.jsx';
+export { ReportsPage } from './pages/ReportsPage.jsx';
+export { feedbackKeys } from './hooks/useModeration.js';
