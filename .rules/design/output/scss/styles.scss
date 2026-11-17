@@ -478,6 +478,131 @@ fieldset {
   pointer-events: auto;
 }
 
+/* Tabs: a row of links; the current one carries aria-current="page". */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: 0;
+  border-block-end: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.tabs a {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--space-1) solid transparent;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  border-block-end-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* Key/value details on a <dl>; --totals emphasizes the last pair (e.g. an order total). */
+.key-value {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.key-value dt {
+  color: var(--color-text-muted);
+}
+
+.key-value dd {
+  margin: 0;
+}
+
+.key-value--totals dt:last-of-type,
+.key-value--totals dd:last-of-type {
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Tree: nested list, e.g. a category hierarchy. */
+.tree,
+.tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree ul {
+  margin-inline-start: var(--space-3);
+  padding-inline-start: var(--space-4);
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.tree li {
+  padding-block: var(--space-1);
+}
+
+/* Media placeholders: labelled boxes standing in for product images (no image assets in static designs). */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--media-size), 1fr));
+  gap: var(--space-3);
+}
+
+.media-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: var(--space-3);
+  border: var(--border-width) dashed var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Drawer: an entity-inspection side panel. Static designs show it in flow inside a .specimen. */
+.drawer {
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start: var(--space-1) solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Specimen frame: marks a static example of interactive UI (dialog, drawer, toast) shown in document flow. */
+.specimen {
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+}
+
+/* Token swatches for the design reference. */
+.swatch {
+  display: block;
+  block-size: var(--control-height);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.swatch--background { background: var(--color-background); }
+.swatch--surface { background: var(--color-surface); }
+.swatch--surface-muted { background: var(--color-surface-muted); }
+.swatch--text { background: var(--color-text); }
+.swatch--text-muted { background: var(--color-text-muted); }
+.swatch--border { background: var(--color-border); }
+.swatch--primary { background: var(--color-primary); }
+.swatch--accent { background: var(--color-accent); }
+.swatch--focus { background: var(--color-focus); }
+.swatch--success { background: var(--color-success); }
+.swatch--warning { background: var(--color-warning); }
+.swatch--danger { background: var(--color-danger); }
+.swatch--info { background: var(--color-info); }
+
 .table-scroll {
   max-inline-size: 100%;
   overflow-x: auto;

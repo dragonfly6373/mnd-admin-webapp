@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify this device (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <main id="main-content" class="auth-layout">
+      <div class="auth-panel card stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <h1>Verify this device</h1>
+        <p class="text-muted">This browser is new for your account. Enter the 6-digit code sent to <span class="text-mono">*******678</span>.</p>
+        <div class="field">
+          <label class="field-label" for="device-code">Verification code</label>
+          <input class="field-control text-mono" id="device-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="device-help" />
+          <p id="device-help" class="field-help">After verifying, this browser is remembered and you will not need a code next time.</p>
+        </div>
+        <div class="inline">
+          <button class="button button--primary" type="button" disabled aria-describedby="device-static">Verify</button>
+          <button class="button" type="button" disabled aria-describedby="device-static">Send a new code</button>
+        </div>
+        <p id="device-static" class="field-help">Static design. Not in the original route table: added for the backend's new-device check (ADR-029).</p>
+        <p class="text-small text-muted">Static design. <a href="../../index.html">Back to the dashboard design</a>.</p>
+      </div>
+    </main>
+  </body>
+</html>

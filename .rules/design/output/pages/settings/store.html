@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Store (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><span class="nav-label">Products <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Categories <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Collections <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><span class="nav-label">Stock levels <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Stock locations <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><span class="nav-label">Price lists <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Promotions <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Campaigns <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><span class="nav-label">Customers <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Customer groups <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="store.html" aria-current="page">Store</a></li><li><a href="regions.html">Regions</a></li><li><a href="sales-channels.html">Sales channels</a></li><li><a href="api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Settings</span></li><li><span aria-current="page">Store</span></li></ol></nav>
+              <h1>Store</h1>
+            </div>
+            <div class="page-actions"><button class="button button--primary" type="button" disabled aria-describedby="store-save">Save</button><button class="button" type="button" disabled aria-describedby="store-save">Cancel</button></div>
+          </div>
+<div class="settings-layout">
+            <nav aria-label="Settings"><ul class="nav-list"><li><a href="store.html" aria-current="page">Store</a></li><li><a href="regions.html">Regions</a></li><li><a href="sales-channels.html">Sales channels</a></li><li><a href="api-keys.html">API keys</a></li></ul></nav>
+            <div class="stack">
+<div class="alert alert--warning" role="note"><p><strong>Backend status: Server-key only today.</strong> <code>/stores/**</code> accepts secret API keys only, so the app marks this page unavailable. Requested: <code>ADMIN-REQ-2026-11-17-human-session-admin-endpoints</code>. Writes will also need step-up verification (ADR-029).</p></div>
+            <p id="store-save" class="field-help">Save and Cancel stay disabled in static designs.</p>
+            <section class="card stack" aria-labelledby="store-details">
+              <h2 id="store-details">Store details</h2>
+              <div class="form-grid">
+                <div class="field"><label class="field-label" for="s-name">Store name</label><input class="field-control" id="s-name" value="Sample Store" /></div>
+                <div class="field"><label class="field-label" for="s-id">Store ID</label><input class="field-control text-mono" id="s-id" value="store_sample_01" readonly /></div>
+              </div>
+            </section>
+            <section class="card stack" aria-labelledby="store-currency">
+              <h2 id="store-currency">Currencies</h2>
+              <div class="table-scroll" role="region" aria-labelledby="cur-caption" tabindex="0">
+                <table class="data-table"><caption id="cur-caption">Currencies enabled for Sample Store</caption>
+                  <thead><tr><th scope="col">Currency</th><th scope="col">Decimal digits</th><th scope="col">Default</th></tr></thead>
+                  <tbody><tr><th scope="row">VND</th><td class="text-numeric">0</td><td><span class="badge badge--success">Default</span></td></tr>
+                  <tr><th scope="row">USD</th><td class="text-numeric">2</td><td>No</td></tr></tbody></table>
+              </div>
+            </section>
+            <section class="card stack" aria-labelledby="store-locale">
+              <h2 id="store-locale">Locales and reservations</h2>
+              <div class="form-grid">
+                <div class="field"><label class="field-label" for="s-locale">Default locale</label><select class="field-control" id="s-locale"><option>vi-VN</option><option>en-US</option></select></div>
+                <div class="field"><label class="field-label" for="s-reserve">Stock reservation expiry (minutes)</label><input class="field-control" id="s-reserve" type="number" value="15" aria-describedby="s-reserve-help" /><p id="s-reserve-help" class="field-help">How long checkout holds stock (<code>/stores/&#123;id&#125;/reservation-policy</code>).</p></div>
+              </div>
+            </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <main id="main-content" class="auth-layout">
+      <div class="auth-panel card stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <h1>Sign in</h1>
+        <p class="text-muted">Use your organization account to open the store admin.</p>
+        <div class="alert alert--warning" role="note"><p><strong>Your session expired.</strong> Sign in again to continue. (State specimen: shown after a 15-minute session ends.)</p></div>
+        <div class="inline">
+          <button class="button button--primary" type="button" disabled aria-describedby="login-help">Continue to sign in</button>
+        </div>
+        <p id="login-help" class="field-help">Static design. In the app this button redirects to the organization's identity provider (OIDC); MND Admin never asks for a password itself.</p>
+        <details>
+          <summary>What happens next</summary>
+          <ol>
+            <li>You sign in with the identity provider.</li>
+            <li>The app may ask for a <a href="mfa.html">two-step code</a> or <a href="device.html">verify this device</a>.</li>
+            <li>You return to the page you were on.</li>
+          </ol>
+        </details>
+        <p class="text-small text-muted">Static design. <a href="../../index.html">Back to the dashboard design</a>.</p>
+      </div>
+    </main>
+  </body>
+</html>

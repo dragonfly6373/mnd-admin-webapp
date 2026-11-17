@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accept invitation (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <main id="main-content" class="auth-layout">
+      <div class="auth-panel card stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <h1>Accept invitation</h1>
+        <p class="text-muted">You were invited to join a store team.</p>
+        <dl class="key-value">
+          <dt>Store</dt><dd>Sample Store</dd>
+          <dt>Roles</dt><dd>manager, warehouse</dd>
+          <dt>Invited email</dt><dd>sample.staff@example.test</dd>
+          <dt>Expires</dt><dd>24 Nov 2026</dd>
+        </dl>
+        <div class="alert alert--info" role="note"><p><strong>Before you accept:</strong> sign in with an account whose verified email matches the invitation.</p></div>
+        <div class="inline">
+          <button class="button button--primary" type="button" disabled aria-describedby="invite-help">Accept invitation</button>
+          <button class="button" type="button" disabled aria-describedby="invite-help">Not now</button>
+        </div>
+        <p id="invite-help" class="field-help">Static design.</p>
+        <div class="alert alert--danger"><p>This invitation is invalid, expired, already accepted, or for a different email address. Ask an administrator for a new one. (Error specimen: the backend answers every rejection with 410.)</p></div>
+        <p class="text-small text-muted">Open question: people without an existing account cannot sign in to accept yet (<code>ADMIN-REQ-2026-11-17-invitee-identity-provisioning</code>).</p>
+        <p class="text-small text-muted">Static design. <a href="../../index.html">Back to the dashboard design</a>.</p>
+      </div>
+    </main>
+  </body>
+</html>
