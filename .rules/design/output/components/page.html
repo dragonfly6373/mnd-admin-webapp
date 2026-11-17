@@ -217,7 +217,7 @@
 
           <section id="inspection" class="card stack" aria-labelledby="inspection-title">
             <h2 id="inspection-title">Inspection</h2>
-            <p>Static specimens of overlay UI, shown in normal flow inside a dashed <code>specimen</code> frame. They have no modal behaviour here; the React app implements real dialogs (native <code>&lt;dialog&gt;</code>).</p>
+            <p>Static specimens of overlay UI, shown in normal flow inside a dashed <code>specimen</code> frame. They have no modal behaviour here; the React widgets use the native modal <code>&lt;dialog&gt;</code> (the drawer is a full-height <code>dialog--drawer</code>).</p>
             <div class="specimen stack">
               <p class="eyebrow">Drawer specimen</p>
               <div class="drawer stack">
@@ -238,7 +238,22 @@
               <p class="eyebrow">Notification (toast) specimen</p>
               <div class="alert alert--success toast"><div><p><strong>Invitation accepted</strong></p><p>Your new roles are active.</p></div><button class="button" type="button">Dismiss</button></div>
             </div>
-            <p class="text-small text-muted">Classes: <code>specimen</code>, <code>drawer</code>, <code>dialog</code>, <code>toast</code>.</p>
+            <div class="specimen stack">
+              <p class="eyebrow">Action menu specimen (MenuButton)</p>
+              <ul class="disclosure-panel menu list-reset" aria-label="Actions specimen">
+                <li><span class="menu-item"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span>Edit</span></li>
+                <li><span class="menu-item"><span class="mdi mdi-content-copy" aria-hidden="true"></span>Duplicate</span></li>
+                <li><span class="menu-item" aria-disabled="true"><span class="mdi mdi-download" aria-hidden="true"></span>Export (disabled)</span></li>
+                <li><span class="menu-item menu-item--danger"><span class="mdi mdi-delete-outline" aria-hidden="true"></span>Delete</span></li>
+              </ul>
+            </div>
+            <div class="specimen stack">
+              <p class="eyebrow">Tooltip and progress specimens</p>
+              <div class="inline"><span class="tooltip-anchor"><button class="button button--icon" type="button" aria-label="Copy order number" aria-describedby="tt-spec"><span class="mdi mdi-content-copy" aria-hidden="true"></span></button><span id="tt-spec" role="tooltip" class="tooltip">Copies the order number</span></span></div>
+              <div class="field"><label class="field-label" for="pg-spec">Import progress</label><progress id="pg-spec" value="45" max="120" aria-valuetext="38%"></progress><span class="text-small text-muted" aria-hidden="true">38%</span></div>
+            </div>
+            <p class="text-small text-muted">Classes: <code>specimen</code>, <code>drawer</code>, <code>dialog</code>, <code>dialog--drawer</code>, <code>dialog-header</code>, <code>toast</code>, <code>menu</code>, <code>menu-item</code>, <code>menu-item--danger</code>, <code>tooltip-anchor</code>, <code>tooltip</code>.</p>
+            <p class="text-small text-muted">React: <code>Dialog</code>, <code>Drawer</code>, <code>ConfirmDialog</code>, <code>Popover</code>, <code>MenuButton</code>, <code>Tooltip</code>, <code>Spinner</code>, <code>ProgressBar</code>; see them working at <code>/__ui</code> in a dev build.</p>
           </section>
 
           <section id="domain" class="card stack" aria-labelledby="domain-title">

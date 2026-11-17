@@ -523,6 +523,8 @@ fieldset {
 
 /* Modal dialog: native <dialog> opened with showModal(), so focus containment and Escape come from the browser. */
 .dialog {
+  /* Restore the UA centring that a parent .stack's "> * + *" margin would otherwise override. */
+  margin: auto;
   inline-size: calc(100% - 2 * var(--space-4));
   max-inline-size: var(--auth-width);
   padding: var(--space-5);
@@ -535,6 +537,98 @@ fieldset {
 
 .dialog::backdrop {
   background: var(--color-backdrop);
+}
+
+/* Dialog header: title with an optional close button. */
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Drawer: a modal side sheet at the inline end, full height (entity inspection, quick edits). */
+.dialog--drawer {
+  inline-size: min(var(--drawer-width), 100%);
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: 100%;
+  margin-block: 0;
+  margin-inline: auto 0;
+  border-block: 0;
+  border-inline-end: 0;
+  border-inline-start: var(--nav-indicator-width) solid var(--color-primary);
+  border-radius: 0;
+  overflow-y: auto;
+}
+
+/* Action menu (APG menu button): a popover list of menuitems. */
+.menu {
+  min-inline-size: var(--menu-min-width);
+  inline-size: auto;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+
+.menu-item {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-sm);
+  text-align: start;
+  color: var(--color-text);
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--color-surface-muted);
+}
+
+.menu-item:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.menu-item--danger {
+  color: var(--color-danger);
+}
+
+.menu-item[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+}
+
+/* Tooltip: supplementary text on hover and focus. It sits inside its anchor so it stays open while hovered
+   (WCAG 1.4.13); the global [hidden] rule hides it. */
+.tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-start: 50%;
+  z-index: var(--layer-overlay);
+  inline-size: max-content;
+  max-inline-size: var(--tooltip-width);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-sidebar);
+  font-size: var(--text-xs);
+  color: var(--color-on-primary);
+  transform: translateX(-50%);
+}
+
+progress {
+  inline-size: 100%;
+  block-size: var(--space-2);
+  accent-color: var(--color-primary);
 }
 
 /* Disclosure popover, e.g. the account menu. Opened by a button with aria-expanded. */

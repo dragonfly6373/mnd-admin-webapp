@@ -1,29 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
-import { completeStepUp, completeStepUpWithTotp, requestStepUp } from '../api/auth-api.js';
 import { Button } from '@common/components/ui/Button.jsx';
+import { Dialog } from '@common/components/ui/Dialog.jsx';
+import { completeStepUp, completeStepUpWithTotp, requestStepUp } from '../api/auth-api.js';
 import { AuthFailure } from './AuthFailure.jsx';
 import { CodeField } from './CodeField.jsx';
 
 /**
  * Earns a single-use, 5-minute, action-bound proof (ADR-029 §2.6) by a phone code or an authenticator code.
- * Native modal <dialog>: the browser contains focus and closes on Escape (which counts as cancel).
+ * Built on the shared Dialog (native modal): focus moves in and returns to the opener; Escape cancels, except while
+ * a request is in flight.
  */
 export function StepUpDialog({ action, targetRef, onVerified, onCancel }) {
   const client = useApiClient();
-  const dialogRef = useRef(null);
   const [method, setMethod] = useState(null); // 'phone' | 'totp'
   const [challenge, setChallenge] = useState(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
-    else dialog.setAttribute('open', '');
-    return () => dialog.open && dialog.close?.();
-  }, []);
 
   const run = async (call) => {
     setBusy(true);
@@ -57,24 +51,15 @@ export function StepUpDialog({ action, targetRef, onVerified, onCancel }) {
 
   const codeStep = method === 'totp' || (method === 'phone' && challenge);
 
+  const description = !codeStep
+    ? 'This change needs an extra check. Choose how to get a verification code.'
+    : method === 'phone'
+      ? `Enter the 6-digit code sent to ${challenge.maskedPhone}.`
+      : 'Enter the 6-digit code from your authenticator app.';
+
   return (
-    <dialog
-      ref={dialogRef}
-      className="dialog"
-      aria-labelledby="step-up-title"
-      aria-describedby="step-up-description"
-      onCancel={(event) => {
-        event.preventDefault();
-        onCancel();
-      }}
-    >
+    <Dialog open title="Confirm it's you" description={description} showCloseButton={false} onClose={() => !busy && onCancel()}>
       <form className="stack" onSubmit={verify}>
-        <h2 id="step-up-title">Confirm it's you</h2>
-        <p id="step-up-description" className="text-muted">
-          {!codeStep && 'This change needs an extra check. Choose how to get a verification code.'}
-          {method === 'phone' && challenge && `Enter the 6-digit code sent to ${challenge.maskedPhone}.`}
-          {method === 'totp' && 'Enter the 6-digit code from your authenticator app.'}
-        </p>
         <AuthFailure failure={failure} />
         {codeStep && (
           <CodeField label="Verification code" value={code} onChange={setCode} invalid={Boolean(failure)} disabled={busy} autoFocus />
@@ -100,6 +85,6 @@ export function StepUpDialog({ action, targetRef, onVerified, onCancel }) {
           <Button disabled={busy} onClick={onCancel}>Cancel</Button>
         </div>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

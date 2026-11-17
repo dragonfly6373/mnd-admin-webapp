@@ -3,7 +3,7 @@
 - **Status:** Backlog (Plan 6 approved 2026-11-17).
 - **Priority:** P2. `DataTable`, `Pagination` and `FilterBar` come first; `Combobox`, `TreeView` and `FileDrop` when catalog work starts.
 - **Plan:** [Custom UI widget library](../../plans/06-custom-ui-widgets.md)
-- **Depends on:** [TASK-016](../completed/TASK-016-build-ui-primitives-and-form-widgets.md); `MenuButton` from [TASK-017](./TASK-017-build-overlay-and-menu-widgets.md) for row actions
+- **Depends on:** [TASK-016](../completed/TASK-016-build-ui-primitives-and-form-widgets.md); `MenuButton` from [TASK-017](../completed/TASK-017-build-overlay-and-menu-widgets.md) for row actions
 
 ## Scope
 

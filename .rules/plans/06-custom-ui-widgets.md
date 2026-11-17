@@ -1,9 +1,9 @@
 # Plan 6: Custom UI Widget Library
 
-- **Status:** Approved 2026-11-17, including the axe-core test helper and the dev-only `/__ui` review page. **Phase A complete** (TASK-016); phases B and C are next.
+- **Status:** Approved 2026-11-17, including the axe-core test helper and the dev-only `/__ui` review page. **Phases A and B complete** (TASK-016, TASK-017); phase C (TASK-018) is next.
 - **Decision record:** [ADR-001](../adr/ADR-001-ui-foundation-self-hosted-assets-custom-widgets.md). No Tailwind and no external UI component library; every widget is ours.
 - **Visual spec:** `.rules/design/output/components/page.html` (component reference) and the 37 static pages (Design Plan 3), themed by Design Plan 4.
-- **Tasks:** [TASK-016](../tasks/completed/TASK-016-build-ui-primitives-and-form-widgets.md) (phase A), [TASK-017](../tasks/backlog/TASK-017-build-overlay-and-menu-widgets.md) (phase B), [TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md) (phase C).
+- **Tasks:** [TASK-016](../tasks/completed/TASK-016-build-ui-primitives-and-form-widgets.md) (phase A), [TASK-017](../tasks/completed/TASK-017-build-overlay-and-menu-widgets.md) (phase B), [TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md) (phase C).
 
 ## Outcome
 
@@ -52,18 +52,18 @@ Status: **✓** exists today, **◐** exists but needs extracting or generalizin
 | `VisuallyHidden` | ✓ | Wraps `.visually-hidden` |
 | `MoneyText`, `QuantityText`, `DateText` | ✓ | `Intl` formatting with the store currency's `decimal_digits` (VND 0, USD 2); tabular numbers. Pure formatters live in `common/utils/format.js` |
 
-### Phase B: overlays, menus and feedback ([TASK-017](../tasks/backlog/TASK-017-build-overlay-and-menu-widgets.md))
+### Phase B: overlays, menus and feedback ([TASK-017](../tasks/completed/TASK-017-build-overlay-and-menu-widgets.md))
 
 | Widget | Status | Notes |
 | --- | --- | --- |
-| `Dialog` | ◐ | Native `<dialog>` with `showModal()`; extracted from iam `StepUpDialog`. Focus goes to the first field or the title, returns to the opener on close; Escape closes |
-| `ConfirmDialog` | ○ | Title, consequence text, a destructive action named for the action ("Cancel order", not "OK") |
-| `Drawer` | ○ | Side sheet built on `<dialog>` (inspection, stock adjustment, pick and pack); the `drawer` class gains a fixed variant |
-| `Disclosure` / `Popover` | ◐ | Extracted from `AccountMenu`: `aria-expanded`/`aria-controls`, Escape returns focus, closes on a click outside |
-| `MenuButton` | ○ | APG Menu Button (row actions "⋮"): arrow keys, Home/End, type-ahead, Escape |
-| `Tooltip` | ○ | Supplementary text only, never the sole label; shown on hover **and** focus; dismissible with Escape |
-| `Toast` | ✓ | `NotificationProvider` / `useNotify` (move under `ui/`) |
-| `Spinner` / `ProgressBar` | ○ | Only where a determinate value exists; otherwise `LoadingState` |
+| `Dialog` | ✓ | Native `<dialog>` with `showModal()`; extracted from iam `StepUpDialog`. Focus goes to the first field or the title, returns to the opener on close; Escape closes |
+| `ConfirmDialog` | ✓ | Title, consequence text, a destructive action named for the action ("Cancel order", not "OK") |
+| `Drawer` | ✓ | Side sheet built on `<dialog>` (inspection, stock adjustment, pick and pack); the `drawer` class gains a fixed variant |
+| `Disclosure` / `Popover` | ✓ | Extracted from `AccountMenu`: `aria-expanded`/`aria-controls`, Escape returns focus, closes on a click outside |
+| `MenuButton` | ✓ | APG Menu Button (row actions "⋮"): arrow keys, Home/End, type-ahead, Escape |
+| `Tooltip` | ✓ | Supplementary text only, never the sole label; shown on hover **and** focus; dismissible with Escape |
+| `Toast` | ✓ | `NotificationProvider` / `useNotify` (kept in `notifications/`, re-exported from `ui`) |
+| `Spinner` / `ProgressBar` | ✓ | Only where a determinate value exists; otherwise `LoadingState` |
 
 ### Phase C: data widgets ([TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md))
 

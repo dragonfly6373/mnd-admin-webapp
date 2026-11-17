@@ -7,7 +7,10 @@ import {
   Button,
   Card,
   Checkbox,
+  ConfirmDialog,
   DateText,
+  Dialog,
+  Drawer,
   EmptyState,
   ErrorState,
   FormActions,
@@ -15,17 +18,22 @@ import {
   IconButton,
   KeyValueList,
   LoadingState,
+  MenuButton,
   MetricCard,
   MoneyText,
+  Popover,
+  ProgressBar,
   QuantityText,
   RadioGroup,
   Select,
+  Spinner,
   StatusBadge,
   Switch,
   Tabs,
   TextArea,
   TextInput,
   Timeline,
+  Tooltip,
   useNotify,
 } from '@common/components/ui';
 import { ApiRequestError, ErrorKind } from '@common/api/api-error.js';
@@ -51,6 +59,8 @@ export function UiReviewPage() {
   const [pending, setPending] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [density, setDensity] = useState('comfortable');
+  const [overlay, setOverlay] = useState(null); // 'dialog' | 'drawer' | 'confirm'
+  const [lastAction, setLastAction] = useState('none yet');
 
   return (
     <main id="main-content" className="page-content stack">
@@ -153,6 +163,61 @@ export function UiReviewPage() {
             <Button type="submit" variant="primary">Save (shows the error summary)</Button>
           </FormActions>
         </form>
+      </Card>
+
+      <Card title="Overlays and menus">
+        <div className="inline">
+          <Button onClick={() => setOverlay('dialog')}>Open dialog</Button>
+          <Button onClick={() => setOverlay('drawer')}>Open drawer</Button>
+          <Button variant="danger" onClick={() => setOverlay('confirm')}>Cancel order…</Button>
+          <Popover label="Popover" buttonProps={{ icon: 'chevron-down' }}>
+            {({ close }) => (
+              <>
+                <p className="text-small">Ordinary content in Tab order. Escape closes.</p>
+                <Button onClick={close}>Done</Button>
+              </>
+            )}
+          </Popover>
+          <MenuButton
+            label="Actions for SAMPLE-2042"
+            iconOnly
+            items={[
+              { id: 'edit', label: 'Edit', icon: 'pencil-outline', onSelect: () => setLastAction('Edit') },
+              { id: 'dup', label: 'Duplicate', icon: 'content-copy', onSelect: () => setLastAction('Duplicate') },
+              { id: 'exp', label: 'Export', icon: 'download', disabled: true, onSelect: () => setLastAction('Export') },
+              { id: 'del', label: 'Delete', icon: 'delete-outline', tone: 'danger', onSelect: () => setLastAction('Delete') },
+            ]}
+          />
+          <MenuButton label="Bulk actions" icon="chevron-down" items={[{ id: 'a', label: 'Archive', onSelect: () => setLastAction('Archive') }]} />
+          <Tooltip content="Copies the order number">
+            <Button icon="content-copy" aria-label="Copy order number" className="button--icon" />
+          </Tooltip>
+          <Spinner label="Saving" />
+        </div>
+        <p className="text-small" role="status">Last menu action: {lastAction}</p>
+        <ProgressBar label="Import progress" value={45} max={120} />
+        <Dialog
+          open={overlay === 'dialog'}
+          onClose={() => setOverlay(null)}
+          title="Edit store name"
+          description="Changes apply to every sales channel."
+          actions={<><Button variant="primary" onClick={() => setOverlay(null)}>Save</Button><Button onClick={() => setOverlay(null)}>Cancel</Button></>}
+        >
+          <TextInput label="Store name" defaultValue="Sample Store" data-autofocus />
+        </Dialog>
+        <Drawer open={overlay === 'drawer'} onClose={() => setOverlay(null)} title="SAMPLE-2042">
+          <KeyValueList items={[{ term: 'Customer', value: 'Sample customer B' }, { term: 'Total', value: <MoneyText amount={1200000} currency="VND" /> }]} />
+          <Button onClick={() => setOverlay(null)}>Close drawer</Button>
+        </Drawer>
+        <ConfirmDialog
+          open={overlay === 'confirm'}
+          title="Cancel SAMPLE-2043?"
+          confirmLabel="Cancel order"
+          onConfirm={() => { setOverlay(null); setLastAction('Cancelled SAMPLE-2043'); }}
+          onCancel={() => setOverlay(null)}
+        >
+          The customer is notified and the reserved stock is released.
+        </ConfirmDialog>
       </Card>
 
       <Card title="Feedback states">
