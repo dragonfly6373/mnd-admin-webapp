@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard (static design) | MND Admin</title>
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="./index.html" aria-current="page">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><span class="nav-label">Products <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Categories <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Collections <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><span class="nav-label">Stock levels <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Stock locations <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><span class="nav-label">Price lists <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Promotions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><span class="nav-label">Customers <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Customer groups <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders and fulfillment</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><span class="nav-label">Store <span class="text-small text-muted">(planned)</span></span></li>
+                <li><span class="nav-label">Regions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design">
+                <li><a href="./components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+
+      <div class="app-main">
+        <header class="app-header">
+          <div class="inline">
+            <span class="text-small"><span class="text-muted">Store:</span> Sample Store</span>
+            <span class="text-small"><span class="text-muted">Channel:</span> Online (sample)</span>
+            <span class="text-small"><span class="text-muted">Currency:</span> VND</span>
+          </div>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" aria-hidden="true">SA</span>
+            <span class="text-small">Sample admin</span>
+          </div>
+        </header>
+
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb">
+                <ol class="breadcrumbs">
+                  <li><span>Overview</span></li>
+                  <li><span aria-current="page">Dashboard</span></li>
+                </ol>
+              </nav>
+              <h1>Dashboard</h1>
+            </div>
+            <div class="page-actions">
+              <button class="button" type="button" disabled aria-describedby="export-help">Export (unavailable)</button>
+            </div>
+          </div>
+          <p id="export-help" class="field-help">Static design: exports, filters and selectors do nothing here.</p>
+
+          <div class="alert alert--info" role="note">
+            <p><strong>Sample data.</strong> Every name, number and status on this page is made up for design review. Nothing is live or synchronized with a backend.</p>
+          </div>
+
+          <section aria-labelledby="summary-title" class="stack">
+            <h2 id="summary-title">Today at a glance</h2>
+            <div class="content-grid content-grid--metrics">
+              <article class="card">
+                <h3 class="eyebrow">Sample orders today</h3>
+                <p class="metric-value">5</p>
+                <p class="text-small text-muted">All orders in the table below</p>
+              </article>
+              <article class="card">
+                <h3 class="eyebrow">Paid sample sales</h3>
+                <p class="metric-value text-numeric">2.540.000 ₫</p>
+                <p class="text-small text-muted">Completed and awaiting-fulfillment orders; excludes pending and cancelled</p>
+              </article>
+              <article class="card">
+                <h3 class="eyebrow">Low-stock variants</h3>
+                <p class="metric-value">3</p>
+                <span class="badge badge--warning">Review needed</span>
+              </article>
+              <article class="card">
+                <h3 class="eyebrow">Needs attention</h3>
+                <p class="metric-value">4</p>
+                <span class="badge badge--danger">3 stock, 1 workflow</span>
+              </article>
+            </div>
+          </section>
+
+          <div class="content-grid content-grid--main">
+            <section class="card stack" aria-labelledby="orders-title">
+              <div class="card-header">
+                <h2 id="orders-title">Recent sample orders</h2>
+                <span class="text-small text-muted">Orders page planned</span>
+              </div>
+              <div class="table-scroll" role="region" aria-labelledby="orders-caption" tabindex="0">
+                <table class="data-table">
+                  <caption id="orders-caption">Five sample orders from today. Scroll sideways on narrow screens.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Order</th>
+                      <th scope="col">Customer</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">SAMPLE-2041</th><td>Sample customer A</td><td><span class="badge badge--success">Completed</span></td><td class="text-numeric">450.000 ₫</td></tr>
+                    <tr><th scope="row">SAMPLE-2042</th><td>Sample customer B</td><td><span class="badge badge--info">Awaiting fulfillment</span></td><td class="text-numeric">1.200.000 ₫</td></tr>
+                    <tr><th scope="row">SAMPLE-2043</th><td>Sample customer C</td><td><span class="badge badge--warning">Pending payment</span></td><td class="text-numeric">320.000 ₫</td></tr>
+                    <tr><th scope="row">SAMPLE-2044</th><td>Sample customer D</td><td><span class="badge badge--danger">Cancelled</span></td><td class="text-numeric">275.000 ₫</td></tr>
+                    <tr><th scope="row">SAMPLE-2045</th><td>Sample customer E</td><td><span class="badge badge--info">Awaiting fulfillment</span></td><td class="text-numeric">890.000 ₫</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card stack" aria-labelledby="attention-title">
+              <h2 id="attention-title">Needs attention</h2>
+              <div class="alert alert--warning stack">
+                <p><strong>Low stock: 3 sample variants</strong></p>
+                <ul>
+                  <li>Sample T-shirt, size M: 2 left</li>
+                  <li>Sample mug, blue: 1 left</li>
+                  <li>Sample tote bag: 4 left</li>
+                </ul>
+                <p class="text-small">Stock pages are planned; no adjustment is possible here.</p>
+              </div>
+              <div class="alert alert--danger stack">
+                <p><strong>Failed workflow: 1 sample</strong></p>
+                <p>Payment captured for SAMPLE-2042, but creating the shipping label failed.</p>
+                <p class="text-small">Static design: no retry action is available.</p>
+              </div>
+            </section>
+          </div>
+
+          <section class="card stack" aria-labelledby="activity-title">
+            <h2 id="activity-title">Recent sample activity</h2>
+            <ol class="timeline">
+              <li><strong>SAMPLE-2045 placed</strong><p class="text-small text-muted">Sample event, 10:42. Not an audit log.</p></li>
+              <li><strong>Shipping label failed for SAMPLE-2042</strong><p class="text-small text-muted">Sample event, 10:15.</p></li>
+              <li><strong>SAMPLE-2044 cancelled</strong><p class="text-small text-muted">Sample event, 09:58.</p></li>
+              <li><strong>SAMPLE-2041 delivered</strong><p class="text-small text-muted">Sample event, 09:30.</p></li>
+            </ol>
+          </section>
+
+          <section class="card stack" aria-labelledby="design-nav-title">
+            <h2 id="design-nav-title">Static design pages</h2>
+            <ul>
+              <li><a href="./components/page.html">Component reference</a>: shared tokens, layouts and components.</li>
+              <li>Domain page families (catalog, inventory, pricing, customers, orders, fulfillment, payments, system, settings, identity): planned in Design Plan 3.</li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

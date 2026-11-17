@@ -4,7 +4,7 @@
 
 Design the admin experience as standalone static HTML pages before implementing React features. Design plans live in `.rules/design/`; future HTML, SCSS, generated CSS, and assets live in `.rules/design/output/`. Existing architecture specifications and implementation tasks remain in `.rules/specs/` and `.rules/tasks/`.
 
-Status (2026-11-17): Plan 1 is complete. The shared SCSS, the compiled `assets/css/styles.css`, the `components/page.html` foundation reference, and the `design:build`/`design:watch` scripts exist. Plans 2 and 3 are planned. The React app consumes the same foundation through `src/styles/` (see `.rules/RULES.md` §6).
+Status (2026-11-17): Plans 1 and 2 are complete; `output/index.html` is the static dashboard. The shared SCSS, the compiled `assets/css/styles.css`, the `components/page.html` foundation reference, and the `design:build`/`design:watch` scripts exist. Plan 3 is next. The React app consumes the same foundation through `src/styles/` (see `.rules/RULES.md` §6).
 
 ## Execution order
 

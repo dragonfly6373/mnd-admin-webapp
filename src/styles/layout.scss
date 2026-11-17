@@ -36,6 +36,28 @@
   display: block;
 }
 
+/* No-JS navigation for the static design pages: a native <details> "Menu" on narrow screens. */
+.nav-disclosure {
+  border: 0;
+  background: none;
+}
+
+.nav-disclosure > :not(summary) {
+  margin: var(--space-4) 0 0;
+}
+
+.nav-disclosure > summary {
+  display: inline-flex;
+  min-block-size: var(--control-height);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .app-header {
   display: flex;
   flex-wrap: wrap;
@@ -150,6 +172,18 @@
   /* Out-specifies .button's display. */
   .app-sidebar-header > .nav-toggle {
     display: none;
+  }
+
+  /* Wide screens: always show the static navigation where ::details-content can be styled. */
+  @supports selector(::details-content) {
+    .nav-disclosure::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+
+    .nav-disclosure > summary {
+      display: none;
+    }
   }
 
   .app-sidebar {

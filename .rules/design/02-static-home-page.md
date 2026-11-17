@@ -1,6 +1,6 @@
 # Design Plan 2: Static Home Page
 
-- **Status:** Planned
+- **Status:** Complete (2026-11-17)
 - **Depends on:** [Global SCSS Foundation](./01-global-styling.md)
 - **Primary deliverable:** `.rules/design/output/index.html`
 
@@ -46,3 +46,26 @@ Metrics must be coherent with the displayed fixtures, marked as sample data, and
 ## Verification
 
 Compile shared SCSS, serve the prototype locally, and inspect the home page in a browser. Check styles/assets load, keyboard order, 200% zoom, reduced motion, responsive widths, and local navigation. Recheck the home page when shared component CSS changes during Plan 3.
+
+## Completion record (2026-11-17)
+
+- **Delivered.** `.rules/design/output/index.html`: a standalone dashboard that mirrors the React shell structure:
+  - a no-JS `<details>` Menu on narrow screens; on wide screens it is always open where `::details-content` is supported (Chromium 131+, recent Safari and Firefox), and older browsers keep it as a disclosure;
+  - a header with sample store, channel and currency as text, plus notification and profile presentation;
+  - breadcrumbs, `h1` and a disabled Export button with an explanation;
+  - a sample-data notice;
+  - four metrics consistent with the fixtures (5 orders; paid sales 450.000 + 1.200.000 + 890.000 = 2.540.000 ₫; 3 low-stock variants + 1 failed workflow = 4 needing attention);
+  - a captioned order table, an attention panel, an activity timeline, and design navigation.
+  - Planned destinations are labelled text, not links.
+- **Shared styles** (in both `src/styles/` and `scss/`, identical): `.nav-disclosure` (frame and margin reset, summary styling, and the wide-screen `@supports selector(::details-content)` rule).
+- **Checks.**
+  - No inline styles and no scripts (grep).
+  - With JavaScript disabled, the only requests are `index.html`, `assets/css/styles.css` and the browser's favicon probe; every link (`#main-content`, `./index.html`, `./components/page.html`) returns 200.
+  - Headless Chrome at 360, 720 (about 200% zoom of 1440), 768 and 1440 px: no horizontal overflow. The Menu summary shows below 75rem and hides at 1440 with the nav visible.
+  - Keyboard at 360 px: skip link → Menu → orders table region → Component reference; Enter on Menu opens the nav.
+  - Reduced motion is covered by the shared-stylesheet test (`tests/styles/reduced-motion.test.js`).
+- **Limitations.**
+  - At 360 px the header (context, notifications, profile) wraps to three lines, so the `h1` starts about 416 px down. Revisit when TASK-009 defines the real context controls.
+  - No favicon asset.
+  - No 200% zoom test with a real browser zoom (approximated by viewport width).
+
