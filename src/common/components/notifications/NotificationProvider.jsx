@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '../ui/Button.jsx';
 
 const NotifyContext = createContext(null);
 
@@ -52,9 +53,9 @@ export function NotificationProvider({ children, autoDismissMs = AUTO_DISMISS_MS
               <p><strong>{toast.title}</strong></p>
               {toast.body && <p>{toast.body}</p>}
             </div>
-            <button className="button" type="button" onClick={() => dismiss(toast.id)} aria-label={`Dismiss: ${toast.title}`}>
+            <Button onClick={() => dismiss(toast.id)} aria-label={`Dismiss: ${toast.title}`}>
               Dismiss
-            </button>
+            </Button>
           </div>
         ))}
       </section>

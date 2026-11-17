@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { LinkButton } from '@common/components/ui/Button.jsx';
 import { EmptyState } from '@common/components/feedback/EmptyState.jsx';
 
 /**
@@ -10,7 +10,7 @@ export function AccessDeniedPage({ standalone = false }) {
     <EmptyState
       level={standalone ? 1 : 2}
       title="You don't have access to this page"
-      actions={<Link className="button" to="/">Go to the dashboard</Link>}
+      actions={<LinkButton to="/">Go to the dashboard</LinkButton>}
     >
       <p className="text-muted">Your account does not have the permission this page needs. If you think it should, ask a store owner to update your role.</p>
     </EmptyState>

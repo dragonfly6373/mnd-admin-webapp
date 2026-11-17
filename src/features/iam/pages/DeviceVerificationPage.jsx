@@ -1,3 +1,4 @@
+import { Button } from '@common/components/ui/Button.jsx';
 import { useState } from 'react';
 import { AuthFailure } from '../components/AuthFailure.jsx';
 import { AuthPanel } from '../components/AuthPanel.jsx';
@@ -14,10 +15,10 @@ export function DeviceVerificationPage() {
       <AuthPanel title="Verify this device" description="This browser is new for your account. We will text a 6-digit code to your account phone.">
         <AuthFailure failure={failure} />
         <div className="inline">
-          <button className="button button--primary" type="button" disabled={busy} onClick={() => actions.requestDeviceCode()}>
-            {busy ? 'Sending…' : 'Send code'}
-          </button>
-          <button className="button" type="button" disabled={busy} onClick={() => actions.restart()}>Start over</button>
+          <Button variant="primary" pending={busy} pendingLabel="Sending…" onClick={() => actions.requestDeviceCode()}>
+            Send code
+          </Button>
+          <Button disabled={busy} onClick={() => actions.restart()}>Start over</Button>
         </div>
       </AuthPanel>
     );
@@ -29,11 +30,11 @@ export function DeviceVerificationPage() {
         <AuthFailure failure={failure} />
         <CodeField label="Verification code" value={code} onChange={setCode} invalid={Boolean(failure)} disabled={busy} autoFocus help="After verifying, this browser is remembered and you will not need a code next time." />
         <div className="inline">
-          <button className="button button--primary" type="submit" disabled={busy || !code}>
-            {busy ? 'Verifying…' : 'Verify'}
-          </button>
-          <button className="button" type="button" disabled={busy} onClick={() => { setCode(''); actions.requestDeviceCode(); }}>Send a new code</button>
-          <button className="button" type="button" disabled={busy} onClick={() => actions.restart()}>Start over</button>
+          <Button type="submit" variant="primary" pending={busy} pendingLabel="Verifying…" disabled={!code}>
+            Verify
+          </Button>
+          <Button disabled={busy} onClick={() => { setCode(''); actions.requestDeviceCode(); }}>Send a new code</Button>
+          <Button disabled={busy} onClick={() => actions.restart()}>Start over</Button>
         </div>
       </form>
     </AuthPanel>

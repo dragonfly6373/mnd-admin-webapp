@@ -1,4 +1,5 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
+import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router';
 import {
   AccessDeniedPage,
@@ -19,6 +20,13 @@ import { Layout, protectedRoutes } from './route-table.js';
 // Feature pages load on demand. Until TASK-007…013 deliver them, every protected route shows the planned-page
 // stand-in. A feature registers its page here by path, e.g. '/orders': lazy(() => import(...)).
 const PlannedPage = lazy(() => import('../pages/PlannedPage.jsx'));
+
+// DEV ONLY (Plan 6): widget review page at /__ui. In production builds import.meta.env.DEV is false, so this branch
+// and the page module are removed. Public (no session) so it works without an identity provider.
+const UiReviewPage = import.meta.env.DEV ? lazy(() => import('../pages/UiReviewPage.jsx')) : null;
+const devRoutes = UiReviewPage
+  ? [{ path: '__ui', element: <Suspense fallback={<LoadingState />}><UiReviewPage /></Suspense>, handle: { title: 'UI widgets' } }]
+  : [];
 const pageComponents = {};
 
 function protectedElement(entry) {
@@ -62,6 +70,7 @@ export function buildRoutes({ extraProtected = [] } = {}) {
       element: <Outlet />,
       errorElement: <RootErrorPage />,
       children: [
+        ...devRoutes,
         authStep('/login', SignInPage),
         authStep('/login/mfa', MfaPage),
         authStep('/login/device', DeviceVerificationPage),

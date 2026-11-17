@@ -1,4 +1,6 @@
 import { ErrorKind, isApiRequestError } from '../../api/api-error.js';
+import { Alert } from '../ui/Alert.jsx';
+import { Button } from '../ui/Button.jsx';
 
 // Copy per failure kind. Backend messages are shown only where they describe the user's own action
 // (validation, domain rules, conflicts); infrastructure failures get our own wording.
@@ -36,14 +38,9 @@ export function ErrorState({ error, onRetry }) {
   const { title, body, retryable } = describeError(error);
   const requestId = isApiRequestError(error) ? error.requestId : null;
   return (
-    <div className="alert alert--danger stack" role="alert">
+    <Alert tone="danger" live="assertive" actions={retryable && onRetry ? <Button icon="refresh" onClick={onRetry}>Try again</Button> : null}>
       <p><strong>{title}.</strong> {body}</p>
       {requestId && <p className="text-small">Reference: <code>{requestId}</code></p>}
-      {retryable && onRetry && (
-        <div className="inline">
-          <button className="button" type="button" onClick={onRetry}>Try again</button>
-        </div>
-      )}
-    </div>
+    </Alert>
   );
 }

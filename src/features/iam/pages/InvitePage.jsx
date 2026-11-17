@@ -1,3 +1,4 @@
+import { Button } from '@common/components/ui/Button.jsx';
 import { useNotify } from '@common/components/notifications/NotificationProvider.jsx';
 import { AuthFailure } from '../components/AuthFailure.jsx';
 import { AuthPanel } from '../components/AuthPanel.jsx';
@@ -16,10 +17,10 @@ export function InvitePage() {
     <AuthPanel title="Accept invitation" description="You were invited to join a store team. Accepting adds the invited roles to your account.">
       <AuthFailure failure={failure} />
       <div className="inline">
-        <button className="button button--primary" type="button" disabled={busy} onClick={accept}>
-          {busy ? 'Accepting…' : 'Accept invitation'}
-        </button>
-        <button className="button" type="button" disabled={busy} onClick={() => actions.dismissInvite()}>Not now</button>
+        <Button variant="primary" pending={busy} pendingLabel="Accepting…" onClick={accept}>
+          Accept invitation
+        </Button>
+        <Button disabled={busy} onClick={() => actions.dismissInvite()}>Not now</Button>
       </div>
     </AuthPanel>
   );

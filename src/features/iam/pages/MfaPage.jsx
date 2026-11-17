@@ -1,3 +1,4 @@
+import { Button } from '@common/components/ui/Button.jsx';
 import { useState } from 'react';
 import { AuthFailure } from '../components/AuthFailure.jsx';
 import { AuthPanel } from '../components/AuthPanel.jsx';
@@ -28,13 +29,13 @@ export function MfaPage() {
           <CodeField key="totp" label="Authentication code" value={value} onChange={setValue} invalid={Boolean(failure)} disabled={busy} autoFocus />
         )}
         <div className="inline">
-          <button className="button button--primary" type="submit" disabled={busy || !value}>
-            {busy ? 'Verifying…' : 'Verify'}
-          </button>
-          <button className="button" type="button" disabled={busy} onClick={() => { setUseRecovery(!useRecovery); setValue(''); }}>
+          <Button type="submit" variant="primary" pending={busy} pendingLabel="Verifying…" disabled={!value}>
+            Verify
+          </Button>
+          <Button disabled={busy} onClick={() => { setUseRecovery(!useRecovery); setValue(''); }}>
             {useRecovery ? 'Use authenticator code' : 'Use a recovery code'}
-          </button>
-          <button className="button" type="button" disabled={busy} onClick={() => actions.restart()}>Start over</button>
+          </Button>
+          <Button disabled={busy} onClick={() => actions.restart()}>Start over</Button>
         </div>
       </form>
     </AuthPanel>

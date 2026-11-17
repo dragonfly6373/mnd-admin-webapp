@@ -1,4 +1,5 @@
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import { isRouteErrorResponse, useRouteError } from 'react-router';
+import { LinkButton } from '@common/components/ui/Button.jsx';
 import { EmptyState } from '@common/components/feedback/EmptyState.jsx';
 import { ErrorState } from '@common/components/feedback/ErrorState.jsx';
 
@@ -26,7 +27,7 @@ export function RootErrorPage() {
 
 export function NotFoundPage() {
   return (
-    <EmptyState title="We couldn't find that page" actions={<Link className="button" to="/">Go to the dashboard</Link>}>
+    <EmptyState title="We couldn't find that page" actions={<LinkButton to="/">Go to the dashboard</LinkButton>}>
       <p className="text-muted">The address may be mistyped, or the page was moved.</p>
     </EmptyState>
   );

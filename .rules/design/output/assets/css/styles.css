@@ -540,6 +540,10 @@
   content: "\F01DD";
 }
 
+.mdi-loading::before {
+  content: "\F0772";
+}
+
 .mdi-check-circle-outline::before {
   content: "\F05E1";
 }
@@ -973,6 +977,12 @@ img {
   background: var(--color-primary-hover);
 }
 
+/* Icon-only button: square; its accessible name comes from aria-label (IconButton requires one). */
+.button--icon {
+  inline-size: var(--control-height);
+  padding-inline: 0;
+}
+
 /* Commit actions (add, confirm, complete): the sample's green. */
 .button--action {
   border-color: var(--color-action);
@@ -1180,7 +1190,8 @@ fieldset {
   list-style: none;
 }
 
-.tabs a {
+.tabs a,
+.tabs [role=tab] {
   display: block;
   padding: var(--space-3) var(--space-4);
   border-block-end: var(--tab-indicator-width) solid transparent;
@@ -1192,15 +1203,52 @@ fieldset {
   text-decoration: none;
 }
 
-.tabs a:hover {
+.tabs a:hover,
+.tabs [role=tab]:hover {
   color: var(--color-text);
 }
 
-.tabs a[aria-current] {
+.tabs [role=tab] {
+  border-block-start: 0;
+  border-inline: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tabs a[aria-current],
+.tabs [role=tab][aria-selected=true] {
   border-block-end-color: var(--color-primary);
   color: var(--color-text);
 }
 
+/* Save/Cancel bar for forms; stays visible at the bottom of the viewport while a long form scrolls. */
+.form-actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Spinning icon for pending states; the global reduced-motion rule stops it. */
+.mdi-spin::before {
+  animation: mdi-spin calc(var(--motion-duration) * 5) linear infinite;
+}
+
+@keyframes mdi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 /* Key/value details on a <dl>; --totals emphasizes the last pair (e.g. an order total). */
 .key-value {
   display: grid;
@@ -1416,6 +1464,10 @@ fieldset {
 .empty-state {
   padding: var(--space-7) var(--space-4);
   text-align: center;
+}
+
+.empty-state .inline {
+  justify-content: center;
 }
 
 details {

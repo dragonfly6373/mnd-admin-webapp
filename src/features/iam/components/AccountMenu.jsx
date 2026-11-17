@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Icon } from '@common/components/ui/Icon.jsx';
+import { Alert } from '@common/components/ui/Alert.jsx';
+import { Button } from '@common/components/ui/Button.jsx';
 import { useSession } from '../hooks/session-context.js';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
@@ -39,10 +40,9 @@ export function AccountMenu() {
           }
         }}
       >
-        <button ref={buttonRef} className="button" type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
-          <Icon name="account-circle" />
+        <Button ref={buttonRef} icon="account-circle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
           Account
-        </button>
+        </Button>
         <div id={panelId} className="disclosure-panel stack" hidden={!open}>
           <p className="text-small text-muted">Signed in</p>
           {expiresAt && (
@@ -51,20 +51,19 @@ export function AccountMenu() {
             </p>
           )}
           {phoneVerificationRequired && (
-            <p className="alert alert--warning text-small">
+            <Alert tone="warning" className="text-small">
               Your account phone is not verified. Until it is, new-device checks and phone verification codes are not available.
-            </p>
+            </Alert>
           )}
-          <button
-            className="button"
-            type="button"
+          <Button
+            icon="logout"
             onClick={() => {
               setOpen(false);
               actions.logout();
             }}
           >
             Sign out
-          </button>
+          </Button>
         </div>
       </div>
     </div>

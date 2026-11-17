@@ -1,9 +1,9 @@
 # Plan 6: Custom UI Widget Library
 
-- **Status:** Proposed (2026-11-17). Waiting for user approval before implementation.
+- **Status:** Approved 2026-11-17, including the axe-core test helper and the dev-only `/__ui` review page. **Phase A complete** (TASK-016); phases B and C are next.
 - **Decision record:** [ADR-001](../adr/ADR-001-ui-foundation-self-hosted-assets-custom-widgets.md). No Tailwind and no external UI component library; every widget is ours.
 - **Visual spec:** `.rules/design/output/components/page.html` (component reference) and the 37 static pages (Design Plan 3), themed by Design Plan 4.
-- **Tasks:** [TASK-016](../tasks/backlog/TASK-016-build-ui-primitives-and-form-widgets.md) (phase A), [TASK-017](../tasks/backlog/TASK-017-build-overlay-and-menu-widgets.md) (phase B), [TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md) (phase C).
+- **Tasks:** [TASK-016](../tasks/completed/TASK-016-build-ui-primitives-and-form-widgets.md) (phase A), [TASK-017](../tasks/backlog/TASK-017-build-overlay-and-menu-widgets.md) (phase B), [TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md) (phase C).
 
 ## Outcome
 
@@ -32,25 +32,25 @@ A small, accessible React widget set in `src/common/components/ui/`. It covers e
 
 Status: **✓** exists today, **◐** exists but needs extracting or generalizing, **○** to build.
 
-### Phase A: primitives and forms ([TASK-016](../tasks/backlog/TASK-016-build-ui-primitives-and-form-widgets.md))
+### Phase A: primitives and forms ([TASK-016](../tasks/completed/TASK-016-build-ui-primitives-and-form-widgets.md))
 
 | Widget | Status | Notes / design source |
 | --- | --- | --- |
 | `Icon` | ✓ | `common/components/ui/Icon.jsx` |
-| `Button` | ○ | Variants primary / default / action / danger; `icon`; `pending` (disabled, with label text, `aria-busy`); link variant (`as="a"` / router `Link`) |
-| `IconButton` | ○ | Required `label`; optional tooltip text |
-| `Badge` / `StatusBadge` | ○ | Tones info / success / warning / danger; `StatusBadge` maps a domain status to tone **and** text |
-| `Alert` | ○ | Tones, optional title and actions; `role="alert"` only for errors that appear after an action |
-| `Card`, `CardHeader` | ○ | Optional actions slot |
-| `Field` | ◐ | Wires label, help and error via `aria-describedby`; generalizes iam `CodeField` |
-| `TextInput`, `TextArea`, `Select`, `Checkbox`, `RadioGroup`, `Switch` | ○ | Native controls; `Switch` is a checkbox with `role="switch"`; `RadioGroup` is a fieldset with legend |
-| `FormErrorSummary` | ○ | Lists `ApiRequestError.fieldErrors` / `formErrors` with links to fields; takes focus after a failed submit |
-| `FormActions` | ○ | Save/Cancel bar, sticky in the settings shell (Design Plan 3 settings pages) |
-| `KeyValueList`, `MetricCard`, `Timeline` | ○ | `key-value` (+ `--totals`), `metric-value` card, `timeline` |
-| `Tabs` | ○ | Two modes: **link tabs** (navigation, `aria-current`) and **in-page tabs** (APG Tabs: arrow keys, Home/End, roving tabindex) |
-| `LoadingState`, `EmptyState`, `ErrorState`, `ErrorBoundary` | ✓ | Move under `ui/` in phase A and keep the public paths re-exported |
-| `VisuallyHidden` | ○ | Wraps `.visually-hidden` |
-| `MoneyText`, `QuantityText`, `DateText` | ○ | `Intl` formatting with the store currency's `decimal_digits` (VND 0, USD 2); tabular numbers. Pure formatters live in `common/utils/format.js` |
+| `Button` | ✓ | Variants primary / default / action / danger; `icon`; `pending` (disabled, with label text, `aria-busy`); link variant (`as="a"` / router `Link`) |
+| `IconButton` | ✓ | Required `label`; optional tooltip text |
+| `Badge` / `StatusBadge` | ✓ | Tones info / success / warning / danger; `StatusBadge` maps a domain status to tone **and** text |
+| `Alert` | ✓ | Tones, optional title and actions; `role="alert"` only for errors that appear after an action |
+| `Card` | ✓ | Optional actions slot |
+| `Field` | ✓ | Wires label, help and error via `aria-describedby`; generalizes iam `CodeField` |
+| `TextInput`, `TextArea`, `Select`, `Checkbox`, `RadioGroup`, `Switch` | ✓ | Native controls; `Switch` is a checkbox with `role="switch"`; `RadioGroup` is a fieldset with legend |
+| `FormErrorSummary` | ✓ | Lists `ApiRequestError.fieldErrors` / `formErrors` with links to fields; takes focus after a failed submit |
+| `FormActions` | ✓ | Save/Cancel bar, sticky in the settings shell (Design Plan 3 settings pages) |
+| `KeyValueList`, `MetricCard`, `Timeline` | ✓ | `key-value` (+ `--totals`), `metric-value` card, `timeline` |
+| `Tabs` | ✓ | Two modes: **link tabs** (navigation, `aria-current`) and **in-page tabs** (APG Tabs: arrow keys, Home/End, roving tabindex) |
+| `LoadingState`, `EmptyState`, `ErrorState`, `ErrorBoundary` | ✓ | Kept in `feedback/`, re-exported from the `ui` barrel (TASK-016) |
+| `VisuallyHidden` | ✓ | Wraps `.visually-hidden` |
+| `MoneyText`, `QuantityText`, `DateText` | ✓ | `Intl` formatting with the store currency's `decimal_digits` (VND 0, USD 2); tabular numbers. Pure formatters live in `common/utils/format.js` |
 
 ### Phase B: overlays, menus and feedback ([TASK-017](../tasks/backlog/TASK-017-build-overlay-and-menu-widgets.md))
 

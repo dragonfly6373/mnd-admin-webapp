@@ -4,6 +4,7 @@
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
+import { Button } from '@common/components/ui/Button.jsx';
 import { Icon } from '@common/components/ui/Icon.jsx';
 import { PageChromeContext } from '@common/components/layout/PageChrome.jsx';
 import { AccountMenu, useAccess } from '@features/iam';
@@ -123,17 +124,16 @@ export function OperationalLayout() {
               <span className="brand-mark" aria-hidden="true">M</span>
               <span>{APP_NAME}</span>
             </NavLink>
-            <button
+            <Button
               ref={toggleRef}
-              className="button nav-toggle"
-              type="button"
+              className="nav-toggle"
+              icon={navOpen ? 'close' : 'menu'}
               aria-expanded={navOpen}
               aria-controls={navId}
               onClick={() => setNavOpen((open) => !open)}
             >
-              <Icon name={navOpen ? 'close' : 'menu'} />
               {navOpen ? 'Close menu' : 'Menu'}
-            </button>
+            </Button>
           </div>
           <MainNavigation id={navId} open={navOpen} onNavigate={closeNav} onEscape={escapeNav} />
         </aside>

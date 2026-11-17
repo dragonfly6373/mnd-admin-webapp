@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { completeStepUp, completeStepUpWithTotp, requestStepUp } from '../api/auth-api.js';
+import { Button } from '@common/components/ui/Button.jsx';
 import { AuthFailure } from './AuthFailure.jsx';
 import { CodeField } from './CodeField.jsx';
 
@@ -80,23 +81,23 @@ export function StepUpDialog({ action, targetRef, onVerified, onCancel }) {
         )}
         <div className="inline">
           {codeStep ? (
-            <button className="button button--primary" type="submit" disabled={busy || !code}>
-              {busy ? 'Verifying…' : 'Verify'}
-            </button>
+            <Button type="submit" variant="primary" pending={busy} pendingLabel="Verifying…" disabled={!code}>
+              Verify
+            </Button>
           ) : (
             <>
-              <button className="button button--primary" type="button" disabled={busy} onClick={sendPhoneCode}>
-                {busy ? 'Sending…' : 'Text me a code'}
-              </button>
-              <button className="button" type="button" disabled={busy} onClick={() => { setMethod('totp'); setFailure(null); }}>
+              <Button variant="primary" pending={busy} pendingLabel="Sending…" onClick={sendPhoneCode}>
+                Text me a code
+              </Button>
+              <Button disabled={busy} onClick={() => { setMethod('totp'); setFailure(null); }}>
                 Use authenticator app
-              </button>
+              </Button>
             </>
           )}
           {method === 'phone' && challenge && (
-            <button className="button" type="button" disabled={busy} onClick={sendPhoneCode}>Send a new code</button>
+            <Button disabled={busy} onClick={sendPhoneCode}>Send a new code</Button>
           )}
-          <button className="button" type="button" disabled={busy} onClick={onCancel}>Cancel</button>
+          <Button disabled={busy} onClick={onCancel}>Cancel</Button>
         </div>
       </form>
     </dialog>

@@ -1,9 +1,9 @@
 # TASK-017: Build overlay and menu widgets (Plan 6, phase B)
 
-- **Status:** Backlog. Plan 6 waits for user approval.
+- **Status:** Backlog (Plan 6 approved 2026-11-17).
 - **Priority:** P2
 - **Plan:** [Custom UI widget library](../../plans/06-custom-ui-widgets.md)
-- **Depends on:** [TASK-016](./TASK-016-build-ui-primitives-and-form-widgets.md) (`Button`, `Icon`, `Field`)
+- **Depends on:** [TASK-016](../completed/TASK-016-build-ui-primitives-and-form-widgets.md) (`Button`, `Icon`, `Field`)
 
 ## Scope
 

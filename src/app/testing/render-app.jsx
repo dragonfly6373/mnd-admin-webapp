@@ -59,7 +59,7 @@ export function renderApp({ probe, deviceTokens, path = probe ? '/__probe' : '/'
 export const dashboard = () => screen.findByRole('heading', { name: 'Dashboard' });
 
 export async function pasteIdToken(token = 'id-token') {
-  fireEvent.change(await screen.findByLabelText('OIDC ID token'), { target: { value: token } });
+  fireEvent.change(await screen.findByLabelText(/^OIDC ID token/), { target: { value: token } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in with token' }));
 }
 
