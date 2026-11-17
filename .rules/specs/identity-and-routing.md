@@ -4,7 +4,7 @@
 
 - Public routes include login, MFA challenge, invite acceptance, and unauthorized access.
 - Login may return either a completed session or a partial session requiring MFA.
-- Access tokens are held in application memory; refresh is proposed through secure, HttpOnly cookies.
+- Access tokens are held in application memory. The proposed HttpOnly-cookie refresh does not exist: the backend has no refresh or logout endpoint (see "Implemented contract" below).
 - An unauthenticated protected-route visit redirects to login and preserves the requested location.
 - Pending invite completion restricts the user to the invite-acceptance flow.
 
@@ -26,7 +26,17 @@ Do not send a secret API key from browser code by default. The source describes 
 
 **Available sources:** backend [IAM SAD](../../../mnd-store-api/.rules/docs/02-1_SAD_IAM_Management.md), [architecture/API SAD](../../../mnd-store-api/.rules/docs/02_System%20Architecture%20Design%20Document%20%28Final%29.md), and the current `AuthController`, `InviteController`, and `ApiKeyController` in `../../../mnd-store-api/src/main/java/com/mnd/store/modules/iam/api/`. These establish documented and implemented behavior only for the listed IAM operations; do not extrapolate them to other routes.
 
-**Status:** discovered conflicts and remaining decisions are recorded. Product/security approval is still required before implementing route guards, roles, refresh behavior, or frontend credential handling.
+**Status:** discovered conflicts and remaining decisions are recorded. Product/security approval is still required before implementing route guards and roles. The authentication items above are superseded by the implemented contract below.
+
+### Implemented contract and decisions (TASK-004, 2026-11-17)
+
+Backend source moved on after TASK-001: `/auth/mfa`, device verification, an IAM session token and step-up all exist now. The full contract table is in [TASK-004](../tasks/completed/TASK-004-implement-authentication-lifecycle.md#contract-discovery-2026-11-17). In short:
+
+- The app obtains an OIDC ID token itself (Authorization Code + PKCE, `oidc-client-ts`, `VITE_OIDC_ISSUER`/`VITE_OIDC_CLIENT_ID`) and exchanges it at `POST /auth/login`. Login then ends in `AUTHENTICATED`, `MFA_PENDING` (`/auth/mfa`) or `DEVICE_VERIFICATION_PENDING` (`/auth/device-verification`).
+- IAM sessions last 15 minutes by default, with no refresh and no logout endpoint. Expiry means signing in through the IdP again; logout is client-side.
+- Only the trusted-device token is persisted (`localStorage`, approved decision D2). Session, challenge, ID and step-up tokens stay in memory, so a reload signs the user out.
+- Invites: `/accept-invite?token=…` is carried through the IdP redirect, then `POST /invites/accept`. Invites only work for identities the backend already knows; login rejects unknown identities with 401.
+- `GET /invites` and `X-Secret-Key` (above) remain unused by the admin app.
 
 ## Route families proposed
 
@@ -39,7 +49,7 @@ Use nested layouts, route-level loading/error handling, and lazy-loaded feature 
 ## Needs confirmation
 
 - Exact role names, role-to-route/action matrix, and whether permissions are claims or fetched capabilities.
-- Login/MFA/invite endpoints, request/response shapes, expiry semantics, refresh behavior, logout/revocation, and failure states.
+- ~~Login/MFA/invite endpoints, request/response shapes, expiry semantics, refresh behavior, logout/revocation, and failure states.~~ Resolved by TASK-004 (see above). Still open: which IdP the backend is configured with.
 - Whether users can have multiple roles and how role changes affect an active session.
 - Exact router package/version; the repository currently has no router dependency.
 

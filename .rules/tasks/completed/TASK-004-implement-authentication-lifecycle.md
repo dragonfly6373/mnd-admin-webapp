@@ -1,6 +1,6 @@
 # TASK-004: Implement authentication lifecycle
 
-- **Status:** Active (started 2026-11-17). Contract discovery done; D1–D2 decided; implementation in progress.
+- **Status:** Completed 2026-11-17. All acceptance criteria are met and tested. The live IdP/backend check is blocked externally and carried over to [TASK-015](../backlog/TASK-015-verify-end-to-end-readiness.md) (user-approved).
 - **Priority:** P1
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Specification:** [Identity and routing](../../specs/identity-and-routing.md)
@@ -59,3 +59,55 @@ Read from backend source at `mnd-store-api` `8b3ece5` (`modules/iam/api`, `dto`,
 - Expiry and reload: re-run IdP sign-in (silent where the IdP allows) → `/auth/login` again. This is the only "refresh" the backend supports.
 - Step-up: a shared verification dialog triggered by `ApiRequestError.isStepUpRequired`.
 - Out of scope here: the account phone-verification screen (surface the flag only) and routing (TASK-005). Until the router lands, auth screens render from session state.
+
+## Implementation (2026-11-17)
+
+- **`features/iam`**
+  - `api/auth-api.js`: endpoint functions for login, MFA, device verification, invite acceptance and step-up.
+  - `api/id-token-sources.js`: three ID-token sources.
+    - OIDC: the user is held in `InMemoryWebStorage`; the PKCE state sits in `sessionStorage` only during the redirect.
+    - Dev-only paste form.
+    - "Unavailable", for production builds without OIDC config.
+  - `utils/session-store.js`: a plain-JS state machine (`anonymous`, `signing-in`, `mfa-pending`, `device-pending`, `invite-pending`, `authenticated`, `expired`, `logged-out`). It schedules expiry at `expiresAt`. It only expires on a 401 that carried the *current* token, so a late 401 cannot end a newer session.
+  - `utils/device-token-store.js`: the D2 storage, with every access guarded.
+  - `utils/auth-errors.js`: copy for each sign-in step. In sign-in steps a 401 means a rejected code or identity, not an expired session.
+  - Screens: `pages/` (sign-in, MFA with recovery code, device verification, invite) and `components/AuthGate.jsx` (renders by session status until TASK-005 adds routes), plus `SessionMenu` (sign out, plus a "Phone not verified" badge).
+  - Step-up: `StepUpProvider` and a native `<dialog>` with phone or TOTP, plus `useStepUp().withStepUp(run, scope)`.
+- **`common`**
+  - The HTTP client lets an explicit `Authorization` header win (for challenge tokens), still guarded against `sk_`.
+  - `onUnauthorized(error, { accessToken })`.
+  - `readOidcConfig()`, plus `.env.example` entries.
+- **`app`**: `createAppServices()` wires the session, HTTP client and query client together. The query cache is cleared whenever a session ends. The callback (`/auth/callback`) and the invite link are handled on load.
+- **Styles**: a `.dialog` component and a `--color-backdrop` token, added to both `src/styles/` and `.rules/design/output/scss/` (kept identical).
+- **Dependency**: `oidc-client-ts` 3.5.0, pinned exactly.
+
+## Verification (2026-11-17)
+
+- **`npm run lint`:** 0 problems.
+- **`npm test`:** 10 files, 110 tests passed.
+  - `session-store.test.js` (24): every transition in the acceptance criteria, plus device-pending, StrictMode idempotency, a failed IdP callback, unknown identity, the unverified-phone raw-token path, and a 401 for the current vs. an old token.
+  - `App.auth.test.jsx` (8): real providers and screens with a stubbed backend. Covers MFA (wrong code, then right code) → app → sign out; device verification; a 401 that expires once and leaves no stale data (the cache was cleared and 4xx is not retried); the invite flow; the unverified-phone badge; step-up via TOTP (retried once with `X-Step-Up-Token`), a wrong phone code, and cancel.
+  - Device-token storage failure modes; the OIDC source's storage settings; ID-token source selection; the client's explicit-auth precedence.
+- **Mutation checks:** I broke three safeguards one at a time (the current-token check on 401, the cache clear when a session ends, explicit-auth precedence). Each made exactly its intended test fail, and each file was restored.
+- **`npm run build`:** passes, with no Sass warnings. `npm run design:build` also passes.
+- **Browser:** headless Chrome at 390 px width, Vite dev server, stub backend behind the real `/api` proxy.
+  - Unknown identity shows the not-registered message.
+  - MFA: the wrong code is rejected, the right one signs in, and storage stays empty.
+  - Sign out works.
+  - Device flow: only `mnd-admin.iam.device-token` is left in `localStorage`.
+  - A reload returns to sign-in.
+  - Console: only the favicon 404 and the two 401s triggered on purpose.
+
+## Limitations and follow-ups
+
+- **No live verification yet.**
+  - The IdP is unnamed, so the real OIDC redirect has never run.
+  - The local backend at `https://localhost` (Docker `java-store-*`) answers `/health` but returns **500 `INTERNAL_ERROR`** for `POST /auth/login` with an invalid token and for `POST /auth/mfa` with a bogus bearer. Source says both should be 401, so IAM/OIDC is probably not configured there.
+  - The contract was read from backend source at `8b3ece5` and exercised only against stubs.
+- **A reload signs the user out** (D2: session tokens stay in memory, and there is no refresh). With a live IdP session, "Continue to sign in" usually completes without a password prompt. Silent iframe renew was not added.
+- **Logout is local.** It does not end the IdP session (no `end_session` redirect), so the next sign-in may go through without a prompt. Add an IdP sign-out once the IdP is known, if required.
+- **Invites need an existing identity.** `POST /auth/login` returns 401 for an identity the backend doesn't know, and IAM has no self-provisioning, so a brand-new invitee cannot sign in to accept. **Blocker filed:** `.rules/backend-api/input/ADMIN-REQ-2026-11-17-invitee-identity-provisioning.md` (pending).
+- **Phone verification** is only flagged (a badge). The account phone-verification screen (`/auth/verification`, `PhoneVerificationController`) is not built.
+- **No step-up consumer exists yet.** ADR-029 says storeconfig writes need step-up once a human-session write path exists; the hook is ready for it.
+- **CORS:** same-origin only. `ADMIN-REQ-2026-11-17-admin-origin-cors.md` is still open.
+

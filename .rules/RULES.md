@@ -196,6 +196,8 @@ The shared layer lives in `src/common/` (TASK-003). Features build on it and mus
 - **Use only verified contracts.** Call only endpoints confirmed by backend docs or source (§7). For anything missing, file an `ADMIN-REQ` and build behind a clearly marked mock.
 - **What a call returns.** The client unwraps the backend envelope and resolves to `{ data, meta }`, where `meta` is the pagination object or `null`. Every failure rejects with `ApiRequestError`.
 - **Never send secrets from the browser.** The client refuses `sk_…` bearer tokens and secret-key headers. `VITE_*` env values are public, so never put credentials in them.
+- **Authentication.** The `iam` session store supplies the in-memory bearer token, and `onUnauthorized` receives `{ accessToken }` for the token that was sent. An explicit `Authorization` header in a request wins over the session token; only `iam` uses this, for MFA and device challenge tokens. Do not read or store tokens anywhere else.
+- **Step-up (ADR-029).** For a guarded mutation, use `useStepUp().withStepUp((headers) => api.put(path, body, { headers }), { action, targetRef })` from `@features/iam`. It retries once with `X-Step-Up-Token` only after a 403 `STEP_UP_REQUIRED`, and rejects with `StepUpCancelledError` if the user cancels.
 - **Base URL.** `VITE_API_BASE_URL` sets it (default `/api`). In dev, Vite proxies `/api/*` to `API_PROXY_TARGET` (default `http://localhost:8081`). See `.env.example`.
 
 ### Server state (TanStack Query)
@@ -218,7 +220,7 @@ The shared layer lives in `src/common/` (TASK-003). Features build on it and mus
 | Status | `kind` | Handling |
 | --- | --- | --- |
 | 400 | `validation` | Show `fieldErrors[path]` next to inputs and `formErrors` above the form |
-| 401 | `unauthorized` | Session flow (TASK-004) via the client's `onUnauthorized` callback |
+| 401 | `unauthorized` | The session expires itself (TASK-004) when the 401 was for the current session token; features do nothing extra. In sign-in steps a 401 means a rejected code or identity, and the iam screens handle it |
 | 403 | `forbidden` | Access-denied state. Check `isStepUpRequired` (ADR-029) and run the verification flow instead |
 | 404 / 409, 410 / 429 | `not-found` / `conflict` / `rate-limited` | Explain what happened and offer the safe next step |
 | 422 | `unprocessable` | Domain rule (the request is valid, but the current state does not allow it). Show the backend message at form or workflow level |

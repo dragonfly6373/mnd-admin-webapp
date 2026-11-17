@@ -78,6 +78,16 @@ describe('createHttpClient: requests', () => {
     await expect(withHeader.client.get('/keys', { headers: { 'X-Secret-Key': 'x' } })).rejects.toThrow(/secret credential header/);
     expect(withHeader.fetchImpl).not.toHaveBeenCalled();
   });
+
+  it('an explicit Authorization header (challenge token) wins over the session token, still guarded', async () => {
+    const challenge = setup({ token: 'session-token', response: envelope(200, { data: null, errors: [] }) });
+    await challenge.client.post('/auth/mfa', { code: '123456' }, { headers: { Authorization: 'Bearer challenge-token' } });
+    expect(challenge.lastCall().headers.get('Authorization')).toBe('Bearer challenge-token');
+
+    const secret = setup({ response: envelope(200, { data: null, errors: [] }) });
+    await expect(secret.client.get('/keys', { headers: { Authorization: 'Bearer sk_1_x' } })).rejects.toThrow(/secret API key/);
+    expect(secret.fetchImpl).not.toHaveBeenCalled();
+  });
 });
 
 describe('createHttpClient: success responses', () => {
@@ -105,13 +115,14 @@ describe('createHttpClient: failures', () => {
     const onUnauthorized = vi.fn();
     const { client } = setup({
       onUnauthorized,
+      token: 'session-1',
       response: failure(401, [{ code: ApiErrorCode.VALIDATION_ERROR, message: 'A valid bearer credential is required' }]),
     });
     const error = await rejection(client.get('/keys'));
     expect(error).toMatchObject({ kind: ErrorKind.UNAUTHORIZED, status: 401, requestId: 'req-from-server' });
     expect(error.message).toBe('A valid bearer credential is required');
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
-    expect(onUnauthorized).toHaveBeenCalledWith(error);
+    expect(onUnauthorized).toHaveBeenCalledWith(error, { accessToken: 'session-1' });
   });
 
   it('403: forbidden kind, and does not trigger the 401 session flow', async () => {

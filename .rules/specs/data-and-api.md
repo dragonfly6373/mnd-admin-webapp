@@ -20,6 +20,7 @@ The shared client may attach the authenticated user token and channel-scoped pub
 - **Implemented IAM routes:** `POST /auth/login`, `POST /auth/verification`, `POST /auth/verification/completion`, `POST /invites`, `POST /invites/accept`, `POST /keys`, `GET /keys`, and `DELETE /keys/{keyId}`. Health routes are `GET /health`, `/health/liveness`, and `/health/readiness`.
 - **Documented response shape:** the backend `ApiResponse<T>` contains `data`, `meta`, and `errors`; `ApiError` contains `code` and `message`; `PaginationMetadata` contains `total`, `page`, `limit`, and `cursor`. The success/error factories and DTOs are available in backend source. This is evidence for the wrapper shape, not a complete error/pagination policy for every endpoint.
 - **Unimplemented or conflicting proposal routes:** `POST /auth/mfa` appears in the architecture SAD but has no controller; `GET /invites` appears in that endpoint table and the frontend proposal but conflicts with the documented/implemented `POST /invites` and `POST /invites/accept`; many catalog, cart, pricing, order, payment, store, and system routes in `CONTEXT.md` have no current controller implementation.
+  - *Update (TASK-004, 2026-11-17):* `POST /auth/mfa` is now implemented (`AuthController`), together with `/auth/device-verification`, `/auth/step-up` and `/auth/devices`.
 - The frontend route and integration matrices remain incomplete/inconsistent: cart lacks UI/API coverage; several settings, campaign, and operational routes have no corresponding integration row; inventory and fulfillment grouping differs between the frontend matrices and backend module ownership.
 - Login/invite/key operations have detailed request/response contracts in the IAM SAD and backend DTOs. Other proposed endpoint payloads, pagination/filter conventions, CORS, gateway base URL, and workflow-recovery requests are not fully specified. The backend login contract uses an OIDC ID token and returns identity plus `AUTHENTICATED`/`MFA_PENDING` state, not a newly issued JWT. Current IAM controller auth uses `Authorization: Bearer`; do not assume the frontend proposal's JWT refresh cookie or `X-Secret-Key`/`X-Publishable-Key` headers.
 - Frontend transport, query/UI state, generation, and other stack choices remain product/engineering decisions; see [Platform Architecture](./platform-architecture.md).
@@ -60,7 +61,7 @@ The Axios example in `CONTEXT.md` calls a React hook from an interceptor, which 
 
 ## Needs confirmation
 
-- Actual gateway base URL configuration, auth refresh endpoint/cookie behavior, key headers, CORS, and envelope semantics.
+- Actual gateway base URL configuration, key headers, CORS, and envelope semantics. (Auth refresh: none exists; see TASK-004.)
 - Endpoint-specific pagination/filter conventions and whether an authoritative OpenAPI source will be maintained.
 - UI-state library choice (the query library is TanStack Query, TASK-003).
 - Error ownership: global transport failures versus domain/page-specific recovery.

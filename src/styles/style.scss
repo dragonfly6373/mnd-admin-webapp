@@ -420,6 +420,22 @@ fieldset {
   color: var(--color-info);
 }
 
+/* Modal dialog: native <dialog> opened with showModal(), so focus containment and Escape come from the browser. */
+.dialog {
+  inline-size: calc(100% - 2 * var(--space-4));
+  max-inline-size: var(--auth-width);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
 .table-scroll {
   max-inline-size: 100%;
   overflow-x: auto;

@@ -36,7 +36,8 @@ async function readEnvelope(response) {
  * @param {object} [options]
  * @param {string} [options.baseUrl]  Prefix for every path, e.g. "/api" (dev proxy) or an absolute gateway URL.
  * @param {() => (string|null|Promise<string|null>)} [options.getAccessToken]  In-memory user token; null when signed out.
- * @param {(error: ApiRequestError) => void} [options.onUnauthorized]  Plain callback for 401s (TASK-004 owns the session flow).
+ * @param {(error: ApiRequestError, context: { accessToken: string|null }) => void} [options.onUnauthorized]
+ *   Plain callback for 401s, with the bearer token the request carried (TASK-004 owns the session flow).
  * @param {typeof fetch} [options.fetchImpl]
  * @param {() => string} [options.createRequestId]  Sent as `X-Request-Id`; the backend echoes it for log correlation.
  */
@@ -59,7 +60,9 @@ export function createHttpClient({
     for (const name of requestHeaders.keys()) {
       if (FORBIDDEN_HEADERS.has(name)) throw new Error(`Refusing to send secret credential header "${name}" from the browser`);
     }
-    const token = await getAccessToken();
+    // An explicit Authorization header (e.g. a short-lived MFA/device challenge token) wins over the session token.
+    const explicitAuth = requestHeaders.get('Authorization');
+    const token = explicitAuth ? explicitAuth.replace(/^Bearer\s+/i, '') : await getAccessToken();
     if (token) {
       if (SECRET_BEARER.test(token)) throw new Error('Refusing to send a secret API key (sk_) from the browser');
       requestHeaders.set('Authorization', `Bearer ${token}`);
@@ -98,7 +101,8 @@ export function createHttpClient({
       errors: envelope?.errors ?? [],
       requestId,
     });
-    if (error.kind === ErrorKind.UNAUTHORIZED) onUnauthorized?.(error);
+    // The token that was sent lets the session ignore a late 401 from an older session or a challenge step.
+    if (error.kind === ErrorKind.UNAUTHORIZED) onUnauthorized?.(error, { accessToken: token || null });
     throw error;
   }
 

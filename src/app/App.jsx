@@ -1,6 +1,9 @@
+import { AuthGate, SessionMenu } from '@features/iam';
+
+// TASK-005 introduces the router and TASK-006 the real shells; until then the gate decides what renders.
 function App() {
   return (
-    <>
+    <AuthGate>
       <a className="skip-link" href="#main-content">Skip to main content</a>
 
       <header className="app-header">
@@ -8,7 +11,7 @@ function App() {
           <span className="brand-mark" aria-hidden="true">M</span>
           <span>MND Admin</span>
         </a>
-        <span className="badge badge--success">System ready</span>
+        <SessionMenu />
       </header>
 
       <main id="main-content" className="page-content">
@@ -27,7 +30,7 @@ function App() {
           </p>
         </section>
       </main>
-    </>
+    </AuthGate>
   );
 }
 
