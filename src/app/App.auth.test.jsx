@@ -1,69 +1,20 @@
 // End-to-end auth flows through the real providers, store, client and screens, with a stubbed backend.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
-import { AuthGate, StepUpAction, useStepUp } from '@features/iam';
-import App from './App.jsx';
-import { AppProviders, createAppServices } from './providers/AppProviders.jsx';
+import { StepUpAction, useStepUp } from '@features/iam';
+import { dashboard, fail, LATER, ok, pasteIdToken, renderApp } from './testing/render-app.jsx';
 
 afterEach(cleanup);
-
-const json = (status, data, errors = []) =>
-  new Response(JSON.stringify({ data, meta: null, errors }), { status, headers: { 'Content-Type': 'application/json' } });
-const ok = (data) => json(200, data);
-const fail = (status, code, message) => json(status, null, [{ code, message }]);
-const LATER = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-
-function stubBackend() {
-  const routes = new Map();
-  const calls = [];
-  const fetchImpl = vi.fn(async (url, init) => {
-    const key = `${init.method} ${url.replace(/^\/api/, '').split('?')[0]}`;
-    calls.push({ key, headers: init.headers, body: init.body && JSON.parse(init.body) });
-    const next = routes.get(key)?.shift();
-    if (!next) throw new Error(`unexpected ${key}`);
-    return next();
-  });
-  return {
-    fetchImpl,
-    calls,
-    on: (key, ...responses) =>
-      routes.set(key, [...(routes.get(key) ?? []), ...responses.map((r) => (typeof r === 'function' ? r : () => r))]),
-  };
-}
-
-const manualSource = { kind: 'manual', isCallback: () => false, signOut: vi.fn(async () => {}) };
-
-function renderApp({ children, deviceTokens, href = 'https://admin.test/' } = {}) {
-  const backend = stubBackend();
-  const services = createAppServices({
-    apiConfig: { baseUrl: '/api' },
-    idTokenSource: manualSource,
-    deviceTokens: deviceTokens ?? { get: () => null, set: vi.fn(), clear: vi.fn() },
-    fetchImpl: backend.fetchImpl,
-  });
-  const location = () => ({ url: new URL(href), replaceUrl: vi.fn() });
-  const view = render(
-    <AppProviders services={services} location={location}>
-      {children ?? <App />}
-    </AppProviders>,
-  );
-  return { ...view, backend, services };
-}
-
-async function pasteIdToken(token = 'id-token') {
-  fireEvent.change(await screen.findByLabelText('OIDC ID token'), { target: { value: token } });
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in with token' }));
-}
 
 describe('App authentication lifecycle', () => {
   it('anonymous -> MFA (wrong code, then right code) -> app -> sign out', async () => {
     const { backend } = renderApp();
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy();
     expect(screen.getByText(/Development sign-in/)).toBeTruthy();
-    expect(screen.queryByText('A fresh start.')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Dashboard' })).toBeNull();
 
     backend.on('POST /auth/login', ok({ state: 'MFA_PENDING', authIdentityId: 'i1', challengeToken: 'mfa-ch' }));
     await pasteIdToken();
@@ -78,12 +29,12 @@ describe('App authentication lifecycle', () => {
     backend.on('POST /auth/mfa', ok({ authIdentityId: 'i1', accessToken: 'session-1', expiresAt: LATER }));
     fireEvent.change(screen.getByLabelText('Authentication code'), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
-    expect(await screen.findByText('A fresh start.')).toBeTruthy();
+    expect(await dashboard()).toBeTruthy();
     expect(backend.calls.at(-1).headers.get('Authorization')).toBe('Bearer mfa-ch');
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByText('You signed out.')).toBeTruthy();
-    expect(screen.queryByText('A fresh start.')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Dashboard' })).toBeNull();
   });
 
   it('device verification: send code, verify, and the trusted-device token is saved', async () => {
@@ -99,7 +50,7 @@ describe('App authentication lifecycle', () => {
     backend.on('POST /auth/device-verification/completion', ok({ authIdentityId: 'i1', accessToken: 's1', expiresAt: LATER, deviceId: 'd1', deviceToken: 'dt-1' }));
     fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
-    expect(await screen.findByText('A fresh start.')).toBeTruthy();
+    expect(await dashboard()).toBeTruthy();
     expect(deviceTokens.set).toHaveBeenCalledWith('dt-1');
   });
 
@@ -114,7 +65,7 @@ describe('App authentication lifecycle', () => {
         </>
       );
     }
-    const { backend } = renderApp({ children: <AuthGate><Orders /></AuthGate> });
+    const { backend } = renderApp({ probe: <Orders /> });
     const session = (token) => ok({ state: 'AUTHENTICATED', authIdentityId: 'i1', sessionToken: token, sessionExpiresAt: LATER, phoneVerificationRequired: false });
 
     backend.on('POST /auth/login', session('s1'));
@@ -138,14 +89,14 @@ describe('App authentication lifecycle', () => {
   });
 
   it('invite link: sign in, then the user must accept or dismiss before reaching the app', async () => {
-    const { backend } = renderApp({ href: 'https://admin.test/accept-invite?token=inv-1' });
+    const { backend } = renderApp({ path: '/accept-invite?token=inv-1' });
     expect(await screen.findByText('Sign in to accept your invitation.')).toBeTruthy();
     backend.on('POST /auth/login', ok({ state: 'AUTHENTICATED', authIdentityId: 'i1', sessionToken: 's1', sessionExpiresAt: LATER, phoneVerificationRequired: false }));
     await pasteIdToken();
     expect(await screen.findByRole('heading', { name: 'Accept invitation' })).toBeTruthy();
     backend.on('POST /invites/accept', ok({ userId: 'u1', activeRoleIds: ['r1'] }));
     fireEvent.click(screen.getByRole('button', { name: 'Accept invitation' }));
-    expect(await screen.findByText('A fresh start.')).toBeTruthy();
+    expect(await dashboard()).toBeTruthy();
     expect(backend.calls.at(-1).body).toEqual({ token: 'inv-1' });
   });
 
@@ -182,7 +133,7 @@ describe('step-up verification (ADR-029)', () => {
   }
 
   async function signedInWithGuardedSave() {
-    const view = renderApp({ children: <AuthGate><GuardedSave /></AuthGate> });
+    const view = renderApp({ probe: <GuardedSave /> });
     view.backend.on('POST /auth/login', ok({ state: 'AUTHENTICATED', authIdentityId: 'i1', sessionToken: 's1', sessionExpiresAt: LATER, phoneVerificationRequired: false }));
     await pasteIdToken();
     await screen.findByRole('button', { name: 'Save settings' });

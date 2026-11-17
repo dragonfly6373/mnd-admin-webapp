@@ -34,7 +34,7 @@ The source proposal mentions React 18, React Router 6, TanStack Query 5, Zustand
 | --- | --- | --- | --- |
 | React version | React 18 | Conflicts with the declared React `^19.1.0` baseline and installed `19.3.1`. Retain React 19 or downgrade: unresolved; no compatibility requirement justifying a change is recorded. | Project/engineering owner unresolved |
 | TypeScript | TypeScript 5 and OpenAPI-generated types | Current source is JSX; no TypeScript configuration or contract source exists. Migration scope and generation approach unresolved. | Frontend owner unresolved |
-| Routing | React Router v6 Data APIs | No router is installed. Package/version and adoption are unresolved. | Frontend owner unresolved |
+| Routing | React Router v6 Data APIs | `react-router` 7.18.5 (`createBrowserRouter`; the v6 Data API successor), adopted in TASK-005. | TASK-005 |
 | Server and UI state | TanStack Query v5 plus Zustand or React Context | Neither option is installed; the UI-state alternatives are not selected. | Frontend owner unresolved |
 | Forms | React Hook Form and Zod | Neither is installed; contract-derived validation requirements are unavailable. | Frontend owner unresolved |
 | Styling/UI | Tailwind CSS and Headless UI | Current styling is plain CSS; neither is installed. Selection is unresolved. | Product/design and frontend owners unresolved |
@@ -60,7 +60,7 @@ The discovery table above is kept as the 2026-10-24 record. These decisions have
 | Server state | TanStack Query 5.107.1 (`createQueryClient`, `createQueryKeys`). | User decision, TASK-003 |
 | HTTP transport | Native `fetch` wrapper in `src/common/api/http-client.js`; no Axios. | User decision, TASK-003 |
 
-Router, UI-state library, forms/validation, and OpenAPI generation remain unresolved.
+UI-state library, forms/validation, and OpenAPI generation remain unresolved. (Router: decided in TASK-005.)
 
 ### Needs confirmation before implementation
 

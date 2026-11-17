@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ApiClientProvider } from '@common/api/ApiClientProvider.jsx';
 import { createHttpClient } from '@common/api/http-client.js';
@@ -45,19 +45,10 @@ export function createAppServices({
   return { httpClient, queryClient, session };
 }
 
-const browserLocation = () => ({
-  url: new URL(globalThis.location.href),
-  replaceUrl: (path) => globalThis.history.replaceState(null, '', path),
-});
-
-/** App-wide providers. */
-export function AppProviders({ children, services: provided, location = browserLocation }) {
+/** App-wide providers. `services` comes from bootstrapApp() (or a test). */
+export function AppProviders({ children, services: provided }) {
   const [services] = useState(() => provided ?? createAppServices());
   const { httpClient, queryClient, session } = services;
-
-  useEffect(() => {
-    session.start(location());
-  }, [session, location]);
 
   return (
     <ErrorBoundary>

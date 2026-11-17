@@ -1,0 +1,92 @@
+// The admin route table (TASK-005): one entry per route with its layout, access rule, availability and nav placement.
+// Source: CONTEXT.md §4 (proposed). Changes, recorded in TASK-005:
+// - Access rules use backend permission codes (ADR-028 store, ADR-036 platform), not the proposed role names, which
+//   do not exist in the backend. Most domains have no permission code, so they are `SESSION` and the backend
+//   decides per request.
+// - Routes whose backend accepts only API keys are `unavailable` (decision D2) and stay out of navigation.
+// - Added /login/device (ADR-029 new-device check) and /auth/callback (OIDC redirect).
+import { Access } from '@features/iam';
+
+export const Layout = Object.freeze({ PUBLIC: 'public', OPERATIONAL: 'operational', SETTINGS: 'settings' });
+
+const SECRET_KEY_ONLY = Object.freeze({
+  reason: 'This area of the backend accepts only server API keys, which the admin app never uses. Access for signed-in staff has been requested.',
+  request: 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
+});
+
+const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, ...extra });
+const op = (path, title, access, extra) => route(path, title, Layout.OPERATIONAL, access, extra);
+const settings = (path, title, access, extra) => route(path, title, Layout.SETTINGS, access, extra);
+
+/** Public auth steps. Their pages live in the iam feature; see router.jsx. */
+export const publicRoutes = Object.freeze([
+  route('/login', 'Sign in', Layout.PUBLIC, Access.PUBLIC),
+  route('/login/mfa', 'Two-step verification', Layout.PUBLIC, Access.PUBLIC),
+  route('/login/device', 'Verify this device', Layout.PUBLIC, Access.PUBLIC),
+  route('/accept-invite', 'Accept invitation', Layout.PUBLIC, Access.PUBLIC),
+  route('/auth/callback', 'Signing in', Layout.PUBLIC, Access.PUBLIC),
+  route('/unauthorized', 'Access denied', Layout.PUBLIC, Access.PUBLIC),
+]);
+
+/** Protected feature routes. `nav` = the navigation section; null = not listed (detail/sub pages). */
+export const protectedRoutes = Object.freeze([
+  op('/', 'Dashboard', Access.SESSION, { nav: 'Overview' }),
+  op('/system/workflows', 'Workflows', Access.SESSION, { nav: 'System' }),
+  op('/system/search-indexes', 'Search indexes', Access.SESSION, { nav: 'System' }),
+  op('/system/notifications', 'Notifications', Access.SESSION, { nav: 'System' }),
+
+  op('/catalog/products', 'Products', Access.SESSION, { nav: 'Catalog' }),
+  op('/catalog/products/new', 'New product', Access.SESSION),
+  op('/catalog/products/:id', 'Product', Access.SESSION),
+  op('/catalog/categories', 'Categories', Access.SESSION, { nav: 'Catalog' }),
+  op('/catalog/collections', 'Collections', Access.SESSION, { nav: 'Catalog' }),
+  op('/inventory/stock-levels', 'Stock levels', Access.SESSION, { nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
+  op('/inventory/locations', 'Stock locations', Access.SESSION, { nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
+
+  op('/pricing/price-lists', 'Price lists', Access.SESSION, { nav: 'Pricing' }),
+  // Listing is open to sessions; creating (POST /promotions) is API-key-only. TASK-008 must not offer "create" yet.
+  op('/pricing/promotions', 'Promotions', Access.SESSION, { nav: 'Pricing' }),
+  op('/pricing/campaigns', 'Campaigns', Access.SESSION, { nav: 'Pricing' }),
+
+  op('/customers', 'Customers', Access.SESSION, { nav: 'Customers' }),
+  op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { nav: 'Customers' }),
+  op('/customers/:id', 'Customer', Access.SESSION),
+
+  op('/orders', 'Orders', Access.SESSION, { nav: 'Orders' }),
+  op('/orders/:id', 'Order', Access.SESSION),
+  op('/orders/:id/changes', 'Order changes', Access.SESSION),
+  op('/orders/:id/returns', 'Returns', Access.SESSION),
+  op('/orders/:id/claims', 'Claims', Access.SESSION),
+  op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { nav: 'Orders' }),
+  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { nav: 'Orders' }),
+  op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { nav: 'Orders' }),
+
+  op('/payments/collections', 'Payment collections', Access.SESSION, { nav: 'Payments' }),
+  op('/payments/captures', 'Captures', Access.SESSION, { nav: 'Payments' }),
+  op('/payments/refunds', 'Refunds', Access.SESSION, { nav: 'Payments' }),
+  op('/payments/blockchain-transactions', 'Blockchain transactions', Access.SESSION, { nav: 'Payments' }),
+
+  settings('/settings/store', 'Store', Access.SESSION, { nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  settings('/settings/regions', 'Regions', Access.SESSION, { nav: 'Settings' }),
+  settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  settings('/settings/api-keys', 'API keys', Access.SESSION, { nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+]);
+
+export const allRoutes = Object.freeze([...publicRoutes, ...protectedRoutes]);
+
+/**
+ * Navigation entries, grouped by section, for a given access evaluator. Unavailable and denied routes are left out;
+ * 'unverified' ones are listed (decision D1: the backend decides until /iam/me exists).
+ * @param {(rule: object) => 'allowed'|'unverified'|'denied'} evaluate
+ * @param {string} [layout] limit to one layout
+ */
+export function navigationFor(evaluate, layout) {
+  const sections = new Map();
+  for (const entry of protectedRoutes) {
+    if (!entry.nav || entry.unavailable || (layout && entry.layout !== layout)) continue;
+    if (evaluate(entry.access) === 'denied') continue;
+    if (!sections.has(entry.nav)) sections.set(entry.nav, []);
+    sections.get(entry.nav).push(entry);
+  }
+  return [...sections].map(([section, items]) => ({ section, items }));
+}

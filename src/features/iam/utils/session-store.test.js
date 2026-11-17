@@ -282,7 +282,8 @@ describe('session store: invite-pending', () => {
     expect(t.replaceUrl).toHaveBeenCalledWith('/accept-invite');
     expect(t.store.getSnapshot().hasPendingInvite).toBe(true);
     await t.store.signIn();
-    expect(t.idTokenSource.beginSignIn).toHaveBeenCalledWith({ returnTo: '/accept-invite', inviteToken: 'inv-1' });
+    // /accept-invite is never a return location; the guard sends an invite-pending session there anyway.
+    expect(t.idTokenSource.beginSignIn).toHaveBeenCalledWith({ returnTo: '/', inviteToken: 'inv-1' });
   });
 
   it('after login the user is restricted to the invite step until they accept or dismiss it', async () => {

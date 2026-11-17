@@ -7,7 +7,17 @@ export { createDeviceTokenStore } from './utils/device-token-store.js';
 export { createIdTokenSource } from './api/id-token-sources.js';
 export { SessionProvider } from './components/SessionProvider.jsx';
 export { useSession } from './hooks/session-context.js';
-export { AuthGate, SessionMenu } from './components/AuthGate.jsx';
+export { SessionMenu } from './components/SessionMenu.jsx';
+
+// Routing and access (TASK-005). Guards control rendering only; the backend authorizes every request.
+export { Access, evaluateAccess, safeReturnPath } from './utils/access.js';
+export { useAccess, iamKeys } from './hooks/useAccess.js';
+export { AuthStepRoute, CallbackRoute, RequireAccess, RequireSession } from './components/RouteGuards.jsx';
+export { SignInPage } from './pages/SignInPage.jsx';
+export { MfaPage } from './pages/MfaPage.jsx';
+export { DeviceVerificationPage } from './pages/DeviceVerificationPage.jsx';
+export { InvitePage } from './pages/InvitePage.jsx';
+export { AccessDeniedPage } from './pages/AccessDeniedPage.jsx';
 
 // Step-up verification (ADR-029) for guarded mutations in any feature.
 export { StepUpProvider } from './components/StepUpProvider.jsx';

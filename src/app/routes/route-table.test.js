@@ -1,0 +1,71 @@
+import { matchRoutes } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { allRoutes, Layout, navigationFor, protectedRoutes, publicRoutes } from './route-table.js';
+import { buildRoutes } from './router.jsx';
+
+const routes = buildRoutes();
+const sample = (path) => path.replace(/:id/g, 'x_1');
+
+describe('route table', () => {
+  it('every route has an explicit access rule and layout, and paths are unique', () => {
+    for (const entry of allRoutes) {
+      expect(entry.access?.kind, entry.path).toMatch(/^(public|session|store|platform)$/);
+      expect(Object.values(Layout), entry.path).toContain(entry.layout);
+    }
+    expect(new Set(allRoutes.map((r) => r.path)).size).toBe(allRoutes.length);
+    expect(publicRoutes.every((r) => r.access.kind === 'public' && r.layout === Layout.PUBLIC)).toBe(true);
+    expect(protectedRoutes.every((r) => r.access.kind !== 'public' && r.layout !== Layout.PUBLIC)).toBe(true);
+  });
+
+  it('every protected route is registered behind RequireSession, in its own layout', () => {
+    for (const entry of protectedRoutes) {
+      const matches = matchRoutes(routes, sample(entry.path));
+      const leaf = matches?.at(-1)?.route;
+      expect(leaf?.handle?.route, entry.path).toBe(entry);
+      const chain = matches.map((m) => m.route.element?.type?.name).filter(Boolean);
+      expect(chain, entry.path).toContain('RequireSession');
+      expect(chain, entry.path).toContain('OperationalLayout');
+      expect(chain.includes('SettingsLayout'), entry.path).toBe(entry.layout === Layout.SETTINGS);
+    }
+  });
+
+  it('public routes are registered outside RequireSession', () => {
+    for (const entry of publicRoutes) {
+      const matches = matchRoutes(routes, entry.path);
+      expect(matches, entry.path).not.toBeNull();
+      expect(matches.map((m) => m.route.element?.type?.name)).not.toContain('RequireSession');
+    }
+  });
+
+  it('secret-key-only areas are marked unavailable with the tracking request (decision D2)', () => {
+    const unavailable = protectedRoutes.filter((r) => r.unavailable).map((r) => r.path);
+    expect(unavailable).toEqual(['/inventory/stock-levels', '/inventory/locations', '/settings/store', '/settings/sales-channels', '/settings/api-keys']);
+    for (const r of protectedRoutes.filter((x) => x.unavailable)) {
+      expect(r.unavailable.request).toBe('ADMIN-REQ-2026-11-17-human-session-admin-endpoints');
+    }
+  });
+});
+
+describe('navigationFor', () => {
+  const paths = (sections) => sections.flatMap((s) => s.items.map((i) => i.path));
+
+  it('lists unverified routes but never unavailable or detail routes', () => {
+    const nav = paths(navigationFor(() => 'unverified'));
+    expect(nav).toContain('/fulfillments');
+    expect(nav).toContain('/settings/regions');
+    expect(nav).not.toContain('/inventory/stock-levels');
+    expect(nav).not.toContain('/settings/api-keys');
+    expect(nav).not.toContain('/orders/:id');
+  });
+
+  it('drops denied routes, and empty sections disappear', () => {
+    const nav = navigationFor((rule) => (rule.kind === 'store' ? 'denied' : 'allowed'));
+    expect(paths(nav)).not.toContain('/fulfillments');
+    expect(paths(nav)).not.toContain('/customers/groups');
+    expect(nav.every((s) => s.items.length > 0)).toBe(true);
+  });
+
+  it('limits to one layout for the settings sub-navigation', () => {
+    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/regions']);
+  });
+});

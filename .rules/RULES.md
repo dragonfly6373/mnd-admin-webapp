@@ -154,6 +154,12 @@ Feature folders: `iam`, `customer`, `catalog` (includes inventory), `pricing`, `
 
 Inside a feature, use `api/`, `components/`, `hooks/`, `pages/`, `utils/` as needed. Create a subfolder only when it has a file.
 
+### Routes (TASK-005)
+- `src/app/routes/route-table.js` is the only list of routes. Each entry declares its layout, access rule (`Access.SESSION`, `Access.store(...)`, `Access.platform(...)` from `@features/iam`), availability and navigation section. Never hard-code navigation links elsewhere.
+- A feature delivers a page by exporting it from its `index.js` and registering it, lazily, in `pageComponents` in `src/app/routes/router.jsx` under the route's path.
+- Use backend permission codes, never role names. A route whose backend endpoint a human session cannot reach is marked `unavailable` with the tracking `ADMIN-REQ`, not hidden silently.
+- Guards only control rendering. Every page still handles a 403 (`ErrorState` / `AccessDeniedPage`).
+
 ### Import aliases
 | Alias | Path |
 | --- | --- |

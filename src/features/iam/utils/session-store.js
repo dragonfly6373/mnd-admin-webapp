@@ -12,6 +12,7 @@
 // Only the trusted-device token is persisted (decision D2, see device-token-store.js).
 import { isApiRequestError, ErrorKind } from '@common/api/api-error.js';
 import * as authApi from '../api/auth-api.js';
+import { safeReturnPath } from './return-path.js';
 
 export const SessionStatus = Object.freeze({
   ANONYMOUS: 'anonymous',
@@ -198,7 +199,7 @@ export function createSessionStore({
           signedOut(SessionStatus.ANONYMOUS, { step: 'idp', error });
           return;
         }
-        returnTo = result.state?.returnTo || '/';
+        returnTo = safeReturnPath(result.state?.returnTo);
         setInvite(result.state?.inviteToken);
         replaceUrl(returnTo);
         await loginWithIdToken(result.idToken);
@@ -207,15 +208,18 @@ export function createSessionStore({
       if (url.pathname === INVITE_PATH && url.searchParams.get('token')) {
         set(setInvite(url.searchParams.get('token')));
         replaceUrl(INVITE_PATH); // keep the invite token out of browser history
-        returnTo = INVITE_PATH;
         return;
       }
-      returnTo = `${url.pathname}${url.search}`;
+      returnTo = safeReturnPath(`${url.pathname}${url.search}`);
     },
 
-    /** Redirect sources: go to the IdP. Manual (dev) sources pass the pasted token to signInWithIdToken. */
-    async signIn() {
+    /**
+     * Redirect sources: go to the IdP, coming back to `returnTo` (sanitized). Manual (dev) sources pass the
+     * pasted token to signInWithIdToken instead.
+     */
+    async signIn({ returnTo: requested } = {}) {
       if (idTokenSource.kind !== 'redirect') return;
+      if (requested !== undefined) returnTo = safeReturnPath(requested);
       set({ busy: true, failure: null });
       try {
         await idTokenSource.beginSignIn({ returnTo, inviteToken });

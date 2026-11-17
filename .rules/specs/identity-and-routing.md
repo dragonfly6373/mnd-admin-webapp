@@ -38,6 +38,15 @@ Backend source moved on after TASK-001: `/auth/mfa`, device verification, an IAM
 - Invites: `/accept-invite?token=…` is carried through the IdP redirect, then `POST /invites/accept`. Invites only work for identities the backend already knows; login rejects unknown identities with 401.
 - `GET /invites` and `X-Secret-Key` (above) remain unused by the admin app.
 
+### Implemented route table (TASK-005, 2026-11-17)
+
+The route table lives in `src/app/routes/route-table.js`, and `src/app/routes/router.jsx` builds the router from it. Each entry has a layout (`public`, `operational` or `settings`), an access rule (`public`, `session`, `store(codes)` or `platform(codes)`), an optional `unavailable` reason, and a navigation section. It differs from `CONTEXT.md` §4 as follows:
+- **No role names.** Two routes have permission rules: `/customers/groups` (`customer.groups.manage`) and `/fulfillments` (`fulfillment.*`). Every other protected route is `session`, because the backend defines no permission code for it.
+- **Unavailable routes.** The secret-key-only areas are marked unavailable and left out of navigation: `/settings/store`, `/settings/sales-channels`, `/settings/api-keys`, `/inventory/stock-levels` and `/inventory/locations`. `ADMIN-REQ-2026-11-17-human-session-admin-endpoints` tracks them.
+- **New routes.** `/login/device` (ADR-029) and `/auth/callback` (OIDC) were added. `/accept-invite` uses `POST /invites/accept`, not `GET /invites`.
+
+Guards: `RequireSession` sends each session status to its step and remembers a safe return path. `AuthStepRoute` keeps the auth steps in order. `RequireAccess` shows access-denied in place. Guards control rendering only; the backend authorizes every request.
+
 ## Route families proposed
 
 - Public: `/login`, `/login/mfa`, `/accept-invite`, `/unauthorized`.
@@ -48,10 +57,10 @@ Use nested layouts, route-level loading/error handling, and lazy-loaded feature 
 
 ## Needs confirmation
 
-- Exact role names, role-to-route/action matrix, and whether permissions are claims or fetched capabilities.
+- ~~Exact role names, role-to-route/action matrix, and whether permissions are claims or fetched capabilities.~~ TASK-005: there are no role names. Route rules use backend permission codes (ADR-028 store, ADR-036 platform), fetched from the requested `GET /iam/me` (pending; until then they are unknown and the backend's 403 decides).
 - ~~Login/MFA/invite endpoints, request/response shapes, expiry semantics, refresh behavior, logout/revocation, and failure states.~~ Resolved by TASK-004 (see above). Still open: which IdP the backend is configured with.
 - Whether users can have multiple roles and how role changes affect an active session.
-- Exact router package/version; the repository currently has no router dependency.
+- ~~Exact router package/version.~~ `react-router` 7.18.5 (TASK-005).
 
 ## Acceptance criteria
 

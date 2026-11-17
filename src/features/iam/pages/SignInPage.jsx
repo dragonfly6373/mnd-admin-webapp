@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useLocation } from 'react-router';
 import { AuthFailure } from '../components/AuthFailure.jsx';
 import { AuthPanel } from '../components/AuthPanel.jsx';
 import { useSession } from '../hooks/session-context.js';
@@ -12,6 +13,7 @@ const NOTICE = {
 /** Anonymous, expired and logged-out states. */
 export function SignInPage() {
   const { status, busy, failure, hasPendingInvite, signInKind, actions } = useSession();
+  const location = useLocation();
   const notice = !failure && NOTICE[status];
 
   return (
@@ -27,7 +29,7 @@ export function SignInPage() {
       <AuthFailure failure={failure} />
       {signInKind === 'redirect' && (
         <div className="inline">
-          <button className="button button--primary" type="button" onClick={() => actions.signIn()} disabled={busy}>
+          <button className="button button--primary" type="button" onClick={() => actions.signIn({ returnTo: location.state?.from ?? '/' })} disabled={busy}>
             {busy ? 'Redirecting…' : 'Continue to sign in'}
           </button>
         </div>
