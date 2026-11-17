@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="products.html" aria-current="page">Products</a></li><li><a href="categories.html">Categories</a></li><li><a href="collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Catalog</span></li><li><span aria-current="page">Products</span></li></ol></nav>
+              <h1>Products</h1>
+            </div>
+            <div class="page-actions"><a href="product-new.html" class="button button--primary">New product</a></div>
+          </div>
+<div class="alert alert--info" role="note"><p><strong>Backend status: Partly backed.</strong> Only a storefront list exists (<code>GET /products</code>: published products in one sales channel). Drafts, status filters and search need a staff API. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §1.</p></div>
+          <section class="card stack" aria-labelledby="p-title">
+            <h2 id="p-title" class="visually-hidden">Product list</h2>
+            <div class="toolbar">
+              <div class="field"><label class="field-label" for="p-q">Search products</label>
+                <input class="field-control" id="p-q" type="search" placeholder="Title, handle or SKU" disabled aria-describedby="p-help" /></div>
+              <div class="field"><label class="field-label" for="p-0">Status</label><select class="field-control" id="p-0" disabled aria-describedby="p-help"><option>All statuses</option></select></div><div class="field"><label class="field-label" for="p-1">Category</label><select class="field-control" id="p-1" disabled aria-describedby="p-help"><option>All categories</option></select></div>
+            </div>
+            <p id="p-help" class="field-help">Search and filters are presentation only in static designs.</p>
+            <div class="table-scroll" role="region" aria-labelledby="p-caption" tabindex="0">
+                <table class="data-table"><caption id="p-caption">Sample products</caption>
+                  <thead><tr><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Variants</th><th scope="col">Categories</th><th scope="col">Updated</th></tr></thead>
+                  <tbody><tr><th scope="row"><a href="product-detail.html">Sample T-shirt</a></th><td><span class="badge badge--success">Published</span></td><td class="text-numeric">6</td><td>Apparel › T-shirts</td><td>17 Nov 2026</td></tr><tr><th scope="row">Sample mug</th><td><span class="badge badge--success">Published</span></td><td class="text-numeric">2</td><td>Home › Mugs</td><td>12 Nov 2026</td></tr><tr><th scope="row">Sample tote bag</th><td><span class="badge badge--success">Published</span></td><td class="text-numeric">1</td><td>Apparel › Bags › Totes</td><td>3 Nov 2026</td></tr><tr><th scope="row">Sample notebook</th><td><span class="badge badge--warning">Draft</span></td><td class="text-numeric">1</td><td>None</td><td>16 Nov 2026</td></tr></tbody></table>
+              </div>
+            <nav class="pagination" aria-label="Products pagination">
+              <span class="text-small">Showing 1–4 of 4 sample products</span>
+              <div class="inline"><button class="button" type="button" disabled>Previous</button><button class="button" type="button" disabled>Next</button></div>
+            </nav>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

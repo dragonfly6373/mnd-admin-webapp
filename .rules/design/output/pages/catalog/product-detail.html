@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sample T-shirt (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="products.html">Products</a></li><li><a href="categories.html">Categories</a></li><li><a href="collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Catalog</span></li><li><a href="products.html">Products</a></li><li><span aria-current="page">Sample T-shirt</span></li></ol></nav>
+              <h1>Sample T-shirt</h1>
+            </div>
+            <div class="page-actions"><button class="button" type="button" disabled aria-describedby="pd-edit-help">Edit</button><span id="pd-edit-help" class="visually-hidden">Editing is unavailable: no staff write API.</span></div>
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> There is no product detail endpoint (the storefront list returns published products only). Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §1.</p></div>
+          <nav aria-label="Product sections"><ul class="tabs"><li><a href="#pd-summary" aria-current="page">Summary</a></li><li><a href="#pd-variants">Variants</a></li><li><a href="#pd-media">Media</a></li><li><a href="#pd-pricing">Pricing</a></li></ul></nav>
+          <div class="content-grid content-grid--main">
+            <section id="pd-summary" class="card stack" aria-labelledby="pd-summary-title">
+              <h2 id="pd-summary-title">Summary</h2>
+              <dl class="key-value">
+                <dt>Status</dt><dd><span class="badge badge--success">Published</span></dd>
+                <dt>Handle</dt><dd class="text-mono">sample-t-shirt</dd>
+                <dt>Category</dt><dd>Apparel › T-shirts</dd>
+                <dt>Collection</dt><dd>Summer basics (sample)</dd>
+                <dt>Channels</dt><dd>Online (sample)</dd>
+              </dl>
+            </section>
+            <section id="pd-media" class="card stack" aria-labelledby="pd-media-title">
+              <h2 id="pd-media-title">Media</h2>
+              <div class="media-grid"><div class="media-placeholder">Front image</div><div class="media-placeholder">Back image</div></div>
+            </section>
+          </div>
+          <section id="pd-variants" class="card stack" aria-labelledby="pd-var-title">
+            <h2 id="pd-var-title">Variants</h2>
+            <div class="table-scroll" role="region" aria-labelledby="pd-var-caption" tabindex="0">
+                <table class="data-table"><caption id="pd-var-caption">Six variants of the sample T-shirt</caption>
+                  <thead><tr><th scope="col">Variant</th><th scope="col">SKU</th><th scope="col">Manage inventory</th><th scope="col">Backorder</th><th scope="col">Available</th></tr></thead>
+                  <tbody><tr><th scope="row">White / S</th><td class="text-mono">TS-WHT-S</td><td>Yes</td><td>No</td><td class="text-numeric">14</td></tr><tr><th scope="row">White / M</th><td class="text-mono">TS-WHT-M</td><td>Yes</td><td>No</td><td class="text-numeric">2 <span class="badge badge--warning">Low</span></td></tr><tr><th scope="row">White / L</th><td class="text-mono">TS-WHT-L</td><td>Yes</td><td>No</td><td class="text-numeric">9</td></tr><tr><th scope="row">Black / S</th><td class="text-mono">TS-BLK-S</td><td>Yes</td><td>Yes</td><td class="text-numeric">0</td></tr><tr><th scope="row">Black / M</th><td class="text-mono">TS-BLK-M</td><td>Yes</td><td>No</td><td class="text-numeric">21</td></tr><tr><th scope="row">Black / L</th><td class="text-mono">TS-BLK-L</td><td>Yes</td><td>No</td><td class="text-numeric">7</td></tr></tbody></table>
+              </div>
+            <p class="text-small"><a href="../inventory/stock-levels.html">Stock by location</a></p>
+          </section>
+          <section id="pd-pricing" class="card stack" aria-labelledby="pd-price-title">
+            <h2 id="pd-price-title">Pricing</h2>
+            <dl class="key-value"><dt>Default price (Vietnam)</dt><dd class="text-numeric">250.000 ₫</dd><dt>Price list override</dt><dd><a href="../pricing/price-lists.html">Members 10% (sample)</a>: 225.000 ₫</dd></dl>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campaigns (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="price-lists.html">Price lists</a></li><li><a href="promotions.html">Promotions</a></li><li><a href="campaigns.html" aria-current="page">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Pricing</span></li><li><span aria-current="page">Campaigns</span></li></ol></nav>
+              <h1>Campaigns</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> There is no campaign or budget API. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §3.</p></div>
+          <div class="content-grid content-grid--main">
+            <article class="card stack" aria-labelledby="cp-1"><h2 id="cp-1">New customers (sample)</h2>
+              <p><span class="badge badge--success">Active</span> 1 Oct – 31 Dec 2026</p>
+              <dl class="key-value"><dt>Budget</dt><dd class="text-numeric">20.000.000 ₫</dd><dt>Spent</dt><dd class="text-numeric">6.400.000 ₫ (32%)</dd><dt>Promotions</dt><dd><a href="promotions.html">WELCOME10</a></dd></dl>
+            </article>
+            <article class="card stack" aria-labelledby="cp-2"><h2 id="cp-2">Tet 2027 (sample)</h2>
+              <p><span class="badge badge--info">Scheduled</span> 20 Jan – 5 Feb 2027</p>
+              <dl class="key-value"><dt>Budget</dt><dd class="text-numeric">50.000.000 ₫</dd><dt>Spent</dt><dd class="text-numeric">0 ₫</dd><dt>Promotions</dt><dd>None yet</dd></dl>
+            </article>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

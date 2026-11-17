@@ -507,7 +507,8 @@ fieldset {
   display: grid;
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   gap: var(--space-2) var(--space-5);
-  margin: 0;
+  margin-block-end: 0; /* keep the block-start margin a parent .stack gives */
+  margin-inline: 0;
 }
 
 .key-value dt {
@@ -529,13 +530,18 @@ fieldset {
 /* Tree: nested list, e.g. a category hierarchy. */
 .tree,
 .tree ul {
-  margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.tree {
+  margin-block-end: 0; /* keep the block-start margin a parent .stack gives */
+  margin-inline: 0;
+}
+
 .tree ul {
-  margin-inline-start: var(--space-3);
+  margin-block: 0;
+  margin-inline: var(--space-3) 0;
   padding-inline-start: var(--space-4);
   border-inline-start: var(--border-width) solid var(--color-border);
 }

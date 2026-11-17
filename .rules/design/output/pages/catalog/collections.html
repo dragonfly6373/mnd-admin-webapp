@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collections (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="products.html">Products</a></li><li><a href="categories.html">Categories</a></li><li><a href="collections.html" aria-current="page">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Catalog</span></li><li><span aria-current="page">Collections</span></li></ol></nav>
+              <h1>Collections</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> Collections exist only as a product filter (<code>collectionId</code>). There is no collection API. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §1.</p></div>
+          <section class="card stack" aria-labelledby="col-title">
+            <h2 id="col-title" class="visually-hidden">Collections</h2>
+            <div class="table-scroll" role="region" aria-labelledby="col-caption" tabindex="0">
+                <table class="data-table"><caption id="col-caption">Sample collections</caption>
+                  <thead><tr><th scope="col">Collection</th><th scope="col">Handle</th><th scope="col">Products</th></tr></thead>
+                  <tbody><tr><th scope="row">Summer basics (sample)</th><td class="text-mono">summer-basics</td><td class="text-numeric">2</td></tr><tr><th scope="row">Gift ideas (sample)</th><td class="text-mono">gift-ideas</td><td class="text-numeric">1</td></tr></tbody></table>
+              </div>
+          </section>
+          <section class="empty-state stack" aria-labelledby="col-empty"><h2 id="col-empty">Empty-state specimen</h2><p class="text-muted">No collections yet. Collections group products for the storefront.</p><div class="inline"><button class="button" type="button" disabled>Create collection (unavailable)</button></div></section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

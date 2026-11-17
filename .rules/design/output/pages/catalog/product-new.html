@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>New product (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="products.html">Products</a></li><li><a href="categories.html">Categories</a></li><li><a href="collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Catalog</span></li><li><a href="products.html">Products</a></li><li><span aria-current="page">New product</span></li></ol></nav>
+              <h1>New product</h1>
+            </div>
+            <div class="page-actions"><button class="button button--primary" type="button" disabled aria-describedby="pn-help">Create product</button><a href="products.html" class="button">Cancel</a></div>
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> There is no product create endpoint. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §1.</p></div>
+          <p id="pn-help" class="field-help">Static form: nothing is saved.</p>
+          <section class="card stack" aria-labelledby="pn-basic">
+            <h2 id="pn-basic">Basics</h2>
+            <div class="form-grid">
+              <div class="field"><label class="field-label" for="pn-title">Title <span aria-hidden="true">*</span><span class="visually-hidden">(required)</span></label><input class="field-control" id="pn-title" value="Sample hoodie" required /></div>
+              <div class="field"><label class="field-label" for="pn-handle">Handle</label><input class="field-control text-mono" id="pn-handle" value="sample-hoodie" aria-describedby="pn-handle-help" /><p id="pn-handle-help" class="field-help">Used in the storefront URL.</p></div>
+              <div class="field"><label class="field-label" for="pn-cat">Category</label><select class="field-control" id="pn-cat"><option>Apparel › T-shirts</option><option>Apparel › Bags</option></select></div>
+              <div class="field"><label class="field-label" for="pn-status">Status</label><select class="field-control" id="pn-status"><option>Draft</option><option>Published</option></select></div>
+            </div>
+            <div class="field"><label class="field-label" for="pn-desc">Description</label><textarea class="field-control" id="pn-desc">A warm sample hoodie.</textarea></div>
+          </section>
+          <section class="card stack" aria-labelledby="pn-options">
+            <h2 id="pn-options">Options and variants</h2>
+            <div class="form-grid">
+              <div class="field"><label class="field-label" for="pn-o1">Option 1: Size</label><input class="field-control" id="pn-o1" value="S, M, L" /></div>
+              <div class="field"><label class="field-label" for="pn-o2">Option 2: Colour</label><input class="field-control" id="pn-o2" value="Grey, Navy" /></div>
+            </div>
+            <div class="table-scroll" role="region" aria-labelledby="pn-matrix" tabindex="0">
+                <table class="data-table"><caption id="pn-matrix">Generated variants: 3 sizes × 2 colours = 6</caption>
+                  <thead><tr><th scope="col">Size</th><th scope="col">Grey</th><th scope="col">Navy</th></tr></thead>
+                  <tbody><tr><th scope="row">S</th><td class="text-mono">HD-GRY-S</td><td class="text-mono">HD-NVY-S</td></tr><tr><th scope="row">M</th><td class="text-mono">HD-GRY-M</td><td class="text-mono">HD-NVY-M</td></tr><tr><th scope="row">L</th><td class="text-mono">HD-GRY-L</td><td class="text-mono">HD-NVY-L</td></tr></tbody></table>
+              </div>
+          </section>
+          <section class="card stack" aria-labelledby="pn-media">
+            <h2 id="pn-media">Media</h2>
+            <div class="media-grid"><div class="media-placeholder">Front image</div><div class="media-placeholder">Add image (unavailable)</div></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

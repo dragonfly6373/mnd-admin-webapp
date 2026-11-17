@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock levels (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="stock-levels.html" aria-current="page">Stock levels</a></li><li><a href="locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>Inventory</span></li><li><span aria-current="page">Stock levels</span></li></ol></nav>
+              <h1>Stock levels</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: Server-key only today.</strong> <code>GET /inventory</code> accepts secret API keys only; adjustments and reservation inspection have no API. Requested: <code>ADMIN-REQ-2026-11-17-human-session-admin-endpoints</code> and <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §1.</p></div>
+          <section class="card stack" aria-labelledby="st-title">
+            <h2 id="st-title" class="visually-hidden">Stock levels</h2>
+            <div class="toolbar">
+              <div class="field"><label class="field-label" for="st-q">Search variants</label>
+                <input class="field-control" id="st-q" type="search" placeholder="SKU or product" disabled aria-describedby="st-help" /></div>
+              <div class="field"><label class="field-label" for="st-0">Location</label><select class="field-control" id="st-0" disabled aria-describedby="st-help"><option>Hanoi warehouse</option></select></div>
+            </div>
+            <p id="st-help" class="field-help">Search and filters are presentation only in static designs.</p>
+            <div class="table-scroll" role="region" aria-labelledby="st-caption" tabindex="0">
+                <table class="data-table"><caption id="st-caption">Sample stock at Hanoi warehouse</caption>
+                  <thead><tr><th scope="col">Variant</th><th scope="col">SKU</th><th scope="col">Stocked</th><th scope="col">Reserved</th><th scope="col">Available</th><th scope="col">Threshold</th></tr></thead>
+                  <tbody><tr><th scope="row">Sample T-shirt, White / M</th><td class="text-mono">TS-WHT-M</td><td class="text-numeric">10</td><td class="text-numeric">8</td><td class="text-numeric">2 <span class="badge badge--warning">Low</span></td><td class="text-numeric">5</td></tr><tr><th scope="row">Sample mug, Blue</th><td class="text-mono">MG-BLU</td><td class="text-numeric">3</td><td class="text-numeric">2</td><td class="text-numeric">1 <span class="badge badge--warning">Low</span></td><td class="text-numeric">5</td></tr><tr><th scope="row">Sample tote bag</th><td class="text-mono">TB-NAT</td><td class="text-numeric">6</td><td class="text-numeric">2</td><td class="text-numeric">4 <span class="badge badge--warning">Low</span></td><td class="text-numeric">5</td></tr><tr><th scope="row">Sample T-shirt, Black / M</th><td class="text-mono">TS-BLK-M</td><td class="text-numeric">25</td><td class="text-numeric">4</td><td class="text-numeric">21</td><td class="text-numeric">5</td></tr></tbody></table>
+              </div>
+          </section>
+          <section class="specimen stack" aria-labelledby="adj-title">
+            <p class="eyebrow">Drawer specimen</p>
+            <div class="drawer stack">
+              <h2 id="adj-title">Adjust stock: TS-WHT-M</h2>
+              <div class="form-grid">
+                <div class="field"><label class="field-label" for="adj-qty">Change</label><input class="field-control" id="adj-qty" type="number" value="12" disabled aria-describedby="adj-help" /></div>
+                <div class="field"><label class="field-label" for="adj-reason">Reason</label><select class="field-control" id="adj-reason" disabled aria-describedby="adj-help"><option>Received shipment</option><option>Damaged</option><option>Stock count correction</option></select></div>
+              </div>
+              <p id="adj-help" class="field-help">Unavailable: no adjustment API. Reason codes are a proposal.</p>
+              <h3>Reservations (2 sample)</h3>
+              <div class="table-scroll" role="region" aria-labelledby="rsv-caption" tabindex="0">
+                <table class="data-table"><caption id="rsv-caption">Active reservations for TS-WHT-M</caption>
+                  <thead><tr><th scope="col">Order</th><th scope="col">Quantity</th><th scope="col">Expires</th></tr></thead>
+                  <tbody><tr><th scope="row">SAMPLE-2042</th><td class="text-numeric">1</td><td>Held until shipped</td></tr><tr><th scope="row">SAMPLE-2043</th><td class="text-numeric">1</td><td>10:30 <span class="badge badge--danger">Expired</span></td></tr></tbody></table>
+              </div>
+              <p class="text-small text-muted">Recovery actions (re-reserve, move to another location) are shown only once the backend confirms them.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

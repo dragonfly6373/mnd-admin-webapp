@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customers (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><span class="nav-label">Workflows <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Search indexes <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Notifications <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="customers.html" aria-current="page">Customers</a></li><li><a href="groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><span class="nav-label">Orders <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillments <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Shipping profiles <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Fulfillment providers <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><span class="nav-label">Payment collections <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Captures <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Refunds <span class="text-small text-muted">(planned)</span></span></li><li><span class="nav-label">Blockchain transactions <span class="text-small text-muted">(planned)</span></span></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span aria-current="page">Customers</span></li></ol></nav>
+              <h1>Customers</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> Customer endpoints are self-service only (a customer reads their own profile). There is no staff list or search. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §2.</p></div>
+          <section class="card stack" aria-labelledby="cu-title">
+            <h2 id="cu-title" class="visually-hidden">Customers</h2>
+            <div class="toolbar">
+              <div class="field"><label class="field-label" for="cu-q">Search customers</label>
+                <input class="field-control" id="cu-q" type="search" placeholder="Name, email or phone" disabled aria-describedby="cu-help" /></div>
+              <div class="field"><label class="field-label" for="cu-0">Group</label><select class="field-control" id="cu-0" disabled aria-describedby="cu-help"><option>All groups</option></select></div><div class="field"><label class="field-label" for="cu-1">Account</label><select class="field-control" id="cu-1" disabled aria-describedby="cu-help"><option>All</option></select></div>
+            </div>
+            <p id="cu-help" class="field-help">Search and filters are presentation only in static designs.</p>
+            <div class="table-scroll" role="region" aria-labelledby="cu-caption" tabindex="0">
+                <table class="data-table"><caption id="cu-caption">Sample customers (synthetic names and contacts)</caption>
+                  <thead><tr><th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Account</th><th scope="col">Groups</th><th scope="col">Orders</th></tr></thead>
+                  <tbody><tr><th scope="row"><a href="customer-detail.html">Sample customer B</a></th><td>customer.b@example.test</td><td><span class="badge badge--success">Registered</span></td><td>Members</td><td class="text-numeric">7</td></tr><tr><th scope="row">Sample customer A</th><td>customer.a@example.test</td><td><span class="badge badge--success">Registered</span></td><td>None</td><td class="text-numeric">2</td></tr><tr><th scope="row">Sample customer C</th><td>customer.c@example.test</td><td><span class="badge badge--info">Guest</span></td><td>None</td><td class="text-numeric">1</td></tr></tbody></table>
+              </div>
+            <nav class="pagination" aria-label="Customers pagination">
+              <span class="text-small">Showing 1–3 of 3 sample customers</span>
+              <div class="inline"><button class="button" type="button" disabled>Previous</button><button class="button" type="button" disabled>Next</button></div>
+            </nav>
+          </section>
+          <p class="text-small text-muted">Open question for the backend: which personal fields staff may see, and under which permission.</p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
