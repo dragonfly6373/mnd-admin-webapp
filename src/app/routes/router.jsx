@@ -12,7 +12,7 @@ import {
   SignInPage,
 } from '@features/iam';
 import { OperationalLayout, SettingsLayout } from '../layouts/OperationalLayout.jsx';
-import { NotFoundPage, RouteErrorPage } from '../pages/RouteErrorPage.jsx';
+import { NotFoundPage, RootErrorPage, RouteErrorPage } from '../pages/RouteErrorPage.jsx';
 import { UnavailablePage } from '../pages/UnavailablePage.jsx';
 import { Layout, protectedRoutes } from './route-table.js';
 
@@ -60,7 +60,7 @@ export function buildRoutes({ extraProtected = [] } = {}) {
   return [
     {
       element: <Outlet />,
-      errorElement: <RouteErrorPage />,
+      errorElement: <RootErrorPage />,
       children: [
         authStep('/login', SignInPage),
         authStep('/login/mfa', MfaPage),
@@ -71,7 +71,9 @@ export function buildRoutes({ extraProtected = [] } = {}) {
           path: 'unauthorized',
           element: (
             <main id="main-content" className="auth-layout">
-              <AccessDeniedPage />
+              <div className="auth-panel">
+                <AccessDeniedPage standalone />
+              </div>
             </main>
           ),
         },
@@ -80,19 +82,24 @@ export function buildRoutes({ extraProtected = [] } = {}) {
           children: [
             {
               element: <OperationalLayout />,
-              errorElement: <RouteErrorPage />,
               children: [
-                ...operational.map((entry) => toChild(entry)),
-                ...extraProtected,
                 {
-                  path: 'settings',
-                  element: <SettingsLayout />,
+                  // Pathless boundary: a failing page renders its error inside the shell, so navigation stays usable.
+                  errorElement: <RouteErrorPage />,
                   children: [
-                    { index: true, element: <Navigate to={firstSettingsPath} replace /> },
-                    ...settings.map((entry) => toChild(entry, '/settings')),
+                    ...operational.map((entry) => toChild(entry)),
+                    ...extraProtected,
+                    {
+                      path: 'settings',
+                      element: <SettingsLayout />,
+                      children: [
+                        { index: true, element: <Navigate to={firstSettingsPath} replace /> },
+                        ...settings.map((entry) => toChild(entry, '/settings')),
+                      ],
+                    },
+                    { path: '*', element: <NotFoundPage />, handle: { title: 'Page not found' } },
                   ],
                 },
-                { path: '*', element: <NotFoundPage /> },
               ],
             },
           ],

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { act } from 'react';
-import { dashboard, fail, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
+import { dashboard, fail, ok, pasteIdToken, renderApp, sessionLogin, signOut } from './testing/render-app.jsx';
 
 afterEach(cleanup);
 
@@ -78,7 +78,7 @@ describe('expired and logged-out sessions', () => {
     backend.on('POST /auth/login', sessionLogin());
     await pasteIdToken();
     expect(await heading('Refunds')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    signOut();
     expect(await screen.findByText('You signed out.')).toBeTruthy();
 
     backend.on('POST /auth/login', sessionLogin('s2'));
@@ -124,7 +124,8 @@ describe('navigation and availability', () => {
 
   it('direct navigation to an unavailable route explains why, with the tracking request', async () => {
     await signedIn('/inventory/stock-levels');
-    expect(await heading('Stock levels is not available yet')).toBeTruthy();
+    expect(await heading('Stock levels')).toBeTruthy(); // shell title from the route table
+    expect(screen.getByRole('heading', { name: 'Not available yet' })).toBeTruthy();
     expect(screen.getByText('ADMIN-REQ-2026-11-17-human-session-admin-endpoints')).toBeTruthy();
   });
 
@@ -154,5 +155,6 @@ describe('route-level errors', () => {
     backend.on('POST /auth/login', sessionLogin());
     await pasteIdToken();
     expect((await screen.findByRole('alert')).textContent).toMatch(/Something went wrong/);
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy(); // the shell survives the page error
   });
 });

@@ -1,14 +1,18 @@
 import { Link } from 'react-router';
+import { EmptyState } from '@common/components/feedback/EmptyState.jsx';
 
-/** Insufficient permission for a page (also served at /unauthorized). Wording never implies a sign-in problem. */
-export function AccessDeniedPage() {
+/**
+ * Insufficient permission. In the shell it renders under the page title (level 2); at /unauthorized it stands alone.
+ * The wording never suggests a sign-in problem.
+ */
+export function AccessDeniedPage({ standalone = false }) {
   return (
-    <section className="empty-state stack" aria-labelledby="access-denied-title">
-      <h1 id="access-denied-title">You don't have access to this page</h1>
+    <EmptyState
+      level={standalone ? 1 : 2}
+      title="You don't have access to this page"
+      actions={<Link className="button" to="/">Go to the dashboard</Link>}
+    >
       <p className="text-muted">Your account does not have the permission this page needs. If you think it should, ask a store owner to update your role.</p>
-      <div className="inline">
-        <Link className="button" to="/">Go to the dashboard</Link>
-      </div>
-    </section>
+    </EmptyState>
   );
 }

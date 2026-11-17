@@ -1,25 +1,33 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import { EmptyState } from '@common/components/feedback/EmptyState.jsx';
 import { ErrorState } from '@common/components/feedback/ErrorState.jsx';
 
-/** Route-level error boundary: unknown paths get "not found"; anything thrown while rendering gets ErrorState. */
+const reload = () => globalThis.location.reload();
+
+/** Error inside the shell: the navigation stays usable and only the page area shows the failure. */
 export function RouteErrorPage() {
   const error = useRouteError();
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
+  return <ErrorState error={error} onRetry={reload} />;
+}
+
+/** Last-resort error outside any shell (e.g. a public page failed). */
+export function RootErrorPage() {
+  const error = useRouteError();
   return (
-    <main id="main-content" className="page-content">
-      <ErrorState error={error} onRetry={() => globalThis.location.reload()} />
+    <main id="main-content" className="auth-layout">
+      <div className="auth-panel stack">
+        <h1>Something went wrong</h1>
+        <ErrorState error={error} onRetry={reload} />
+      </div>
     </main>
   );
 }
 
 export function NotFoundPage() {
   return (
-    <section className="empty-state stack" aria-labelledby="not-found-title">
-      <h1 id="not-found-title">Page not found</h1>
+    <EmptyState title="We couldn't find that page" actions={<Link className="button" to="/">Go to the dashboard</Link>}>
       <p className="text-muted">The address may be mistyped, or the page was moved.</p>
-      <div className="inline">
-        <Link className="button" to="/">Go to the dashboard</Link>
-      </div>
-    </section>
+    </EmptyState>
   );
 }

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { StepUpAction, useStepUp } from '@features/iam';
-import { dashboard, fail, LATER, ok, pasteIdToken, renderApp } from './testing/render-app.jsx';
+import { dashboard, fail, LATER, ok, pasteIdToken, renderApp, signOut } from './testing/render-app.jsx';
 
 afterEach(cleanup);
 
@@ -32,7 +32,7 @@ describe('App authentication lifecycle', () => {
     expect(await dashboard()).toBeTruthy();
     expect(backend.calls.at(-1).headers.get('Authorization')).toBe('Bearer mfa-ch');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    signOut();
     expect(await screen.findByText('You signed out.')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Dashboard' })).toBeNull();
   });

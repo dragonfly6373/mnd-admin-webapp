@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { ApiClientProvider } from '@common/api/ApiClientProvider.jsx';
 import { createHttpClient } from '@common/api/http-client.js';
 import { ErrorBoundary } from '@common/components/feedback/ErrorBoundary.jsx';
+import { NotificationProvider } from '@common/components/notifications/NotificationProvider.jsx';
 import { readApiConfig, readOidcConfig } from '@common/config/env.js';
 import { createQueryClient } from '@common/query/query-client.js';
 import {
@@ -54,9 +55,11 @@ export function AppProviders({ children, services: provided }) {
     <ErrorBoundary>
       <ApiClientProvider client={httpClient}>
         <QueryClientProvider client={queryClient}>
-          <SessionProvider store={session}>
-            <StepUpProvider>{children}</StepUpProvider>
-          </SessionProvider>
+          <NotificationProvider>
+            <SessionProvider store={session}>
+              <StepUpProvider>{children}</StepUpProvider>
+            </SessionProvider>
+          </NotificationProvider>
         </QueryClientProvider>
       </ApiClientProvider>
     </ErrorBoundary>

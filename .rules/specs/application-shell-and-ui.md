@@ -6,6 +6,20 @@
 - Operational shell: responsive navigation, page title/breadcrumbs, action area, filters, paginated content, and optional entity inspection drawer.
 - Settings shell: grouped configuration forms, section navigation, and explicit save/cancel actions.
 
+## Implemented shells (TASK-006, 2026-11-17)
+
+- **Operational shell** (`src/app/layouts/OperationalLayout.jsx`), following `.rules/design/output/components/page.html`:
+  - skip link and sidebar (brand, navigation from the route table);
+  - header with the account menu;
+  - page header: breadcrumbs, `h1` and an action area;
+  - the page outlet, with a lazy-loading state and an in-shell error boundary.
+- **Navigation:** below `$breakpoint-wide` (75rem) it is a disclosure behind a **Menu** button (`aria-expanded`/`aria-controls`). Escape returns focus to the button, and the menu closes after navigating. At wide widths the toggle is hidden and the navigation always shows.
+- **Page chrome** (`@common/components/layout/PageChrome.jsx`): pages call `usePageTitle()` to replace the route title and use `<PageActions>` to place buttons in the header. `document.title` follows the title. After each in-app navigation, focus moves to the new `h1`.
+- **Settings shell** (`SettingsLayout`): a settings section nav beside the page. Sticky save/cancel bars belong to the settings forms (TASK-009).
+- **Shared states:** `LoadingState`, `EmptyState` (heading level is configurable), `ErrorState`, `AccessDeniedPage`, plus toast notifications (`NotificationProvider` / `useNotify`). Success and info toasts dismiss themselves after 6 s; warning and danger toasts stay until dismissed.
+- **Root-shell context** (store, sales channel, currency) is **not built**. Sales channels are secret-key-only (see the TASK-005 ADMIN-REQ), and store context is TASK-009. The header leaves a marked slot for it. Profile details wait for `GET /iam/me`, so the account menu shows only the session end time, phone-verification status and sign out.
+- **Not built:** the entity inspection drawer (optional), filter bars and data tables. These arrive with the first domain that needs them (TASK-007+).
+
 ## Shared interaction patterns
 
 The source proposes dense operational tables, filter/search controls, view presets, export controls, accessible dialogs/drawers, loading/error/empty states, and responsive navigation. Build reusable primitives only where requirements are genuinely shared; domain-specific workflow behavior remains inside feature modules.

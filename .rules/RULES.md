@@ -160,6 +160,10 @@ Inside a feature, use `api/`, `components/`, `hooks/`, `pages/`, `utils/` as nee
 - Use backend permission codes, never role names. A route whose backend endpoint a human session cannot reach is marked `unavailable` with the tracking `ADMIN-REQ`, not hidden silently.
 - Guards only control rendering. Every page still handles a 403 (`ErrorState` / `AccessDeniedPage`).
 
+### Pages in the shell (TASK-006)
+- The shell renders each page's `h1`, breadcrumbs and `document.title` from the route table. Pages must not render their own `h1`; use `usePageTitle()` for a record-specific title and `<PageActions>` for header buttons (`@common/components/layout/PageChrome.jsx`).
+- Use the shared states: `LoadingState`, `EmptyState`, `ErrorState`, and `AccessDeniedPage` from `@features/iam`. Report an action's outcome with `useNotify()` toasts. Don't build page-local variants.
+
 ### Import aliases
 | Alias | Path |
 | --- | --- |

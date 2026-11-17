@@ -7,7 +7,7 @@ export { createDeviceTokenStore } from './utils/device-token-store.js';
 export { createIdTokenSource } from './api/id-token-sources.js';
 export { SessionProvider } from './components/SessionProvider.jsx';
 export { useSession } from './hooks/session-context.js';
-export { SessionMenu } from './components/SessionMenu.jsx';
+export { AccountMenu } from './components/AccountMenu.jsx';
 
 // Routing and access (TASK-005). Guards control rendering only; the backend authorizes every request.
 export { Access, evaluateAccess, safeReturnPath } from './utils/access.js';

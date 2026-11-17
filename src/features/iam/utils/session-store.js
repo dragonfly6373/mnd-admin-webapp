@@ -272,16 +272,19 @@ export function createSessionStore({
       }
     },
 
+    /** @returns {Promise<boolean>} true when the invitation was accepted */
     async acceptInvite() {
-      if (state.status !== SessionStatus.INVITE_PENDING || state.busy) return;
+      if (state.status !== SessionStatus.INVITE_PENDING || state.busy) return false;
       set({ busy: true, failure: null });
       try {
         await authApi.acceptInvite(getClient(), inviteToken);
         setInvite(null);
         set({ status: SessionStatus.AUTHENTICATED, busy: false, hasPendingInvite: false });
+        return true;
       } catch (error) {
         // A 401 has already expired the session through handleUnauthorized; the invite is kept for re-login.
         if (HAS_SESSION.has(state.status)) fail('invite', error);
+        return false;
       }
     },
 

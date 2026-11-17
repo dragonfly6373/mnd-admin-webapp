@@ -67,3 +67,9 @@ export async function pasteIdToken(token = 'id-token') {
 export const sessionLogin = (token = 's1') =>
   ok({ state: 'AUTHENTICATED', authIdentityId: 'i1', sessionToken: token, sessionExpiresAt: LATER, phoneVerificationRequired: false });
 
+/** Signs out through the header's Account menu. */
+export function signOut() {
+  fireEvent.click(screen.getByRole('button', { name: 'Account' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+}
+

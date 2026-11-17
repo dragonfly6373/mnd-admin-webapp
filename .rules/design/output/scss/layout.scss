@@ -5,6 +5,7 @@
   min-block-size: 100vh;
   min-block-size: 100svh;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr; /* narrow: sidebar bar on top, content fills the rest */
 }
 
 .app-sidebar {
@@ -16,6 +17,23 @@
 
 .app-main {
   min-inline-size: 0;
+}
+
+/* Sidebar header: brand plus the narrow-screen menu toggle. */
+.app-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Narrow screens: the navigation is a disclosure opened by .nav-toggle. Wide screens: always shown (see below). */
+.app-nav {
+  display: none;
+}
+
+.app-nav--open {
+  display: block;
 }
 
 .app-header {
@@ -122,6 +140,16 @@
 @media (min-width: tokens.$breakpoint-wide) {
   .app-shell {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .app-nav {
+    display: block;
+  }
+
+  /* Out-specifies .button's display. */
+  .app-sidebar-header > .nav-toggle {
+    display: none;
   }
 
   .app-sidebar {
