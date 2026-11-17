@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCSS Foundation Reference | MND Admin</title>
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <nav aria-label="Foundation reference">
+          <p class="nav-heading">Shared styles</p>
+          <ul class="nav-list">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#actions">Actions and feedback</a></li>
+            <li><a href="#forms">Forms and settings</a></li>
+            <li><a href="#table">Tables and timeline</a></li>
+            <li><a href="#auth">Auth layout</a></li>
+          </ul>
+        </nav>
+        <p class="text-small text-muted">Foundation specimens only. Home and domain pages are not built yet.</p>
+      </aside>
+
+      <div class="app-main">
+        <header class="app-header">
+          <span class="eyebrow">Static design foundation</span>
+          <span class="badge badge--info">Sample data - no backend</span>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <section id="overview" class="stack" aria-labelledby="page-title">
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">Design Plan 1</p>
+                <h1 id="page-title">Global SCSS foundation</h1>
+              </div>
+              <div class="page-actions">
+                <a class="button button--primary" href="#forms">Explore form styles</a>
+                <a class="button" href="#table">View table styles</a>
+              </div>
+            </div>
+            <p>This reference tests shared tokens, operational, settings, and auth layouts. It is not an admin dashboard or a complete component library.</p>
+            <div class="content-grid content-grid--metrics">
+              <article class="card">
+                <h2 class="eyebrow">Sample orders</h2>
+                <p class="metric-value">24</p>
+                <p class="text-small text-muted">Illustrative value</p>
+              </article>
+              <article class="card">
+                <h2 class="eyebrow">Sample revenue</h2>
+                <p class="metric-value">$1,240</p>
+                <p class="text-small text-muted">Not live financial data</p>
+              </article>
+              <article class="card">
+                <h2 class="eyebrow">Stock warnings</h2>
+                <p class="metric-value">3</p>
+                <span class="badge badge--warning">Review needed</span>
+              </article>
+              <article class="card">
+                <h2 class="eyebrow">Failed workflows</h2>
+                <p class="metric-value">1</p>
+                <span class="badge badge--danger">Sample failure</span>
+              </article>
+            </div>
+            <p class="text-small text-muted">Classes: <code>app-shell</code>, <code>page-header</code>, <code>page-actions</code>, <code>content-grid content-grid--metrics</code>, <code>card</code>, <code>metric-value</code>.</p>
+          </section>
+
+          <section id="actions" class="card stack" aria-labelledby="actions-title">
+            <h2 id="actions-title">Actions and feedback</h2>
+            <div class="inline">
+              <a class="button button--primary" href="#auth">Auth specimen</a>
+              <a class="button" href="#forms">Settings specimen</a>
+              <button class="button button--danger" type="button" disabled aria-describedby="actions-help">Delete sample (unavailable)</button>
+            </div>
+            <p id="actions-help" class="text-small text-muted">Only navigation links function. No data can be saved, deleted, or sent.</p>
+            <p class="alert alert--info"><strong>Information:</strong> This page uses one locally compiled stylesheet.</p>
+            <p class="alert alert--success"><strong>Success specimen:</strong> Visual example only; no operation has run.</p>
+            <p class="alert alert--warning"><strong>Warning specimen:</strong> Review sample inventory before continuing.</p>
+            <p class="alert alert--danger"><strong>Error specimen:</strong> A service is unavailable. No changes were saved.</p>
+            <p class="text-small text-muted">Classes: <code>button</code>, <code>button--primary</code>, <code>button--danger</code>, <code>alert</code>, <code>badge</code>; state modifiers: <code>--info</code>, <code>--success</code>, <code>--warning</code>, <code>--danger</code>.</p>
+          </section>
+
+          <section id="forms" class="stack" aria-labelledby="forms-title">
+            <h2 id="forms-title">Settings layout and fields</h2>
+            <div class="settings-layout">
+              <nav aria-label="Settings specimen sections">
+                <ul class="nav-list">
+                  <li><a href="#store-fields" aria-current="location">Store fields</a></li>
+                  <li><a href="#preferences">Preferences</a></li>
+                </ul>
+              </nav>
+              <div class="card stack">
+                <div id="store-fields" class="form-grid">
+                  <div class="field">
+                    <label class="field-label" for="store-name">Sample store name</label>
+                    <input class="field-control" id="store-name" value="Example store" aria-describedby="name-help" />
+                    <p id="name-help" class="field-help">Editable locally; not submitted or persisted.</p>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="sample-currency">Sample currency</label>
+                    <select class="field-control" id="sample-currency">
+                      <option>USD - US dollar</option>
+                      <option>EUR - Euro</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="invalid-email">Email (error specimen)</label>
+                    <input class="field-control" id="invalid-email" type="email" value="invalid" aria-invalid="true" aria-describedby="email-error" />
+                    <p id="email-error" class="field-error">Error: enter a valid email address.</p>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="sample-id">Sample identifier (read-only)</label>
+                    <input class="field-control" id="sample-id" value="sample-store-001" readonly />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="sample-notes">Notes</label>
+                  <textarea class="field-control" id="sample-notes" placeholder="Local demonstration only"></textarea>
+                </div>
+                <fieldset id="preferences" class="stack">
+                  <legend>Sample preferences</legend>
+                  <label class="choice"><input type="checkbox" checked />Show sample stock warnings</label>
+                  <label class="choice"><input type="radio" name="density" value="comfortable" checked />Comfortable density</label>
+                  <label class="choice"><input type="radio" name="density" value="compact" />Compact density (visual choice only)</label>
+                </fieldset>
+                <div class="page-actions">
+                  <button class="button button--primary" type="button" disabled aria-describedby="save-help">Save (unavailable)</button>
+                </div>
+                <p id="save-help" class="field-help">Settings do not persist. This specimen does not contain a submitting form.</p>
+              </div>
+            </div>
+            <p class="text-small text-muted">Classes: <code>settings-layout</code>, <code>form-grid</code>, <code>field</code>, <code>field-label</code>, <code>field-control</code>, <code>field-help</code>, <code>field-error</code>, <code>choice</code>.</p>
+          </section>
+
+          <section id="table" class="content-grid content-grid--main" aria-labelledby="table-title">
+            <div class="card stack">
+              <h2 id="table-title">Operational table</h2>
+              <div class="toolbar">
+                <div class="field">
+                  <label class="field-label" for="sample-search">Search presentation (unavailable)</label>
+                  <input class="field-control" id="sample-search" type="search" placeholder="Search sample orders" disabled />
+                </div>
+              </div>
+              <div class="table-scroll" role="region" aria-labelledby="orders-caption" tabindex="0">
+                <table class="data-table">
+                  <caption id="orders-caption">Illustrative orders - scroll horizontally on narrow screens</caption>
+                  <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col">Total</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">SAMPLE-1001</th><td>Example customer A</td><td><span class="badge badge--success">Completed</span></td><td class="text-numeric">$80.00</td></tr>
+                    <tr><th scope="row">SAMPLE-1002</th><td>Example customer B</td><td><span class="badge badge--warning">Pending</span></td><td class="text-numeric">$120.00</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <nav class="pagination" aria-label="Sample pagination">
+                <span class="text-small">2 illustrative rows; pagination unavailable</span>
+                <div class="inline">
+                  <button class="button" type="button" disabled>Previous</button>
+                  <button class="button" type="button" disabled>Next</button>
+                </div>
+              </nav>
+            </div>
+            <div class="card stack">
+              <h2>Activity specimen</h2>
+              <ol class="timeline">
+                <li><strong>Order example created</strong><p class="text-small text-muted">Synthetic activity - not an audit log.</p></li>
+                <li><strong>Workflow example failed</strong><p class="text-small text-muted">No retry action is available.</p></li>
+              </ol>
+              <details>
+                <summary>Shared component classes</summary>
+                <p><code>table-scroll</code>, <code>data-table</code>, <code>toolbar</code>, <code>pagination</code>, <code>timeline</code>.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="card empty-state stack" aria-labelledby="empty-title">
+            <h2 id="empty-title">Empty-state specimen</h2>
+            <p>No sample results. A live page would offer a relevant recovery action.</p>
+          </section>
+
+          <section id="auth" class="auth-layout" aria-labelledby="auth-title">
+            <div class="auth-panel card stack">
+              <p class="eyebrow">Auth layout specimen</p>
+              <h2 id="auth-title">Sign in to MND Admin</h2>
+              <p>Authentication will use an approved identity-provider flow. This is a layout specimen, not a login page.</p>
+              <button class="button button--primary" type="button" disabled aria-describedby="auth-help">Continue with identity provider (unavailable)</button>
+              <p id="auth-help" class="field-help">No credentials are collected and no authentication request is sent.</p>
+              <p class="text-small text-muted">Classes: <code>auth-layout</code>, <code>auth-panel</code>.</p>
+              <a href="#overview">Back to foundation overview</a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

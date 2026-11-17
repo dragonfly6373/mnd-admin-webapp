@@ -10,7 +10,7 @@ Evolve the current Vite/React starter into a maintainable administrative SPA who
 - `src/common/`: domain-neutral transport, shared components, hooks, and types.
 - `src/features/<domain>/`: domain-owned API clients, hooks, components, pages, types, and utilities.
 - Each feature exposes an intentional public API. Other features must not import its private implementation files.
-- Feature code may depend on `app` and `common`; `common` must not depend on features. Cross-feature effects use explicit APIs/events or documented query invalidation, not direct mutation of another feature's local state.
+- Dependencies run one way: `app` → `features` → `common`. `common` must not depend on features or `app`, and features must not depend on `app`, because `app` composes features and the reverse would create cycles. Cross-feature effects use explicit APIs/events or documented query invalidation, not direct mutation of another feature's local state. *(Updated 2026-11-17 by TASK-002; enforced by ESLint, see `.rules/RULES.md` §8.)*
 
 The proposal names `iam`, `customer`, `catalog`, `pricing`, `cart`, `oms`, `payment`, `storeconfig`, and `system`. The route and integration matrices do not fully cover `cart`; inventory and fulfillment are also grouped inconsistently. Confirm ownership before fixing the final folder boundaries.
 
@@ -43,6 +43,24 @@ The source proposal mentions React 18, React Router 6, TanStack Query 5, Zustand
 | Domain boundaries | Nine backend-aligned feature areas | The backend SAD confirms nine modules, including cart, catalog/inventory, and OMS/fulfillment. Frontend route/API coverage and product ownership remain incomplete; see [Data and API](./data-and-api.md). | Product/domain owners unresolved |
 
 No dependency choice above is approved by this discovery. The repository manifest and source are evidence only for the current baseline, not for what the final product should adopt.
+
+### Decisions recorded after discovery (2026-11-17)
+
+The discovery table above is kept as the 2026-10-24 record. These decisions have since been confirmed:
+
+| Area | Decision | Source |
+| --- | --- | --- |
+| React version | React 19 retained (`^19.1.0`); no downgrade. | Current baseline; no conflicting requirement raised. |
+| TypeScript | Stay on JavaScript/JSX for now; revisit if an OpenAPI artifact becomes available. | User decision, recorded in TASK-002 |
+| Styling/UI | Sass (SCSS) foundation in `src/styles/` (`variable.scss`, `layout.scss`, `style.scss`), shared with the static design track. Tailwind/Headless UI are not adopted. | `.rules/RULES.md` §6; Design Plan 1 |
+| Lint / boundaries | ESLint flat config with `eslint-plugin-boundaries`. | User decision, recorded in TASK-002 |
+| Structure and aliases | `src/main.jsx` entry; `src/app`, `src/common`, `src/features/<domain>` (8 domains; `cart` deferred); aliases `@app/*`, `@common/*`, `@features/*` defined once in `jsconfig.json`. | TASK-002; `.rules/RULES.md` §8 |
+| JSX build | `@vitejs/plugin-react` 5.2.0 (automatic JSX runtime, Fast Refresh); latest Vite-6-compatible version. | TASK-002 (fixed starter that failed at runtime with `React is not defined`) |
+| Test tooling | Vitest 5.1.0 + jsdom + Testing Library; `npm test`. | User decision, TASK-003 |
+| Server state | TanStack Query 5.107.1 (`createQueryClient`, `createQueryKeys`). | User decision, TASK-003 |
+| HTTP transport | Native `fetch` wrapper in `src/common/api/http-client.js`; no Axios. | User decision, TASK-003 |
+
+Router, UI-state library, forms/validation, and OpenAPI generation remain unresolved.
 
 ### Needs confirmation before implementation
 

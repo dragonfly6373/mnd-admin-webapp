@@ -1,0 +1,234 @@
+# Project Continuity & Agent Governance: Admin Web App
+
+## 1. Project Charter
+* **Base Directory:** `.rules`
+* **Core Goal:** adding more description
+* **Invariants & Non-Goals:**
+  * **Invariants:**
+    - All app styling goes through the shared SCSS foundation in `src/styles/` (see §6). No other global stylesheets.
+    - `.rules/backend-api/` is read-only API documentation. The only writable location is `.rules/backend-api/input/`, which is for new request files only (see §7).
+  * **Non-Goals:**
+    - adding more description
+* **Ultimate Success Criteria:**
+  - adding more description
+
+## 2. External Referenced Resources & Local Paths
+- `.rules/backend-api/` → symlink to `../mnd-store-api/.rules/`, the backend (`mnd-store-api`) continuity docs. Read-only except `input/` (see §7).
+
+## 3. Source-Verified Repository Structure
+* adding more description
+
+### Runtime and Security Facts
+* adding more description
+
+## 4. Continuity File Structure & Operating Protocols
+The `.rules/` topology is structured as follows:
+- `adr/`: Architectural Decision Records documenting significant, durable architectural choices.
+- `specs/`: Technical specifications for protocol formats, message schemas, and agent interfaces.
+- `plans/`: Strategic roadmaps, phased integration plans, and milestone documentation.
+- `tasks/`: Task lifecycle directories:
+  - `tasks/backlog/`: Tasks not yet selected for execution.
+  - `tasks/active/`: Tasks currently being executed.
+  - `tasks/completed/`: Completed tasks archived for auditing.
+- `backend-api/`: **Read-only** backend API documentation (symlink to the `mnd-store-api` repo's `.rules/`). See §7.
+  - `backend-api/input/`: The only writable backend folder. Add new request files here to ask for API changes or new endpoints.
+- `local.env`: Gitignored machine-local environment variables and API keys.
+- `RULES.md`: Canonical project charter and session startup rules.
+
+## 5. Session Bootstrapping & Agent Workflow
+Run each work session as a continuity cycle. On both startup and resume:
+
+1. **Rebuild context.** Read this file, relevant plans in `.rules/plans/`, task files in `.rules/tasks/`, and any applicable records in `.rules/adr/` and `.rules/specs/`. Check the repository state and current task notes before editing so existing work is preserved.
+2. **Sort and select work.** Review tasks in `active/` first, then consider the plan and `backlog/`. Order candidate work by explicit priority, dependencies, impact, and readiness. Briefly show the proposed order. If the order or next task is not already clear, offer a simple choice (for example, “A: continue the active task; B: start the next task”) and wait for the user’s selection before changing task scope. If there is one clearly active task, proceed with it and state that choice.
+3. **Process one task at a time.** Follow the selected task’s scope and acceptance criteria. Update its task file as work progresses, recording meaningful decisions, blockers, and remaining work. Do not silently expand scope; raise conflicts or missing requirements for a focused decision.
+4. **Verify before completion.** Run the most relevant available checks against the task’s acceptance criteria. Fix issues caused by the change and rerun the focused checks. If verification is blocked or incomplete, record the evidence and limitation, and keep the task active rather than calling it complete.
+5. **Update task status.** Move or mark the task `completed/` only after its criteria are met and verification succeeds. Otherwise leave it in `active/` with a concise status and next action. Preserve task history and do not overwrite user changes.
+6. **Update supporting documents when needed.** Revise plans, specifications, or ADRs when implementation changes their assumptions, architecture, interfaces, or operational guidance. Avoid documentation churn when the task does not change those facts.
+7. **Close the cycle.** Summarize what changed, what was verified, and any blockers. Recommend the next task from the sorted list and identify the smallest useful next action; ask the user to choose when the next priority is ambiguous.
+
+At the start of a cycle, do not treat an empty task folder as permission to invent requirements. If there are no actionable tasks, report that and suggest a concise next step for the user to approve.
+
+## 6. Styling Rules (Mandatory)
+These rules are mandatory for every developer and agent working on the React app. Do not bypass them.
+
+### Default stylesheet files
+The app's default styling comes from these three files in `src/styles/`:
+
+| File | Owns |
+| --- | --- |
+| `src/styles/variable.scss` | Design tokens only: CSS custom properties on `:root` (colors, typography, spacing, borders, radii, shadows, layers, widths, motion) and Sass breakpoint variables (`$breakpoint-medium`, `$breakpoint-wide`). |
+| `src/styles/layout.scss` | Page structure: `app-shell`, `app-sidebar`, `app-main`, `app-header`, `page-content`, `page-header`, `page-actions`, `content-grid`, `form-grid`, `settings-layout`, `auth-layout`, `stack`, and their responsive breakpoints. |
+| `src/styles/style.scss` | The single entry point. Loads `variable` and `layout` via `@use`, then defines the reset/base, typography, components (`card`, `button`, `field`, `badge`, `alert`, `data-table`, `pagination`, `timeline`, etc.), states, and small utilities. |
+
+`style.scss` is imported exactly once, in `src/main.jsx` (`import './styles/style.scss';`). No component or page imports a stylesheet of its own.
+
+### Rules
+1. **Use existing classes first.** Build UI from the classes in `layout.scss` and `style.scss`. Check them before writing new CSS.
+2. **Use tokens, not literals.** Colors, spacing, font sizes, radii, shadows, z-index, and durations come from `var(--…)` tokens in `variable.scss`. Hardcoded hex/rgb colors, px/rem spacing, or z-index numbers in components are not allowed. If no token fits, add one to `variable.scss`.
+3. **Put new styles in the right file.** New tokens go in `variable.scss`; new structural/layout classes go in `layout.scss`; new components, states, and utilities go in `style.scss`. Do not create other global stylesheets, per-page `.css`/`.scss` files, or CSS-in-JS.
+4. **No inline styles.** Do not use the `style={{…}}` prop for visual styling. The only exception is a value computed at runtime (e.g., a progress width), and it must still reference a token where one applies.
+5. **Use Sass modules.** Use `@use`/`@forward`, never `@import`. Media queries use the Sass breakpoint variables from `variable.scss` (e.g., `@media (min-width: tokens.$breakpoint-medium)`), not new magic numbers.
+6. **Naming.** Plain, semantic class names in kebab-case; modifiers use `--` (e.g., `button--primary`, `badge--warning`). No component-scoped hashes or utility-framework classes (Tailwind, Bootstrap, etc.) unless an ADR approves them.
+7. **Accessibility is part of the style.** Keep the shared `:focus-visible` ring, reduced-motion support, and non-color-only state indicators. Never remove focus outlines.
+8. **Stay in sync with the design track.** `src/styles/` was ported from `.rules/design/output/scss/`. If a shared token or component changes in one place, make the same change in the other, or record why they diverge.
+
+### Review checklist
+A UI change is not complete until:
+- It adds no new stylesheet files outside `src/styles/` and no inline visual styles.
+- Every new color/spacing/size value is a token from `variable.scss`.
+- `npm run build` succeeds without Sass errors or deprecation warnings.
+
+## 7. Backend API Documentation (Read-Only)
+`.rules/backend-api/` is a symlink to `mnd-store-api/.rules/`. Anything written there goes straight into the backend repository. Use it as the reference for the APIs the admin app calls.
+
+### What is in it
+| Path | Use it for |
+| --- | --- |
+| `RULE.md` | Backend charter, module boundaries, and conventions. |
+| `adr/` (start with `INDEX.md`, `QUICK-REFERENCE.md`) | Accepted backend architecture decisions. |
+| `docs/` | Module SADs, workflows, and the database schema specification. |
+| `plans/`, `tasks/` | Backend roadmap and implementation status; use these to see whether an endpoint is built or only planned. |
+| `examples/` | Reference request and response examples. |
+| `input/` | Proposals and change requests sent *to* the backend. **The only writable folder.** |
+
+### Read-only rule
+1. Do not create, edit, rename, move, or delete anything under `.rules/backend-api/` except new files in `.rules/backend-api/input/`.
+2. In `input/`, only add new files that this project writes. Do not edit or delete existing input files that the backend or other clients wrote, and do not edit our own files after the backend has started reviewing them. To change a request, write a new file that references the earlier one.
+3. If the backend docs look wrong, incomplete, or don't match observed API behavior, do not fix them here. Write a request file in `input/` instead.
+4. Do not copy backend docs into this repo. Link to them by relative path (e.g., `.rules/backend-api/adr/028-store-scoped-rbac.md`) so there is a single source of truth.
+
+### Source of truth for API contracts
+- An endpoint, field, role, or behavior is available only if accepted backend docs (`adr/`, `docs/`, `examples/`) or implemented backend tasks describe it. Files in `input/` are proposals, not contracts, including the ones we write.
+- Do not implement admin features against a requested API as if it exists. Until the backend accepts and documents it, build behind a mock or adapter that is clearly marked as provisional, and note the dependency in the relevant task file.
+- The backend reviews each `input/` file, records the outcome (adopted, deferred, or not adopted) in an ADR, and may then delete the file (see `adr/016-input-proposal-disposition.md`). If a request file has disappeared, look for its outcome in `adr/INDEX.md` before writing a new one.
+
+### Writing a request file
+Create one file per request in `.rules/backend-api/input/`:
+
+- **Filename:** `ADMIN-REQ-<YYYY-MM-DD>-<kebab-case-summary>.md` (e.g., `ADMIN-REQ-2026-11-17-order-list-filter-by-status.md`). The `ADMIN-REQ-` prefix marks it as coming from the admin web app.
+- **Contents:** It must make sense on its own to a backend reader who has not seen this repo. Use this template:
+
+```markdown
+# ADMIN-REQ: <short title>
+
+- **Type:** New endpoint | Change request | Clarification
+- **Requested by:** mnd-admin-webapp
+- **Date:** <YYYY-MM-DD>
+- **Priority:** Blocking | High | Normal
+- **Related admin task:** <e.g. TASK-011, or "none">
+- **Related backend docs:** <relative paths to the ADRs/SADs this touches>
+
+## Problem
+What the admin UI needs to do and why current APIs do not support it.
+
+## Current behavior
+The existing endpoint/contract (with doc references), or "none".
+
+## Requested change
+Method + path, request parameters/body, response shape, status/error codes,
+pagination/sorting/filtering, and the roles/permissions required.
+
+## Example
+A sample request and response.
+
+## Constraints and open questions
+Compatibility, security, performance, or data-ownership concerns, and
+anything the backend team needs to decide.
+```
+
+- After adding the file, record its filename in the related admin task file (`.rules/tasks/…`) as a blocker or dependency so the request can be tracked.
+
+## 8. Architecture Boundaries (Mandatory)
+Source code is split into layers. `npm run lint` enforces the boundaries between them, and a lint error is a failed check.
+
+### Layout
+```text
+src/
+  main.jsx            Vite entry: mounts <App/> and imports styles/style.scss (nothing else)
+  app/                Bootstrap, providers, router, app-wide composition
+  common/             Domain-neutral code: HTTP client, shared components, hooks, utils, types
+  features/<domain>/  One folder per business domain. index.js is its public API
+  styles/             Global SCSS foundation (§6)
+```
+Feature folders: `iam`, `customer`, `catalog` (includes inventory), `pricing`, `oms` (includes fulfillment), `payment`, `storeconfig`, `system`. `cart` is not created because no admin cart scope has been agreed. Add it only after that product decision is recorded.
+
+Inside a feature, use `api/`, `components/`, `hooks/`, `pages/`, `utils/` as needed. Create a subfolder only when it has a file.
+
+### Import aliases
+| Alias | Path |
+| --- | --- |
+| `@app/*` | `src/app/*` |
+| `@common/*` | `src/common/*` |
+| `@features/*` | `src/features/*` |
+
+`jsconfig.json` `paths` is the single source of truth. Vite reads it, and so do the ESLint resolver and the editor. To add an alias, edit only `jsconfig.json`, and keep the file plain JSON (no comments). Use aliases when importing across layers or features. Use relative imports only within the same feature or layer.
+
+### Import rules
+| From → To | `app` | `common` | another feature | same feature/layer |
+| --- | --- | --- | --- | --- |
+| `main.jsx` | ✅ | ❌ | ❌ | — |
+| `app` | ✅ | ✅ | ✅ `index.js` only | ✅ |
+| `features/<x>` | ❌ | ✅ | ✅ `index.js` only | ✅ |
+| `common` | ❌ | ✅ | ❌ | ✅ |
+
+1. **Public API only.** Other features and `app` import a feature only as `@features/<domain>`, which resolves to its `index.js`. Deep imports such as `@features/catalog/components/ProductTable` or `../catalog/...` are lint errors.
+2. **One-way dependencies.** The direction is `app` → `features` → `common`. `common` must stay generic and never imports features or app. Features never import `app`. If a feature needs app-wide config, move that config into `common/`.
+3. **Every file belongs to a layer.** A `.js`/`.jsx` file under `src/` outside these layers fails `boundaries/no-unknown-files`.
+4. **No cross-feature state mutation.** One feature must not change another feature's state or cache directly. Coordinate through the other feature's public API, or through documented query invalidation or events.
+5. **Export deliberately.** Add to a feature's `index.js` only what other features or `app` genuinely need. Keep everything else private.
+
+### Tooling
+- Language: JavaScript/JSX (no TypeScript for now). JSX uses the automatic runtime through `@vitejs/plugin-react`, so no `import React` is needed.
+- `eslint.config.js` contains `@eslint/js` recommended, `eslint-plugin-react-hooks` recommended, and the `eslint-plugin-boundaries` rules above. Unresolvable imports are not lint errors; `npm run build` rejects them.
+- Do not disable boundary rules inline (`eslint-disable`). If a boundary is wrong, change it through an ADR and update this section.
+
+### Done checklist for code changes
+- `npm run lint` passes.
+- `npm test` passes (includes the boundary regression test in `tests/architecture/`).
+- `npm run build` passes.
+
+## 9. API, Data, and Error Conventions (Mandatory)
+The shared layer lives in `src/common/` (TASK-003). Features build on it and must not re-implement it.
+
+### Calling the backend
+- **Only through the shared client.** In feature hooks, call `useApiClient()` (`@common/api/ApiClientProvider.jsx`), then `api.get/post/put/patch/delete(path, …)`. Do not call `fetch`, axios, or another HTTP client directly.
+- **Endpoints live in the feature.** Put each endpoint function in `features/<domain>/api/`. `common/` stays endpoint-free.
+- **Use only verified contracts.** Call only endpoints confirmed by backend docs or source (§7). For anything missing, file an `ADMIN-REQ` and build behind a clearly marked mock.
+- **What a call returns.** The client unwraps the backend envelope and resolves to `{ data, meta }`, where `meta` is the pagination object or `null`. Every failure rejects with `ApiRequestError`.
+- **Never send secrets from the browser.** The client refuses `sk_…` bearer tokens and secret-key headers. `VITE_*` env values are public, so never put credentials in them.
+- **Base URL.** `VITE_API_BASE_URL` sets it (default `/api`). In dev, Vite proxies `/api/*` to `API_PROXY_TARGET` (default `http://localhost:8081`). See `.env.example`.
+
+### Server state (TanStack Query)
+- **Server data goes through TanStack Query**, not `useEffect` + `useState`. Pass the query's `signal` to the client so cancellation works.
+- **Keys come from `createQueryKeys('<domain>')`** (`@common/query/query-keys.js`). Export the keys from the feature's `index.js` so other features can invalidate them.
+
+| After… | Invalidate |
+| --- | --- |
+| create or delete | `keys.lists()` |
+| update of one record | `keys.detail(id)` and `keys.lists()` |
+| a change affecting the whole feature | `keys.all` |
+| a change affecting another feature | that feature's exported keys (never its internals) |
+
+- **Retries:** `createQueryClient()` retries queries only on network and 5xx failures (at most 2 times) and never retries mutations. Do not override this to retry 4xx.
+- **Example:** `src/common/query/query-conventions.test.jsx` is the reference pattern for a query plus a mutation.
+
+### Errors
+`ApiRequestError.kind` comes from the HTTP status. Handle errors by `kind`, never by matching message text.
+
+| Status | `kind` | Handling |
+| --- | --- | --- |
+| 400 | `validation` | Show `fieldErrors[path]` next to inputs and `formErrors` above the form |
+| 401 | `unauthorized` | Session flow (TASK-004) via the client's `onUnauthorized` callback |
+| 403 | `forbidden` | Access-denied state. Check `isStepUpRequired` (ADR-029) and run the verification flow instead |
+| 404 / 409, 410 / 429 | `not-found` / `conflict` / `rate-limited` | Explain what happened and offer the safe next step |
+| 422 | `unprocessable` | Domain rule (the request is valid, but the current state does not allow it). Show the backend message at form or workflow level |
+| 5xx, unreadable response | `server` | `ErrorState` with retry |
+| no response | `network` | `ErrorState` with retry |
+
+- **Show errors with `<ErrorState error onRetry>`** (`@common/components/feedback/ErrorState.jsx`). It shows backend messages only for validation, domain, and conflict errors, and our own wording for infrastructure failures. It always shows the request reference (`X-Request-Id`) for support.
+- **`ErrorBoundary`** wraps the app as the last line of defence. Prefer handling a query's `error` where it occurs.
+- **No hooks outside React.** Transport and query modules (`src/common/api/*.js`, `src/common/query/*.js`) are plain JS, and ESLint rejects React or hook imports in them. Errors reach the UI through query state or plain callbacks, never through a hook called from transport code.
+
+### Tests
+- `npm test` runs Vitest with jsdom and Testing Library. Co-locate tests as `*.test.js(x)` next to the code. Architecture tests live in `tests/architecture/`.
+- Stub the network with the client's `fetchImpl` option, or render under an `ApiClientProvider` holding a client with a stubbed `fetchImpl`. Do not call real backends in unit tests.

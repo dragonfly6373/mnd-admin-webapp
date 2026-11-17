@@ -7,8 +7,8 @@ Replace architectural guesswork with validated stack and API decisions, then est
 ## Sequence
 
 1. [TASK-001: Verify stack and API contracts](../tasks/completed/TASK-001-verify-stack-and-api-contracts.md)
-2. [TASK-002: Establish app architecture boundaries](../tasks/backlog/TASK-002-establish-app-architecture-boundaries.md)
-3. [TASK-003: Build shared API and test foundations](../tasks/backlog/TASK-003-build-shared-api-and-test-foundations.md)
+2. [TASK-002: Establish app architecture boundaries](../tasks/completed/TASK-002-establish-app-architecture-boundaries.md)
+3. [TASK-003: Build shared API and test foundations](../tasks/completed/TASK-003-build-shared-api-and-test-foundations.md)
 
 ## Dependencies and risks
 

@@ -4,7 +4,7 @@
 - **Priority:** P1
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Specification:** [Application shell and UI](../../specs/application-shell-and-ui.md)
-- **Depends on:** [TASK-003](./TASK-003-build-shared-api-and-test-foundations.md), [TASK-005](./TASK-005-add-route-access-and-navigation-rules.md)
+- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-005](./TASK-005-add-route-access-and-navigation-rules.md)
 
 ## Scope
 

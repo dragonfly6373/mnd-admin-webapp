@@ -1,6 +1,6 @@
 # Design Plan 1: Global SCSS Foundation
 
-- **Status:** Planned
+- **Status:** Completed (2026-11-17). Verification record below.
 - **Depends on:** None
 - **Output location:** `.rules/design/output`
 
@@ -51,3 +51,37 @@ Prefer CSS custom properties for reusable visual tokens, with Sass values for co
 ## Verification
 
 Run the dedicated design stylesheet build after it exists. Inspect the home page and showcase in a browser for focus, overflow, reduced motion, and shared styling. Run the existing app build if package manifests or tooling change. Do not add test tooling solely for static documentation.
+
+## Verification record (2026-11-17)
+
+**Tooling:** `sass` 1.106.1 (dev dependency). Commands: `npm run design:build` (one-off) and `npm run design:watch`. Both compile only `scss/styles.scss` to `assets/css/styles.css`, with `import` and `global-builtin` deprecations treated as errors.
+
+**Build and static checks**
+- `npm run design:build` succeeds with no Sass errors or warnings and produces one stylesheet (98 rules, a single `:root` token block).
+- `components/page.html` links only `../assets/css/styles.css`. It has no `style=` attributes and no `<style>` blocks.
+- `layout.scss` and `styles.scss` contain no hardcoded colors. All colors come from `variables.scss`.
+- `npm run build` (React) still succeeds. The design build writes only to `.rules/design/output/assets/css/`.
+- The React app uses the same foundation through `src/styles/` (see `.rules/RULES.md` §6). At verification time those files matched these sources, apart from the module filename (`variable` vs `variables`).
+
+**Browser checks.** Headless Chrome via DevTools Protocol, run against `components/page.html` served over local HTTP:
+
+| Viewport | Page overflow | Shell | Metrics cols | Settings cols | Table |
+| --- | --- | --- | --- | --- | --- |
+| 360 | None | Stacked | 1 | 1 | Scrolls inside its labeled region |
+| 768 | None | Stacked | 2 | 2 | Scrolls inside its labeled region |
+| 1440 | None | Sidebar 256px + content | 4 | 2 | Fits |
+| 1280 at 200% zoom (640 CSS px) | None | Stacked | 1 | 1 | Scrolls inside its labeled region |
+| 1440 at 200% zoom (720 CSS px) | None | Stacked | 1 | 1 | Scrolls inside its labeled region |
+
+- No element extends past the viewport, and no buttons, fields, badges, or nav links clip their text, at any width tested.
+- The stylesheet request returned 200. The only 4xx was the browser's automatic `/favicon.ico` request.
+- **Keyboard:** the first Tab shows the skip link. All 14 focus stops checked (links, buttons, inputs, select) show the 3px `--color-focus` outline.
+- **Reduced motion:** the `.button` transition is 150ms by default and drops to about 0.01ms under `prefers-reduced-motion: reduce`.
+- **Contrast** (WCAG 2.1, from tokens): all 18 text pairs are at least 5.6:1 (requirement 4.5:1). The control border is 4.16:1 and the focus ring is at least 5.39:1 (requirement 3:1 for both).
+- **Narrow navigation:** below 75rem the sidebar stacks above the content as a plain, fully visible list. No menu toggle or JavaScript is needed.
+
+**Known limitations**
+- Only Chromium was tested. Firefox, Safari, real mobile devices, screen readers, and Windows High Contrast mode have not been checked. This is not a formal WCAG conformance claim.
+- `auth-layout` reserves a full viewport height (`100svh`). That is correct for a real sign-in page, but it leaves empty space around the specimen in the showcase.
+- Inside a card at wide widths, `.page-actions > .button` (`flex: 1 1 auto`) stretches a single button to the full card width (see the disabled Save specimen). Decide whether that is intended when the home page (Design Plan 2) uses page actions.
+- The home page, domain pages, and image assets are out of scope here (Design Plans 2 and 3).

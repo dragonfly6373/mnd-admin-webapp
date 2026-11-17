@@ -4,7 +4,7 @@
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
-- **Depends on:** [TASK-003](./TASK-003-build-shared-api-and-test-foundations.md), [TASK-005](./TASK-005-add-route-access-and-navigation-rules.md), [TASK-006](./TASK-006-build-responsive-application-shells.md)
+- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-005](./TASK-005-add-route-access-and-navigation-rules.md), [TASK-006](./TASK-006-build-responsive-application-shells.md)
 
 ## Scope
 

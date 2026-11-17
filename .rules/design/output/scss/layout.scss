@@ -1,0 +1,139 @@
+@use "variables" as tokens;
+
+.app-shell {
+  display: grid;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-sidebar {
+  min-inline-size: 0;
+  padding: var(--space-5);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.app-main {
+  min-inline-size: 0;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.page-content {
+  inline-size: 100%;
+  max-inline-size: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-5);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.page-header > *,
+.page-actions > *,
+.toolbar > * {
+  min-inline-size: 0;
+}
+
+.page-actions,
+.toolbar,
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-actions {
+  inline-size: 100%;
+}
+
+.page-actions > .button {
+  flex: 1 1 auto;
+}
+
+.content-grid,
+.form-grid,
+.settings-layout {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.content-grid > *,
+.form-grid > *,
+.settings-layout > * {
+  min-inline-size: 0;
+}
+
+.stack > * + * {
+  margin-block-start: var(--space-5);
+}
+
+.auth-layout {
+  display: grid;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  place-items: center;
+  padding: var(--space-5);
+}
+
+.auth-panel {
+  inline-size: 100%;
+  max-inline-size: var(--auth-width);
+}
+
+@media (min-width: tokens.$breakpoint-medium) {
+  .page-content {
+    padding: var(--space-6);
+  }
+
+  .page-actions {
+    inline-size: auto;
+  }
+
+  .content-grid,
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-layout {
+    grid-template-columns: var(--settings-nav-width) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: tokens.$breakpoint-wide) {
+  .app-shell {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+
+  .app-sidebar {
+    border-inline-end: var(--border-width) solid var(--color-border);
+    border-block-end: 0;
+  }
+
+  .content-grid--metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .content-grid--main {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

@@ -26,11 +26,33 @@ The shared client may attach the authenticated user token and channel-scoped pub
 
 **Status:** backend sources are identified and current documented/implemented contracts have been compared. Unimplemented feature APIs and incomplete policies remain explicitly unresolved; do not generate types or implement endpoint callers from proposal-only rows. Product/domain owners are needed to finalize frontend route coverage and the API backlog.
 
+### TASK-003 contract verification (2026-11-17)
+
+Verified against mnd-store-api source (read-only): `common/api/ApiResponse`, `ApiError`, `ApiErrorCode`, `PaginationMetadata`; `common/exception/ApiExceptionHandler`, `UnprocessableEntityException`; ADR-032; `iam/security/IamSecurityConfiguration`; `common/config/logging/RequestLogContextFilter`; `iam/model/ApiKeyType`, `iam/service/ApiKeyService`.
+
+- **Envelope.** `{ data, meta, errors }`. `meta` (`total`, `page`, `limit`, optional `cursor`) appears only on paginated responses. `errors` is `[{ code, message }]`.
+- **Error codes.** `ApiErrorCode` is one of `VALIDATION_ERROR`, `DOMAIN_CONFLICT`, `STEP_UP_REQUIRED`, `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`. Codes do not map one-to-one to statuses (ADR-032), so the client classifies failures by HTTP status.
+- **Field validation is `400`, not `422`.** Field errors are encoded as `"<path>: <reason>"` in `message`. `422` (`UnprocessableEntityException`) means a well-formed request that the current domain state does not allow.
+  - Requested from the backend: `.rules/backend-api/input/ADMIN-REQ-2026-11-17-structured-field-errors.md`.
+- **`401`/`403` use the same envelope**, through custom entry-point and access-denied handlers. `403` with `STEP_UP_REQUIRED` means a step-up proof is needed (`X-Step-Up-Token`, ADR-029).
+- **Auth.** Stateless `Authorization: Bearer`, CSRF disabled. Secret API keys use the same header with the format `sk_<id>_<secret>`. The client refuses to send them.
+- **`X-Request-Id`.** Accepted inbound (`^[A-Za-z0-9._:-]{1,64}$`) and echoed in the response.
+- **No CORS configuration and no path prefix** (backend port 8081). Dev uses a same-origin Vite proxy (`/api` → backend root).
+  - Requested from the backend: `.rules/backend-api/input/ADMIN-REQ-2026-11-17-admin-origin-cors.md`.
+
+**Decisions:**
+- Native `fetch` client.
+- TanStack Query 5.
+- Vitest.
+
+The conventions are in `.rules/RULES.md` §9.
+
 ## Error behavior
 
 - `401`: handle expired/invalid sessions without redirect loops and retain safe return navigation.
 - `403`: display an access-denied state/message.
-- `422`: preserve field/domain validation details for the relevant form or workflow.
+- `400`: preserve field validation details for the relevant form (`fieldErrors`/`formErrors`).
+- `422`: show the domain-rule message at form/workflow level (verified 2026-11-17: the backend uses 422 for state preconditions, not field validation).
 - `5xx` and network failures: show an actionable, non-success-shaped failure state.
 - Domain-specific conflicts/timeouts (including reservation expiry) should be handled where the relevant workflow can offer a safe recovery.
 
@@ -40,7 +62,7 @@ The Axios example in `CONTEXT.md` calls a React hook from an interceptor, which 
 
 - Actual gateway base URL configuration, auth refresh endpoint/cookie behavior, key headers, CORS, and envelope semantics.
 - Endpoint-specific pagination/filter conventions and whether an authoritative OpenAPI source will be maintained.
-- Query library and UI-state library choices; none are currently installed.
+- UI-state library choice (the query library is TanStack Query, TASK-003).
 - Error ownership: global transport failures versus domain/page-specific recovery.
 
 ## Acceptance criteria

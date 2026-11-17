@@ -4,7 +4,7 @@
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
-- **Depends on:** [TASK-003](./TASK-003-build-shared-api-and-test-foundations.md), [TASK-006](./TASK-006-build-responsive-application-shells.md)
+- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-006](./TASK-006-build-responsive-application-shells.md)
 
 ## Scope
 
