@@ -1,6 +1,6 @@
 # TASK-011: Implement order and fulfillment
 
-- **Status:** Backlog
+- **Status:** Blocked (2026-11-17). The backend has no staff API for this domain yet. Waiting on `ADMIN-REQ-2026-11-17-admin-api-inventory.md` §4 (orders and fulfillment); also needs TASK-007. Discovery: [TASK-007](./TASK-007-implement-catalog-and-inventory.md#discovery-2026-11-17).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)

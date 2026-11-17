@@ -1,6 +1,6 @@
 # TASK-009: Implement store configuration
 
-- **Status:** Backlog
+- **Status:** Blocked (2026-11-17). Store settings and sales channels are secret-key-only, and the app cannot discover store IDs. Waiting on `ADMIN-REQ-2026-11-17-human-session-admin-endpoints.md` and `ADMIN-REQ-2026-11-17-current-identity-permissions.md`. Discovery: [TASK-007](./TASK-007-implement-catalog-and-inventory.md#discovery-2026-11-17).
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
