@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claims (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><a href="../system/workflows.html">Workflows</a></li><li><a href="../system/search-indexes.html">Search indexes</a></li><li><a href="../system/notifications.html">Notifications</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><a href="orders.html">Orders</a></li><li><a href="../fulfillments/fulfillments.html">Fulfillments</a></li><li><a href="../fulfillments/shipping-profiles.html">Shipping profiles</a></li><li><a href="../fulfillments/providers.html">Fulfillment providers</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><a href="../payments/collections.html">Payment collections</a></li><li><a href="../payments/captures.html">Captures</a></li><li><a href="../payments/refunds.html">Refunds</a></li><li><a href="../payments/blockchain-transactions.html">Blockchain transactions</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><a href="orders.html">Orders</a></li><li><a href="order-detail.html">SAMPLE-2042</a></li><li><span aria-current="page">Claims</span></li></ol></nav>
+              <h1>Claims</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> There is no claims API. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §4.</p></div>
+          <nav aria-label="Order sections"><ul class="tabs"><li><a href="order-detail.html">Summary</a></li><li><a href="order-changes.html">Changes</a></li><li><a href="order-returns.html">Returns</a></li><li><a href="#main-content" aria-current="page">Claims</a></li></ul></nav>
+          <section class="card stack" aria-labelledby="cl-title">
+            <h2 id="cl-title">New claim (specimen)</h2>
+            <div class="form-grid">
+              <div class="field"><label class="field-label" for="cl-item">Item</label><select class="field-control" id="cl-item" disabled aria-describedby="cl-help"><option>Sample mug, Blue (1)</option></select></div>
+              <div class="field"><label class="field-label" for="cl-type">Claim type</label><select class="field-control" id="cl-type" disabled aria-describedby="cl-help"><option>Replace item</option><option>Refund item</option></select></div>
+            </div>
+            <div class="field"><label class="field-label" for="cl-reason">What happened</label><textarea class="field-control" id="cl-reason" disabled aria-invalid="true" aria-describedby="cl-error cl-help"></textarea><p id="cl-error" class="field-error">Error: describe the problem (validation specimen).</p></div>
+            <h3>Evidence</h3>
+            <div class="media-grid"><div class="media-placeholder">Photo 1</div><div class="media-placeholder">Add photo (unavailable)</div></div>
+            <div class="inline"><button class="button button--primary" type="button" disabled aria-describedby="cl-help">Create claim</button></div>
+            <p id="cl-help" class="field-help">Unavailable: no claims API.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

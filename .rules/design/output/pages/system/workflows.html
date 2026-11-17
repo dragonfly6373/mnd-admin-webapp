@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workflows (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><a href="workflows.html" aria-current="page">Workflows</a></li><li><a href="search-indexes.html">Search indexes</a></li><li><a href="notifications.html">Notifications</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><a href="../orders/orders.html">Orders</a></li><li><a href="../fulfillments/fulfillments.html">Fulfillments</a></li><li><a href="../fulfillments/shipping-profiles.html">Shipping profiles</a></li><li><a href="../fulfillments/providers.html">Fulfillment providers</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><a href="../payments/collections.html">Payment collections</a></li><li><a href="../payments/captures.html">Captures</a></li><li><a href="../payments/refunds.html">Refunds</a></li><li><a href="../payments/blockchain-transactions.html">Blockchain transactions</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>System</span></li><li><span aria-current="page">Workflows</span></li></ol></nav>
+              <h1>Workflows</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> Workflow monitoring is backend epic E11-T03 (not started); retries only if E13 exposes idempotent commands (E11-T05). Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §6.</p></div>
+          <section class="card stack" aria-labelledby="wf-title">
+            <h2 id="wf-title" class="visually-hidden">Workflow executions</h2>
+            <div class="toolbar">
+              <div class="field"><label class="field-label" for="wf-q">Search executions</label>
+                <input class="field-control" id="wf-q" type="search" placeholder="Workflow or transaction ID" disabled aria-describedby="wf-help" /></div>
+              <div class="field"><label class="field-label" for="wf-0">State</label><select class="field-control" id="wf-0" disabled aria-describedby="wf-help"><option>Failed</option></select></div>
+            </div>
+            <p id="wf-help" class="field-help">Search and filters are presentation only in static designs.</p>
+            <div class="table-scroll" role="region" aria-labelledby="wf-caption" tabindex="0">
+                <table class="data-table"><caption id="wf-caption">Sample workflow executions</caption>
+                  <thead><tr><th scope="col">Workflow</th><th scope="col">Transaction</th><th scope="col">State</th><th scope="col">Started</th></tr></thead>
+                  <tbody><tr><th scope="row">payment-to-fulfillment</th><td><a href="../orders/order-detail.html">SAMPLE-2042</a></td><td><span class="badge badge--danger">Failed</span></td><td>10:16</td></tr><tr><th scope="row">payment-to-fulfillment</th><td>SAMPLE-2045</td><td><span class="badge badge--info">Running</span></td><td>10:43</td></tr><tr><th scope="row">cod-capture</th><td>SAMPLE-2041</td><td><span class="badge badge--success">Completed</span></td><td>09:31</td></tr></tbody></table>
+              </div>
+          </section>
+          <section class="card stack" aria-labelledby="wf-detail">
+            <h2 id="wf-detail">Failed step: payment-to-fulfillment for SAMPLE-2042</h2>
+            <ol class="timeline">
+              <li><strong>Payment captured</strong><p class="text-small text-muted">Completed, 10:16</p></li>
+              <li><strong>Reserve stock</strong><p class="text-small text-muted">Completed, 10:16</p></li>
+              <li><strong>Create GHN label</strong> <span class="badge badge--danger">Failed</span><p class="text-small text-muted">Error <code>CARRIER_UNAVAILABLE</code> (sample), 10:17. Context redacted.</p></li>
+              <li><strong>Notify customer</strong><p class="text-small text-muted">Not started</p></li>
+            </ol>
+            <div class="inline"><button class="button" type="button" disabled aria-describedby="wf-retry-help">Retry from failed step</button></div>
+            <p id="wf-retry-help" class="field-help">Shown disabled: retry exists only if the backend exposes an idempotent recovery command.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

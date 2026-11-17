@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAMPLE-2042 (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><a href="../system/workflows.html">Workflows</a></li><li><a href="../system/search-indexes.html">Search indexes</a></li><li><a href="../system/notifications.html">Notifications</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><a href="orders.html">Orders</a></li><li><a href="../fulfillments/fulfillments.html">Fulfillments</a></li><li><a href="../fulfillments/shipping-profiles.html">Shipping profiles</a></li><li><a href="../fulfillments/providers.html">Fulfillment providers</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><a href="../payments/collections.html">Payment collections</a></li><li><a href="../payments/captures.html">Captures</a></li><li><a href="../payments/refunds.html">Refunds</a></li><li><a href="../payments/blockchain-transactions.html">Blockchain transactions</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><a href="orders.html">Orders</a></li><li><span aria-current="page">SAMPLE-2042</span></li></ol></nav>
+              <h1>SAMPLE-2042</h1>
+            </div>
+            <div class="page-actions"><button class="button" type="button" disabled aria-describedby="od-act">Edit order</button><button class="button button--danger" type="button" disabled aria-describedby="od-act">Cancel order</button><span id="od-act" class="visually-hidden">Unavailable: no order API.</span></div>
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> There is no order detail API. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §4.</p></div>
+          <nav aria-label="Order sections"><ul class="tabs"><li><a href="#main-content" aria-current="page">Summary</a></li><li><a href="order-changes.html">Changes</a></li><li><a href="order-returns.html">Returns</a></li><li><a href="order-claims.html">Claims</a></li></ul></nav>
+          <div class="alert alert--danger stack" role="note"><p><strong>Fulfillment blocked:</strong> creating the GHN shipping label failed (sample). <a href="../system/workflows.html">See the workflow</a>.</p></div>
+          <div class="content-grid content-grid--main">
+            <section class="card stack" aria-labelledby="od-items">
+              <h2 id="od-items">Items</h2>
+              <div class="table-scroll" role="region" aria-labelledby="od-caption" tabindex="0">
+                <table class="data-table"><caption id="od-caption">Items in SAMPLE-2042</caption>
+                  <thead><tr><th scope="col">Item</th><th scope="col">SKU</th><th scope="col">Quantity</th><th scope="col">Price</th><th scope="col">Total</th></tr></thead>
+                  <tbody><tr><th scope="row"><a href="../catalog/product-detail.html">Sample T-shirt</a>, White / M</th><td class="text-mono">TS-WHT-M</td><td class="text-numeric">1</td><td class="text-numeric">250.000 ₫</td><td class="text-numeric">250.000 ₫</td></tr><tr><th scope="row">Sample mug, Blue</th><td class="text-mono">MG-BLU</td><td class="text-numeric">1</td><td class="text-numeric">150.000 ₫</td><td class="text-numeric">150.000 ₫</td></tr><tr><th scope="row">Sample tote bag</th><td class="text-mono">TB-NAT</td><td class="text-numeric">3</td><td class="text-numeric">250.000 ₫</td><td class="text-numeric">750.000 ₫</td></tr></tbody></table>
+              </div>
+              <dl class="key-value key-value--totals"><dt>Subtotal</dt><dd class="text-numeric">1.150.000 ₫</dd><dt>Shipping (GHN)</dt><dd class="text-numeric">50.000 ₫</dd><dt>Total</dt><dd class="text-numeric">1.200.000 ₫</dd></dl>
+            </section>
+            <div class="stack">
+              <section class="card stack" aria-labelledby="od-customer"><h2 id="od-customer">Customer</h2>
+                <dl class="key-value"><dt>Name</dt><dd><a href="../customers/customer-detail.html">Sample customer B</a></dd><dt>Ship to</dt><dd>3 Sample Lane, Ba Dinh, Hanoi</dd><dt>Channel</dt><dd>Online (sample)</dd></dl>
+              </section>
+              <section class="card stack" aria-labelledby="od-pay"><h2 id="od-pay">Payment</h2>
+                <ol class="timeline"><li><strong>Captured 1.200.000 ₫</strong><p class="text-small text-muted">VNPAY, 10:16 (sample)</p></li><li><strong>Authorized 1.200.000 ₫</strong><p class="text-small text-muted">VNPAY, 10:15 (sample)</p></li></ol>
+                <p class="text-small"><a href="../payments/collections.html">Payment collection</a></p>
+              </section>
+              <section class="card stack" aria-labelledby="od-ful"><h2 id="od-ful">Fulfillment</h2>
+                <p><span class="badge badge--danger">Label failed</span> Hanoi warehouse → GHN</p>
+                <p class="text-small"><a href="../fulfillments/fulfillments.html">Fulfillment queue</a></p>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

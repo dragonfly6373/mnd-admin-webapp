@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search indexes (static design) | MND Admin</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <aside class="app-sidebar stack">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">M</span>MND Admin</span>
+        <details class="nav-disclosure">
+          <summary>Menu</summary>
+          <nav class="stack" aria-label="Main">
+            <div>
+              <p class="nav-heading" id="nav-overview">Overview</p>
+              <ul class="nav-list" aria-labelledby="nav-overview">
+                <li><a href="../../index.html">Dashboard</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-system">System</p>
+              <ul class="nav-list" aria-labelledby="nav-system">
+                <li><a href="workflows.html">Workflows</a></li><li><a href="search-indexes.html" aria-current="page">Search indexes</a></li><li><a href="notifications.html">Notifications</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-catalog">Catalog</p>
+              <ul class="nav-list" aria-labelledby="nav-catalog">
+                <li><a href="../catalog/products.html">Products</a></li><li><a href="../catalog/categories.html">Categories</a></li><li><a href="../catalog/collections.html">Collections</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-inventory">Inventory</p>
+              <ul class="nav-list" aria-labelledby="nav-inventory">
+                <li><a href="../inventory/stock-levels.html">Stock levels</a></li><li><a href="../inventory/locations.html">Stock locations</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-pricing">Pricing</p>
+              <ul class="nav-list" aria-labelledby="nav-pricing">
+                <li><a href="../pricing/price-lists.html">Price lists</a></li><li><a href="../pricing/promotions.html">Promotions</a></li><li><a href="../pricing/campaigns.html">Campaigns</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-customers">Customers</p>
+              <ul class="nav-list" aria-labelledby="nav-customers">
+                <li><a href="../customers/customers.html">Customers</a></li><li><a href="../customers/groups.html">Customer groups</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-orders">Orders</p>
+              <ul class="nav-list" aria-labelledby="nav-orders">
+                <li><a href="../orders/orders.html">Orders</a></li><li><a href="../fulfillments/fulfillments.html">Fulfillments</a></li><li><a href="../fulfillments/shipping-profiles.html">Shipping profiles</a></li><li><a href="../fulfillments/providers.html">Fulfillment providers</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-payments">Payments</p>
+              <ul class="nav-list" aria-labelledby="nav-payments">
+                <li><a href="../payments/collections.html">Payment collections</a></li><li><a href="../payments/captures.html">Captures</a></li><li><a href="../payments/refunds.html">Refunds</a></li><li><a href="../payments/blockchain-transactions.html">Blockchain transactions</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-settings">Settings</p>
+              <ul class="nav-list" aria-labelledby="nav-settings">
+                <li><a href="../settings/store.html">Store</a></li><li><a href="../settings/regions.html">Regions</a></li><li><a href="../settings/sales-channels.html">Sales channels</a></li><li><a href="../settings/api-keys.html">API keys</a></li>
+              </ul>
+            </div>
+            <div>
+              <p class="nav-heading" id="nav-design-reference">Design reference</p>
+              <ul class="nav-list" aria-labelledby="nav-design-reference">
+                <li><a href="../../components/page.html">Component reference</a></li>
+              </ul>
+            </div>
+          </nav>
+        </details>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <p class="text-small"><span class="visually-hidden">Workspace context: </span>Sample Store · Online (sample) · VND</p>
+          <div class="inline">
+            <span class="badge badge--info">2 sample notifications</span>
+            <span class="avatar" role="img" aria-label="Sample admin">SA</span>
+          </div>
+        </header>
+        <main id="main-content" class="page-content stack" tabindex="-1">
+          <div class="page-header">
+            <div class="stack">
+              <nav aria-label="Breadcrumb"><ol class="breadcrumbs"><li><span>System</span></li><li><span aria-current="page">Search indexes</span></li></ol></nav>
+              <h1>Search indexes</h1>
+            </div>
+            
+          </div>
+<div class="alert alert--warning" role="note"><p><strong>Backend status: No staff API yet.</strong> There is no search-index status API. Requested in <code>ADMIN-REQ-2026-11-17-admin-api-inventory</code> §6.</p></div>
+          <div class="content-grid content-grid--metrics">
+            <article class="card"><h2 class="eyebrow">Products index</h2><p class="metric-value">4</p><span class="badge badge--success">In sync</span><p class="text-small text-muted">Last sync 10:40</p></article>
+            <article class="card"><h2 class="eyebrow">Categories index</h2><p class="metric-value">6</p><span class="badge badge--success">In sync</span><p class="text-small text-muted">Last sync 10:40</p></article>
+            <article class="card"><h2 class="eyebrow">Orders index</h2><p class="metric-value">5</p><span class="badge badge--warning">Behind by 1</span><p class="text-small text-muted">Last sync 10:12</p></article>
+            <article class="card"><h2 class="eyebrow">Customers index</h2><p class="metric-value">3</p><span class="badge badge--danger">Sync failed</span><p class="text-small text-muted">Last attempt 09:50</p></article>
+          </div>
+          <div class="inline"><button class="button" type="button" disabled aria-describedby="ix-help">Reindex customers</button></div>
+          <p id="ix-help" class="field-help">Unavailable: no index API.</p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
