@@ -52,7 +52,7 @@ At the start of a cycle, do not treat an empty task folder as permission to inve
 These rules are mandatory for every developer and agent working on the React app. Do not bypass them.
 
 ### Default stylesheet files
-The app's default styling comes from these three files in `src/styles/`:
+The app's default styling comes from these three files in `src/styles/`. The visual theme (colours, type, density) follows `.rules/design/04-storefront-theme.md`; change it there and in the tokens together.
 
 | File | Owns |
 | --- | --- |

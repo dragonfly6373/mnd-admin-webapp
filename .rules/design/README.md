@@ -4,7 +4,7 @@
 
 Design the admin experience as standalone static HTML pages before implementing React features. Design plans live in `.rules/design/`; future HTML, SCSS, generated CSS, and assets live in `.rules/design/output/`. Existing architecture specifications and implementation tasks remain in `.rules/specs/` and `.rules/tasks/`.
 
-Status (2026-11-17): Plans 1 and 2 are complete; `output/index.html` is the static dashboard. The shared SCSS, the compiled `assets/css/styles.css`, the `components/page.html` foundation reference, and the `design:build`/`design:watch` scripts exist. Plan 3 is next. The React app consumes the same foundation through `src/styles/` (see `.rules/RULES.md` §6).
+Status (2026-11-17): Plans 1, 2 and 4 are complete; Plan 3 has all 37 pages and the component reference delivered, with batch 5 (cross-page review) pending. The visual theme comes from the user-supplied sample in `references/` (Plan 4). `output/index.html` is the static dashboard. The shared SCSS, the compiled `assets/css/styles.css`, the `components/page.html` foundation reference, and the `design:build`/`design:watch` scripts exist. Plan 3 is next. The React app consumes the same foundation through `src/styles/` (see `.rules/RULES.md` §6).
 
 ## Execution order
 
@@ -13,6 +13,7 @@ Status (2026-11-17): Plans 1 and 2 are complete; `output/index.html` is the stat
 | 1 | [Shared global styling](./01-global-styling.md) | `variables.scss`, `layout.scss`, and `styles.scss`, compiled to one `styles.css` |
 | 2 | [Static home page](./02-static-home-page.md) | `index.html` demonstrating the dashboard and reusable admin shell |
 | 3 | [Static components and domain pages](./03-static-components-and-pages.md) | Component reference pages and the complete proposed page inventory using the same stylesheet |
+| 4 | [Theme from the storefront sample](./04-storefront-theme.md) | Tokens and component styles adopted from `references/enterprise-storefront-sample.html` |
 
 Implement one plan at a time. Establish the minimal styling foundation first, validate it on the home page, and expand shared styles only when additional components require them.
 

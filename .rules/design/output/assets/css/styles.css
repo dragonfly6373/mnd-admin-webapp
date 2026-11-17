@@ -1,36 +1,52 @@
 :root {
   color-scheme: light;
-  --color-background: #f4f5f1;
+  /* Theme: "Enterprise storefront" sample (.rules/design/references/, Design Plan 4).
+     Sample colours that fail WCAG AA are replaced by the next darker shade of the same family. */
+  --color-background: #f4f5f7;
   --color-surface: #ffffff;
-  --color-surface-muted: #e9ede7;
-  --color-text: #202923;
-  --color-text-muted: #526052;
-  --color-border: #c4cdc1;
-  --color-control-border: #73806f;
-  --color-accent: #d6e55b;
-  --color-primary: #344d2f;
-  --color-primary-hover: #233820;
+  --color-surface-muted: #f3f4f6;
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563; /* sample #6b7280 is 4.43:1 on the canvas */
+  --color-border: #e5e7eb;
+  --color-control-border: #6b7280; /* inputs: their border is the only cue, so it needs 3:1 (sample #d1d5db is 1.47:1) */
+  --color-button-border: #d1d5db; /* buttons: the text label identifies them, so the sample border is fine */
+  --color-accent: #65a30d; /* status dots and highlights only, never text on white */
+  --color-primary: #2563eb; /* sample #3b82f6 is 3.68:1 with white text */
+  --color-primary-hover: #1d4ed8;
   --color-on-primary: #ffffff;
-  --color-focus: #2464b4;
-  --color-success: #215634;
-  --color-success-surface: #e8f3e9;
-  --color-warning: #724900;
-  --color-warning-surface: #fff3d5;
-  --color-danger: #9d2929;
-  --color-danger-hover: #7b1d1d;
-  --color-danger-surface: #fff0ee;
-  --color-info: #21517b;
-  --color-info-surface: #eaf2fb;
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-action: #4d7c0f; /* commit actions (sample green #65a30d is 3.09:1) */
+  --color-action-hover: #3f6212;
+  --color-focus: #2563eb;
+  --color-success: #047857;
+  --color-success-surface: #ecfdf5;
+  --color-warning: #b45309;
+  --color-warning-surface: #fffbeb;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-danger-surface: #fef2f2;
+  --color-info: #1d4ed8;
+  --color-info-surface: #eff6ff;
+  /* Dark charcoal navigation sidebar. */
+  --color-sidebar: #1e1e1e;
+  --color-sidebar-text: #d1d5db;
+  --color-sidebar-text-muted: #9ca3af;
+  --color-sidebar-hover: #2a2a2a;
+  --color-sidebar-active: #2c2c2c;
+  --color-sidebar-border: #2e2e2e;
+  --color-sidebar-raised: #333333;
+  --color-sidebar-raised-border: #4a4a4a;
+  --color-sidebar-indicator: #3b82f6;
+  --color-sidebar-focus: #60a5fa;
+  --font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 2rem;
-  --text-metric: 2.5rem;
-  --line-height: 1.6;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-metric: 1.875rem;
+  --line-height: 1.5;
   --line-height-heading: 1.2;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -41,13 +57,13 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --border-width: 1px;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
   --radius-pill: 999px;
-  --shadow-sm: 0 2px 8px rgb(32 41 35 / 6%);
-  --shadow-lg: 0 12px 32px rgb(32 41 35 / 14%);
-  --color-backdrop: rgb(32 41 35 / 45%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 5%);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+  --color-backdrop: rgb(0 0 0 / 40%);
   --layer-base: 0;
   --layer-sticky: 10;
   --layer-overlay: 20;
@@ -60,10 +76,12 @@
   --popover-width: 18rem;
   --toast-width: 24rem;
   --media-size: 7rem;
-  --control-height: 2.75rem;
-  --focus-width: 3px;
-  --focus-offset: 3px;
-  --motion-duration: 150ms;
+  --control-height: 2.25rem;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --motion-duration: 200ms;
+  --nav-indicator-width: 4px;
+  --tab-indicator-width: 2px;
 }
 
 .app-shell {
@@ -76,9 +94,10 @@
 
 .app-sidebar {
   min-inline-size: 0;
-  padding: var(--space-5);
-  border-block-end: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
+  padding: var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-sidebar-border);
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
 }
 
 .app-main {
@@ -117,20 +136,24 @@
   min-block-size: var(--control-height);
   align-items: center;
   padding: var(--space-2) var(--space-4);
-  border: var(--border-width) solid var(--color-control-border);
+  border: var(--border-width) solid var(--color-sidebar-raised-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: transparent;
   font-weight: 600;
+  color: var(--color-sidebar-text);
   cursor: pointer;
 }
 
 .app-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-sticky);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   border-block-end: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
 }
@@ -139,7 +162,7 @@
   inline-size: 100%;
   max-inline-size: var(--content-width);
   margin-inline: auto;
-  padding: var(--space-5);
+  padding: var(--space-4);
 }
 
 .page-header {
@@ -208,7 +231,7 @@
 
 @media (min-width: 48rem) {
   .page-content {
-    padding: var(--space-6);
+    padding: var(--space-5);
   }
   .page-actions {
     inline-size: auto;
@@ -243,9 +266,17 @@
       display: none;
     }
   }
+  /* Wide screens: the sidebar stays in view and scrolls on its own. */
   .app-sidebar {
-    border-inline-end: var(--border-width) solid var(--color-border);
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100vh;
+    block-size: 100svh;
+    overflow-y: auto;
+    border-inline-end: var(--border-width) solid var(--color-sidebar-border);
     border-block-end: 0;
+    scrollbar-color: var(--color-sidebar-raised-border) transparent;
+    scrollbar-width: thin;
   }
   .content-grid--metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -272,6 +303,7 @@ html {
 
 body {
   margin: 0;
+  font-size: var(--text-base); /* root stays 100% so rem tokens keep their meaning */
   overflow-wrap: anywhere;
 }
 
@@ -289,13 +321,14 @@ figure {
 h1,
 h2,
 h3 {
-  font-weight: 650;
+  font-weight: 700;
   line-height: var(--line-height-heading);
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(var(--text-xl), 1.25rem + 1vw, var(--text-2xl));
+  font-size: var(--text-2xl);
+  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -409,8 +442,8 @@ img {
 .eyebrow,
 .nav-heading {
   font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
@@ -419,7 +452,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  font-weight: 750;
+  font-weight: 700;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -431,15 +464,18 @@ img {
   inline-size: var(--control-height);
   block-size: var(--control-height);
   place-items: center;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-text);
+  border: var(--border-width) solid var(--color-sidebar-raised-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-sidebar-raised);
+  font-size: var(--text-xs);
   font-weight: 700;
+  color: var(--color-on-primary);
 }
 
 .avatar {
-  border-radius: var(--radius-pill);
+  border-color: var(--color-border);
   background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 .nav-list,
@@ -457,8 +493,10 @@ img {
 .nav-list a,
 .nav-list .nav-label {
   display: block;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -469,8 +507,62 @@ img {
 }
 
 .nav-list a[aria-current] {
-  box-shadow: inset 3px 0 0 var(--color-primary);
-  font-weight: 700;
+  box-shadow: inset var(--nav-indicator-width) 0 0 var(--color-primary);
+  font-weight: 600;
+}
+
+/* Dark sidebar: full-bleed rows, light text, blue indicator on the current page. */
+.app-sidebar .brand {
+  color: var(--color-on-primary);
+}
+
+.app-sidebar .nav-heading,
+.app-sidebar .text-muted {
+  color: var(--color-sidebar-text-muted);
+}
+
+.app-sidebar .nav-heading {
+  padding-inline: var(--space-1);
+}
+
+.app-sidebar .nav-list {
+  gap: 0;
+  margin-inline: calc(var(--space-4) * -1);
+}
+
+.app-sidebar .nav-list a,
+.app-sidebar .nav-list .nav-label {
+  padding-inline: var(--space-5) var(--space-4);
+  border-radius: 0;
+  color: var(--color-sidebar-text);
+}
+
+.app-sidebar .nav-list a:hover {
+  background: var(--color-sidebar-hover);
+  color: var(--color-on-primary);
+}
+
+.app-sidebar .nav-list a[aria-current] {
+  background: var(--color-sidebar-active);
+  box-shadow: inset var(--nav-indicator-width) 0 0 var(--color-sidebar-indicator);
+  color: var(--color-on-primary);
+}
+
+.app-sidebar :focus-visible {
+  outline-color: var(--color-sidebar-focus);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.app-sidebar .button {
+  border-color: var(--color-sidebar-raised-border);
+  background: transparent;
+  color: var(--color-sidebar-text);
+  box-shadow: none;
+}
+
+.app-sidebar .button:hover:not(:disabled) {
+  background: var(--color-sidebar-hover);
+  color: var(--color-on-primary);
 }
 
 .nav-list .nav-label {
@@ -493,7 +585,7 @@ img {
 .card {
   padding: var(--space-5);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
@@ -510,7 +602,7 @@ img {
 .metric-value {
   margin-block: var(--space-2);
   font-size: var(--text-metric);
-  font-weight: 650;
+  font-weight: 700;
   line-height: var(--line-height-heading);
   font-variant-numeric: tabular-nums;
 }
@@ -522,9 +614,11 @@ img {
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  border: var(--border-width) solid var(--color-control-border);
+  border: var(--border-width) solid var(--color-button-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: var(--line-height);
   text-align: center;
@@ -547,6 +641,17 @@ img {
   background: var(--color-primary-hover);
 }
 
+/* Commit actions (add, confirm, complete): the sample's green. */
+.button--action {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-primary);
+}
+
+.button--action:hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+
 .button--danger {
   border-color: var(--color-danger);
   background: var(--color-danger);
@@ -561,6 +666,7 @@ img {
   border-style: dashed;
   border-color: var(--color-control-border);
   background: var(--color-surface-muted);
+  box-shadow: none;
   color: var(--color-text-muted);
 }
 
@@ -635,11 +741,12 @@ fieldset {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
   font-size: var(--text-xs);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .alert {
@@ -744,10 +851,17 @@ fieldset {
 .tabs a {
   display: block;
   padding: var(--space-3) var(--space-4);
-  border-block-end: var(--space-1) solid transparent;
+  border-block-end: var(--tab-indicator-width) solid transparent;
+  font-size: var(--text-sm);
   font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
   text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--color-text);
 }
 
 .tabs a[aria-current] {
@@ -930,6 +1044,14 @@ fieldset {
 
 .data-table thead {
   background: var(--color-surface-muted);
+}
+
+.data-table thead th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .data-table tbody tr:hover {

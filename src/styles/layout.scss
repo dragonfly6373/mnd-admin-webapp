@@ -10,9 +10,10 @@
 
 .app-sidebar {
   min-inline-size: 0;
-  padding: var(--space-5);
-  border-block-end: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
+  padding: var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-sidebar-border);
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
 }
 
 .app-main {
@@ -51,20 +52,24 @@
   min-block-size: var(--control-height);
   align-items: center;
   padding: var(--space-2) var(--space-4);
-  border: var(--border-width) solid var(--color-control-border);
+  border: var(--border-width) solid var(--color-sidebar-raised-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: transparent;
   font-weight: 600;
+  color: var(--color-sidebar-text);
   cursor: pointer;
 }
 
 .app-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-sticky);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   border-block-end: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
 }
@@ -73,7 +78,7 @@
   inline-size: 100%;
   max-inline-size: var(--content-width);
   margin-inline: auto;
-  padding: var(--space-5);
+  padding: var(--space-4);
 }
 
 .page-header {
@@ -142,7 +147,7 @@
 
 @media (min-width: tokens.$breakpoint-medium) {
   .page-content {
-    padding: var(--space-6);
+    padding: var(--space-5);
   }
 
   .page-actions {
@@ -186,9 +191,17 @@
     }
   }
 
+  /* Wide screens: the sidebar stays in view and scrolls on its own. */
   .app-sidebar {
-    border-inline-end: var(--border-width) solid var(--color-border);
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100vh;
+    block-size: 100svh;
+    overflow-y: auto;
+    border-inline-end: var(--border-width) solid var(--color-sidebar-border);
     border-block-end: 0;
+    scrollbar-color: var(--color-sidebar-raised-border) transparent;
+    scrollbar-width: thin;
   }
 
   .content-grid--metrics {

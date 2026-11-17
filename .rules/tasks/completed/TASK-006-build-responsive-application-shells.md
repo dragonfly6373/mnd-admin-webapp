@@ -71,6 +71,6 @@ Build root, operational, and settings shells; responsive navigation; page title/
 - **Root-shell context.** The sales-channel selector and currency display are not built: sales channels are secret-key-only, and store context belongs to TASK-009, which should fill the header slot in `OperationalLayout`.
 - **Profile.** The account menu has no name or email until `GET /iam/me` exists.
 - **Not built yet.** The inspection drawer, filter bar, dense data table and pagination primitives come with the first domain task that needs them (TASK-007).
-- **Long desktop sidebar.** It is not sticky (21 links); revisit once real navigation density is known.
+- ~~**Long desktop sidebar.** It is not sticky (21 links); revisit once real navigation density is known.~~ Resolved 2026-11-17 by the Design Plan 4 theme: on wide screens the sidebar is sticky and scrolls on its own, and the header is sticky.
 - **No favicon.** There is no app favicon (the only console noise). A brand asset is needed.
 

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusCommerce — Enterprise & Retail Storefront</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f5f7;
+      color: #1f2937;
+    }
+    /* Custom scrollbar for sidebar and tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-800">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Mobile Backdrop for Sidebar -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- LEFT DARK CHARCOAL NAVIGATION SIDEBAR (Inspired by reference images) -->
+    <aside id="left-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-64 h-screen bg-[#1e1e1e] text-[#d1d5db] flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0 select-none">
+      <div>
+        <!-- Top Brand & Profile Header -->
+        <div class="p-4 border-b border-[#2e2e2e] flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#333333] border border-[#4a4a4a] flex items-center justify-center text-xs font-bold text-white shrink-0">
+              NX
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-semibold text-white">Hello, Alex Morgan</div>
+              <div class="text-[11px] text-gray-400 flex items-center gap-1.5 mt-0.5">
+                <span class="w-2 h-2 rounded-full bg-[#65a30d] inline-block"></span>
+                <span>Verified Buyer • Tier 1</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden text-gray-400 hover:text-white p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="py-2 space-y-0.5 text-[13px] font-medium">
+          <a href="#" onclick="setActiveNav(this, 'all'); return false;" class="nav-item active flex items-center justify-between px-4 py-2.5 bg-[#2c2c2c] text-white border-l-4 border-[#3b82f6]">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              Storefront Home
+            </span>
+          </a>
+
+          <a href="#" onclick="setActiveNav(this, 'bestsellers'); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+              Featured Collections
+            </span>
+            <span class="text-xs text-gray-500">›</span>
+          </a>
+
+          <a href="#" onclick="setActiveNav(this, 'all'); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              Categories
+            </span>
+            <span class="text-xs text-gray-500">›</span>
+          </a>
+
+          <a href="#" onclick="setActiveNav(this, 'new'); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              Flash Deals
+            </span>
+            <span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">4</span>
+          </a>
+
+          <a href="#" onclick="setActiveNav(this, 'wholesale'); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              B2B Wholesale
+            </span>
+            <span class="text-xs text-gray-500">›</span>
+          </a>
+
+          <div class="my-2 border-t border-[#2e2e2e]"></div>
+
+          <a href="#" onclick="showToast('Viewing recent order history (#ORD-9042)'); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              My Orders
+            </span>
+          </a>
+
+          <a href="#" onclick="toggleCartDrawer(true); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              Credit Wallet
+            </span>
+            <span id="sidebar-credit-badge" class="text-[11px] font-semibold text-emerald-400">$150.00</span>
+          </a>
+
+          <a href="#" onclick="showToast('Support Desk: Priority SLA Active'); return false;" class="nav-item flex items-center justify-between px-4 py-2.5 text-gray-300 hover:bg-[#2a2a2a] hover:text-white transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Support
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Footer -->
+      <div class="p-3 border-t border-[#2e2e2e] space-y-2">
+        <div class="flex items-center gap-2 text-xs text-gray-400 px-2 py-1">
+          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+          <span>Region: Global Multi-Warehouse</span>
+        </div>
+        <button onclick="showToast('Live Concierge connected')" class="w-full py-2 px-3 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold rounded flex items-center justify-center gap-2 transition-colors">
+          <span>Need Help?</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- TOP UTILITY HEADER BAR -->
+      <header class="bg-white border-b border-gray-200 sticky top-0 z-20 px-4 lg:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          
+          <!-- Left: Mobile Menu Trigger + Storefront Title -->
+          <div class="flex items-center gap-3">
+            <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded border border-gray-300 text-gray-600 hover:bg-gray-100">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Storefront Catalog</h1>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Live Inventory Sync
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: Search Input & Category Filter -->
+          <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 max-w-xl flex items-center gap-2">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input 
+                id="search-input"
+                type="text" 
+                oninput="handleFilterChange()"
+                placeholder="Search by product title, SKU, or specification..." 
+                class="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-[#3b82f6] focus:border-[#3b82f6] transition-shadow"
+              />
+            </div>
+            <select 
+              id="category-select" 
+              onchange="handleFilterChange()"
+              class="py-1.5 px-2.5 text-sm bg-white border border-gray-300 rounded text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]"
+            >
+              <option value="all">All Categories</option>
+              <option value="Workstations">Workstations</option>
+              <option value="Networking">Networking</option>
+              <option value="Peripherals">Peripherals</option>
+              <option value="POS Hardware">POS Hardware</option>
+            </select>
+          </div>
+
+          <!-- Right: Currency Switcher + Cart Drawer Button -->
+          <div class="order-2 md:order-3 flex items-center gap-2.5">
+            <!-- Currency Selector -->
+            <div class="flex items-center bg-gray-100 border border-gray-300 rounded p-0.5 text-xs font-semibold">
+              <button onclick="setCurrency('USD')" id="curr-USD" class="curr-btn px-2 py-1 rounded bg-white text-gray-900 shadow-sm transition-all">USD</button>
+              <button onclick="setCurrency('EUR')" id="curr-EUR" class="curr-btn px-2 py-1 rounded text-gray-600 hover:text-gray-900 transition-all">EUR</button>
+              <button onclick="setCurrency('VND')" id="curr-VND" class="curr-btn px-2 py-1 rounded text-gray-600 hover:text-gray-900 transition-all">VND</button>
+            </div>
+
+            <!-- Cart Toggle Action Button (Green #65a30d inspired by '+ Add Account' / '+ Payment' buttons) -->
+            <button 
+              onclick="toggleCartDrawer(true)" 
+              class="inline-flex items-center gap-2 bg-[#65a30d] hover:bg-[#4d7c0f] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded shadow-sm transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <span>Cart</span>
+              <span id="cart-count-badge" class="bg-white text-[#4d7c0f] font-bold text-xs px-1.5 py-0.2 rounded-full">2</span>
+            </button>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT CONTAINER -->
+      <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-5">
+
+        <!-- HERO PROMOTIONAL CARD (Clean Enterprise Card Style) -->
+        <section class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-gradient-to-r from-white via-slate-50 to-blue-50/40">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-blue-50 text-[#3b82f6] border border-blue-200">
+                  Q4 Enterprise Procurement Event
+                </span>
+                <span class="text-xs text-gray-500 font-medium">Multi-Warehouse Dispatch • Volume Tier Discounts Active</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+                Upgrade Your Operations with Next-Gen Hardware & POS Systems
+              </h2>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                Order directly from regional fulfillment hubs with real-time stock reservation, multi-currency billing, and instant Store Credit redemption at checkout.
+              </p>
+              <div class="pt-1 flex flex-wrap items-center gap-3">
+                <button onclick="switchTab('wholesale')" class="px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold rounded shadow-sm transition-colors">
+                  Explore B2B Tiered Pricing
+                </button>
+                <button onclick="toggleCartDrawer(true)" class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs sm:text-sm font-semibold rounded transition-colors">
+                  Redeem Store Credit (<span id="hero-credit-display">$150.00</span>)
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary KPI Strip inside Hero (Matches Billing Summary header strip in reference image 2) -->
+            <div class="w-full md:w-auto grid grid-cols-3 md:grid-cols-1 gap-3 bg-white p-3.5 rounded-md border border-gray-200 shrink-0 min-w-[230px]">
+              <div class="border-b-0 md:border-b border-gray-100 pb-0 md:pb-2">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Available Credit</div>
+                <div id="kpi-credit" class="text-base sm:text-lg font-bold text-[#65a30d]">$150.00</div>
+              </div>
+              <div class="border-b-0 md:border-b border-gray-100 pb-0 md:pb-2">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Active Warehouse</div>
+                <div class="text-xs sm:text-sm font-semibold text-gray-800">HCM-01 & SG-West</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Catalog SKUs</div>
+                <div class="text-xs sm:text-sm font-semibold text-gray-800">8 Ready to Ship</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TABBED NAVIGATION & FILTER BAR (Directly inspired by reference modal tabs) -->
+        <section class="bg-white rounded-lg border border-gray-200 shadow-sm">
+          <!-- Tab Strip -->
+          <div class="border-b border-gray-200 px-4 flex items-center justify-between overflow-x-auto">
+            <div class="flex space-x-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
+              <button onclick="switchTab('all')" id="tab-all" class="tab-btn py-3.5 border-b-2 border-[#3b82f6] text-gray-900">
+                ALL PRODUCTS
+              </button>
+              <button onclick="switchTab('bestsellers')" id="tab-bestsellers" class="tab-btn py-3.5 border-b-2 border-transparent text-gray-500 hover:text-gray-800">
+                BEST SELLERS
+              </button>
+              <button onclick="switchTab('new')" id="tab-new" class="tab-btn py-3.5 border-b-2 border-transparent text-gray-500 hover:text-gray-800">
+                NEW ARRIVALS
+              </button>
+              <button onclick="switchTab('wholesale')" id="tab-wholesale" class="tab-btn py-3.5 border-b-2 border-transparent text-gray-500 hover:text-gray-800 flex items-center gap-1.5">
+                <span>WHOLESALE TIERED PRICING</span>
+                <span class="px-1.5 py-0.2 text-[10px] bg-blue-100 text-blue-700 rounded-full">B2B</span>
+              </button>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 text-xs text-gray-500 py-2">
+              <span>Showing <strong id="visible-count" class="text-gray-900">8</strong> items</span>
+            </div>
+          </div>
+
+          <!-- Secondary Filter / Sort Toolbar (Matches 'Default View' & 'Customize Filters' bar in reference) -->
+          <div class="p-3 sm:px-4 bg-gray-50/70 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-medium text-gray-500">Quick Status:</span>
+              <button onclick="toggleStockFilter('all')" id="stock-all" class="stock-pill px-2.5 py-1 rounded text-xs font-medium bg-blue-50 text-[#3b82f6] border border-blue-200">
+                All Stock
+              </button>
+              <button onclick="toggleStockFilter('in_stock')" id="stock-in_stock" class="stock-pill px-2.5 py-1 rounded text-xs font-medium bg-white text-gray-600 border border-gray-300 hover:bg-gray-50">
+                In Stock Only
+              </button>
+              <button onclick="toggleStockFilter('low_stock')" id="stock-low_stock" class="stock-pill px-2.5 py-1 rounded text-xs font-medium bg-white text-gray-600 border border-gray-300 hover:bg-gray-50">
+                Low Stock Alerts
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="sort-select" class="text-xs text-gray-500 font-medium">Sort by:</label>
+              <select id="sort-select" onchange="handleFilterChange()" class="text-xs bg-white border border-gray-300 rounded px-2.5 py-1.5 text-gray-700 focus:outline-none focus:border-[#3b82f6]">
+                <option value="featured">Featured Priority</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- WHOLESALE TIERED PRICING INFO BANNER (Visible when Wholesale tab is selected) -->
+          <div id="wholesale-banner" class="hidden m-4 p-4 rounded-md bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <span>B2B Volume Price Sets Enabled</span>
+                <span class="px-2 py-0.5 text-[11px] bg-[#65a30d] text-white rounded font-semibold">Auto-Applied</span>
+              </div>
+              <p class="text-xs text-gray-600">
+                Add <strong>5+ units</strong> of any SKU to unlock <strong>10% Tier-1</strong> discount, or <strong>10+ units</strong> for <strong>18% Tier-2</strong> enterprise pricing automatically in your cart.
+              </p>
+            </div>
+            <div class="text-xs font-mono bg-white px-3 py-2 rounded border border-blue-200 text-gray-700 shrink-0">
+              Price Rule: <code>qty &gt;= 5 (-10%) | qty &gt;= 10 (-18%)</code>
+            </div>
+          </div>
+
+          <!-- PRODUCT CATALOG GRID -->
+          <div id="product-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- Product cards injected dynamically via JavaScript -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden py-12 px-4 text-center">
+            <p class="text-sm font-semibold text-gray-700">No matching products found in catalog.</p>
+            <p class="text-xs text-gray-500 mt-1">Try adjusting your search query, category, or stock status filters.</p>
+            <button onclick="resetFilters()" class="mt-3 px-3 py-1.5 bg-[#3b82f6] text-white text-xs font-semibold rounded hover:bg-[#2563eb]">
+              Reset Filters
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- SLIDE-OUT SHOPPING CART & STORE CREDIT REDEMPTION DRAWER -->
+    <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-black/40 z-40 hidden transition-opacity"></div>
+
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 w-full max-w-md h-screen bg-white shadow-2xl border-l border-gray-200 flex flex-col justify-between translate-x-full transition-transform duration-200">
+      
+      <!-- Drawer Header -->
+      <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+        <div>
+          <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
+            <span>Active Cart & Checkout</span>
+            <span id="drawer-currency-tag" class="px-2 py-0.5 text-[11px] font-bold bg-gray-200 text-gray-800 rounded">USD</span>
+          </h3>
+          <p class="text-xs text-gray-500 mt-0.5">Cart-owned contract • Replay protection active</p>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="p-1.5 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Drawer Body: Cart Line Items -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <!-- Cart items rendered dynamically -->
+      </div>
+
+      <!-- Drawer Footer: Store Credit Redemption & Totals -->
+      <div class="border-t border-gray-200 bg-gray-50 p-5 space-y-4">
+        
+        <!-- Store Credit Wallet Redemption Card -->
+        <div class="bg-white p-3.5 rounded-md border border-gray-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#65a30d]"></span>
+              <span class="text-xs font-bold text-gray-900">Redeem Store Credit Balance</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="credit-toggle" onchange="renderCart()" class="sr-only peer" checked>
+              <div class="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#65a30d]"></div>
+            </label>
+          </div>
+          <div class="flex items-center justify-between text-xs text-gray-600">
+            <span>Available Balance (Order Currency):</span>
+            <span id="drawer-available-credit" class="font-bold text-[#65a30d]">$150.00</span>
+          </div>
+          <div class="text-[11px] text-gray-400 flex items-center justify-between pt-1 border-t border-gray-100">
+            <span>Idempotency Token:</span>
+            <code id="idempotency-key" class="text-gray-600 font-mono">crd_tx_98a7f2b1</code>
+          </div>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-gray-600">
+            <span>Subtotal</span>
+            <span id="cart-subtotal" class="font-medium text-gray-900">$0.00</span>
+          </div>
+          <div id="wholesale-discount-row" class="hidden flex justify-between text-blue-600 text-xs font-medium">
+            <span>B2B Volume Tier Discount</span>
+            <span id="cart-wholesale-discount">-$0.00</span>
+          </div>
+          <div id="credit-applied-row" class="flex justify-between text-[#65a30d] font-medium">
+            <span>Store Credit Applied</span>
+            <span id="cart-credit-applied">-$0.00</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
+            <span>Total Due</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Primary Checkout CTA -->
+        <button 
+          onclick="handleCheckout()" 
+          id="checkout-btn"
+          class="w-full py-2.5 px-4 bg-[#65a30d] hover:bg-[#4d7c0f] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded shadow-sm transition-colors flex items-center justify-center gap-2"
+        >
+          <span>Complete Order & Lock Credit</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & CATALOG DATA (Simulating Multi-Currency & Variant Schema)
+    // =========================================================================
+    const CURRENCIES = {
+      USD: { symbol: '$', rate: 1, decimals: 2 },
+      EUR: { symbol: '€', rate: 0.92, decimals: 2 },
+      VND: { symbol: '₫', rate: 25400, decimals: 0 }
+    };
+
+    // Base store credit in USD (converted dynamically to active order currency)
+    let availableCreditUSD = 150.00;
+    let currentCurrency = 'USD';
+    let activeTab = 'all';
+    let activeStockFilter = 'all';
+    let idempotencyNonce = 'crd_tx_' + Math.random().toString(36).substring(2, 10);
+
+    const PRODUCTS = [
+      {
+        id: 'prod_01',
+        sku: 'NX-POS-T1',
+        title: 'Apex Dual-Screen POS Terminal',
+        category: 'POS Hardware',
+        basePriceUSD: 420.00,
+        stockStatus: 'in_stock',
+        stockQty: 48,
+        tags: ['all', 'bestsellers', 'wholesale'],
+        variants: ['15.6" Matte Black', '15.6" Silver Pro', '14" Compact'],
+        selectedVariant: '15.6" Matte Black',
+        accentColor: '#1e293b'
+      },
+      {
+        id: 'prod_02',
+        sku: 'NX-WS-M4',
+        title: 'Titan Studio Workstation Pro',
+        category: 'Workstations',
+        basePriceUSD: 1290.00,
+        stockStatus: 'in_stock',
+        stockQty: 19,
+        tags: ['all', 'bestsellers', 'wholesale'],
+        variants: ['32GB RAM / 1TB', '64GB RAM / 2TB', '128GB RAM / 4TB'],
+        selectedVariant: '32GB RAM / 1TB',
+        accentColor: '#2563eb'
+      },
+      {
+        id: 'prod_03',
+        sku: 'NX-NET-X7',
+        title: 'Enterprise Wi-Fi 7 Mesh Router',
+        category: 'Networking',
+        basePriceUSD: 285.00,
+        stockStatus: 'low_stock',
+        stockQty: 6,
+        tags: ['all', 'new', 'wholesale'],
+        variants: ['Single Unit', '3-Pack Warehouse Kit'],
+        selectedVariant: 'Single Unit',
+        accentColor: '#0f766e'
+      },
+      {
+        id: 'prod_04',
+        sku: 'NX-SCN-2D',
+        title: 'OmniLaser 2D Barcode Scanner',
+        category: 'POS Hardware',
+        basePriceUSD: 89.00,
+        stockStatus: 'in_stock',
+        stockQty: 142,
+        tags: ['all', 'bestsellers', 'wholesale'],
+        variants: ['Wireless Cradle', 'USB-C Corded'],
+        selectedVariant: 'Wireless Cradle',
+        accentColor: '#4d7c0f'
+      },
+      {
+        id: 'prod_05',
+        sku: 'NX-MON-34',
+        title: 'UltraWide 34" IPS Command Display',
+        category: 'Peripherals',
+        basePriceUSD: 540.00,
+        stockStatus: 'in_stock',
+        stockQty: 27,
+        tags: ['all', 'new'],
+        variants: ['Standard Stand', 'VESA Dual Arm'],
+        selectedVariant: 'Standard Stand',
+        accentColor: '#334155'
+      },
+      {
+        id: 'prod_06',
+        sku: 'NX-SW-24P',
+        title: '24-Port PoE+ Managed Rack Switch',
+        category: 'Networking',
+        basePriceUSD: 360.00,
+        stockStatus: 'low_stock',
+        stockQty: 4,
+        tags: ['all', 'wholesale'],
+        variants: ['250W Budget', '400W High-Power'],
+        selectedVariant: '250W Budget',
+        accentColor: '#1d4ed8'
+      },
+      {
+        id: 'prod_07',
+        sku: 'NX-KEY-MECH',
+        title: 'Tactile Low-Profile Admin Keyboard',
+        category: 'Peripherals',
+        basePriceUSD: 115.00,
+        stockStatus: 'in_stock',
+        stockQty: 84,
+        tags: ['all', 'new', 'bestsellers'],
+        variants: ['Space Gray / Tactile', 'Silver / Linear'],
+        selectedVariant: 'Space Gray / Tactile',
+        accentColor: '#475569'
+      },
+      {
+        id: 'prod_08',
+        sku: 'NX-PRT-TH80',
+        title: 'High-Speed 80mm Thermal Receipt Printer',
+        category: 'POS Hardware',
+        basePriceUSD: 135.00,
+        stockStatus: 'in_stock',
+        stockQty: 63,
+        tags: ['all', 'bestsellers', 'wholesale'],
+        variants: ['LAN + USB', 'Wi-Fi + Bluetooth'],
+        selectedVariant: 'LAN + USB',
+        accentColor: '#0369a1'
+      }
+    ];
+
+    // Pre-populate cart with 2 realistic items
+    let cart = [
+      { productId: 'prod_04', variant: 'Wireless Cradle', qty: 2 },
+      { productId: 'prod_08', variant: 'LAN + USB', qty: 1 }
+    ];
+
+    // =========================================================================
+    // CURRENCY FORMATTING HELPER
+    // =========================================================================
+    function formatMoney(amountUSD) {
+      const cfg = CURRENCIES[currentCurrency];
+      const converted = amountUSD * cfg.rate;
+      if (currentCurrency === 'VND') {
+        return Math.round(converted).toLocaleString('en-US') + ' ' + cfg.symbol;
+      }
+      return cfg.symbol + converted.toLocaleString('en-US', {
+        minimumFractionDigits: cfg.decimals,
+        maximumFractionDigits: cfg.decimals
+      });
+    }
+
+    function setCurrency(curr) {
+      currentCurrency = curr;
+      document.querySelectorAll('.curr-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+        btn.classList.add('text-gray-600');
+      });
+      const activeBtn = document.getElementById('curr-' + curr);
+      activeBtn.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+      activeBtn.classList.remove('text-gray-600');
+
+      updateCreditDisplays();
+      renderProducts();
+      renderCart();
+      showToast(`Order currency switched to ${curr}`);
+    }
+
+    function updateCreditDisplays() {
+      const formatted = formatMoney(availableCreditUSD);
+      document.getElementById('sidebar-credit-badge').textContent = formatted;
+      document.getElementById('hero-credit-display').textContent = formatted;
+      document.getElementById('kpi-credit').textContent = formatted;
+      document.getElementById('drawer-available-credit').textContent = formatted;
+      document.getElementById('drawer-currency-tag').textContent = currentCurrency;
+    }
+
+    // =========================================================================
+    // NAVIGATION, TABS & FILTERS
+    // =========================================================================
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('left-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setActiveNav(el, tabTarget) {
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('bg-[#2c2c2c]', 'text-white', 'border-l-4', 'border-[#3b82f6]');
+        item.classList.add('text-gray-300');
+      });
+      el.classList.add('bg-[#2c2c2c]', 'text-white', 'border-l-4', 'border-[#3b82f6]');
+      el.classList.remove('text-gray-300');
+      switchTab(tabTarget);
+      if (window.innerWidth < 1024) toggleMobileSidebar();
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-[#3b82f6]', 'text-gray-900');
+        btn.classList.add('border-transparent', 'text-gray-500');
+      });
+      const activeBtn = document.getElementById('tab-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.add('border-[#3b82f6]', 'text-gray-900');
+        activeBtn.classList.remove('border-transparent', 'text-gray-500');
+      }
+
+      const wholesaleBanner = document.getElementById('wholesale-banner');
+      if (tabName === 'wholesale') {
+        wholesaleBanner.classList.remove('hidden');
+      } else {
+        wholesaleBanner.classList.add('hidden');
+      }
+
+      renderProducts();
+    }
+
+    function toggleStockFilter(status) {
+      activeStockFilter = status;
+      document.querySelectorAll('.stock-pill').forEach(pill => {
+        pill.classList.remove('bg-blue-50', 'text-[#3b82f6]', 'border-blue-200');
+        pill.classList.add('bg-white', 'text-gray-600', 'border-gray-300');
+      });
+      const activePill = document.getElementById('stock-' + status);
+      activePill.classList.add('bg-blue-50', 'text-[#3b82f6]', 'border-blue-200');
+      activePill.classList.remove('bg-white', 'text-gray-600', 'border-gray-300');
+      renderProducts();
+    }
+
+    function handleFilterChange() {
+      renderProducts();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('category-select').value = 'all';
+      document.getElementById('sort-select').value = 'featured';
+      toggleStockFilter('all');
+      switchTab('all');
+    }
+
+    // =========================================================================
+    // PRODUCT CATALOG RENDERING
+    // =========================================================================
+    function selectProductVariant(productId, variantValue) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (prod) {
+        prod.selectedVariant = variantValue;
+      }
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const category = document.getElementById('category-select').value;
+      const sortBy = document.getElementById('sort-select').value;
+
+      let filtered = PRODUCTS.filter(p => {
+        const matchesTab = p.tags.includes(activeTab);
+        const matchesCategory = category === 'all' || p.category === category;
+        const matchesStock = activeStockFilter === 'all' || p.stockStatus === activeStockFilter;
+        const matchesQuery = !query || 
+          p.title.toLowerCase().includes(query) || 
+          p.sku.toLowerCase().includes(query) || 
+          p.category.toLowerCase().includes(query);
+        return matchesTab && matchesCategory && matchesStock && matchesQuery;
+      });
+
+      if (sortBy === 'price_asc') {
+        filtered.sort((a, b) => a.basePriceUSD - b.basePriceUSD);
+      } else if (sortBy === 'price_desc') {
+        filtered.sort((a, b) => b.basePriceUSD - a.basePriceUSD);
+      }
+
+      document.getElementById('visible-count').textContent = filtered.length;
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(product => {
+        const isLowStock = product.stockStatus === 'low_stock';
+        const stockBadge = isLowStock
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Low Stock (${product.stockQty})
+             </span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> In Stock (${product.stockQty})
+             </span>`;
+
+        const tierHint = activeTab === 'wholesale'
+          ? `<div class="text-[11px] text-blue-600 font-medium mt-0.5">5+ units: ${formatMoney(product.basePriceUSD * 0.9)}/ea</div>`
+          : '';
+
+        const variantOptions = product.variants.map(v => 
+          `<option value="${v}" ${v === product.selectedVariant ? 'selected' : ''}>${v}</option>`
+        ).join('');
+
+        return `
+          <div class="bg-white rounded-md border border-gray-200 hover:border-gray-300 shadow-sm hover:shadow transition-all flex flex-col justify-between overflow-hidden">
+            <div>
+              <!-- Crisp SVG Product Visual Header -->
+              <div class="h-36 bg-slate-50 border-b border-gray-100 p-4 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-mono font-semibold text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">
+                    ${product.sku}
+                  </span>
+                  ${stockBadge}
+                </div>
+                <div class="flex items-center justify-center my-auto">
+                  <svg class="w-14 h-14 text-slate-700" viewBox="0 0 48 48" fill="none">
+                    <rect x="6" y="10" width="36" height="24" rx="3" fill="white" stroke="${product.accentColor}" stroke-width="2.5"/>
+                    <path d="M16 38H32M24 34V38" stroke="${product.accentColor}" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="24" cy="22" r="4" fill="${product.accentColor}" fill-opacity="0.2" stroke="${product.accentColor}" stroke-width="2"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Product Details -->
+              <div class="p-4 space-y-2.5">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">${product.category}</div>
+                  <h3 class="text-sm font-bold text-gray-900 leading-snug mt-0.5">${product.title}</h3>
+                </div>
+
+                <!-- Variant Selector -->
+                <div>
+                  <label class="block text-[11px] font-medium text-gray-500 mb-1">Variant / Spec</label>
+                  <select 
+                    onchange="selectProductVariant('${product.id}', this.value)"
+                    class="w-full text-xs bg-gray-50 border border-gray-300 rounded px-2.5 py-1.5 text-gray-800 focus:outline-none focus:border-[#3b82f6]"
+                  >
+                    ${variantOptions}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Price & Add to Cart Footer -->
+            <div class="px-4 py-3 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-base font-bold text-gray-900">${formatMoney(product.basePriceUSD)}</div>
+                ${tierHint}
+              </div>
+              <button 
+                onclick="addToCart('${product.id}')"
+                class="px-3 py-1.5 bg-[#3b82f6] hover:bg-[#2563eb] active:scale-[0.99] text-white text-xs font-semibold rounded shadow-sm transition-all flex items-center gap-1.5 shrink-0"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // CART & STORE CREDIT REDEMPTION LOGIC
+    // =========================================================================
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('cart-drawer');
+      const backdrop = document.getElementById('cart-backdrop');
+      if (open) {
+        drawer.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+        renderCart();
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      const existing = cart.find(item => item.productId === productId && item.variant === prod.selectedVariant);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          productId: productId,
+          variant: prod.selectedVariant,
+          qty: 1
+        });
+      }
+
+      updateCartCountBadge();
+      renderCart();
+      showToast(`Added "${prod.title}" (${prod.selectedVariant}) to cart`);
+    }
+
+    function updateCartQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartCountBadge();
+      renderCart();
+    }
+
+    function updateCartCountBadge() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-count-badge').textContent = totalItems;
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      document.getElementById('idempotency-key').textContent = idempotencyNonce;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <p class="text-sm font-semibold text-gray-800">Your cart is currently empty</p>
+            <p class="text-xs text-gray-500 mt-1">Select hardware or supplies from the catalog to begin.</p>
+          </div>
+        `;
+        document.getElementById('cart-subtotal').textContent = formatMoney(0);
+        document.getElementById('cart-credit-applied').textContent = '-' + formatMoney(0);
+        document.getElementById('cart-total').textContent = formatMoney(0);
+        document.getElementById('checkout-btn').disabled = true;
+        return;
+      }
+
+      document.getElementById('checkout-btn').disabled = false;
+
+      let subtotalUSD = 0;
+      let totalQty = 0;
+
+      container.innerHTML = cart.map((item, idx) => {
+        const prod = PRODUCTS.find(p => p.id === item.productId);
+        const lineTotalUSD = prod.basePriceUSD * item.qty;
+        subtotalUSD += lineTotalUSD;
+        totalQty += item.qty;
+
+        return `
+          <div class="p-3 bg-white rounded-md border border-gray-200 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-xs font-mono text-gray-400">${prod.sku}</div>
+              <div class="text-sm font-semibold text-gray-900 leading-tight">${prod.title}</div>
+              <div class="text-xs text-gray-500">Variant: <span class="font-medium text-gray-700">${item.variant}</span></div>
+              <div class="text-xs font-bold text-gray-900 pt-1">${formatMoney(lineTotalUSD)}</div>
+            </div>
+            <div class="flex items-center border border-gray-300 rounded bg-gray-50">
+              <button onclick="updateCartQty(${idx}, -1)" class="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-200">-</button>
+              <span class="px-2.5 py-1 text-xs font-semibold text-gray-900 bg-white border-x border-gray-300">${item.qty}</span>
+              <button onclick="updateCartQty(${idx}, 1)" class="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-200">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // B2B Volume Tier Discount calculation
+      let wholesaleDiscountUSD = 0;
+      const discountRow = document.getElementById('wholesale-discount-row');
+      if (totalQty >= 10) {
+        wholesaleDiscountUSD = subtotalUSD * 0.18;
+        discountRow.classList.remove('hidden');
+      } else if (totalQty >= 5) {
+        wholesaleDiscountUSD = subtotalUSD * 0.10;
+        discountRow.classList.remove('hidden');
+      } else {
+        discountRow.classList.add('hidden');
+      }
+
+      const afterDiscountUSD = Math.max(0, subtotalUSD - wholesaleDiscountUSD);
+
+      // Store Credit Redemption Calculation
+      const useCredit = document.getElementById('credit-toggle').checked;
+      const creditAppliedUSD = useCredit ? Math.min(availableCreditUSD, afterDiscountUSD) : 0;
+      const finalTotalUSD = Math.max(0, afterDiscountUSD - creditAppliedUSD);
+
+      document.getElementById('cart-subtotal').textContent = formatMoney(subtotalUSD);
+      document.getElementById('cart-wholesale-discount').textContent = '-' + formatMoney(wholesaleDiscountUSD);
+      document.getElementById('cart-credit-applied').textContent = '-' + formatMoney(creditAppliedUSD);
+      document.getElementById('cart-total').textContent = formatMoney(finalTotalUSD);
+    }
+
+    function handleCheckout() {
+      if (cart.length === 0) return;
+
+      // Calculate credit spent
+      let subtotalUSD = cart.reduce((sum, item) => {
+        const prod = PRODUCTS.find(p => p.id === item.productId);
+        return sum + (prod.basePriceUSD * item.qty);
+      }, 0);
+      let totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      let discountUSD = totalQty >= 10 ? subtotalUSD * 0.18 : (totalQty >= 5 ? subtotalUSD * 0.10 : 0);
+      let netDueUSD = Math.max(0, subtotalUSD - discountUSD);
+
+      const useCredit = document.getElementById('credit-toggle').checked;
+      const creditUsedUSD = useCredit ? Math.min(availableCreditUSD, netDueUSD) : 0;
+
+      // Atomically deduct redeemed credit & rotate idempotency key
+      availableCreditUSD = Math.max(0, availableCreditUSD - creditUsedUSD);
+      idempotencyNonce = 'crd_tx_' + Math.random().toString(36).substring(2, 10);
+      cart = [];
+
+      updateCreditDisplays();
+      updateCartCountBadge();
+      renderCart();
+      toggleCartDrawer(false);
+
+      showToast(`Order confirmed! Redeemed ${formatMoney(creditUsedUSD)} in Store Credit.`);
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION SYSTEM (No alert() used)
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-[#1e1e1e] text-white text-xs font-medium px-4 py-3 rounded shadow-lg border border-gray-700 flex items-center gap-2.5 transition-all';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-[#65a30d] shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCreditDisplays();
+      updateCartCountBadge();
+      renderProducts();
+      renderCart();
+    });
+  </script>
+</body>
+</html>

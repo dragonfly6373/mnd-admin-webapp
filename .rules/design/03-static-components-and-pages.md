@@ -1,6 +1,6 @@
 # Design Plan 3: Shared Components and Static Pages
 
-- **Status:** Planned
+- **Status:** In progress (2026-11-17). Batches 1–4 are delivered; batch 5 (review) is pending.
 - **Depends on:** [Global SCSS Foundation](./01-global-styling.md), [Static Home Page](./02-static-home-page.md)
 - **Output location:** `.rules/design/output/components/` and `.rules/design/output/pages/`
 
@@ -114,3 +114,16 @@ Within each batch, build list pages before detail/forms, reuse existing classes,
 ## Verification
 
 Compile the shared stylesheet once, serve the static directory locally, check the delivered files against this inventory, and validate relative links/assets. Inspect representative pages in a browser and recheck the dashboard/showcase for regressions after shared CSS updates. Run HTML validation using available tooling; record any unavailable validation rather than claiming it passed.
+
+## Delivery checklist (2026-11-17)
+
+- [x] **Batch 1:** `components/page.html` rebuilt with all nine families. New shared classes: `tabs`, `key-value`, `tree`, `media-grid`, `media-placeholder`, `drawer`, `specimen`, `swatch`.
+- [x] **Batch 2:** identity (login, mfa, accept-invite, unauthorized, plus `device.html` for the ADR-029 new-device check) and settings (store, regions, sales channels, API keys).
+- [x] **Batch 3:** catalog (5), inventory (2), pricing (3), customers (3).
+- [x] **Batch 4:** orders (5), fulfillment (3), payments (4), system (3).
+- [ ] **Batch 5:** cross-page consistency, keyboard and 200% zoom pass on representative pages, and HTML validation (tooling still to be chosen).
+
+Every domain page carries a **backend status** note: it says whether a staff API exists and which ADMIN-REQ tracks it. The theme changed after batch 4 (see [Plan 4](./04-storefront-theme.md)); all pages share the stylesheet, so no page markup changed.
+
+Static checks run after every batch: one `h1`, no inline styles or scripts, unique ids, a single stylesheet link, and every local link and fragment resolving. All 39 documents pass.
+
