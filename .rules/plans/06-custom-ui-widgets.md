@@ -1,9 +1,9 @@
 # Plan 6: Custom UI Widget Library
 
-- **Status:** Approved 2026-11-17, including the axe-core test helper and the dev-only `/__ui` review page. **Phases A and B complete** (TASK-016, TASK-017); phase C (TASK-018) is next.
+- **Status:** Approved 2026-11-17, including the axe-core test helper and the dev-only `/__ui` review page. **Complete** (TASK-016, TASK-017, TASK-018).
 - **Decision record:** [ADR-001](../adr/ADR-001-ui-foundation-self-hosted-assets-custom-widgets.md). No Tailwind and no external UI component library; every widget is ours.
 - **Visual spec:** `.rules/design/output/components/page.html` (component reference) and the 37 static pages (Design Plan 3), themed by Design Plan 4.
-- **Tasks:** [TASK-016](../tasks/completed/TASK-016-build-ui-primitives-and-form-widgets.md) (phase A), [TASK-017](../tasks/completed/TASK-017-build-overlay-and-menu-widgets.md) (phase B), [TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md) (phase C).
+- **Tasks:** [TASK-016](../tasks/completed/TASK-016-build-ui-primitives-and-form-widgets.md) (phase A), [TASK-017](../tasks/completed/TASK-017-build-overlay-and-menu-widgets.md) (phase B), [TASK-018](../tasks/completed/TASK-018-build-data-widgets.md) (phase C).
 
 ## Outcome
 
@@ -65,18 +65,18 @@ Status: **✓** exists today, **◐** exists but needs extracting or generalizin
 | `Toast` | ✓ | `NotificationProvider` / `useNotify` (kept in `notifications/`, re-exported from `ui`) |
 | `Spinner` / `ProgressBar` | ✓ | Only where a determinate value exists; otherwise `LoadingState` |
 
-### Phase C: data widgets ([TASK-018](../tasks/backlog/TASK-018-build-data-widgets.md))
+### Phase C: data widgets ([TASK-018](../tasks/completed/TASK-018-build-data-widgets.md))
 
 | Widget | Status | Notes |
 | --- | --- | --- |
-| `DataTable` | ○ | Column definitions; caption; sortable headers as buttons with `aria-sort`; row selection with a tri-state select-all; row action menu; loading / empty / error rows; horizontal scroll region; optional sticky header. Rendering only: data comes from TanStack Query in features |
-| `Pagination` | ○ | Driven by the API `meta` (`total`, `page`, `limit`); page-size select; "Showing 1–20 of 57" |
-| `FilterBar` | ○ | Search, filter selects and active-filter chips; state synced to the URL query (React Router) so filters survive reload and sharing |
-| `SearchInput` | ○ | Debounced; clear button with a label |
-| `DateRangeField` | ○ | Two native date inputs with validation |
-| `Combobox` | ○ | APG Combobox (list autocomplete) for category, tag and customer pickers; async options through a feature hook |
-| `TreeView` | ○ | APG Tree View for the category hierarchy: arrow keys, expand/collapse, `aria-level`. Reordering by keyboard first; drag-and-drop only as an enhancement |
-| `FileDrop` / `MediaGrid` | ○ | Keyboard-operable file input plus drop zone; preview tiles; upload transport belongs to features once the backend defines it |
+| `DataTable` | ✓ | Column definitions; caption; sortable headers as buttons with `aria-sort`; row selection with a tri-state select-all; row action menu; loading / empty / error rows; horizontal scroll region; optional sticky header. Rendering only: data comes from TanStack Query in features |
+| `Pagination` | ✓ | Driven by the API `meta` (`total`, `page`, `limit`); page-size select; "Showing 1–20 of 57" |
+| `FilterBar` | ✓ | Search, filter selects and active-filter chips; state synced to the URL query (React Router) so filters survive reload and sharing |
+| `SearchInput` | ✓ | Debounced; clear button with a label |
+| `DateRangeField` | ✓ | Two native date inputs with validation |
+| `Combobox` | ✓ | APG Combobox (list autocomplete) for category, tag and customer pickers; async options through a feature hook |
+| `TreeView` | ✓ | APG Tree View for the category hierarchy: arrow keys, expand/collapse, `aria-level`. Reordering by keyboard first; drag-and-drop only as an enhancement |
+| `FileDrop` / `MediaGrid` | ✓ | Keyboard-operable file input plus drop zone; preview tiles; upload transport belongs to features once the backend defines it |
 
 ### Out of scope
 

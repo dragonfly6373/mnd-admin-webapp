@@ -19,6 +19,15 @@ export { Popover } from './Popover.jsx';
 export { MenuButton } from './MenuButton.jsx';
 export { Tooltip } from './Tooltip.jsx';
 export { ProgressBar, Spinner } from './Progress.jsx';
+export { DataTable } from './DataTable.jsx';
+export { Pagination } from './Pagination.jsx';
+export { SearchInput } from './SearchInput.jsx';
+export { DateRangeField } from './DateRangeField.jsx';
+export { FilterBar } from './FilterBar.jsx';
+export { Combobox } from './Combobox.jsx';
+export { TreeView } from './TreeView.jsx';
+export { FileDrop, MediaGrid, matchesAccept } from './FileDrop.jsx';
+export { useUrlFilters } from '../../hooks/useUrlFilters.js';
 // Feedback and notifications live in sibling folders and are re-exported here so features have one entry point.
 export { EmptyState } from '../feedback/EmptyState.jsx';
 export { ErrorBoundary } from '../feedback/ErrorBoundary.jsx';

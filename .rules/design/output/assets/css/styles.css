@@ -79,6 +79,7 @@
   --drawer-width: 30rem;
   --menu-min-width: 12rem;
   --tooltip-width: 16rem;
+  --listbox-max-height: 16rem;
   --control-height: 2.25rem;
   --focus-width: 2px;
   --focus-offset: 2px;
@@ -545,6 +546,22 @@
 
 .mdi-loading::before {
   content: "\F0772";
+}
+
+.mdi-menu-up::before {
+  content: "\F0360";
+}
+
+.mdi-menu-down::before {
+  content: "\F035D";
+}
+
+.mdi-swap-vertical::before {
+  content: "\F04E2";
+}
+
+.mdi-file-upload-outline::before {
+  content: "\F0A4E";
 }
 
 .mdi-check-circle-outline::before {
@@ -1175,6 +1192,15 @@ fieldset {
   list-style: none;
 }
 
+/* Menus are positioned against the viewport so scroll containers (tables) never clip them. The coordinates are
+   measured at open time and passed in as custom properties; the menu closes on scroll or resize. */
+.menu.menu--floating {
+  /* Two classes: must beat .disclosure-panel's absolute position and insets, which come later in this file. */
+  position: fixed;
+  inset-block-start: var(--menu-top);
+  inset-inline-end: var(--menu-right);
+}
+
 .menu-item {
   display: flex;
   inline-size: 100%;
@@ -1346,6 +1372,144 @@ progress {
     transform: rotate(360deg);
   }
 }
+/* Input with an attached action (e.g. a search field's clear button). */
+.input-with-action {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Removable filter chips under a filter bar. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-button-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.chip:hover {
+  background: var(--color-surface);
+}
+
+/* Combobox (APG list autocomplete): input plus a listbox popup. */
+.combobox {
+  position: relative;
+}
+
+.listbox {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline: 0;
+  z-index: var(--layer-overlay);
+  max-block-size: var(--listbox-max-height);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.option--active {
+  background: var(--color-surface-muted);
+  box-shadow: inset var(--nav-indicator-width) 0 0 var(--color-primary);
+}
+
+.option--empty {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* TreeView rows (APG tree): the focused item shows the focus ring, the selected one the indicator. */
+.tree [role=treeitem] {
+  outline: none;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.tree-toggle {
+  display: inline-grid;
+  inline-size: var(--space-5);
+  place-items: center;
+}
+
+.tree [role=treeitem]:focus-visible > .tree-row {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.tree [role=treeitem][aria-selected=true] > .tree-row {
+  background: var(--color-info-surface);
+  box-shadow: inset var(--nav-indicator-width) 0 0 var(--color-primary);
+  font-weight: 600;
+}
+
+/* File drop zone: a native file input behind a visible button; dragging over highlights the zone. */
+.file-drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border: var(--border-width) dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  text-align: center;
+}
+
+.file-drop--active {
+  border-color: var(--color-primary);
+  background: var(--color-info-surface);
+}
+
+.file-drop:focus-within {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.media-tile {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.media-tile img {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.media-tile .button--icon {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+}
+
 /* Key/value details on a <dl>; --totals emphasizes the last pair (e.g. an order total). */
 .key-value {
   display: grid;
@@ -1492,6 +1656,9 @@ progress {
 }
 
 .table-scroll {
+  /* A containing block, so absolutely positioned descendants (e.g. visually hidden labels) stay inside the scroll
+     area instead of widening the page. */
+  position: relative;
   max-inline-size: 100%;
   overflow-x: auto;
   border: var(--border-width) solid var(--color-border);
@@ -1533,6 +1700,49 @@ progress {
 
 .data-table tbody tr:hover {
   background: var(--color-background);
+}
+
+/* DataTable additions: sortable headers, numeric/selection/action cells, sticky header, state rows. */
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+.sort-button .mdi {
+  font-size: var(--text-base);
+}
+
+.data-table .cell--end {
+  text-align: end;
+}
+
+.data-table .cell--select,
+.data-table .cell--actions {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.data-table--sticky thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-sticky);
+  background: var(--color-surface-muted);
+}
+
+.data-table .cell--state {
+  padding: 0;
+}
+
+.data-table tr[aria-selected=true] {
+  background: var(--color-info-surface);
 }
 
 .table-scroll .data-table {

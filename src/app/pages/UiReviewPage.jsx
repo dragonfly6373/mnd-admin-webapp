@@ -1,30 +1,38 @@
 // DEV ONLY (Plan 6): every widget in its states, for review in the real app. The route exists only when
 // import.meta.env.DEV is true, so production builds contain neither the route nor this module.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Alert,
   Badge,
   Button,
   Card,
   Checkbox,
+  Combobox,
   ConfirmDialog,
+  DataTable,
+  DateRangeField,
   DateText,
   Dialog,
   Drawer,
   EmptyState,
   ErrorState,
+  FileDrop,
+  FilterBar,
   FormActions,
   FormErrorSummary,
   IconButton,
   KeyValueList,
+  MediaGrid,
   LoadingState,
   MenuButton,
   MetricCard,
   MoneyText,
+  Pagination,
   Popover,
   ProgressBar,
   QuantityText,
   RadioGroup,
+  SearchInput,
   Select,
   Spinner,
   StatusBadge,
@@ -34,7 +42,9 @@ import {
   TextInput,
   Timeline,
   Tooltip,
+  TreeView,
   useNotify,
+  useUrlFilters,
 } from '@common/components/ui';
 import { ApiRequestError, ErrorKind } from '@common/api/api-error.js';
 
@@ -53,6 +63,131 @@ const SAMPLE_VALIDATION = new ApiRequestError({
     { code: 'VALIDATION_ERROR', message: 'The store is archived' },
   ],
 });
+
+const SAMPLE_ORDERS = Array.from({ length: 23 }, (_, i) => {
+  const statuses = ['completed', 'awaiting_fulfillment', 'pending_payment', 'cancelled'];
+  return {
+    id: `o${i + 1}`,
+    number: `SAMPLE-${2041 + i}`,
+    customer: `Sample customer ${String.fromCharCode(65 + (i % 26))}`,
+    status: statuses[i % statuses.length],
+    total: 150000 + ((i * 137000) % 1900000),
+    placed: `2026-11-${String(1 + (i % 17)).padStart(2, '0')}`,
+  };
+});
+
+const CATEGORY_TREE = [
+  { id: 'apparel', label: 'Apparel', children: [{ id: 'tshirts', label: 'T-shirts' }, { id: 'bags', label: 'Bags', children: [{ id: 'totes', label: 'Totes' }] }] },
+  { id: 'home', label: 'Home', children: [{ id: 'mugs', label: 'Mugs' }] },
+];
+const CATEGORY_OPTIONS = [
+  { value: 'tshirts', label: 'Apparel › T-shirts' },
+  { value: 'totes', label: 'Apparel › Bags › Totes' },
+  { value: 'mugs', label: 'Home › Mugs' },
+];
+const LIMIT = 5;
+
+/** Sample order list wired like a real page: filters in the URL, client-side sort and paging over fixtures. */
+function SampleOrderList() {
+  const { filters, setFilters, reset } = useUrlFilters({ q: '', status: '', from: '', to: '', sort: 'number', dir: 'ascending', page: '0' });
+  const [selected, setSelected] = useState(() => new Set());
+  const [lastAction, setLastAction] = useState('none yet');
+
+  const matching = useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
+    const rows = SAMPLE_ORDERS.filter(
+      (o) =>
+        (!q || o.number.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q)) &&
+        (!filters.status || o.status === filters.status) &&
+        (!filters.from || o.placed >= filters.from) &&
+        (!filters.to || o.placed <= filters.to),
+    );
+    const factor = filters.dir === 'descending' ? -1 : 1;
+    return [...rows].sort((a, b) => (a[filters.sort] > b[filters.sort] ? factor : a[filters.sort] < b[filters.sort] ? -factor : 0));
+  }, [filters]);
+  const page = Number(filters.page);
+  const rows = matching.slice(page * LIMIT, page * LIMIT + LIMIT);
+
+  const active = [
+    filters.q && { key: 'q', label: `Search: ${filters.q}`, onRemove: () => setFilters({ q: '' }) },
+    filters.status && { key: 'status', label: `Status: ${ORDER_STATUS[filters.status].label}`, onRemove: () => setFilters({ status: '' }) },
+    (filters.from || filters.to) && { key: 'placed', label: `Placed: ${filters.from || '…'} – ${filters.to || '…'}`, onRemove: () => setFilters({ from: '', to: '' }) },
+  ].filter(Boolean);
+
+  return (
+    <div className="stack">
+      <FilterBar label="Sample order filters" active={active} onClearAll={reset}>
+        <SearchInput label="Search orders" value={filters.q} onChange={(q) => setFilters({ q }, { replace: true })} placeholder="Order number or customer" />
+        <Select
+          label="Status"
+          value={filters.status}
+          onChange={(event) => setFilters({ status: event.target.value })}
+          options={[{ value: '', label: 'Any status' }, ...Object.entries(ORDER_STATUS).map(([value, { label }]) => ({ value, label }))]}
+        />
+        <DateRangeField legend="Placed" from={filters.from} to={filters.to} onChange={({ from, to }) => setFilters({ from, to })} />
+      </FilterBar>
+      <DataTable
+        caption={`Sample orders (${matching.length} matching; filters live in the URL)`}
+        columns={[
+          { id: 'number', header: 'Order', rowHeader: true, sortable: true, cell: (r) => r.number },
+          { id: 'customer', header: 'Customer', sortable: true, cell: (r) => r.customer },
+          { id: 'status', header: 'Status', cell: (r) => <StatusBadge status={r.status} map={ORDER_STATUS} /> },
+          { id: 'placed', header: 'Placed', sortable: true, cell: (r) => <DateText value={r.placed} /> },
+          { id: 'total', header: 'Total', align: 'end', sortable: true, cell: (r) => <MoneyText amount={r.total} currency="VND" /> },
+        ]}
+        rows={rows}
+        getRowLabel={(r) => r.number}
+        sort={{ id: filters.sort, direction: filters.dir }}
+        onSortChange={({ id, direction }) => setFilters({ sort: id, dir: direction })}
+        selected={selected}
+        onSelectionChange={setSelected}
+        rowActions={(r) => [
+          { id: 'view', label: 'View', icon: 'open-in-new', onSelect: () => setLastAction(`View ${r.number}`) },
+          { id: 'cancel', label: 'Cancel order', icon: 'close-circle-outline', tone: 'danger', disabled: r.status === 'cancelled', onSelect: () => setLastAction(`Cancel ${r.number}`) },
+        ]}
+        empty={<EmptyState title="No orders match these filters" actions={<Button onClick={reset}>Clear filters</Button>} />}
+      />
+      <Pagination label="Sample orders pages" page={page} limit={LIMIT} total={matching.length} onPageChange={(next) => setFilters({ page: String(next) })} />
+      <p className="text-small" role="status">{selected.size} selected · last row action: {lastAction}</p>
+    </div>
+  );
+}
+
+function SamplePickers() {
+  const [category, setCategory] = useState('totes');
+  const [treeSelected, setTreeSelected] = useState('totes');
+  const [media, setMedia] = useState([{ id: 'm1', label: 'Front image' }]);
+  return (
+    <div className="content-grid content-grid--main">
+      <div className="stack">
+        <Combobox label="Category" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} help="Type to filter; arrows and Enter choose." />
+        <TreeView label="Category tree" nodes={CATEGORY_TREE} defaultExpanded={['apparel', 'bags']} selected={treeSelected} onSelect={setTreeSelected} />
+      </div>
+      <div className="stack">
+        <FileDrop
+          label="Choose images"
+          accept="image/*"
+          multiple
+          maxSize={2 * 1024 * 1024}
+          onFiles={(files) =>
+            setMedia((current) => [...current, ...files.map((f) => ({ id: crypto.randomUUID(), label: f.name, url: URL.createObjectURL(f) }))])
+          }
+        />
+        <MediaGrid
+          label="Product images"
+          items={media}
+          onRemove={(id) =>
+            setMedia((current) => {
+              const gone = current.find((m) => m.id === id);
+              if (gone?.url) URL.revokeObjectURL(gone.url);
+              return current.filter((m) => m.id !== id);
+            })
+          }
+        />
+      </div>
+    </div>
+  );
+}
 
 export function UiReviewPage() {
   const { notify } = useNotify();
@@ -218,6 +353,14 @@ export function UiReviewPage() {
         >
           The customer is notified and the reserved stock is released.
         </ConfirmDialog>
+      </Card>
+
+      <Card title="Data: table, filters, pagination">
+        <SampleOrderList />
+      </Card>
+
+      <Card title="Pickers and files">
+        <SamplePickers />
       </Card>
 
       <Card title="Feedback states">

@@ -89,6 +89,19 @@ describe('MenuButton (APG)', () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it('is fixed-positioned from the button (so scroll areas cannot clip it) and closes on scroll or resize', () => {
+    const { button } = setup();
+    fireEvent.click(button);
+    const menu = screen.getByRole('menu');
+    expect(menu.className).toContain('menu--floating');
+    expect(menu.style.getPropertyValue('--menu-top')).toMatch(/px$/);
+    fireEvent.scroll(window);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(button);
+    fireEvent(window, new Event('resize'));
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('Escape closes and returns focus; Tab and outside presses close', () => {
     const { button } = setup();
     fireEvent.click(button);
