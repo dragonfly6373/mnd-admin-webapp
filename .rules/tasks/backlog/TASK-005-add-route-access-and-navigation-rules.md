@@ -4,7 +4,7 @@
 - **Priority:** P1
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Specification:** [Identity and routing](../../specs/identity-and-routing.md)
-- **Depends on:** [TASK-004](./TASK-004-implement-authentication-lifecycle.md)
+- **Depends on:** [TASK-004](../active/TASK-004-implement-authentication-lifecycle.md)
 
 ## Scope
 

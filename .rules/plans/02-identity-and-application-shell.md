@@ -6,7 +6,7 @@ Provide the access lifecycle and common authenticated experience used by all fea
 
 ## Sequence
 
-1. [TASK-004: Implement authentication lifecycle](../tasks/backlog/TASK-004-implement-authentication-lifecycle.md)
+1. [TASK-004: Implement authentication lifecycle](../tasks/active/TASK-004-implement-authentication-lifecycle.md)
 2. [TASK-005: Add route access and navigation rules](../tasks/backlog/TASK-005-add-route-access-and-navigation-rules.md)
 3. [TASK-006: Build responsive application shells](../tasks/backlog/TASK-006-build-responsive-application-shells.md)
 
