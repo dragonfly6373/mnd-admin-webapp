@@ -24,7 +24,11 @@ export function StorePicker() {
     );
   }
   return (
-    <Popover label={label ? `Store: ${label}` : 'Choose store'} buttonProps={{ icon: 'store-outline' }}>
+    <Popover
+      className="disclosure--start"
+      label={label ? `Store: ${label}` : 'Choose store'}
+      buttonProps={{ icon: 'store-outline' }}
+    >
       {({ close }) => (
         <StoreList
           onSelect={(id) => {

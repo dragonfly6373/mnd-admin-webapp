@@ -40,7 +40,7 @@ export default [
   },
 
   {
-    files: ['*.config.js', 'tests/**/*.js'],
+    files: ['*.config.js', 'tests/**/*.js', 'e2e/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 

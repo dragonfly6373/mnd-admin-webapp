@@ -1,6 +1,6 @@
 # TASK-020: Adopt current identity and store context (`GET /iam/me`)
 
-- **Status:** Active (2026-11-20). Implemented. Lint, 287 tests and the build pass. Not yet viewed in a browser, and no live-backend run: no backend was running locally. Next: a browser check of the header switcher, then completion.
+- **Status:** Completed (2026-11-20). Lint, 287 unit tests, the build and 10 Playwright browser tests pass. The browser check found and fixed an off-screen switcher at phone width. The live-backend check moves to TASK-015.
 - **Priority:** P1. Every store-scoped screen (TASK-007 to TASK-012, feedback) needs it.
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md) (a prerequisite for the whole plan)
 - **Depends on:** [TASK-004](../completed/TASK-004-implement-authentication-lifecycle.md), [TASK-005](../completed/TASK-005-add-route-access-and-navigation-rules.md), [TASK-019](../completed/TASK-019-implement-review-moderation.md)
@@ -70,7 +70,15 @@ Verified against backend source (`CurrentIdentityController`, `CurrentIdentityVi
   - `RouteGuards` against a stubbed `/iam/me` (known, pending, failed);
   - app tests: one, several, stale remembered, deleted and zero stores; switching from the header, with focus returned; axe on the open switcher; a 403 refetches `/iam/me`; nav hides routes without the permission, and direct navigation is denied in place; a new session reads `/iam/me` again with its own token.
 - Found by the tests and fixed: the store buttons' accessible names ran together ("Store S1s1") because each leading space sat inside its own span.
-- **Not done:** a browser check of the header switcher, and a live check against a backend (none was running on `localhost:8081`). The live check joins the TASK-015 carry-overs.
+- **Not done:** a live check against a backend (none was running on `localhost:8081`). It joins the TASK-015 carry-overs.
+
+## Browser check (2026-11-20)
+
+The user asked for Playwright for UI testing, so the browser check became an automated suite.
+
+- **Setup:** `@playwright/test` 1.65.1 with Chromium. `playwright.config.js` starts Vite on port 5199 with OIDC forced off (dev token form). `e2e/support/backend.js` answers every `/api/*` call in the browser and fails a test on any call it has no answer for. `npm run test:e2e` runs it (`test:e2e:ui` for the UI mode). Projects: `desktop` (Desktop Chrome) and `mobile` (Pixel 7).
+- **`e2e/store-switcher.spec.js`:** one store (a name, no switcher); no stores; several stores (choose from the header, focus returns, `aria-current`, Escape, and the choice survives a reload and a new sign-in); a remembered store that is no longer granted is dropped; axe on the open switcher in a real browser, so colour contrast is checked too (jsdom cannot check it).
+- **Found and fixed:** `.disclosure-panel` is aligned to the end of its trigger. That suits the account menu, but the store switcher is at the start of the header, so at phone width its panel opened past the left edge and hid the store names. On desktop it covered the sidebar. Fix: a `disclosure--start` modifier in `style.scss` and the design-track copy, used by `StorePicker`. The spec now requires the panel to be fully on screen (`toBeInViewport({ ratio: 1 })`). Screenshots after the fix showed the panel under its trigger at both widths.
 
 ## Follow-ups
 

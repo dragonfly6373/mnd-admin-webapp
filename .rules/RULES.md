@@ -250,3 +250,4 @@ The shared layer lives in `src/common/` (TASK-003). Features build on it and mus
 ### Tests
 - `npm test` runs Vitest with jsdom and Testing Library. Co-locate tests as `*.test.js(x)` next to the code. Architecture tests live in `tests/architecture/`.
 - Stub the network with the client's `fetchImpl` option, or render under an `ApiClientProvider` holding a client with a stubbed `fetchImpl`. Do not call real backends in unit tests.
+- **Browser tests (Playwright).** `npm run test:e2e` runs `e2e/*.spec.js` in Chromium at desktop and phone width against the dev server. Use `test` and `signIn` from `e2e/support/backend.js`, and answer API calls with `backend.on('METHOD /path', ok(data))`. A call without an answer fails the test. Use them for what jsdom cannot show: layout, overflow, real focus, colour contrast (`axeViolations(page)`). Run them for UI changes, and look at a screenshot when layout matters. Run `npx playwright install chromium` once per machine.

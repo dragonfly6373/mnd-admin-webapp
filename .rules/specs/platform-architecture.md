@@ -56,7 +56,7 @@ The discovery table above is kept as the 2026-10-24 record. These decisions have
 | Lint / boundaries | ESLint flat config with `eslint-plugin-boundaries`. | User decision, recorded in TASK-002 |
 | Structure and aliases | `src/main.jsx` entry; `src/app`, `src/common`, `src/features/<domain>` (8 domains; `cart` deferred); aliases `@app/*`, `@common/*`, `@features/*` defined once in `jsconfig.json`. | TASK-002; `.rules/RULES.md` §8 |
 | JSX build | `@vitejs/plugin-react` 5.2.0 (automatic JSX runtime, Fast Refresh); latest Vite-6-compatible version. | TASK-002 (fixed starter that failed at runtime with `React is not defined`) |
-| Test tooling | Vitest 5.1.0 + jsdom + Testing Library; `npm test`. | User decision, TASK-003 |
+| Test tooling | Vitest 5.1.0 + jsdom + Testing Library; `npm test`. Browser UI tests: Playwright 1.65.1 (Chromium, desktop and phone width) against a stubbed `/api`; `npm run test:e2e`. | User decision, TASK-003; Playwright TASK-020 |
 | Server state | TanStack Query 5.107.1 (`createQueryClient`, `createQueryKeys`). | User decision, TASK-003 |
 | HTTP transport | Native `fetch` wrapper in `src/common/api/http-client.js`; no Axios. | User decision, TASK-003 |
 

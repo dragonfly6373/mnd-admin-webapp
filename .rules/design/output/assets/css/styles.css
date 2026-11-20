@@ -1311,6 +1311,13 @@ progress {
   box-shadow: var(--shadow-lg);
 }
 
+/* For a trigger at the start of a row (e.g. the header store switcher): the panel grows towards the end, so it
+   stays on screen. The default end alignment suits triggers at the end of a row, such as the account menu. */
+.disclosure--start > .disclosure-panel {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+
 /* Toast notifications: alert tones, stacked in a fixed live region. */
 .toast-region {
   position: fixed;

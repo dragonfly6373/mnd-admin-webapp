@@ -17,6 +17,10 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 - Accessibility and responsive checks have recorded evidence.
 - Any unmet requirement or unavailable backend contract remains documented as a blocker, not marked complete.
 
+## Tooling
+
+- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real IdP) is still to be added.
+
 ## Carried over from TASK-004
 
 - **Live authentication check.** Run sign-in end to end against the real OIDC provider and a backend with IAM configured: MFA, device verification, the 15-minute expiry, the invite flow and step-up. In TASK-004 these were exercised only against stubs. Two things blocked a live run: the IdP is unnamed, and the local backend returned 500 `INTERNAL_ERROR` for `/auth/login` and `/auth/mfa`.
@@ -30,4 +34,8 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 ## Carried over from TASK-019
 
 - **Live moderation check.** Verify review moderation against a backend with IAM and feedback working: list, hide/restore, reply versioning, reports. It was built against the source contract (`ab920a5`) and stub backends only.
-- **Replace the store picker.** Once `GET /iam/me` exists, replace the provisional manual store ID (`features/storeconfig`) with the caller's store list. `GET /iam/me` is approved (backend E02-T17); this is now [TASK-020](../active/TASK-020-adopt-current-identity-and-store-context.md).
+- **Replace the store picker.** Once `GET /iam/me` exists, replace the provisional manual store ID (`features/storeconfig`) with the caller's store list. `GET /iam/me` is approved (backend E02-T17); this is now [TASK-020](../completed/TASK-020-adopt-current-identity-and-store-context.md).
+
+## Carried over from TASK-020
+
+- **Live identity check.** Against a running backend, check `GET /iam/me` with real grants: store list and names, a deleted store shown unavailable, a `403` refetch, and the empty `platformPermissions` when MFA is off. It was verified only against stubs (Vitest and Playwright).
