@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../testing/a11y.js';
+import { ChipList } from './ChipList.jsx';
 import { Combobox } from './Combobox.jsx';
 import { FileDrop, matchesAccept, MediaGrid } from './FileDrop.jsx';
 import { TreeView } from './TreeView.jsx';
@@ -170,5 +171,18 @@ describe('FileDrop and MediaGrid', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove Back image' }));
     expect(onRemove).toHaveBeenCalledWith('m2');
     expect(await axeViolations(container)).toEqual([]);
+  });
+});
+
+describe('ChipList', () => {
+  it('names each chip for removal, reports the id, and shows the empty text', async () => {
+    const onRemove = vi.fn();
+    const { container, rerender } = render(<ChipList label="Chosen categories" items={[{ id: 'c1', label: 'Shirts' }, { id: 'c2', label: 'Mugs' }]} onRemove={onRemove} />);
+    expect(screen.getByRole('list', { name: 'Chosen categories' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Mugs' }));
+    expect(onRemove).toHaveBeenCalledWith('c2');
+    expect(await axeViolations(container)).toEqual([]);
+    rerender(<ChipList label="Chosen categories" items={[]} onRemove={onRemove} emptyText="No categories" />);
+    expect(screen.getByText('No categories')).toBeTruthy();
   });
 });

@@ -26,6 +26,7 @@ export { SearchInput } from './SearchInput.jsx';
 export { DateRangeField } from './DateRangeField.jsx';
 export { FilterBar } from './FilterBar.jsx';
 export { Combobox } from './Combobox.jsx';
+export { ChipList } from './ChipList.jsx';
 export { TreeView } from './TreeView.jsx';
 export { FileDrop, MediaGrid, matchesAccept } from './FileDrop.jsx';
 export { useUrlFilters } from '../../hooks/useUrlFilters.js';

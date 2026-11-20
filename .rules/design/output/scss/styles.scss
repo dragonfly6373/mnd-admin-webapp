@@ -480,6 +480,13 @@ fieldset {
   border-radius: var(--radius-sm);
 }
 
+/* A fieldset that only groups controls (e.g. to disable a whole form while it saves): no box of its own. */
+.fieldset--plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 .badge {
   display: inline-flex;
   white-space: nowrap;

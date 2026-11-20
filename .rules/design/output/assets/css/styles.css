@@ -597,6 +597,30 @@
   content: "\F0818";
 }
 
+.mdi-image-plus::before {
+  content: "\F087C";
+}
+
+.mdi-package-variant::before {
+  content: "\F03D6";
+}
+
+.mdi-timer-sand::before {
+  content: "\F051F";
+}
+
+.mdi-history::before {
+  content: "\F02DA";
+}
+
+.mdi-plus-minus-variant::before {
+  content: "\F14C9";
+}
+
+.mdi-link-variant::before {
+  content: "\F0339";
+}
+
 .mdi-check-circle-outline::before {
   content: "\F05E1";
 }
@@ -1132,6 +1156,13 @@ fieldset {
   padding: var(--space-4);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+/* A fieldset that only groups controls (e.g. to disable a whole form while it saves): no box of its own. */
+.fieldset--plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .badge {

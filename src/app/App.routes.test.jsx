@@ -112,12 +112,12 @@ describe('navigation and availability', () => {
     return view;
   }
 
-  it('the main navigation lists available routes and hides secret-key-only ones', async () => {
+  it('the main navigation lists available routes and hides unavailable ones', async () => {
     await signedIn();
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // granted in s1 by /iam/me
-    expect(within(nav).queryByRole('link', { name: 'Stock levels' })).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Stock levels' })).toBeTruthy(); // inventory.read in s1 (TASK-007)
     expect(within(nav).queryByRole('link', { name: 'API keys' })).toBeNull();
     expect(within(nav).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page');
   });
@@ -138,10 +138,10 @@ describe('navigation and availability', () => {
   });
 
   it('direct navigation to an unavailable route explains why, with the tracking request', async () => {
-    await signedIn('/inventory/stock-levels');
-    expect(await heading('Stock levels')).toBeTruthy(); // shell title from the route table
+    await signedIn('/settings/api-keys');
+    expect(await heading('API keys')).toBeTruthy(); // shell title from the route table
     expect(screen.getByRole('heading', { name: 'Not available yet' })).toBeTruthy();
-    expect(screen.getByText('ADMIN-REQ-2026-11-17-human-session-admin-endpoints')).toBeTruthy();
+    expect(screen.getByText('backend E02-T19 (ADR-038 D8)')).toBeTruthy();
   });
 
   it('/settings opens the first available settings page inside the settings shell', async () => {

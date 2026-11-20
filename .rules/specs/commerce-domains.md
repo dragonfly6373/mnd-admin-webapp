@@ -8,6 +8,11 @@ The workflows below are proposed by `CONTEXT.md`; endpoint paths, entities, role
 - Inventory: stock levels by location, location management, adjustment reason/threshold, reservations, and reservation-expiry recovery.
 - Source routes include `/catalog/products`, `/catalog/categories`, `/catalog/collections`, `/inventory/stock-levels`, and `/inventory/locations`.
 - Confirm whether inventory is part of `catalog` or a separate feature and reconcile its role matrix.
+- **Built (TASK-007, backend E04-T08/E04-T09):** inventory lives in the `catalog` feature. Everything here is shared by every store; routes accept the store code or its platform equivalent (`Access.any`), and pages check write codes in the current store. No step-up.
+  - `/catalog/products` (+ `/new`, `/:id`): every status; filters status, search, category, collection, channel. Product writes need `catalog.manage`: one-form edit (image https URLs, collection, categories, channels, options, shipping/customs), variants drawer, soft delete (`409` while reserved). Types and tags are shown, not edited; no image upload; price sets are TASK-008.
+  - `/catalog/categories` (tree, move with subtree, ≤ 10 levels, delete only without children) and `/catalog/collections`.
+  - `/inventory/items` (+ `/:id`): items, levels per location, adjustments with a reason (`received`, `count_correction`, `damaged`, `lost`, `returned`, `other` + note) sent with the on-screen stock as `expectedStockedQuantity`, incoming quantity, stock history; `/inventory/stock-levels` per location; `/inventory/locations` (create/edit, no delete); `/inventory/reservations` (current store, read-only: holds are checkout/fulfilment-driven, so no recovery action is offered).
+  - Variant ↔ inventory-item links are replaced from the product page; their current state cannot be read yet (`ADMIN-REQ-2026-11-20-variant-inventory-links-read`).
 
 ## Pricing and promotions
 

@@ -31,6 +31,15 @@ describe('evaluateAccess', () => {
     expect(evaluateAccess(Access.platform('platform.roles.manage'), grants({ s1: ['platform.roles.manage'] }))).toBe('denied');
     expect(evaluateAccess({ kind: 'role', anyOf: ['ADMIN'] }, grants())).toBe('denied');
   });
+
+  it('"any" rules pass when one inner rule passes (store code or its platform equivalent)', () => {
+    const rule = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
+    expect(evaluateAccess(rule, grants({ s1: ['catalog.read'] }))).toBe('allowed');
+    expect(evaluateAccess(rule, grants({}, ['platform.catalog.read']))).toBe('allowed');
+    expect(evaluateAccess(rule, grants({ s1: ['catalog.manage'] }))).toBe('denied');
+    expect(evaluateAccess(rule, UNKNOWN_GRANTS)).toBe('unverified');
+    expect(evaluateAccess(Access.any(Access.SESSION, Access.store('x')), grants())).toBe('allowed');
+  });
 });
 
 describe('safeReturnPath', () => {

@@ -1,10 +1,10 @@
 # TASK-011: Implement order and fulfillment
 
-- **Status:** Partly unblocked (2026-11-20). Order reads (backend E08-T06-A) are ready for review but not approved. Cancellation and returns follow backend E08-T04. Staff fulfillment routes are not confirmed yet. Inventory interactions still need TASK-007.
+- **Status:** Partly unblocked (2026-11-20). Order reads (backend E08-T06-A) are ready for review but not approved. Cancellation and returns follow backend E08-T04. Staff fulfillment routes are not confirmed yet. Inventory screens and hooks exist since TASK-007 (completed 2026-11-21; `@features/catalog` exports `inventoryKeys`).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
-- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-007](./TASK-007-implement-catalog-and-inventory.md), [TASK-020](../completed/TASK-020-adopt-current-identity-and-store-context.md)
+- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-007](../completed/TASK-007-implement-catalog-and-inventory.md), [TASK-020](../completed/TASK-020-adopt-current-identity-and-store-context.md)
 
 ## Scope
 

@@ -11,6 +11,9 @@ export const json = (status, data, errors = []) =>
   new Response(JSON.stringify({ data, meta: null, errors }), { status, headers: { 'Content-Type': 'application/json' } });
 export const ok = (data) => json(200, data);
 export const fail = (status, code, message) => json(status, null, [{ code, message }]);
+/** A list answer with the pagination `meta` the backend sends. */
+export const paged = (rows, total = rows.length, page = 0, limit = 20) =>
+  new Response(JSON.stringify({ data: rows, meta: { total, page, limit, cursor: null }, errors: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
 export const LATER = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
 /** Every store permission code the backend knows (`StorePermission` at mnd-store-api d2e6085). */

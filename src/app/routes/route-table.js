@@ -9,16 +9,15 @@ import { Access } from '@features/iam';
 
 export const Layout = Object.freeze({ PUBLIC: 'public', OPERATIONAL: 'operational', SETTINGS: 'settings' });
 
-const SECRET_KEY_ONLY = Object.freeze({
-  reason: 'This area of the backend accepts only server API keys, which the admin app never uses. Access for signed-in staff has been requested.',
-  request: 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
-});
-
 // ADR-038 D8: secret keys never reach the browser; staff management of publishable keys is planned (E02-T19).
 const API_KEYS_PLANNED = Object.freeze({
   reason: 'Publishable key management for signed-in staff is planned on the backend but not built yet. Secret keys are never managed from the browser.',
   request: 'backend E02-T19 (ADR-038 D8)',
 });
+
+const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
+const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
+const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platform('platform.inventory.read'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
 const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, icon: null, ...extra });
@@ -42,13 +41,18 @@ export const protectedRoutes = Object.freeze([
   op('/system/search-indexes', 'Search indexes', Access.SESSION, { icon: 'database-search-outline', nav: 'System' }),
   op('/system/notifications', 'Notifications', Access.SESSION, { icon: 'bell-ring-outline', nav: 'System' }),
 
-  op('/catalog/products', 'Products', Access.SESSION, { icon: 'package-variant-closed', nav: 'Catalog' }),
-  op('/catalog/products/new', 'New product', Access.SESSION),
-  op('/catalog/products/:id', 'Product', Access.SESSION),
-  op('/catalog/categories', 'Categories', Access.SESSION, { icon: 'shape-outline', nav: 'Catalog' }),
-  op('/catalog/collections', 'Collections', Access.SESSION, { icon: 'folder-multiple-outline', nav: 'Catalog' }),
-  op('/inventory/stock-levels', 'Stock levels', Access.SESSION, { icon: 'warehouse', nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
-  op('/inventory/locations', 'Stock locations', Access.SESSION, { icon: 'map-marker-outline', nav: 'Inventory', unavailable: SECRET_KEY_ONLY }),
+  // Catalog and inventory (TASK-007, backend E04-T08/E04-T09): shared by every store, so the store code or its
+  // platform equivalent admits the caller (ADR-038 D6). The pages check write codes in the current store.
+  op('/catalog/products', 'Products', CATALOG_READ, { icon: 'package-variant-closed', nav: 'Catalog' }),
+  op('/catalog/products/new', 'New product', CATALOG_MANAGE),
+  op('/catalog/products/:id', 'Product', CATALOG_READ),
+  op('/catalog/categories', 'Categories', CATALOG_READ, { icon: 'shape-outline', nav: 'Catalog' }),
+  op('/catalog/collections', 'Collections', CATALOG_READ, { icon: 'folder-multiple-outline', nav: 'Catalog' }),
+  op('/inventory/items', 'Inventory items', INVENTORY_READ, { icon: 'package-variant', nav: 'Inventory' }),
+  op('/inventory/items/:id', 'Inventory item', INVENTORY_READ),
+  op('/inventory/stock-levels', 'Stock levels', INVENTORY_READ, { icon: 'warehouse', nav: 'Inventory' }),
+  op('/inventory/locations', 'Stock locations', INVENTORY_READ, { icon: 'map-marker-outline', nav: 'Inventory' }),
+  op('/inventory/reservations', 'Reservations', INVENTORY_READ, { icon: 'timer-sand', nav: 'Inventory' }),
 
   op('/pricing/price-lists', 'Price lists', Access.SESSION, { icon: 'tag-outline', nav: 'Pricing' }),
   // Listing is open to sessions; creating (POST /promotions) is API-key-only. TASK-008 must not offer "create" yet.

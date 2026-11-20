@@ -10,12 +10,15 @@ export { safeReturnPath } from './return-path.js';
  *   { kind: 'session' }                        any signed-in person
  *   { kind: 'store', anyOf: ['code', …] }      signed in, and holds one of these permissions in some store (ADR-028)
  *   { kind: 'platform', anyOf: ['code', …] }   signed in, and holds one of these platform permissions (ADR-036)
+ *   { kind: 'any', rules: [rule, …] }          any one of the rules passes, e.g. a shared resource that accepts a
+ *                                              store code or its platform equivalent (backend ADR-038 D6, TASK-007)
  */
 export const Access = Object.freeze({
   PUBLIC: Object.freeze({ kind: 'public' }),
   SESSION: Object.freeze({ kind: 'session' }),
   store: (...anyOf) => Object.freeze({ kind: 'store', anyOf }),
   platform: (...anyOf) => Object.freeze({ kind: 'platform', anyOf }),
+  any: (...rules) => Object.freeze({ kind: 'any', rules: Object.freeze(rules) }),
 });
 
 /** Grants while GET /iam/me is loading or has failed (TASK-020). */
@@ -30,6 +33,11 @@ export const UNKNOWN_GRANTS = Object.freeze({ known: false, platform: new Set(),
  */
 export function evaluateAccess(rule, grants = UNKNOWN_GRANTS) {
   if (!rule || rule.kind === 'public' || rule.kind === 'session') return 'allowed';
+  if (rule.kind === 'any') {
+    const results = rule.rules.map((inner) => evaluateAccess(inner, grants));
+    if (results.includes('allowed')) return 'allowed';
+    return results.includes('unverified') ? 'unverified' : 'denied';
+  }
   if (!grants.known) return 'unverified';
   if (rule.kind === 'platform') return rule.anyOf.some((code) => grants.platform.has(code)) ? 'allowed' : 'denied';
   if (rule.kind === 'store') {

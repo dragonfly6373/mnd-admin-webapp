@@ -10,7 +10,7 @@ const sample = (path) => path.replace(/:id/g, 'x_1');
 describe('route table', () => {
   it('every route has an explicit access rule and layout, and paths are unique', () => {
     for (const entry of allRoutes) {
-      expect(entry.access?.kind, entry.path).toMatch(/^(public|session|store|platform)$/);
+      expect(entry.access?.kind, entry.path).toMatch(/^(public|session|store|platform|any)$/);
       expect(Object.values(Layout), entry.path).toContain(entry.layout);
     }
     expect(new Set(allRoutes.map((r) => r.path)).size).toBe(allRoutes.length);
@@ -41,8 +41,6 @@ describe('route table', () => {
   it('areas the backend cannot serve to staff are marked unavailable with what tracks them (decision D2)', () => {
     const tracking = Object.fromEntries(protectedRoutes.filter((r) => r.unavailable).map((r) => [r.path, r.unavailable.request]));
     expect(tracking).toEqual({
-      '/inventory/stock-levels': 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
-      '/inventory/locations': 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
       '/settings/api-keys': 'backend E02-T19 (ADR-038 D8)', // TASK-009: publishable keys planned
     });
   });
@@ -55,7 +53,7 @@ describe('navigationFor', () => {
     const nav = paths(navigationFor(() => 'unverified'));
     expect(nav).toContain('/fulfillments');
     expect(nav).toContain('/settings/regions');
-    expect(nav).not.toContain('/inventory/stock-levels');
+    expect(nav).toContain('/inventory/stock-levels'); // TASK-007: staff inventory routes exist (backend E04-T09)
     expect(nav).not.toContain('/settings/api-keys');
     expect(nav).not.toContain('/orders/:id');
   });

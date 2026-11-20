@@ -18,7 +18,7 @@ import { NotFoundPage, RootErrorPage, RouteErrorPage } from '../pages/RouteError
 import { UnavailablePage } from '../pages/UnavailablePage.jsx';
 import { Layout, protectedRoutes } from './route-table.js';
 
-// Feature pages load on demand. Until TASK-007…013 deliver them, every protected route shows the planned-page
+// Feature pages load on demand. Until TASK-008…013 deliver them, the remaining protected routes show the planned-page
 // stand-in. A feature registers its page here by path, e.g. '/orders': lazy(() => import(...)).
 const PlannedPage = lazy(() => import('../pages/PlannedPage.jsx'));
 
@@ -28,7 +28,18 @@ const UiReviewPage = import.meta.env.DEV ? lazy(() => import('../pages/UiReviewP
 const devRoutes = UiReviewPage
   ? [{ path: '__ui', element: <Suspense fallback={<LoadingState />}><UiReviewPage /></Suspense>, handle: { title: 'UI widgets' } }]
   : [];
+const catalogPage = (name) => lazy(() => import('@features/catalog').then((m) => ({ default: m[name] })));
 const pageComponents = {
+  '/catalog/products': catalogPage('ProductsPage'),
+  '/catalog/products/new': catalogPage('ProductPage'),
+  '/catalog/products/:id': catalogPage('ProductPage'),
+  '/catalog/categories': catalogPage('CategoriesPage'),
+  '/catalog/collections': catalogPage('CollectionsPage'),
+  '/inventory/items': catalogPage('InventoryItemsPage'),
+  '/inventory/items/:id': catalogPage('InventoryItemPage'),
+  '/inventory/stock-levels': catalogPage('StockLevelsPage'),
+  '/inventory/locations': catalogPage('StockLocationsPage'),
+  '/inventory/reservations': catalogPage('ReservationsPage'),
   '/feedback/reviews': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReviewsPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
