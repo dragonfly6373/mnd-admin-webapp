@@ -1,10 +1,10 @@
 # TASK-007: Implement catalog and inventory
 
-- **Status:** Blocked (2026-11-17). The backend has no admin catalog API; see Discovery. Waiting on `ADMIN-REQ-2026-11-17-admin-api-inventory.md` §1 (and `-current-identity-permissions`, `-human-session-admin-endpoints`).
+- **Status:** Partly unblocked (2026-11-20). Catalog: backend E04-T08 is approved. Inventory: backend E04-T09 is active, and its first slice (reads) is ready for review but not approved. Start with catalog; add inventory once E04-T09 is approved.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
-- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md)
+- **Depends on:** [TASK-003](../completed/TASK-003-build-shared-api-and-test-foundations.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-020](./TASK-020-adopt-current-identity-and-store-context.md)
 
 ## Scope
 
@@ -35,3 +35,12 @@ Backend source at `mnd-store-api` `8b3ece5`, `modules/catalog/api`, plus the bac
 ## Decision (2026-11-17, user-approved)
 
 Request the APIs and work on the design track meanwhile. TASK-007 to TASK-013 are parked as blocked on `.rules/backend-api/input/ADMIN-REQ-2026-11-17-admin-api-inventory.md`, which also serves as the admin client's input to backend E11-T01. No mock-driven domain screens. Resume each task when its section of the request is accepted (check `adr/INDEX.md` if the input file disappears).
+
+## Backend update (2026-11-20)
+
+The backend processed our six requests on 2026-11-18 ([processing summary](../../backend-api/docs/ADMIN_WEBAPP_REQUESTS_PROCESSING_SUMMARY.md), [ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md)–041, [admin staff API plan](../../backend-api/plans/admin-staff-api-plan.md)).
+
+- **Catalog: available.** [E04-T08](../../backend-api/tasks/completed/E04-T08-staff-catalog.md) (approved 2026-11-20, V050): staff product list (all statuses), detail, product and variant writes, categories, collections, under `/stores/{storeId}/…`, with `catalog.read`/`catalog.manage` or the platform equivalents. Products are **shared across stores** ([ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md) D6, user decision Q1); write codes default to `owner` only. Image upload is not included (no object storage yet).
+- **Inventory: in progress.** [E04-T09](../../backend-api/tasks/active/E04-T09-staff-inventory.md) (active, S1 ready for review): stock locations, levels (`GET /stores/{s}/inventory-levels`), adjustments with reasons, reservations (read), with `inventory.read`/`inventory.manage`. The key-only `GET /inventory` is not widened.
+- **Channel blocker resolved:** staff can list channels through `GET /stores/{storeId}/sales-channels` (E03-T11).
+- **Next:** at activation, read the E04-T08 brief for the exact routes and payloads and replace the 2026-11-17 discovery. Needs TASK-020 for store IDs and permissions.

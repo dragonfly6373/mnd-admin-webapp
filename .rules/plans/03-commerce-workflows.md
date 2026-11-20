@@ -6,14 +6,17 @@ Deliver the primary merchant management features after shared APIs and authentic
 
 ## Sequence
 
-1. [TASK-007: Implement catalog and inventory workflows](../tasks/backlog/TASK-007-implement-catalog-and-inventory.md)
-2. [TASK-008: Implement pricing and promotion workflows](../tasks/backlog/TASK-008-implement-pricing-and-promotions.md)
-3. [TASK-009: Implement store configuration workflows](../tasks/backlog/TASK-009-implement-store-configuration.md)
-4. [TASK-010: Implement customer management workflows](../tasks/backlog/TASK-010-implement-customer-management.md)
+**Status (2026-11-20):** The backend accepted our requests (see [Plan README](./README.md)). Re-sequenced by readiness:
+
+1. [TASK-020: Adopt current identity and store context](../tasks/backlog/TASK-020-adopt-current-identity-and-store-context.md). **Ready**, prerequisite for all store-scoped screens.
+2. [TASK-009: Implement store configuration workflows](../tasks/backlog/TASK-009-implement-store-configuration.md). **Ready** (settings, summary, sales channels; API keys deferred).
+3. [TASK-007: Implement catalog and inventory workflows](../tasks/backlog/TASK-007-implement-catalog-and-inventory.md). **Catalog ready**; inventory waits for backend E04-T09 approval.
+4. [TASK-008: Implement pricing and promotion workflows](../tasks/backlog/TASK-008-implement-pricing-and-promotions.md). Blocked: backend E05-T09 planned.
+5. [TASK-010: Implement customer management workflows](../tasks/backlog/TASK-010-implement-customer-management.md). Blocked: backend E06-T12 planned.
 
 ## Dependencies and risks
 
-Each task depends on TASK-003 and TASK-006. TASK-007 also establishes inventory capabilities used by fulfillment. Confirm route/action permissions, endpoint contracts, and the ownership boundary between catalog and inventory before coding.
+Each task depends on TASK-003 and TASK-006, and the store-scoped ones on TASK-020. Staff routes are under `/stores/{storeId}/…`, not the flat paths in `CONTEXT.md`. Products, price lists, promotions, stock locations and sales channels are shared across stores, and their writes default to `owner` only (backend ADR-038 D6). TASK-007 also establishes inventory capabilities used by fulfillment. Confirm route/action permissions, endpoint contracts, and the ownership boundary between catalog and inventory before coding.
 
 ## Exit criteria
 

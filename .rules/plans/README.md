@@ -11,7 +11,20 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | 5 | [Integration and readiness](./05-integration-and-readiness.md) | Cross-domain recovery, end-to-end verification, and release readiness |
 | 6 | [Custom UI widget library](./06-custom-ui-widgets.md) | Our own accessible widgets (ADR-001: no UI or CSS frameworks); complete (TASK-016, TASK-017, TASK-018) |
 
-**Status (2026-11-17):** Plans 1–2 are complete. Plans 3–4 (TASK-007 to TASK-013) are **blocked**: the backend has no staff-facing domain APIs yet. Requested in `.rules/backend-api/input/ADMIN-REQ-2026-11-17-admin-api-inventory.md`. Meanwhile the static design track proceeds.
+**Status (2026-11-20):** Plans 1, 2 and 6 and the static design track are complete. On 2026-11-18 the backend processed all six `ADMIN-REQ-2026-11-17-*` requests and approved ADR-038 to ADR-041 ([processing summary](../backend-api/docs/ADMIN_WEBAPP_REQUESTS_PROCESSING_SUMMARY.md), [admin staff API plan](../backend-api/plans/admin-staff-api-plan.md)). Plans 3–4 are now **partly unblocked**:
+
+| Admin task | Backend | Readiness |
+| --- | --- | --- |
+| TASK-020 current identity and store context (new) | E02-T17 `GET /iam/me` approved | **Ready** (next) |
+| TASK-009 store configuration | E03-T10/E03-T08 settings, E03-T11 sales channels approved; E02-T19 publishable keys planned | **Ready** (API keys deferred) |
+| TASK-007 catalog and inventory | E04-T08 catalog approved; E04-T09 inventory in review | Catalog ready |
+| TASK-011 order and fulfillment | E08-T06-A order reads in review | Waiting for approval |
+| TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | Ready after TASK-011 order detail |
+| TASK-008 pricing and promotions | E05-T09 planned | Blocked |
+| TASK-010 customer management | E06-T12 planned | Blocked |
+| TASK-013 system operations | E11-T03/T05 wait for E13 | Blocked |
+
+Also delivered: invitee provisioning (E02-T18), the CORS allow-list (E10-T04-A) and `ApiError.field` (E01-T15).
 
 This is a proposed order, not a delivery commitment. Actual priorities and scope should be re-ranked after backend contracts, product priorities, and security requirements are confirmed.
 

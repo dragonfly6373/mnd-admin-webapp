@@ -1,6 +1,6 @@
 # TASK-013: Implement system operations
 
-- **Status:** Blocked (2026-11-17). The backend has no staff API for this domain yet. Waiting on `ADMIN-REQ-2026-11-17-admin-api-inventory.md` §6 (system; backend E11-T03/T05). Discovery: [TASK-007](./TASK-007-implement-catalog-and-inventory.md#discovery-2026-11-17).
+- **Status:** Blocked (2026-11-20). Unchanged on the backend: E11-T03/E11-T05 still wait for epic E13 (workflow contracts).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -15,3 +15,10 @@ Implement approved dashboard summaries, workflow monitoring, search-index status
 - Polling/freshness behavior is explicit and does not overload the backend.
 - Failed workflow diagnostics distinguish known state from unavailable data.
 - Retry/recovery is available only for authorized operations with verified idempotency/checkpoint semantics.
+
+## Backend update (2026-11-20)
+
+The backend processed our six requests on 2026-11-18 ([processing summary](../../backend-api/docs/ADMIN_WEBAPP_REQUESTS_PROCESSING_SUMMARY.md), [ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md)–041, [admin staff API plan](../../backend-api/plans/admin-staff-api-plan.md)).
+
+- The [admin staff API plan](../../backend-api/plans/admin-staff-api-plan.md) keeps system screens in Wave 4: workflow lists, detail and idempotent retry, plus notifications and search-index status. They wait for E13.
+- **Next:** nothing to do until E13 lands.
