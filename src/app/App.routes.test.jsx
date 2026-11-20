@@ -116,7 +116,7 @@ describe('navigation and availability', () => {
     await signedIn();
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy();
-    expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // granted in s1 by /iam/me
+    expect(within(nav).queryByRole('link', { name: 'Fulfillments' })).toBeNull(); // granted, but no backend route (TASK-011)
     expect(within(nav).getByRole('link', { name: 'Stock levels' })).toBeTruthy(); // inventory.read in s1 (TASK-007)
     expect(within(nav).queryByRole('link', { name: 'API keys' })).toBeNull();
     expect(within(nav).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page');
@@ -130,7 +130,8 @@ describe('navigation and availability', () => {
     expect(await within(nav).findByRole('link', { name: 'Customer groups' })).toBeTruthy();
     expect(within(nav).queryByRole('link', { name: 'Fulfillments' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Reviews' })).toBeNull();
-    expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy(); // session-only rule
+    expect(within(nav).queryByRole('link', { name: 'Orders' })).toBeNull(); // needs order.read (TASK-011)
+    expect(within(nav).getByRole('link', { name: 'Customers' })).toBeTruthy(); // session-only rule
 
     await act(() => view.router.navigate('/feedback/reviews'));
     expect(await screen.findByRole('heading', { name: "You don't have access to this page" })).toBeTruthy();

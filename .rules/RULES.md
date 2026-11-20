@@ -166,6 +166,7 @@ Inside a feature, use `api/`, `components/`, `hooks/`, `pages/`, `utils/` as nee
 - Use backend permission codes, never role names. A route whose backend endpoint a human session cannot reach is marked `unavailable` with the tracking `ADMIN-REQ`, not hidden silently.
 - Shared resources (catalog, inventory, stock locations, sales channels; backend ADR-038 D6) accept a store code **or** its platform equivalent: use `Access.any(Access.store('x.read'), Access.platform('platform.x.read'))` for the route. Pages decide write controls from the **current** store's codes plus platform grants (see `src/features/catalog/hooks/useCatalogAccess.js`) and render read-only, never hidden, without them (TASK-007).
 - Guards only control rendering. Every page still handles a 403 (`ErrorState` / `AccessDeniedPage`).
+- Order pages (TASK-011) share the Summary / Change history tabs and the load/403/404 states in `src/features/oms/components/OrderShell.jsx`. A new order section (payments in TASK-012, returns once backend E08-T04 exists) becomes a tab there and a route under `/orders/:id/…`, not a separate list.
 
 ### Pages in the shell (TASK-006)
 - The shell renders each page's `h1`, breadcrumbs and `document.title` from the route table. Pages must not render their own `h1`; use `usePageTitle()` for a record-specific title and `<PageActions>` for header buttons (`@common/components/layout/PageChrome.jsx`).
@@ -233,6 +234,9 @@ The shared layer lives in `src/common/` (TASK-003). Features build on it and mus
 - **Retries:** `createQueryClient()` retries queries only on network and 5xx failures (at most 2 times) and never retries mutations. Do not override this to retry 4xx.
 - **Example:** `src/common/query/query-conventions.test.jsx` is the reference pattern for a query plus a mutation.
 - **Shared-resource keys** (TASK-007): list keys are `list({ kind, storeId, …params })` and detail keys `detail({ kind, id, storeId })`. TanStack matches object keys partially, so `detail({ kind: 'product', id })` refreshes that record for every store. After a `404` or `409` from a mutation, refresh the same keys as on success: the screen is known to be stale.
+- **Paging inside `data`** (TASK-019, TASK-011): some staff lists (feedback, orders) return `{ data: [...], total, page, limit }` inside the envelope's `data` instead of `meta`. The feature's api module normalizes them to `{ rows, total, page, limit }` (`src/features/oms/api/order-api.js`), so pages read `rows`/`total` either way.
+- **Date-range filters** (TASK-011): keep local days (`YYYY-MM-DD`) in the URL and send instants: the start of the first day (inclusive) and the start of the day after the last (exclusive). Don't send a range that is out of order (`createdRange` in `src/features/oms/utils/order-copy.js`).
+- **Masked personal data** (TASK-011, backend ADR-038 D7): the backend masks contact fields itself and says so (e.g. `contactMasked`). Show the values exactly as received, say whether they are masked or that full views are audited, and never mask, unmask or cache contact data client-side.
 - **Exact quantities** (TASK-007): decimal quantities (`BigDecimal` on the backend) are validated and sent as strings, never through floating point (`src/features/catalog/utils/inventory-form.js`). Optimistic-concurrency fields the backend offers (e.g. `expectedStockedQuantity`) are always sent with the value on screen.
 
 ### Errors

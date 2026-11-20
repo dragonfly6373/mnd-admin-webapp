@@ -1,0 +1,34 @@
+import { useParams } from 'react-router';
+import { EmptyState, ErrorState, LinkButton, LinkTabs, LoadingState } from '@common/components/ui';
+import { AccessDeniedPage } from '@features/iam';
+import { RequireStore } from '@features/storeconfig';
+
+/**
+ * The tabs shared by an order's pages. Returns, claims and cancellation are not offered until backend E08-T04
+ * delivers them (TASK-011).
+ */
+export function OrderTabs({ orderId }) {
+  const base = `/orders/${encodeURIComponent(orderId)}`;
+  return <LinkTabs label="Order sections" items={[{ to: base, label: 'Summary' }, { to: `${base}/changes`, label: 'Change history' }]} />;
+}
+
+/** Loading, access and not-found states of a query about one order, before it has data. */
+export function OrderQueryState({ query, what }) {
+  if (query.isPending) return <LoadingState label={`Loading the ${what}…`} />;
+  if (query.error?.kind === 'forbidden') return <AccessDeniedPage />;
+  if (query.error?.kind === 'not-found') {
+    return (
+      <EmptyState title="Order not found" actions={<LinkButton to="/orders">Back to orders</LinkButton>}>
+        <p className="text-muted">It may belong to another store, or the link may be wrong.</p>
+      </EmptyState>
+    );
+  }
+  if (query.error) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  return null;
+}
+
+/** Wraps an order page in the store context; the page remounts when the store or order changes. */
+export function OrderRoute({ children: render }) {
+  const { id } = useParams();
+  return <RequireStore>{(storeId) => <div key={`${storeId}:${id}`} className="stack">{render(storeId, id)}</div>}</RequireStore>;
+}

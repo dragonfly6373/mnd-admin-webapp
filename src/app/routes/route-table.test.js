@@ -42,6 +42,12 @@ describe('route table', () => {
     const tracking = Object.fromEntries(protectedRoutes.filter((r) => r.unavailable).map((r) => [r.path, r.unavailable.request]));
     expect(tracking).toEqual({
       '/settings/api-keys': 'backend E02-T19 (ADR-038 D8)', // TASK-009: publishable keys planned
+      // TASK-011: order writes follow backend E08-T04; the backend has no fulfillment routes yet.
+      '/orders/:id/returns': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
+      '/orders/:id/claims': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
+      '/fulfillments': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
+      '/fulfillments/shipping-profiles': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
+      '/fulfillments/providers': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
     });
   });
 });
@@ -51,16 +57,17 @@ describe('navigationFor', () => {
 
   it('lists unverified routes but never unavailable or detail routes', () => {
     const nav = paths(navigationFor(() => 'unverified'));
-    expect(nav).toContain('/fulfillments');
+    expect(nav).toContain('/orders');
     expect(nav).toContain('/settings/regions');
     expect(nav).toContain('/inventory/stock-levels'); // TASK-007: staff inventory routes exist (backend E04-T09)
     expect(nav).not.toContain('/settings/api-keys');
     expect(nav).not.toContain('/orders/:id');
+    expect(nav).not.toContain('/fulfillments');
   });
 
   it('drops denied routes, and empty sections disappear', () => {
     const nav = navigationFor((rule) => (rule.kind === 'store' ? 'denied' : 'allowed'));
-    expect(paths(nav)).not.toContain('/fulfillments');
+    expect(paths(nav)).not.toContain('/orders');
     expect(paths(nav)).not.toContain('/customers/groups');
     expect(nav.every((s) => s.items.length > 0)).toBe(true);
   });

@@ -15,6 +15,18 @@ const API_KEYS_PLANNED = Object.freeze({
   request: 'backend E02-T19 (ADR-038 D8)',
 });
 
+// Order writes and staff fulfillment routes do not exist on the backend yet (TASK-011): cancellation, returns and
+// claims follow backend E08-T04; fulfillment, shipping profiles and providers have no HTTP routes at all.
+const ORDER_WRITES_PLANNED = Object.freeze({
+  reason: 'Returns and claims are planned on the backend (order lifecycle services, E08-T04) but not built yet. The order summary and change history are available.',
+  request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
+});
+const FULFILLMENT_PLANNED = Object.freeze({
+  reason: 'The backend has no fulfillment routes yet, for staff or API keys. Fulfillments already made are listed on each order.',
+  request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
+});
+const ORDER_READ = Access.store('order.read');
+
 const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
 const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
 const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platform('platform.inventory.read'));
@@ -63,14 +75,15 @@ export const protectedRoutes = Object.freeze([
   op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { icon: 'account-group-outline', nav: 'Customers' }),
   op('/customers/:id', 'Customer', Access.SESSION),
 
-  op('/orders', 'Orders', Access.SESSION, { icon: 'receipt-text-outline', nav: 'Orders' }),
-  op('/orders/:id', 'Order', Access.SESSION),
-  op('/orders/:id/changes', 'Order changes', Access.SESSION),
-  op('/orders/:id/returns', 'Returns', Access.SESSION),
-  op('/orders/:id/claims', 'Claims', Access.SESSION),
-  op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { icon: 'truck-delivery-outline', nav: 'Orders' }),
-  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { icon: 'truck-outline', nav: 'Orders' }),
-  op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { icon: 'transit-connection-variant', nav: 'Orders' }),
+  // Orders (TASK-011, backend E08-T06-A): read only, gated by the store permission order.read.
+  op('/orders', 'Orders', ORDER_READ, { icon: 'receipt-text-outline', nav: 'Orders' }),
+  op('/orders/:id', 'Order', ORDER_READ),
+  op('/orders/:id/changes', 'Change history', ORDER_READ),
+  op('/orders/:id/returns', 'Returns', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
+  op('/orders/:id/claims', 'Claims', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
+  op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { icon: 'truck-delivery-outline', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
+  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { icon: 'truck-outline', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
+  op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { icon: 'transit-connection-variant', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
 
   // Feedback (TASK-019): real staff APIs, gated by the store permission feedback.moderate.
   op('/feedback/reviews', 'Reviews', Access.store('feedback.moderate'), { icon: 'star-outline', nav: 'Feedback' }),
