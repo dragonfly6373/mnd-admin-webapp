@@ -5,4 +5,6 @@
 export { OrdersPage } from './pages/OrdersPage.jsx';
 export { OrderPage } from './pages/OrderPage.jsx';
 export { OrderChangesPage } from './pages/OrderChangesPage.jsx';
+// The order's Payments tab (TASK-012): the payment feature's view inside the order shell.
+export { OrderPaymentsPage } from './pages/OrderPaymentsPage.jsx';
 export { orderKeys } from './hooks/useOrders.js';

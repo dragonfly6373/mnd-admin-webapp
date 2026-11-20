@@ -6,10 +6,10 @@ Deliver order, fulfillment, payment, and platform-operations workflows that depe
 
 ## Sequence
 
-**Status (2026-11-21):** TASK-011's read-only order list, detail and change history are built (backend E08-T06-A). Its returns, claims, cancellation (backend E08-T04) and fulfillment screens (no backend routes) are blocked, so the task stays active. TASK-012 payment reads and capture/refund authorization are approved (E07-T12, E07-T11) and can start now as a panel on the order page. TASK-013 still waits for backend E13.
+**Status (2026-11-21):** TASK-011's read-only order list, detail and change history are built (backend E08-T06-A). Its returns, claims, cancellation (backend E08-T04) and fulfillment screens (no backend routes) are blocked, so the task stays active. TASK-012 is complete: the order's Payments tab shows the payment records, with capture and refund (backend E07-T12, E07-T11). Store-wide payment lists and blockchain views have no backend routes, and recovering an operation awaiting the provider is requested in `ADMIN-REQ-2026-11-21-reconcile-pending-payment-operations.md`. TASK-013 still waits for backend E13.
 
 1. [TASK-011: Implement order and fulfillment workflows](../tasks/active/TASK-011-implement-order-and-fulfillment.md)
-2. [TASK-012: Implement payment operations](../tasks/backlog/TASK-012-implement-payment-operations.md)
+2. [TASK-012: Implement payment operations](../tasks/completed/TASK-012-implement-payment-operations.md)
 3. [TASK-013: Implement system operations views](../tasks/backlog/TASK-013-implement-system-operations.md)
 
 ## Dependencies and risks

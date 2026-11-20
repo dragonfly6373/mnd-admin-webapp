@@ -1,0 +1,248 @@
+// Staff payment operations (TASK-012) through the real app: the order's Payments tab (payment.read), capture and
+// refund (payment.manage) with idempotency keys, refund step-up, and the distinct outcomes: succeeded, declined,
+// awaiting the provider, and unknown. Contracts: backend E07-T12 (reads) and E07-T11 (capture and refund).
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { axeViolations } from '@common/testing/a11y.js';
+import { fail, LATER, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
+
+const capture = (overrides = {}) => ({ id: 'cap_1', paymentId: 'pay_1', amount: 400000, currencyCode: 'VND', status: 'succeeded', createdBy: 'staff_1', createdAt: '2026-11-19T11:00:00Z', ...overrides });
+const refund = (overrides = {}) => ({ id: 'ref_1', paymentId: 'pay_1', amount: 100000, currencyCode: 'VND', status: 'succeeded', refundReasonId: 'rr1', reasonCode: 'damaged', note: 'Torn seam', createdBy: 'staff_2', createdAt: '2026-11-20T09:00:00Z', ...overrides });
+const payment = (overrides = {}) => ({
+  id: 'pay_1',
+  paymentCollectionId: 'pc_1',
+  paymentSessionId: 'ps_1',
+  providerId: 'vnpay',
+  amount: 1250000,
+  currencyCode: 'VND',
+  capturedAt: null,
+  canceledAt: null,
+  createdAt: '2026-11-19T10:05:00Z',
+  captures: [],
+  refunds: [],
+  ...overrides,
+});
+const collection = (payments = [payment()], overrides = {}) => ({
+  id: 'pc_1',
+  storeId: 's1',
+  currencyCode: 'VND',
+  amount: 1250000,
+  authorizedAmount: 1250000,
+  capturedAmount: 0,
+  refundedAmount: 0,
+  status: 'authorized',
+  codStatus: null,
+  providerIds: ['vnpay'],
+  createdAt: '2026-11-19T10:00:00Z',
+  sessions: [{ id: 'ps_1', paymentCollectionId: 'pc_1', providerId: 'vnpay', amount: 1250000, currencyCode: 'VND', status: 'authorized', authorizedAt: '2026-11-19T10:05:00Z', paymentId: 'pay_1' }],
+  payments,
+  ...overrides,
+});
+const answer = (collections) => ok({ orderId: 'ord_1', storeId: 's1', collections });
+const only = (...permissions) => meResponse({ stores: [{ storeId: 's1', permissions }] });
+const posts = (backend, key) => backend.calls.filter((c) => c.key === key);
+const ORDER = { id: 'ord_1', displayId: 1042, customDisplayId: null, status: 'pending', fulfillmentStatus: 'not_fulfilled', paymentStatus: 'unreconciled', currencyCode: 'vnd', storeId: 's1', version: 1, contactMasked: true, items: [], shippingMethods: [], promotionIds: [], fulfillments: [], totals: null, createdAt: '2026-11-19T10:00:00Z' };
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+async function at(path, { me = meResponse(), payments } = {}) {
+  const view = renderApp({ path, me });
+  view.backend.on('POST /auth/login', sessionLogin());
+  view.backend.fallback('GET /stores/s1/sales-channels', ok([]));
+  if (payments) view.backend.fallback('GET /stores/s1/orders/ord_1/payments', payments);
+  await pasteIdToken();
+  return view;
+}
+
+const paymentCard = (name = /^Payment 1/) => screen.findByRole('region', { name }, { timeout: 5000 });
+
+async function openDialog(button, title) {
+  fireEvent.click(await screen.findByRole('button', { name: button }, { timeout: 5000 }));
+  return screen.findByRole('dialog', { name: title });
+}
+
+describe('payments tab', () => {
+  it('is an order tab with payment.read; order.read alone neither shows it nor opens it', async () => {
+    const { backend } = await at('/orders/ord_1', { me: only('order.read') });
+    backend.on('GET /stores/s1/orders/ord_1', ok(ORDER));
+    const tabs = await screen.findByRole('navigation', { name: 'Order sections' }, { timeout: 5000 });
+    expect(within(tabs).queryByRole('link', { name: 'Payments' })).toBeNull();
+    cleanup();
+
+    await at('/orders/ord_1/payments', { me: only('order.read') });
+    expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('shows collections, sessions, captures and refunds as recorded; without payment.manage nothing can be changed', async () => {
+    const recorded = payment({ captures: [capture(), capture({ id: 'cap_2', amount: 50000, status: 'requires_reconciliation' }), capture({ id: 'cap_3', amount: 9, status: 'failed' })], refunds: [refund()] });
+    await at('/orders/ord_1/payments', { me: only('order.read', 'payment.read'), payments: answer([collection([recorded], { capturedAmount: 400000, refundedAmount: 100000, status: 'partially_captured' })]) });
+    const card = await paymentCard();
+    expect(within(card).getByText('Partly captured')).toBeTruthy();
+    const rows = within(card).getByRole('table', { name: 'Captures of payment 1' });
+    expect(within(rows).getByText('Succeeded')).toBeTruthy();
+    expect(within(rows).getByText('Awaiting provider')).toBeTruthy();
+    expect(within(rows).getByText('Declined')).toBeTruthy();
+    expect(within(card).getByText('Waiting for the provider.')).toBeTruthy();
+    // 1.250.000 − (400.000 succeeded + 50.000 awaiting) can still be captured; 400.000 − 100.000 refunded.
+    const list = within(card).getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling.textContent]);
+    expect(Object.fromEntries(list)['Can still be captured']).toMatch(/800\.000/);
+    expect(Object.fromEntries(list)['Can still be refunded']).toMatch(/300\.000/);
+    const refunds = within(card).getByRole('table', { name: 'Refunds of payment 1' });
+    expect(within(refunds).getByText('damaged')).toBeTruthy();
+    expect(within(refunds).getByText('Torn seam')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Payment sessions of payment collection' })).toBeTruthy();
+    expect(screen.getByText(/Capturing and refunding need the payment management permission/)).toBeTruthy();
+
+    const main = screen.getByRole('main');
+    expect(within(main).queryByRole('button', { name: /Capture|Refund/ })).toBeNull();
+    expect(within(screen.getByRole('navigation', { name: 'Order sections' })).getByRole('link', { name: 'Payments' }).getAttribute('aria-current')).toBe('page');
+    expect(await axeViolations(main)).toEqual([]);
+  });
+
+  it('an order without payments says so; a missing order offers the way back', async () => {
+    await at('/orders/ord_1/payments', { payments: answer([]) });
+    expect(await screen.findByRole('heading', { name: 'No payments yet' }, { timeout: 5000 })).toBeTruthy();
+    cleanup();
+    const { backend } = await at('/orders/nope/payments');
+    backend.on('GET /stores/s1/orders/nope/payments', fail(404, 'NOT_FOUND', 'Order not found'));
+    expect(await screen.findByRole('heading', { name: 'Order not found' }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Back to orders' }).getAttribute('href')).toBe('/orders');
+  });
+
+  it('cash on delivery is never captured by staff, only refunded', async () => {
+    const cod = payment({ providerId: 'cod', captures: [capture()] });
+    await at('/orders/ord_1/payments', { payments: answer([collection([cod], { codStatus: 'CAPTURED' })]) });
+    const card = await paymentCard(/Cash on delivery/);
+    expect(within(card).queryByRole('button', { name: /Capture/ })).toBeNull();
+    expect(within(card).getByRole('button', { name: 'Refund payment 1' })).toBeTruthy();
+    expect(screen.getByText('Cash collected')).toBeTruthy();
+  });
+});
+
+describe('capture', () => {
+  it('captures the remaining balance with an idempotency key, then refreshes payments and the order', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection()]) });
+    const dialog = await openDialog('Capture payment 1', 'Capture payment');
+    const amount = within(dialog).getByLabelText(/^Amount \(VND\)/);
+    expect(amount.value).toBe('1250000');
+    fireEvent.change(amount, { target: { value: '1000000' } });
+    backend.on('POST /payments/capture', ok({ id: 'cap_9', paymentId: 'pay_1', amount: 1000000, currencyCode: 'VND', status: 'succeeded' }));
+    const reads = posts(backend, 'GET /stores/s1/orders/ord_1/payments').length;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+
+    expect(await screen.findByText('Payment captured')).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Capture payment' })).toBeNull();
+    const sent = backend.last('POST /payments/capture');
+    expect(sent.body).toEqual({ paymentId: 'pay_1', amount: '1000000' }); // exact decimal string
+    expect(sent.headers.get('Idempotency-Key')).toMatch(/^admin-capture-[0-9a-f-]{36}$/);
+    await waitFor(() => expect(posts(backend, 'GET /stores/s1/orders/ord_1/payments').length).toBeGreaterThan(reads));
+  });
+
+  it('refuses an amount over the balance or finer than the currency, without asking the backend', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection()]) });
+    const dialog = await openDialog('Capture payment 1', 'Capture payment');
+    const amount = within(dialog).getByLabelText(/^Amount \(VND\)/);
+    fireEvent.change(amount, { target: { value: '1250001' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+    expect((await within(dialog).findAllByText('Enter at most 1250000 VND.')).length).toBeGreaterThan(0);
+    fireEvent.change(amount, { target: { value: '10.5' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+    expect((await within(dialog).findAllByText('VND amounts have no decimal places.')).length).toBeGreaterThan(0);
+    expect(posts(backend, 'POST /payments/capture')).toEqual([]);
+  });
+
+  it('a provider still deciding freezes the request; Check again replays it with the same key', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection()]) });
+    const dialog = await openDialog('Capture payment 1', 'Capture payment');
+    backend.on('POST /payments/capture', ok({ id: 'cap_9', paymentId: 'pay_1', amount: 1250000, currencyCode: 'VND', status: 'requires_reconciliation' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+    expect(await within(dialog).findByText('The provider has not confirmed the capture yet.')).toBeTruthy();
+    expect(within(dialog).getByLabelText(/^Amount \(VND\)/).closest('fieldset').disabled).toBe(true);
+
+    backend.on('POST /payments/capture', ok({ id: 'cap_9', paymentId: 'pay_1', amount: 1250000, currencyCode: 'VND', status: 'succeeded' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByText('Payment captured')).toBeTruthy();
+    const [first, second] = posts(backend, 'POST /payments/capture');
+    expect(second.headers.get('Idempotency-Key')).toBe(first.headers.get('Idempotency-Key'));
+    expect(second.body).toEqual(first.body);
+  });
+
+  it('no answer at all: the result is unknown and Try again sends the same request', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection()]) });
+    const dialog = await openDialog('Capture payment 1', 'Capture payment');
+    backend.on('POST /payments/capture', () => Promise.reject(new TypeError('Failed to fetch')));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+    expect(await within(dialog).findByText('The result is not known.')).toBeTruthy();
+    backend.on('POST /payments/capture', ok({ id: 'cap_9', paymentId: 'pay_1', amount: 1250000, currencyCode: 'VND', status: 'failed' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Capture declined')).toBeTruthy();
+    const [first, second] = posts(backend, 'POST /payments/capture');
+    expect(second.headers.get('Idempotency-Key')).toBe(first.headers.get('Idempotency-Key'));
+  });
+
+  it('a conflict shows the backend reason and refreshes the payment; a 403 explains the missing permission', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection()]) });
+    const dialog = await openDialog('Capture payment 1', 'Capture payment');
+    backend.on('POST /payments/capture', fail(409, 'CONFLICT', 'Capture amount exceeds the authorized payment balance'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+    expect(await within(dialog).findByText('Capture amount exceeds the authorized payment balance')).toBeTruthy();
+    expect(within(dialog).getByText('The payment was refreshed. Check the amounts and try again.')).toBeTruthy();
+
+    backend.on('POST /payments/capture', fail(403, 'FORBIDDEN', 'This operation is not authorized'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Capture' }));
+    expect(await within(dialog).findByText(/You cannot capture payments in this store/)).toBeTruthy();
+  });
+});
+
+describe('refund', () => {
+  const captured = () => answer([collection([payment({ capturedAt: '2026-11-19T11:00:00Z', captures: [capture({ amount: 1250000 })] })], { status: 'completed', capturedAmount: 1250000 })]);
+
+  it('needs PAYMENT_REFUND verification for the payment; the same request and key go again with the proof', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: captured() });
+    const dialog = await openDialog('Refund payment 1', 'Refund payment');
+    expect(within(dialog).getByLabelText(/^Amount \(VND\)/).value).toBe(''); // a refund amount is always typed
+    fireEvent.change(within(dialog).getByLabelText(/^Amount \(VND\)/), { target: { value: '250000' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Note/), { target: { value: '  Late delivery  ' } });
+    backend.on('POST /payments/refund', fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refund' }));
+
+    expect(await screen.findByRole('heading', { name: "Confirm it's you" })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Use authenticator app' }));
+    fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '123456' } });
+    backend.on('POST /auth/step-up/totp', ok({ stepUpToken: 'proof-1', action: 'PAYMENT_REFUND', targetRef: 'pay_1', method: 'TOTP', expiresAt: LATER }));
+    backend.on('POST /payments/refund', ok({ id: 'ref_9', paymentId: 'pay_1', amount: 250000, currencyCode: 'VND', status: 'succeeded' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+
+    expect(await screen.findByText('Refund made')).toBeTruthy();
+    expect(backend.last('POST /auth/step-up/totp').body).toEqual({ action: 'PAYMENT_REFUND', targetRef: 'pay_1', code: '123456' });
+    const [first, retry] = posts(backend, 'POST /payments/refund');
+    expect(first.body).toEqual({ paymentId: 'pay_1', amount: '250000', note: 'Late delivery' });
+    expect(retry.body).toEqual(first.body);
+    expect(first.headers.get('X-Step-Up-Token')).toBeNull();
+    expect(retry.headers.get('X-Step-Up-Token')).toBe('proof-1');
+    expect(retry.headers.get('Idempotency-Key')).toBe(first.headers.get('Idempotency-Key'));
+  });
+
+  it('cancelling the verification sends nothing more and says nothing was refunded', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: captured() });
+    const dialog = await openDialog('Refund payment 1', 'Refund payment');
+    fireEvent.change(within(dialog).getByLabelText(/^Amount \(VND\)/), { target: { value: '1250000' } });
+    backend.on('POST /payments/refund', fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refund' }));
+    const verify = await screen.findByRole('dialog', { name: "Confirm it's you" });
+    fireEvent.click(within(verify).getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByText('Nothing was refunded: the verification was cancelled.')).toBeTruthy();
+    expect(posts(backend, 'POST /payments/refund')).toHaveLength(1);
+  });
+
+  it('cannot refund more than was captured and is not refunded yet', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: captured() });
+    const dialog = await openDialog('Refund payment 1', 'Refund payment');
+    fireEvent.change(within(dialog).getByLabelText(/^Amount \(VND\)/), { target: { value: '1250001' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refund' }));
+    expect((await within(dialog).findAllByText('Enter at most 1250000 VND.')).length).toBeGreaterThan(0);
+    expect(posts(backend, 'POST /payments/refund')).toEqual([]);
+    expect(await axeViolations(dialog)).toEqual([]);
+  });
+});

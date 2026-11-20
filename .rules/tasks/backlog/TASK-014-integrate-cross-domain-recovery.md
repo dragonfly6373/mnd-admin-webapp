@@ -4,7 +4,7 @@
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** [Data and API](../../specs/data-and-api.md), [Operations and integration](../../specs/operations-and-integration.md)
-- **Depends on:** [TASK-007](../completed/TASK-007-implement-catalog-and-inventory.md), [TASK-011](../active/TASK-011-implement-order-and-fulfillment.md), [TASK-012](./TASK-012-implement-payment-operations.md), [TASK-013](./TASK-013-implement-system-operations.md)
+- **Depends on:** [TASK-007](../completed/TASK-007-implement-catalog-and-inventory.md), [TASK-011](../active/TASK-011-implement-order-and-fulfillment.md), [TASK-012](../completed/TASK-012-implement-payment-operations.md), [TASK-013](./TASK-013-implement-system-operations.md)
 
 ## Scope
 

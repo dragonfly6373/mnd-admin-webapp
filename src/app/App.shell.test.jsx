@@ -48,7 +48,9 @@ describe('responsive navigation', () => {
   it('navigation sections are labelled lists', async () => {
     await signedIn();
     const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(nav).getByRole('list', { name: 'Payments' })).toBeTruthy();
+    expect(within(nav).getByRole('list', { name: 'Catalog' })).toBeTruthy();
+    // TASK-012: payments are per order only, so the Payments section is empty and left out.
+    expect(within(nav).queryByRole('list', { name: 'Payments' })).toBeNull();
   });
 });
 

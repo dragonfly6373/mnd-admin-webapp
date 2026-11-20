@@ -91,6 +91,8 @@ export const StepUpAction = Object.freeze({
   STORE_SETTINGS_CHANGE: 'STORE_SETTINGS_CHANGE',
   PAYMENT_METHOD_CHANGE: 'PAYMENT_METHOD_CHANGE',
   PLATFORM_ROLE_CHANGE: 'PLATFORM_ROLE_CHANGE',
+  /** A refund by a staff session (backend E07-T11, ADR-038 D9). Target: the payment ID. */
+  PAYMENT_REFUND: 'PAYMENT_REFUND',
 });
 
 /** Header the guarded mutation carries the single-use proof in. */

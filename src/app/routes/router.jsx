@@ -44,6 +44,7 @@ const pageComponents = {
   '/orders': omsPage('OrdersPage'),
   '/orders/:id': omsPage('OrderPage'),
   '/orders/:id/changes': omsPage('OrderChangesPage'),
+  '/orders/:id/payments': omsPage('OrderPaymentsPage'),
   '/feedback/reviews': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReviewsPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).

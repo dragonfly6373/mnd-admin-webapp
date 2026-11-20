@@ -48,6 +48,11 @@ describe('route table', () => {
       '/fulfillments': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
       '/fulfillments/shipping-profiles': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
       '/fulfillments/providers': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
+      // TASK-012: staff payment reads exist per order only (the order's Payments tab); no blockchain views.
+      '/payments/collections': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
+      '/payments/captures': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
+      '/payments/refunds': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
+      '/payments/blockchain-transactions': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5',
     });
   });
 });

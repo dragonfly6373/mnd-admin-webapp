@@ -27,6 +27,17 @@ const FULFILLMENT_PLANNED = Object.freeze({
 });
 const ORDER_READ = Access.store('order.read');
 
+// Staff payment reads exist per order only (TASK-012, backend E07-T12): no store-wide lists of collections,
+// captures or refunds, and no blockchain views in the backend plan.
+const PAYMENT_LISTS_PLANNED = Object.freeze({
+  reason: "The backend has no store-wide payment lists yet. Each order's collections, captures and refunds are on its Payments tab.",
+  request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
+});
+const BLOCKCHAIN_PLANNED = Object.freeze({
+  reason: 'The backend has no blockchain transaction views for staff, and none are planned.',
+  request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §5',
+});
+
 const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
 const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
 const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platform('platform.inventory.read'));
@@ -79,6 +90,8 @@ export const protectedRoutes = Object.freeze([
   op('/orders', 'Orders', ORDER_READ, { icon: 'receipt-text-outline', nav: 'Orders' }),
   op('/orders/:id', 'Order', ORDER_READ),
   op('/orders/:id/changes', 'Change history', ORDER_READ),
+  // Payments (TASK-012, backend E07-T12): payment.read in the current store; order.read does not include it.
+  op('/orders/:id/payments', 'Payments', Access.store('payment.read')),
   op('/orders/:id/returns', 'Returns', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
   op('/orders/:id/claims', 'Claims', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
   op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { icon: 'truck-delivery-outline', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
@@ -89,10 +102,10 @@ export const protectedRoutes = Object.freeze([
   op('/feedback/reviews', 'Reviews', Access.store('feedback.moderate'), { icon: 'star-outline', nav: 'Feedback' }),
   op('/feedback/reports', 'Review reports', Access.store('feedback.moderate'), { icon: 'flag-outline', nav: 'Feedback' }),
 
-  op('/payments/collections', 'Payment collections', Access.SESSION, { icon: 'credit-card-outline', nav: 'Payments' }),
-  op('/payments/captures', 'Captures', Access.SESSION, { icon: 'cash-check', nav: 'Payments' }),
-  op('/payments/refunds', 'Refunds', Access.SESSION, { icon: 'cash-refund', nav: 'Payments' }),
-  op('/payments/blockchain-transactions', 'Blockchain transactions', Access.SESSION, { icon: 'bitcoin', nav: 'Payments' }),
+  op('/payments/collections', 'Payment collections', Access.store('payment.read'), { icon: 'credit-card-outline', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
+  op('/payments/captures', 'Captures', Access.store('payment.read'), { icon: 'cash-check', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
+  op('/payments/refunds', 'Refunds', Access.store('payment.read'), { icon: 'cash-refund', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
+  op('/payments/blockchain-transactions', 'Blockchain transactions', Access.SESSION, { icon: 'bitcoin', nav: 'Payments', unavailable: BLOCKCHAIN_PLANNED }),
 
   // Store configuration (TASK-009): any member reads; the pages check write permissions in the current store.
   settings('/settings/store', 'Store', Access.SESSION, { icon: 'store-cog-outline', nav: 'Settings' }),

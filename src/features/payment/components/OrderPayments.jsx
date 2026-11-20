@@ -1,0 +1,175 @@
+import { useState } from 'react';
+import { Alert, Button, Card, DataTable, DateText, EmptyState, KeyValueList, MoneyText, StatusBadge, Badge } from '@common/components/ui';
+import { usePaymentAccess } from '../hooks/usePayments.js';
+import { balancesOf, COD_STATUS, COLLECTION_STATUS, fromMinor, OPERATION_STATUS, paymentState, providerName, SESSION_STATUS } from '../utils/payment-money.js';
+import { PaymentOperationDialog } from './PaymentOperationDialog.jsx';
+
+const none = <span className="text-muted">None</span>;
+const code = (value) => (value ? <code className="text-mono">{value}</code> : none);
+const date = (value) => (value ? <DateText value={value} dateStyle="medium" timeStyle="short" /> : none);
+const awaitingProvider = (rows) => rows.some((row) => row.status === 'requires_reconciliation');
+
+/** One payment: its balances, what can still be done with it, and every capture and refund attempt. */
+function PaymentCard({ payment, number, canManage, onOperate }) {
+  const currency = payment.currencyCode?.toUpperCase();
+  const balances = balancesOf(payment);
+  const money = (amount) => <MoneyText amount={amount} currency={currency} />;
+  const minor = (value) => money(fromMinor(value, balances.digits));
+  const state = paymentState(payment, balances);
+  const cod = payment.providerId === 'cod';
+  // A COD payment is captured by the carrier's delivery event, never by staff (CodGatewayAdapter needs its data).
+  const canCapture = canManage && !cod && balances.capturable > 0n;
+  const canRefund = canManage && balances.refundable > 0n;
+  const label = `Payment ${number} · ${providerName(payment.providerId)}`;
+
+  return (
+    <Card
+      title={label}
+      level={3}
+      actions={
+        <>
+          <Badge tone={state.tone}>{state.label}</Badge>
+          {canCapture && <Button icon="cash-check" aria-label={`Capture payment ${number}`} onClick={() => onOperate('capture', payment.id)}>Capture</Button>}
+          {canRefund && <Button icon="cash-refund" aria-label={`Refund payment ${number}`} onClick={() => onOperate('refund', payment.id)}>Refund</Button>}
+        </>
+      }
+    >
+      <KeyValueList
+        items={[
+          { term: 'Amount', value: money(payment.amount) },
+          { term: 'Captured', value: minor(balances.captured) },
+          { term: 'Can still be captured', value: cod && balances.capturable > 0n ? <>{minor(balances.capturable)} <span className="text-small text-muted">on delivery</span></> : minor(balances.capturable) },
+          { term: 'Can still be refunded', value: minor(balances.refundable) },
+          { term: 'Created', value: date(payment.createdAt) },
+          ...(payment.capturedAt ? [{ term: 'Fully captured', value: date(payment.capturedAt) }] : []),
+          ...(payment.canceledAt ? [{ term: 'Canceled', value: date(payment.canceledAt) }] : []),
+          { term: 'Payment ID', value: code(payment.id) },
+        ]}
+      />
+      {(awaitingProvider(payment.captures) || awaitingProvider(payment.refunds)) && (
+        <Alert tone="warning" title="Waiting for the provider.">
+          An attempt below has no answer from the provider yet. Its amount stays reserved, so it cannot be repeated by mistake.
+        </Alert>
+      )}
+      <DataTable
+        caption={`Captures of payment ${number}`}
+        columns={[
+          { id: 'at', header: 'When', rowHeader: true, cell: (c) => date(c.createdAt) },
+          { id: 'amount', header: 'Amount', align: 'end', cell: (c) => money(c.amount) },
+          { id: 'status', header: 'Result', cell: (c) => <StatusBadge status={c.status} map={OPERATION_STATUS} /> },
+          { id: 'by', header: 'By', cell: (c) => code(c.createdBy) },
+          { id: 'id', header: 'Capture ID', cell: (c) => code(c.id) },
+        ]}
+        rows={payment.captures}
+        getRowLabel={(c) => `capture ${c.id}`}
+        empty={<p className="text-muted">{cod ? 'Nothing captured yet. Cash on delivery is captured when the carrier reports the delivery.' : 'Nothing captured yet.'}</p>}
+      />
+      <DataTable
+        caption={`Refunds of payment ${number}`}
+        columns={[
+          { id: 'at', header: 'When', rowHeader: true, cell: (r) => date(r.createdAt) },
+          { id: 'amount', header: 'Amount', align: 'end', cell: (r) => money(r.amount) },
+          { id: 'status', header: 'Result', cell: (r) => <StatusBadge status={r.status} map={OPERATION_STATUS} /> },
+          { id: 'reason', header: 'Reason', cell: (r) => (r.reasonCode ? code(r.reasonCode) : none) },
+          { id: 'note', header: 'Note', cell: (r) => r.note || none },
+          { id: 'by', header: 'By', cell: (r) => code(r.createdBy) },
+        ]}
+        rows={payment.refunds}
+        getRowLabel={(r) => `refund ${r.id}`}
+        empty={<p className="text-muted">Nothing refunded.</p>}
+      />
+    </Card>
+  );
+}
+
+function CollectionCard({ collection, title, numberOf, canManage, onOperate }) {
+  const currency = collection.currencyCode?.toUpperCase();
+  const money = (amount) => (amount === null || amount === undefined ? none : <MoneyText amount={amount} currency={currency} />);
+  return (
+    <Card title={title} actions={<StatusBadge status={collection.status} map={COLLECTION_STATUS} />}>
+      <KeyValueList
+        items={[
+          { term: 'Amount due', value: money(collection.amount) },
+          { term: 'Authorized', value: money(collection.authorizedAmount) },
+          { term: 'Captured', value: money(collection.capturedAmount) },
+          { term: 'Refunded', value: money(collection.refundedAmount) },
+          ...(collection.codStatus ? [{ term: 'Cash on delivery', value: <StatusBadge status={collection.codStatus} map={COD_STATUS} /> }] : []),
+          { term: 'Providers', value: collection.providerIds.length ? collection.providerIds.map(providerName).join(', ') : none },
+          { term: 'Created', value: date(collection.createdAt) },
+          { term: 'Collection ID', value: code(collection.id) },
+        ]}
+      />
+      <DataTable
+        caption={`Payment sessions of ${title.toLowerCase()}`}
+        columns={[
+          { id: 'provider', header: 'Provider', rowHeader: true, cell: (s) => providerName(s.providerId) || none },
+          { id: 'amount', header: 'Amount', align: 'end', cell: (s) => money(s.amount) },
+          { id: 'status', header: 'Status', cell: (s) => <StatusBadge status={s.status} map={SESSION_STATUS} /> },
+          { id: 'authorized', header: 'Authorized', cell: (s) => date(s.authorizedAt) },
+          { id: 'payment', header: 'Payment ID', cell: (s) => code(s.paymentId) },
+        ]}
+        rows={collection.sessions}
+        getRowLabel={(s) => `session ${s.id}`}
+        empty={<p className="text-muted">The customer has not started paying.</p>}
+      />
+      {collection.payments.length ? (
+        collection.payments.map((payment) => <PaymentCard key={payment.id} payment={payment} number={numberOf(payment.id)} canManage={canManage} onOperate={onOperate} />)
+      ) : (
+        <p className="text-muted">No payment has been authorized in this collection.</p>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * An order's payments as the payment module records them now (TASK-012, backend E07-T12), with capture and refund
+ * for `payment.manage` holders (E07-T11). `payments` is the answer of `useOrderPayments`; `onChanged` runs after
+ * every capture or refund attempt, so the order page can refresh OMS's reconciled view.
+ */
+export function OrderPayments({ storeId, orderId, payments, onChanged }) {
+  const { canManage } = usePaymentAccess();
+  const [operation, setOperation] = useState(null);
+  const { collections } = payments;
+  const ids = collections.flatMap((c) => c.payments.map((p) => p.id));
+  const numberOf = (paymentId) => ids.indexOf(paymentId) + 1;
+  const onOperate = (kind, paymentId) => setOperation({ kind, paymentId });
+  // The dialog follows the latest read, so a refresh after a rejected attempt updates its limits.
+  const operated = operation && collections.flatMap((c) => c.payments).find((p) => p.id === operation.paymentId);
+
+  return (
+    <>
+      <p className="field-help">
+        These are the payment records as they stand now. The payment status on the order summary is order management's reconciled view and can lag behind them.
+        {!canManage && ' Capturing and refunding need the payment management permission in this store.'}
+      </p>
+      {collections.length ? (
+        collections.map((collection, index) => (
+          <CollectionCard
+            key={collection.id}
+            collection={collection}
+            title={collections.length > 1 ? `Payment collection ${index + 1}` : 'Payment collection'}
+            numberOf={numberOf}
+            canManage={canManage}
+            onOperate={onOperate}
+          />
+        ))
+      ) : (
+        <EmptyState title="No payments yet">
+          <p className="text-muted">Nothing has been paid or authorized for this order in this store.</p>
+        </EmptyState>
+      )}
+      {operated && (
+        <PaymentOperationDialog
+          key={`${operation.kind}:${operated.id}`}
+          kind={operation.kind}
+          storeId={storeId}
+          orderId={orderId}
+          payment={operated}
+          balances={balancesOf(operated)}
+          onChanged={onChanged}
+          onClose={() => setOperation(null)}
+        />
+      )}
+    </>
+  );
+}

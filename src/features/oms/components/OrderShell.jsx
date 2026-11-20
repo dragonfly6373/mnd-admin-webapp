@@ -1,15 +1,19 @@
 import { useParams } from 'react-router';
 import { EmptyState, ErrorState, LinkButton, LinkTabs, LoadingState } from '@common/components/ui';
 import { AccessDeniedPage } from '@features/iam';
+import { usePaymentAccess } from '@features/payment';
 import { RequireStore } from '@features/storeconfig';
 
 /**
- * The tabs shared by an order's pages. Returns, claims and cancellation are not offered until backend E08-T04
+ * The tabs shared by an order's pages. Payments (TASK-012) is offered only with `payment.read` in the current store,
+ * which `order.read` does not include. Returns, claims and cancellation are not offered until backend E08-T04
  * delivers them (TASK-011).
  */
 export function OrderTabs({ orderId }) {
+  const { canRead: canReadPayments } = usePaymentAccess();
   const base = `/orders/${encodeURIComponent(orderId)}`;
-  return <LinkTabs label="Order sections" items={[{ to: base, label: 'Summary' }, { to: `${base}/changes`, label: 'Change history' }]} />;
+  const items = [{ to: base, label: 'Summary' }, ...(canReadPayments ? [{ to: `${base}/payments`, label: 'Payments' }] : []), { to: `${base}/changes`, label: 'Change history' }];
+  return <LinkTabs label="Order sections" items={items} />;
 }
 
 /** Loading, access and not-found states of a query about one order, before it has data. */
