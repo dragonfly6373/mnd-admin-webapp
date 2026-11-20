@@ -35,7 +35,7 @@ Backend source moved on after TASK-001: `/auth/mfa`, device verification, an IAM
 - The app obtains an OIDC ID token itself (Authorization Code + PKCE, `oidc-client-ts`, `VITE_OIDC_ISSUER`/`VITE_OIDC_CLIENT_ID`) and exchanges it at `POST /auth/login`. Login then ends in `AUTHENTICATED`, `MFA_PENDING` (`/auth/mfa`) or `DEVICE_VERIFICATION_PENDING` (`/auth/device-verification`).
 - IAM sessions last 15 minutes by default, with no refresh and no logout endpoint. Expiry means signing in through the IdP again; logout is client-side.
 - Only the trusted-device token is persisted (`localStorage`, approved decision D2). Session, challenge, ID and step-up tokens stay in memory, so a reload signs the user out.
-- Invites: `/accept-invite?token=…` is carried through the IdP redirect, then `POST /invites/accept`. Invites only work for identities the backend already knows; login rejects unknown identities with 401.
+- Invites: `/accept-invite?token=…` is carried through the IdP redirect, then `POST /invites/accept`. Invites only work for identities the backend already knows; login rejects unknown identities with 401. *Update 2026-11-20:* backend E02-T18 (ADR-039) now provisions a new invitee at `POST /invites/accept` with the raw OIDC token, before any login. The app still signs in first, so a brand-new invitee is rejected; see the TASK-020 follow-ups.
 - `GET /invites` and `X-Secret-Key` (above) remain unused by the admin app.
 
 ### Implemented route table (TASK-005, 2026-11-17)
@@ -47,6 +47,13 @@ The route table lives in `src/app/routes/route-table.js`, and `src/app/routes/ro
 
 Guards: `RequireSession` sends each session status to its step and remembers a safe return path. `AuthStepRoute` keeps the auth steps in order. `RequireAccess` shows access-denied in place. Guards control rendering only; the backend authorizes every request.
 
+### Current identity and store context (TASK-020, 2026-11-20)
+
+Backend [E02-T17](../backend-api/tasks/completed/E02-T17-current-identity-endpoint.md) and [ADR-038](../backend-api/adr/038-admin-client-staff-api-access.md) D2/D10.
+- **Permissions.** `useCurrentIdentity()` (`@features/iam`) reads `GET /iam/me` once per session (the key includes `authIdentityId`; the cache is cleared when a session ends). `RequireAccess` and the navigation evaluate route rules against it. Store rules pass when *some* store grants the code. Platform permissions are empty without MFA (ADR-036 D6). While it loads, permission routes show "Checking your access…"; if it fails, grants are unknown and the backend's 403 decides (TASK-005 D1).
+- **Refresh.** The result is a hint. Every 403 refetches it (`onForbidden` in the HTTP client → `invalidateIdentityOnForbidden`), except a step-up challenge and a 403 from `/iam/me` itself.
+- **Store context.** `useCurrentStore()` (`@features/storeconfig`): stores come from `stores[]`, names from `GET /stores/{storeId}`. One store is chosen automatically; with several, the person chooses (no server default), and the choice is remembered per browser only while it is still listed. A listed store whose summary returns 404/403 (deleted stores keep their grants, backend finding F1) is shown as unavailable. No store grants: "No store access".
+
 ## Route families proposed
 
 - Public: `/login`, `/login/mfa`, `/accept-invite`, `/unauthorized`.
@@ -57,7 +64,7 @@ Use nested layouts, route-level loading/error handling, and lazy-loaded feature 
 
 ## Needs confirmation
 
-- ~~Exact role names, role-to-route/action matrix, and whether permissions are claims or fetched capabilities.~~ TASK-005: there are no role names. Route rules use backend permission codes (ADR-028 store, ADR-036 platform), fetched from the requested `GET /iam/me` (pending; until then they are unknown and the backend's 403 decides).
+- ~~Exact role names, role-to-route/action matrix, and whether permissions are claims or fetched capabilities.~~ TASK-005: there are no role names. Route rules use backend permission codes (ADR-028 store, ADR-036 platform), fetched from `GET /iam/me` (TASK-020, see below).
 - ~~Login/MFA/invite endpoints, request/response shapes, expiry semantics, refresh behavior, logout/revocation, and failure states.~~ Resolved by TASK-004 (see above). Still open: which IdP the backend is configured with.
 - Whether users can have multiple roles and how role changes affect an active session.
 - ~~Exact router package/version.~~ `react-router` 7.18.5 (TASK-005).

@@ -30,7 +30,7 @@ describe('App authentication lifecycle', () => {
     fireEvent.change(screen.getByLabelText('Authentication code'), { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect(await dashboard()).toBeTruthy();
-    expect(backend.calls.at(-1).headers.get('Authorization')).toBe('Bearer mfa-ch');
+    expect(backend.last('POST /auth/mfa').headers.get('Authorization')).toBe('Bearer mfa-ch');
 
     signOut();
     expect(await screen.findByText('You signed out.')).toBeTruthy();
@@ -83,7 +83,9 @@ describe('App authentication lifecycle', () => {
     backend.on('GET /orders', () => new Promise((resolve) => { release = () => resolve(ok(['B'])); }));
     await pasteIdToken('id-token-2');
     expect(await screen.findByText('loading orders')).toBeTruthy(); // cache was cleared: no stale "orders: A"
-    expect(backend.calls.at(-1).headers.get('Authorization')).toBe('Bearer s2');
+    expect(backend.last('GET /orders').headers.get('Authorization')).toBe('Bearer s2');
+    // A new session reads its own permissions again (TASK-020).
+    expect(backend.calls.filter((c) => c.key === 'GET /iam/me').map((c) => c.headers.get('Authorization'))).toEqual(['Bearer s1', 'Bearer s2']);
     await act(async () => release());
     expect(await screen.findByText('orders: B')).toBeTruthy();
   });
@@ -97,7 +99,7 @@ describe('App authentication lifecycle', () => {
     backend.on('POST /invites/accept', ok({ userId: 'u1', activeRoleIds: ['r1'] }));
     fireEvent.click(screen.getByRole('button', { name: 'Accept invitation' }));
     expect(await dashboard()).toBeTruthy();
-    expect(backend.calls.at(-1).body).toEqual({ token: 'inv-1' });
+    expect(backend.last('POST /invites/accept').body).toEqual({ token: 'inv-1' });
   });
 
   it('an unverified phone signs in with the raw ID token and shows a non-color indicator', async () => {
@@ -154,7 +156,7 @@ describe('step-up verification (ADR-029)', () => {
     expect(await screen.findByText('result: saved')).toBeTruthy();
     const totp = backend.calls.find((c) => c.key === 'POST /auth/step-up/totp');
     expect(totp.body).toEqual({ action: 'STORE_SETTINGS_CHANGE', targetRef: 'store-1', code: '123456' });
-    const retry = backend.calls.at(-1);
+    const retry = backend.last('PUT /stores/store-1/settings');
     expect(retry.headers.get('X-Step-Up-Token')).toBe('proof-1');
     expect(retry.headers.get('Authorization')).toBe('Bearer s1');
     expect(screen.queryByRole('heading', { name: "Confirm it's you" })).toBeNull();
@@ -169,7 +171,7 @@ describe('step-up verification (ADR-029)', () => {
     fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '111111' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/code is not correct/);
-    expect(backend.calls.at(-1).body).toEqual({ challengeId: 'su-1', code: '111111' });
+    expect(backend.last('POST /auth/step-up/completion').body).toEqual({ challengeId: 'su-1', code: '111111' });
   });
 
   it('cancelling rejects with StepUpCancelledError and does not retry the mutation', async () => {

@@ -1,9 +1,10 @@
-// Review moderation (TASK-019) through the real app: store context, routes, guards, widgets, query invalidation.
+// Review moderation (TASK-019) and the store context (TASK-020) through the real app: /iam/me stores, routes,
+// guards, widgets, query invalidation.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
 import { STORE_ID_KEY } from '@features/storeconfig';
-import { fail, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
+import { ALL_STORE_PERMISSIONS, fail, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
 
 const REVIEWS = [
   { id: 'r1', productId: 'prod_tshirt', rating: 2, title: 'Too small', body: 'Runs small.', status: 'published', verifiedPurchase: true, createdAt: '2026-11-15T10:00:00Z', openReportCount: 1, reply: null },
@@ -18,13 +19,15 @@ afterEach(() => {
   localStorage.clear();
 });
 
-async function signedInAt(path, { store = 's1' } = {}) {
-  if (store) localStorage.setItem(STORE_ID_KEY, store);
-  const view = renderApp({ path });
+async function signedInAt(path, { me, remembered } = {}) {
+  if (remembered) localStorage.setItem(STORE_ID_KEY, remembered);
+  const view = renderApp({ path, ...(me !== undefined && { me }) });
   view.backend.on('POST /auth/login', sessionLogin());
   return view;
 }
 
+const twoStores = () => meResponse({ stores: ['s1', 's2'].map((storeId) => ({ storeId, permissions: ALL_STORE_PERMISSIONS })) });
+const header = () => screen.getByRole('banner');
 const gets = (backend, key) => backend.calls.filter((c) => c.key === key);
 const openRowAction = async (rowLabel, action) => {
   fireEvent.click(await screen.findByRole('button', { name: `Actions for ${rowLabel}` }));
@@ -32,24 +35,71 @@ const openRowAction = async (rowLabel, action) => {
 };
 const toast = (text) => within(screen.getByRole('region', { name: 'Notifications' })).findByText(text);
 
-describe('store context (provisional, D2)', () => {
-  it('asks for a store first, remembers it, and shows it in the header', async () => {
-    const { backend } = await signedInAt('/feedback/reviews', { store: null });
+describe('store context from /iam/me (TASK-020)', () => {
+  it('one store is chosen automatically and named in the header', async () => {
+    const { backend } = await signedInAt('/feedback/reviews');
+    backend.on('GET /stores/s1/reviews', reviewsPage());
+    await pasteIdToken();
+    expect(await screen.findByRole('rowheader', { name: /Too small/ })).toBeTruthy();
+    await waitFor(() => expect(header().textContent).toContain('Store: Store S1'));
+    expect(within(header()).queryByRole('button', { name: /Store/ })).toBeNull(); // nothing to switch to
+    expect(screen.queryByText('Provisional')).toBeNull();
+  });
+
+  it('several stores: asks once, remembers the choice, and switches from the header', async () => {
+    const { backend } = await signedInAt('/feedback/reviews', { me: twoStores() });
+    backend.on('GET /stores/s2/reviews', reviewsPage([REVIEWS[1]]));
     await pasteIdToken();
     expect(await screen.findByRole('heading', { name: 'Choose a store to continue' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Choose store' })).toBeTruthy();
+    expect(within(header()).getByRole('button', { name: 'Choose store' })).toBeTruthy();
+    const list = screen.getByRole('list', { name: 'Your stores' });
+    fireEvent.click(await within(list).findByRole('button', { name: /Store S2/ }));
+    expect(await screen.findByRole('rowheader', { name: /Great mug/ })).toBeTruthy();
+    expect(localStorage.getItem(STORE_ID_KEY)).toBe('s2');
 
-    fireEvent.change(screen.getAllByRole('textbox', { name: /^Store ID/ })[0], { target: { value: 'bad id' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Use this store' })[0]);
-    expect(await screen.findByText(/Enter a store ID without spaces/)).toBeTruthy();
-
-    backend.on('GET /stores/s1/reviews', reviewsPage());
-    fireEvent.change(screen.getAllByRole('textbox', { name: /^Store ID/ })[0], { target: { value: ' s1 ' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Use this store' })[0]);
+    const switcher = within(header()).getByRole('button', { name: 'Store: Store S2' });
+    fireEvent.click(switcher);
+    const options = within(header()).getByRole('list', { name: 'Your stores' });
+    expect(within(options).getByRole('button', { name: 'Store S2 s2' }).getAttribute('aria-current')).toBe('true');
+    backend.on('GET /stores/s1/reviews', reviewsPage([REVIEWS[0]]));
+    fireEvent.click(within(options).getByRole('button', { name: /Store S1/ }));
     expect(await screen.findByRole('rowheader', { name: /Too small/ })).toBeTruthy();
     expect(localStorage.getItem(STORE_ID_KEY)).toBe('s1');
-    expect(screen.getByRole('button', { name: 'Store: s1' })).toBeTruthy();
-    expect(screen.getByText('Provisional')).toBeTruthy();
+    expect(document.activeElement).toBe(within(header()).getByRole('button', { name: 'Store: Store S1' }));
+  });
+
+  it('a remembered store that is no longer listed is forgotten', async () => {
+    await signedInAt('/feedback/reviews', { me: twoStores(), remembered: 'someone-elses-store' });
+    await pasteIdToken();
+    expect(await screen.findByRole('heading', { name: 'Choose a store to continue' })).toBeTruthy();
+    await waitFor(() => expect(localStorage.getItem(STORE_ID_KEY)).toBeNull());
+  });
+
+  it('a listed store that no longer exists is shown as unavailable and cannot be chosen', async () => {
+    const { backend } = await signedInAt('/feedback/reviews', { me: twoStores() });
+    backend.fallback('GET /stores/s2', fail(404, 'NOT_FOUND', 'Store not found'));
+    await pasteIdToken();
+    await screen.findByRole('list', { name: 'Your stores' });
+    const gone = await screen.findByRole('button', { name: 's2 (unavailable)' });
+    expect(gone.disabled).toBe(true);
+  });
+
+  it('no store grants: explains it instead of asking for an ID', async () => {
+    await signedInAt('/', { me: meResponse({ stores: [] }) });
+    await pasteIdToken();
+    expect(await screen.findByText('No store access')).toBeTruthy();
+    expect(header().textContent).toContain('No store access');
+    expect(screen.queryByRole('textbox', { name: /Store ID/ })).toBeNull();
+  });
+
+  it('the store switcher has no WCAG A/AA violations', async () => {
+    const { backend, container } = await signedInAt('/feedback/reviews', { me: twoStores(), remembered: 's1' });
+    backend.on('GET /stores/s1/reviews', reviewsPage());
+    await pasteIdToken();
+    await screen.findByRole('rowheader', { name: /Too small/ });
+    fireEvent.click(within(header()).getByRole('button', { name: 'Store: Store S1' }));
+    await within(header()).findByRole('button', { name: /Store S2/ });
+    expect(await axeViolations(container)).toEqual([]);
   });
 });
 
@@ -145,11 +195,13 @@ describe('reviews', () => {
     expect(await toast('Reply deleted')).toBeTruthy();
   });
 
-  it('a 403 explains the missing permission instead of showing an empty list', async () => {
+  it('a 403 explains the missing permission instead of showing an empty list, and refreshes /iam/me', async () => {
     const { backend } = await signedInAt('/feedback/reviews');
     backend.on('GET /stores/s1/reviews', fail(403, 'VALIDATION_ERROR', 'You do not have permission to moderate reviews for this store'));
     await pasteIdToken();
     expect((await screen.findByRole('alert')).textContent).toMatch(/Access denied/);
+    // The grants may have changed since /iam/me was read: it is fetched again (TASK-020).
+    await waitFor(() => expect(gets(backend, 'GET /iam/me')).toHaveLength(2));
   });
 
   it('the reviews page with an open dialog has no WCAG A/AA violations', async () => {

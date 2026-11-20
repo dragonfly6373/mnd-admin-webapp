@@ -5,7 +5,8 @@ import { Button } from './Button.jsx';
  * Disclosure popover (Plan 6): a button toggles a panel (aria-expanded / aria-controls). Not an ARIA menu:
  * the panel holds ordinary content and controls in Tab order.
  * - Escape closes it and returns focus to the button; a pointer press outside closes it.
- * - `children` may be a function `({ close }) => …` so an action inside can close the panel.
+ * - `children` may be a function `({ close }) => …` so an action inside can close the panel; `close({ returnFocus: true })`
+ *   also moves focus back to the button.
  * - `buttonProps` go to the trigger Button (variant, icon, aria-label, …); `label` is its text.
  */
 export function Popover({ label, buttonProps, children, className }) {
@@ -23,7 +24,17 @@ export function Popover({ label, buttonProps, children, className }) {
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open]);
 
-  const close = () => setOpen(false);
+  // `close({ returnFocus: true })` after an action inside the panel, so focus does not drop to the page. Focus moves
+  // in an effect: `close` is handed to children during render, so it must not touch the ref itself.
+  const [focusRequest, setFocusRequest] = useState(0);
+  useEffect(() => {
+    if (focusRequest) buttonRef.current?.focus();
+  }, [focusRequest]);
+
+  const close = ({ returnFocus = false } = {}) => {
+    setOpen(false);
+    if (returnFocus) setFocusRequest((n) => n + 1);
+  };
 
   return (
     <div

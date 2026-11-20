@@ -10,6 +10,7 @@ import {
   createDeviceTokenStore,
   createIdTokenSource,
   createSessionStore,
+  invalidateIdentityOnForbidden,
   SessionProvider,
   StepUpProvider,
 } from '@features/iam';
@@ -17,7 +18,8 @@ import { StoreProvider } from '@features/storeconfig';
 
 /**
  * Builds one HTTP client, query client and session per app instance, wired together:
- * the client reads the in-memory session token, and a 401 for that token expires the session (TASK-004).
+ * the client reads the in-memory session token, a 401 for that token expires the session (TASK-004), and a 403
+ * refetches the caller's permissions from GET /iam/me, in case they changed (TASK-020).
  */
 export function createAppServices({
   apiConfig = readApiConfig(),
@@ -32,6 +34,7 @@ export function createAppServices({
     baseUrl: apiConfig.baseUrl,
     getAccessToken: session.getAccessToken,
     onUnauthorized: session.handleUnauthorized,
+    onForbidden: invalidateIdentityOnForbidden(queryClient),
     ...(fetchImpl && { fetchImpl }),
   });
 

@@ -1,6 +1,7 @@
 // Route guards (TASK-005). They decide what renders and where to navigate; the backend still authorizes
 // every request, so a 403 can always happen (handled by the page's ErrorState or AccessDeniedPage).
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
 import { useAccess } from '../hooks/useAccess.js';
 import { useSession } from '../hooks/session-context.js';
 import { AccessDeniedPage } from '../pages/AccessDeniedPage.jsx';
@@ -58,12 +59,14 @@ export function CallbackRoute() {
 }
 
 /**
- * Per-route permission check. With unknown grants (GET /iam/me does not exist yet, decision D1) the route renders
- * and the backend's 403 decides. With known grants, a missing permission renders the access-denied page in place,
- * keeping the URL.
+ * Per-route permission check against GET /iam/me (TASK-020). A missing permission renders the access-denied page
+ * in place, keeping the URL. While /iam/me loads, a permission rule waits; if it failed, the route renders and the
+ * backend's 403 decides (TASK-005 D1).
  */
 export function RequireAccess({ rule, children }) {
-  const { evaluate } = useAccess();
-  if (evaluate(rule) === 'denied') return <AccessDeniedPage />;
+  const { evaluate, isLoading } = useAccess();
+  const verdict = evaluate(rule);
+  if (verdict === 'denied') return <AccessDeniedPage />;
+  if (verdict === 'unverified' && isLoading) return <LoadingState label="Checking your access…" />;
   return children;
 }

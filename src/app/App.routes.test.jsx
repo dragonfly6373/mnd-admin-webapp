@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { act } from 'react';
-import { dashboard, fail, ok, pasteIdToken, renderApp, sessionLogin, signOut } from './testing/render-app.jsx';
+import { dashboard, fail, meResponse, ok, pasteIdToken, renderApp, sessionLogin, signOut } from './testing/render-app.jsx';
 
 afterEach(cleanup);
 
@@ -116,10 +116,25 @@ describe('navigation and availability', () => {
     await signedIn();
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy();
-    expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // unverified -> listed (D1)
+    expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // granted in s1 by /iam/me
     expect(within(nav).queryByRole('link', { name: 'Stock levels' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'API keys' })).toBeNull();
     expect(within(nav).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('routes the caller has no permission for are left out of the navigation and denied in place (TASK-020)', async () => {
+    const view = renderApp({ path: '/', me: meResponse({ stores: [{ storeId: 's1', permissions: ['customer.groups.manage'] }] }) });
+    view.backend.on('POST /auth/login', sessionLogin());
+    await pasteIdToken();
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(await within(nav).findByRole('link', { name: 'Customer groups' })).toBeTruthy();
+    expect(within(nav).queryByRole('link', { name: 'Fulfillments' })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: 'Reviews' })).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy(); // session-only rule
+
+    await act(() => view.router.navigate('/feedback/reviews'));
+    expect(await screen.findByRole('heading', { name: "You don't have access to this page" })).toBeTruthy();
+    expect(at(view.router)).toBe('/feedback/reviews');
   });
 
   it('direct navigation to an unavailable route explains why, with the tracking request', async () => {

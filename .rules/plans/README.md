@@ -15,7 +15,7 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 
 | Admin task | Backend | Readiness |
 | --- | --- | --- |
-| TASK-020 current identity and store context (new) | E02-T17 `GET /iam/me` approved | **Ready** (next) |
+| TASK-020 current identity and store context (new) | E02-T17 `GET /iam/me` approved | **Active** (implemented; browser check pending) |
 | TASK-009 store configuration | E03-T10/E03-T08 settings, E03-T11 sales channels approved; E02-T19 publishable keys planned | **Ready** (API keys deferred) |
 | TASK-007 catalog and inventory | E04-T08 catalog approved; E04-T09 inventory in review | Catalog ready |
 | TASK-011 order and fulfillment | E08-T06-A order reads in review | Waiting for approval |

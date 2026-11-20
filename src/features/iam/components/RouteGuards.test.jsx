@@ -1,8 +1,9 @@
-// RequireAccess with KNOWN grants: the path that switches on once GET /iam/me exists (decision D1).
+// RequireAccess against GET /iam/me (TASK-020): known grants decide; loading waits; a failed /iam/me lets the
+// backend decide (TASK-005 D1).
 import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { ApiClientProvider } from '@common/api/ApiClientProvider.jsx';
 import { createHttpClient } from '@common/api/http-client.js';
 import { createQueryClient } from '@common/query/query-client.js';
@@ -12,22 +13,17 @@ import { createSessionStore } from '../utils/session-store.js';
 import { SessionProvider } from './SessionProvider.jsx';
 import { RequireAccess, RequireSession } from './RouteGuards.jsx';
 
-const grants = vi.hoisted(() => ({ current: null }));
-vi.mock('../api/permissions-source.js', async (original) => ({
-  ...(await original()),
-  loadGrants: async () => grants.current,
-}));
-const { toGrants } = await import('../api/permissions-source.js');
-
 afterEach(cleanup);
 
+const reply = (status, data, errors = []) =>
+  new Response(JSON.stringify({ data, meta: null, errors }), { status, headers: { 'Content-Type': 'application/json' } });
+
+/** `me`: a /iam/me body, a Response, or a Promise of one (to hold it pending). */
 async function renderAt(path, me) {
-  grants.current = toGrants(me);
-  const fetchImpl = async () =>
-    new Response(JSON.stringify({ data: { state: 'AUTHENTICATED', authIdentityId: 'i1', sessionToken: 's1', phoneVerificationRequired: false }, errors: [] }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  const fetchImpl = async (url) => {
+    if (url.endsWith('/iam/me')) return me instanceof Response || me instanceof Promise ? me : reply(200, me);
+    return reply(200, { state: 'AUTHENTICATED', authIdentityId: 'i1', sessionToken: 's1', phoneVerificationRequired: false });
+  };
   let client;
   const store = createSessionStore({
     getClient: () => client,
@@ -36,6 +32,8 @@ async function renderAt(path, me) {
   });
   client = createHttpClient({ baseUrl: '/api', getAccessToken: store.getAccessToken, fetchImpl });
   await store.signInWithIdToken('id-token');
+  const queryClient = createQueryClient();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
 
   const page = (rule, text) => <RequireAccess rule={rule}><p>{text}</p></RequireAccess>;
   const router = createMemoryRouter(
@@ -51,7 +49,7 @@ async function renderAt(path, me) {
   );
   render(
     <ApiClientProvider client={client}>
-      <QueryClientProvider client={createQueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <SessionProvider store={store}>
           <RouterProvider router={router} />
         </SessionProvider>
@@ -63,7 +61,7 @@ async function renderAt(path, me) {
 
 const me = { platformPermissions: [], stores: [{ storeId: 's1', permissions: ['customer.groups.manage'] }] };
 
-describe('RequireAccess with known grants', () => {
+describe('RequireAccess with grants from /iam/me', () => {
   it('renders the page when some store grants the permission', async () => {
     await renderAt('/customers/groups', me);
     expect(await screen.findByText('groups page')).toBeTruthy();
@@ -79,5 +77,20 @@ describe('RequireAccess with known grants', () => {
   it('platform rules ignore store permissions', async () => {
     await renderAt('/platform', { platformPermissions: [], stores: [{ storeId: 's1', permissions: ['platform.roles.manage'] }] });
     expect(await screen.findByRole('heading', { name: "You don't have access to this page" })).toBeTruthy();
+  });
+
+  it('waits while /iam/me loads, then decides', async () => {
+    let release;
+    const pending = new Promise((resolve) => { release = () => resolve(reply(200, me)); });
+    await renderAt('/fulfillments', pending);
+    expect(await screen.findByText('Checking your access…')).toBeTruthy();
+    expect(screen.queryByText('fulfillment page')).toBeNull();
+    release();
+    expect(await screen.findByRole('heading', { name: "You don't have access to this page" })).toBeTruthy();
+  });
+
+  it('a failed /iam/me renders the page and leaves the decision to the backend', async () => {
+    await renderAt('/fulfillments', reply(500, null, [{ code: 'INTERNAL_ERROR', message: 'boom' }]));
+    expect(await screen.findByText('fulfillment page')).toBeTruthy();
   });
 });

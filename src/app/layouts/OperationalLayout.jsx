@@ -140,7 +140,7 @@ export function OperationalLayout() {
         </aside>
         <div className="app-main">
           <header className="app-header">
-            {/* Store context (provisional until GET /iam/me, TASK-019 D2); channel and currency follow with TASK-009. */}
+            {/* Store context from GET /iam/me (TASK-020); channel and currency follow with TASK-009. */}
             <StorePicker />
             <AccountMenu />
           </header>

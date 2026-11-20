@@ -13,21 +13,50 @@ export const ok = (data) => json(200, data);
 export const fail = (status, code, message) => json(status, null, [{ code, message }]);
 export const LATER = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
+/** Every store permission code the backend knows today (ADR-028, plus the codes added for the admin APIs). */
+export const ALL_STORE_PERMISSIONS = Object.freeze([
+  'store.roles.manage', 'store.roles.grant', 'customer.groups.manage', 'fulfillment.warehouse',
+  'fulfillment.self_delivery', 'fulfillment.risk_clearance', 'feedback.moderate', 'feedback.surveys.manage',
+  'feedback.ideas.manage',
+]);
+
+/** GET /iam/me body (backend E02-T17). By default: one store, `s1`, with every store permission. */
+export const meResponse = ({ stores = [{ storeId: 's1', permissions: ALL_STORE_PERMISSIONS }], platformPermissions = [], mfaEnabled = false } = {}) => ({
+  authIdentityId: 'i1',
+  userId: 'u1',
+  email: 'staff@example.test',
+  phoneVerified: true,
+  mfaEnabled,
+  platformPermissions,
+  stores,
+});
+
+/** GET /stores/{id} body (backend E03-T10). */
+export const storeSummary = (storeId, name = `Store ${storeId.toUpperCase()}`) => ({ storeId, name, defaultCurrencyCode: 'VND' });
+
+/**
+ * A fake backend. `on(key, …responses)` queues one-shot responses for "METHOD /path"; `fallback(key, response)`
+ * answers every call that has nothing queued (for background reads such as /iam/me). Anything else throws.
+ */
 export function stubBackend() {
   const routes = new Map();
+  const fallbacks = new Map();
   const calls = [];
+  const asFactory = (r) => (typeof r === 'function' ? r : () => r.clone());
   const fetchImpl = vi.fn(async (url, init) => {
     const key = `${init.method} ${url.replace(/^\/api/, '').split('?')[0]}`;
     calls.push({ key, url, headers: init.headers, body: init.body && JSON.parse(init.body) });
-    const next = routes.get(key)?.shift();
+    const next = routes.get(key)?.shift() ?? fallbacks.get(key);
     if (!next) throw new Error(`unexpected ${key}`);
     return next();
   });
   return {
     fetchImpl,
     calls,
-    on: (key, ...responses) =>
-      routes.set(key, [...(routes.get(key) ?? []), ...responses.map((r) => (typeof r === 'function' ? r : () => r))]),
+    on: (key, ...responses) => routes.set(key, [...(routes.get(key) ?? []), ...responses.map((r) => (typeof r === 'function' ? r : () => r))]),
+    fallback: (key, response) => fallbacks.set(key, asFactory(response)),
+    /** The latest call to "METHOD /path" (background reads make `calls.at(-1)` unreliable). */
+    last: (key) => calls.findLast((c) => c.key === key),
   };
 }
 
@@ -35,10 +64,16 @@ const manualSource = { kind: 'manual', isCallback: () => false, signOut: vi.fn(a
 
 /**
  * Renders the real app (providers, router, guards) at `path`. `probe` mounts a test component on a protected
- * route at /__probe, inside the operational shell, as a feature page would be.
+ * route at /__probe, inside the operational shell, as a feature page would be. `me` is the GET /iam/me answer
+ * (null for none: the test queues its own).
  */
-export function renderApp({ probe, deviceTokens, path = probe ? '/__probe' : '/' } = {}) {
+export function renderApp({ probe, deviceTokens, path = probe ? '/__probe' : '/', me = meResponse() } = {}) {
   const backend = stubBackend();
+  // Background reads every signed-in screen makes; a test can still queue its own answers with `on`.
+  if (me) {
+    backend.fallback('GET /iam/me', ok(me));
+    for (const { storeId } of me.stores) backend.fallback(`GET /stores/${storeId}`, ok(storeSummary(storeId)));
+  }
   const services = createAppServices({
     apiConfig: { baseUrl: '/api' },
     idTokenSource: manualSource,

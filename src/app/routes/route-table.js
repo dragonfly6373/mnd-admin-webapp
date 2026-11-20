@@ -81,7 +81,8 @@ export const allRoutes = Object.freeze([...publicRoutes, ...protectedRoutes]);
 
 /**
  * Navigation entries, grouped by section, for a given access evaluator. Unavailable and denied routes are left out;
- * 'unverified' ones are listed (decision D1: the backend decides until /iam/me exists).
+ * 'unverified' ones are listed: grants are unknown only while GET /iam/me loads or after it failed, and then the
+ * backend decides (TASK-005 D1, TASK-020).
  * @param {(rule: object) => 'allowed'|'unverified'|'denied'} evaluate
  * @param {string} [layout] limit to one layout
  */

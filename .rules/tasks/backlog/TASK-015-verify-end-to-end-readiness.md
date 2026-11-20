@@ -30,4 +30,4 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 ## Carried over from TASK-019
 
 - **Live moderation check.** Verify review moderation against a backend with IAM and feedback working: list, hide/restore, reply versioning, reports. It was built against the source contract (`ab920a5`) and stub backends only.
-- **Replace the store picker.** Once `GET /iam/me` exists, replace the provisional manual store ID (`features/storeconfig`) with the caller's store list. `GET /iam/me` is approved (backend E02-T17); this is now [TASK-020](./TASK-020-adopt-current-identity-and-store-context.md).
+- **Replace the store picker.** Once `GET /iam/me` exists, replace the provisional manual store ID (`features/storeconfig`) with the caller's store list. `GET /iam/me` is approved (backend E02-T17); this is now [TASK-020](../active/TASK-020-adopt-current-identity-and-store-context.md).

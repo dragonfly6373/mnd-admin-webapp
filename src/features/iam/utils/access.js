@@ -18,15 +18,15 @@ export const Access = Object.freeze({
   platform: (...anyOf) => Object.freeze({ kind: 'platform', anyOf }),
 });
 
-/** Grants are unknown until GET /iam/me exists (ADMIN-REQ-2026-11-17-current-identity-permissions). */
+/** Grants while GET /iam/me is loading or has failed (TASK-020). */
 export const UNKNOWN_GRANTS = Object.freeze({ known: false, platform: new Set(), stores: new Map() });
 
 /**
  * @param {{ kind: string, anyOf?: string[] }} rule
  * @param {{ known: boolean, platform: Set<string>, stores: Map<string, Set<string>> }} grants
  * @returns {'allowed' | 'unverified' | 'denied'}
- *   'unverified': the rule needs permissions we cannot see yet. The UI lets the person through and relies on
- *   the backend's 403 (decision D1).
+ *   'unverified': the rule needs permissions we cannot see (yet). The UI lets the person through and relies on
+ *   the backend's 403 (TASK-005 D1, kept by TASK-020 for a failed /iam/me).
  */
 export function evaluateAccess(rule, grants = UNKNOWN_GRANTS) {
   if (!rule || rule.kind === 'public' || rule.kind === 'session') return 'allowed';

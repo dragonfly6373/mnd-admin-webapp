@@ -34,6 +34,21 @@ describe('Popover', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(panel.hidden).toBe(true);
   });
+
+  it('close({ returnFocus: true }) puts focus back on the trigger', () => {
+    render(
+      <Popover label="Store">
+        {({ close }) => <button type="button" onClick={() => close({ returnFocus: true })}>Main store</button>}
+      </Popover>,
+    );
+    const button = screen.getByRole('button', { name: 'Store' });
+    fireEvent.click(button);
+    const choice = screen.getByRole('button', { name: 'Main store' });
+    choice.focus();
+    fireEvent.click(choice);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+  });
 });
 
 describe('MenuButton (APG)', () => {

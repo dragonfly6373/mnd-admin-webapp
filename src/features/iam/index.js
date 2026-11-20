@@ -11,7 +11,8 @@ export { AccountMenu } from './components/AccountMenu.jsx';
 
 // Routing and access (TASK-005). Guards control rendering only; the backend authorizes every request.
 export { Access, evaluateAccess, safeReturnPath } from './utils/access.js';
-export { useAccess, iamKeys } from './hooks/useAccess.js';
+export { useAccess, useCurrentIdentity, iamKeys, currentIdentityKey } from './hooks/useAccess.js';
+export { invalidateIdentityOnForbidden } from './api/current-identity-api.js';
 export { AuthStepRoute, CallbackRoute, RequireAccess, RequireSession } from './components/RouteGuards.jsx';
 export { SignInPage } from './pages/SignInPage.jsx';
 export { MfaPage } from './pages/MfaPage.jsx';

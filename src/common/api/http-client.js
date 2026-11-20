@@ -38,6 +38,9 @@ async function readEnvelope(response) {
  * @param {() => (string|null|Promise<string|null>)} [options.getAccessToken]  In-memory user token; null when signed out.
  * @param {(error: ApiRequestError, context: { accessToken: string|null }) => void} [options.onUnauthorized]
  *   Plain callback for 401s, with the bearer token the request carried (TASK-004 owns the session flow).
+ * @param {(error: ApiRequestError, context: { method: string, path: string }) => void} [options.onForbidden]
+ *   Plain callback for 403s, with the request's method and path (without base URL or query). The app uses it to
+ *   refresh the caller's permissions, which may have changed (TASK-020).
  * @param {typeof fetch} [options.fetchImpl]
  * @param {() => string} [options.createRequestId]  Sent as `X-Request-Id`; the backend echoes it for log correlation.
  */
@@ -45,6 +48,7 @@ export function createHttpClient({
   baseUrl = '',
   getAccessToken = () => null,
   onUnauthorized,
+  onForbidden,
   fetchImpl = (...args) => globalThis.fetch(...args),
   createRequestId = () => globalThis.crypto.randomUUID(),
 } = {}) {
@@ -103,6 +107,7 @@ export function createHttpClient({
     });
     // The token that was sent lets the session ignore a late 401 from an older session or a challenge step.
     if (error.kind === ErrorKind.UNAUTHORIZED) onUnauthorized?.(error, { accessToken: token || null });
+    if (error.kind === ErrorKind.FORBIDDEN) onForbidden?.(error, { method, path });
     throw error;
   }
 

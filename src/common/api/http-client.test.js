@@ -11,12 +11,13 @@ function envelope(status, body, headers = {}) {
 }
 const failure = (status, errors) => envelope(status, { data: null, meta: null, errors });
 
-function setup({ response, token = null, onUnauthorized } = {}) {
+function setup({ response, token = null, onUnauthorized, onForbidden } = {}) {
   const fetchImpl = vi.fn(async () => (typeof response === 'function' ? response() : response));
   const client = createHttpClient({
     baseUrl: '/api/',
     getAccessToken: () => token,
     onUnauthorized,
+    onForbidden,
     fetchImpl,
     createRequestId: () => 'req-123',
   });
@@ -125,13 +126,23 @@ describe('createHttpClient: failures', () => {
     expect(onUnauthorized).toHaveBeenCalledWith(error, { accessToken: 'session-1' });
   });
 
-  it('403: forbidden kind, and does not trigger the 401 session flow', async () => {
+  it('403: forbidden kind, notifies onForbidden with method and path, and does not trigger the 401 session flow', async () => {
     const onUnauthorized = vi.fn();
-    const { client } = setup({ onUnauthorized, response: failure(403, [{ code: 'VALIDATION_ERROR', message: 'Access is denied' }]) });
-    const error = await rejection(client.delete('/keys/k1'));
+    const onForbidden = vi.fn();
+    const { client } = setup({ onUnauthorized, onForbidden, response: failure(403, [{ code: 'VALIDATION_ERROR', message: 'Access is denied' }]) });
+    const error = await rejection(client.delete('/keys/k1', { query: { force: true } }));
     expect(error.kind).toBe(ErrorKind.FORBIDDEN);
     expect(error.isStepUpRequired).toBe(false);
     expect(onUnauthorized).not.toHaveBeenCalled();
+    expect(onForbidden).toHaveBeenCalledTimes(1);
+    expect(onForbidden).toHaveBeenCalledWith(error, { method: 'DELETE', path: '/keys/k1' });
+  });
+
+  it('only 403 notifies onForbidden', async () => {
+    const onForbidden = vi.fn();
+    const { client } = setup({ onForbidden, response: () => failure(404, [{ code: 'NOT_FOUND', message: 'No such key' }]) });
+    await rejection(client.get('/keys/k1'));
+    expect(onForbidden).not.toHaveBeenCalled();
   });
 
   it('403 STEP_UP_REQUIRED is distinguishable from a plain denial (ADR-029)', async () => {
