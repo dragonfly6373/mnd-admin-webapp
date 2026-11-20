@@ -9,7 +9,7 @@ Deliver the primary merchant management features after shared APIs and authentic
 **Status (2026-11-20):** The backend accepted our requests (see [Plan README](./README.md)). Re-sequenced by readiness:
 
 1. [TASK-020: Adopt current identity and store context](../tasks/completed/TASK-020-adopt-current-identity-and-store-context.md). **Completed** 2026-11-20, prerequisite for all store-scoped screens.
-2. [TASK-009: Implement store configuration workflows](../tasks/backlog/TASK-009-implement-store-configuration.md). **Ready** (settings, summary, sales channels; API keys deferred).
+2. [TASK-009: Implement store configuration workflows](../tasks/completed/TASK-009-implement-store-configuration.md). **Completed** 2026-11-20 (settings, summary, sales channels; API keys deferred).
 3. [TASK-007: Implement catalog and inventory workflows](../tasks/backlog/TASK-007-implement-catalog-and-inventory.md). **Catalog ready**; inventory waits for backend E04-T09 approval.
 4. [TASK-008: Implement pricing and promotion workflows](../tasks/backlog/TASK-008-implement-pricing-and-promotions.md). Blocked: backend E05-T09 planned.
 5. [TASK-010: Implement customer management workflows](../tasks/backlog/TASK-010-implement-customer-management.md). Blocked: backend E06-T12 planned.

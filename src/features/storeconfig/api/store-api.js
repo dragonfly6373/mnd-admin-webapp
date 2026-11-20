@@ -1,17 +1,107 @@
-// Staff store reads (backend E03-T10, ADR-038 D10).
+// Staff store configuration endpoints. Contracts: mnd-store-api storeconfig `StoreSettingsController`,
+// `SalesChannelStaffController`, `RegionController` and oms `StockLocationStaffController` at d2e6085
+// (backend E03-T10, E03-T08, E03-T11, E04-T09; store SAD §8A/§8B). See TASK-009 "Contract check".
 import { createQueryKeys } from '@common/query/query-keys.js';
 
+const base = createQueryKeys('storeconfig');
+
 export const storeconfigKeys = Object.freeze({
-  ...createQueryKeys('storeconfig'),
+  ...base,
   /** GET /stores/{storeId}: one store's summary. */
   summary: (storeId) => ['storeconfig', 'summary', storeId],
+  /** GET /stores/{storeId}/settings. */
+  settings: (storeId) => ['storeconfig', 'settings', storeId],
+  /** Sales channels are shared across stores; every store's list is invalidated by `channels()`. */
+  channels: (storeId) => (storeId ? ['storeconfig', 'channels', storeId] : ['storeconfig', 'channels']),
+  /** GET /regions (shared). */
+  regions: () => ['storeconfig', 'regions'],
+  /** GET /stores/{storeId}/stock-locations: the first page, to offer locations for linking. */
+  stockLocations: (storeId) => ['storeconfig', 'stock-locations', storeId],
+  /** GET /stores/{storeId}/stock-locations/{id}: used only for display names. */
+  stockLocation: (storeId, locationId) => ['storeconfig', 'stock-location', storeId, locationId],
 });
+
+const storePath = (storeId) => `/stores/${encodeURIComponent(storeId)}`;
 
 /**
  * `GET /stores/{storeId}` for any member of the store: `{ storeId, name, defaultCurrencyCode }`
  * (`defaultCurrencyCode` is null while the store has no single default currency). 403 for a non-member.
  */
 export async function fetchStoreSummary(client, storeId, { signal } = {}) {
-  const { data } = await client.get(`/stores/${encodeURIComponent(storeId)}`, { signal });
+  const { data } = await client.get(storePath(storeId), { signal });
   return data;
+}
+
+/**
+ * `GET /stores/{storeId}/settings` for any member:
+ * `{ storeId, name, defaultCurrencyCode, supportedCurrencies: [{ code, precision }], supportedLocales: string[],
+ *    defaultRegionId, defaultSalesChannelId, defaultLocationId, reservationExpiryMinutes, incomplete }`.
+ * Nullable: `defaultCurrencyCode`, the three default IDs, and `reservationExpiryMinutes` (null = global default).
+ */
+export async function fetchStoreSettings(client, storeId, { signal } = {}) {
+  const { data } = await client.get(`${storePath(storeId)}/settings`, { signal });
+  return data;
+}
+
+/**
+ * `PATCH /stores/{storeId}/settings`: one atomic change with `store.settings.manage` and a `STORE_SETTINGS_CHANGE`
+ * step-up proof (target: the store ID) in `headers`. Body fields are all optional, at least one is required:
+ * `addCurrencies`, `addLocales`, `defaultCurrencyCode`, `defaultRegionId`, `defaultSalesChannelId`,
+ * `defaultLocationId`, `reservationExpiry: { minutes }` (`minutes: null` clears it). Returns the new settings.
+ */
+export async function updateStoreSettings(client, storeId, body, { headers } = {}) {
+  const { data } = await client.patch(`${storePath(storeId)}/settings`, body, { headers });
+  return data;
+}
+
+/** `GET /stores/{storeId}/sales-channels`: every channel (shared), `[{ id, name, description, disabled, stockLocationIds }]`. */
+export async function listSalesChannels(client, storeId, { signal } = {}) {
+  const { data } = await client.get(`${storePath(storeId)}/sales-channels`, { signal });
+  return data ?? [];
+}
+
+/**
+ * `POST /stores/{storeId}/sales-channels` `{ name, description?, disabled, stockLocationIds? }` with
+ * `store.sales_channels.manage` (or `platform.sales_channels.manage`) and a step-up proof. Returns the channel.
+ */
+export async function createSalesChannel(client, storeId, body, { headers } = {}) {
+  const { data } = await client.post(`${storePath(storeId)}/sales-channels`, body, { headers });
+  return data;
+}
+
+/**
+ * `PATCH /stores/{storeId}/sales-channels/{channelId}`
+ * `{ name?, description?, disabled?, addStockLocationIds?, removeStockLocationIds? }`. An empty `description` clears
+ * it. `409` when the change would disable, or unlink the default location of, an active store's default channel.
+ */
+export async function updateSalesChannel(client, storeId, channelId, body, { headers } = {}) {
+  const { data } = await client.patch(`${storePath(storeId)}/sales-channels/${encodeURIComponent(channelId)}`, body, { headers });
+  return data;
+}
+
+/** `GET /regions` for any session: `[{ regionId, name, currencyCode, currencyPrecision, automaticTaxes, enabledPaymentProviderIds }]`. */
+export async function listRegions(client, { signal } = {}) {
+  const { data } = await client.get('/regions', { signal });
+  return data ?? [];
+}
+
+/**
+ * `GET /stores/{storeId}/stock-locations/{locationId}` with `inventory.read`: `{ id, name, address, … }`.
+ * Stock locations belong to inventory (TASK-007); storeconfig reads them only to name the IDs it shows.
+ */
+export async function fetchStockLocation(client, storeId, locationId, { signal } = {}) {
+  const { data } = await client.get(`${storePath(storeId)}/stock-locations/${encodeURIComponent(locationId)}`, { signal });
+  return data;
+}
+
+/** Largest page the backend serves (`limit` ≤ 100, oms SAD). */
+export const STOCK_LOCATION_PAGE = 100;
+
+/**
+ * `GET /stores/{storeId}/stock-locations?limit=100` with `inventory.read`: the first page of locations by name,
+ * `{ rows: [{ id, name, … }], total }`. Used to offer locations when linking them to a channel.
+ */
+export async function listStockLocations(client, storeId, { signal } = {}) {
+  const { data, meta } = await client.get(`${storePath(storeId)}/stock-locations`, { query: { page: 0, limit: STOCK_LOCATION_PAGE }, signal });
+  return { rows: data ?? [], total: meta?.total ?? (data ?? []).length };
 }

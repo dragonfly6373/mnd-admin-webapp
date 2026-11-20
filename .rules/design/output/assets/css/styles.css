@@ -593,6 +593,10 @@
   content: "\F0209";
 }
 
+.mdi-content-save-outline::before {
+  content: "\F0818";
+}
+
 .mdi-check-circle-outline::before {
   content: "\F05E1";
 }

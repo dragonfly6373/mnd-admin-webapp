@@ -1,6 +1,6 @@
 // Signed-in shells (TASK-006). Structure follows .rules/design/output/components/page.html:
 //   skip link, app-shell > [app-sidebar (brand, menu toggle, navigation)] [app-main > app-header, main > page header + page]
-// Root-shell context (store, sales channel, currency) is added to the header by TASK-009.
+// Root-shell context: the current store only. Staff APIs have no working channel or currency (TASK-009 D2).
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
@@ -140,7 +140,7 @@ export function OperationalLayout() {
         </aside>
         <div className="app-main">
           <header className="app-header">
-            {/* Store context from GET /iam/me (TASK-020); channel and currency follow with TASK-009. */}
+            {/* Store context from GET /iam/me (TASK-020). No channel/currency context: TASK-009 D2. */}
             <StorePicker />
             <AccountMenu />
           </header>

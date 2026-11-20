@@ -104,12 +104,18 @@ describe('MenuButton (APG)', () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it('is fixed-positioned from the button (so scroll areas cannot clip it) and closes on scroll or resize', () => {
+  it('is fixed-positioned from the button (so scroll areas cannot clip it) and closes when a scroll moves it, or on resize', () => {
     const { button } = setup();
+    let rect = { top: 100, bottom: 130, left: 200, right: 240, width: 40, height: 30 };
+    button.getBoundingClientRect = () => rect;
     fireEvent.click(button);
     const menu = screen.getByRole('menu');
     expect(menu.className).toContain('menu--floating');
     expect(menu.style.getPropertyValue('--menu-top')).toMatch(/px$/);
+    // A late scroll event that did not move the button (it scrolled into view before opening) keeps it open.
+    fireEvent.scroll(window);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    rect = { ...rect, top: 60, bottom: 90 };
     fireEvent.scroll(window);
     expect(button.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(button);

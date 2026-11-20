@@ -10,7 +10,7 @@ import { Icon } from './Icon.jsx';
  * - Disabled items stay focusable (aria-disabled) so they are discoverable, but do nothing.
  * `items`: [{ id, label, icon?, onSelect, disabled?, tone?: 'danger' }]. With `iconOnly`, `label` names the button.
  * The menu is fixed-positioned below the button (above it when there is no room), so a table's scroll area never
- * clips it; it closes on scroll and resize instead of drifting away from its button.
+ * clips it; it closes when a scroll moves its button, and on resize, instead of drifting away from its button.
  */
 export function MenuButton({ label, icon = 'dots-vertical', iconOnly = false, items, variant = 'default' }) {
   const [open, setOpen] = useState(false);
@@ -22,6 +22,7 @@ export function MenuButton({ label, icon = 'dots-vertical', iconOnly = false, it
   const pendingFocus = useRef(null);
   const menuRef = useRef(null);
   const [position, setPosition] = useState(null);
+  const anchor = useRef(null); // the button's viewport position when the menu was placed
 
   const focusItem = (index) => {
     const count = items.length;
@@ -51,6 +52,7 @@ export function MenuButton({ label, icon = 'dots-vertical', iconOnly = false, it
   useLayoutEffect(() => {
     if (!open) return;
     const button = buttonRef.current.getBoundingClientRect();
+    anchor.current = { top: button.top, left: button.left };
     const menuHeight = menuRef.current?.offsetHeight ?? 0;
     const gap = 4;
     const below = button.bottom + gap;
@@ -66,7 +68,14 @@ export function MenuButton({ label, icon = 'dots-vertical', iconOnly = false, it
     const onViewportChange = (event) => {
       // Scrolling inside the menu itself is fine; a window scroll has `window` (not a Node) as its target.
       const insideMenu = event.target instanceof Node && menuRef.current?.contains(event.target);
-      if (!insideMenu) setOpen(false);
+      if (insideMenu) return;
+      // Scroll events arrive a frame late: a scroll that ended just before the menu opened (a phone scrolling the
+      // button into view, a fling) must not close it. Only a scroll that moved the button does (TASK-009).
+      if (event.type === 'scroll' && anchor.current) {
+        const now = buttonRef.current?.getBoundingClientRect();
+        if (now && Math.abs(now.top - anchor.current.top) < 1 && Math.abs(now.left - anchor.current.left) < 1) return;
+      }
+      setOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('scroll', onViewportChange, true);

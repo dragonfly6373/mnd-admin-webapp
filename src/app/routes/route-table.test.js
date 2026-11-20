@@ -38,12 +38,13 @@ describe('route table', () => {
     }
   });
 
-  it('secret-key-only areas are marked unavailable with the tracking request (decision D2)', () => {
-    const unavailable = protectedRoutes.filter((r) => r.unavailable).map((r) => r.path);
-    expect(unavailable).toEqual(['/inventory/stock-levels', '/inventory/locations', '/settings/store', '/settings/sales-channels', '/settings/api-keys']);
-    for (const r of protectedRoutes.filter((x) => x.unavailable)) {
-      expect(r.unavailable.request).toBe('ADMIN-REQ-2026-11-17-human-session-admin-endpoints');
-    }
+  it('areas the backend cannot serve to staff are marked unavailable with what tracks them (decision D2)', () => {
+    const tracking = Object.fromEntries(protectedRoutes.filter((r) => r.unavailable).map((r) => [r.path, r.unavailable.request]));
+    expect(tracking).toEqual({
+      '/inventory/stock-levels': 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
+      '/inventory/locations': 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
+      '/settings/api-keys': 'backend E02-T19 (ADR-038 D8)', // TASK-009: publishable keys planned
+    });
   });
 });
 
@@ -67,7 +68,7 @@ describe('navigationFor', () => {
   });
 
   it('limits to one layout for the settings sub-navigation', () => {
-    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/regions']);
+    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels']);
   });
 });
 

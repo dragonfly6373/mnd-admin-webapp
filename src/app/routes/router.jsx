@@ -12,6 +12,7 @@ import {
   RequireSession,
   SignInPage,
 } from '@features/iam';
+import { RegionsPage, SalesChannelsPage, StoreSettingsPage } from '@features/storeconfig';
 import { OperationalLayout, SettingsLayout } from '../layouts/OperationalLayout.jsx';
 import { NotFoundPage, RootErrorPage, RouteErrorPage } from '../pages/RouteErrorPage.jsx';
 import { UnavailablePage } from '../pages/UnavailablePage.jsx';
@@ -30,6 +31,10 @@ const devRoutes = UiReviewPage
 const pageComponents = {
   '/feedback/reviews': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReviewsPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
+  // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
+  '/settings/store': StoreSettingsPage,
+  '/settings/regions': RegionsPage,
+  '/settings/sales-channels': SalesChannelsPage,
 };
 
 function protectedElement(entry) {

@@ -13,11 +13,13 @@ export const ok = (data) => json(200, data);
 export const fail = (status, code, message) => json(status, null, [{ code, message }]);
 export const LATER = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
-/** Every store permission code the backend knows today (ADR-028, plus the codes added for the admin APIs). */
+/** Every store permission code the backend knows (`StorePermission` at mnd-store-api d2e6085). */
 export const ALL_STORE_PERMISSIONS = Object.freeze([
   'store.roles.manage', 'store.roles.grant', 'customer.groups.manage', 'fulfillment.warehouse',
   'fulfillment.self_delivery', 'fulfillment.risk_clearance', 'feedback.moderate', 'feedback.surveys.manage',
-  'feedback.ideas.manage',
+  'feedback.ideas.manage', 'payment.manage', 'payment.read', 'store.settings.manage', 'order.read',
+  'customer.contact.read', 'store.sales_channels.manage', 'catalog.read', 'catalog.manage', 'inventory.read',
+  'inventory.manage', 'customer.read',
 ]);
 
 /** GET /iam/me body (backend E02-T17). By default: one store, `s1`, with every store permission. */

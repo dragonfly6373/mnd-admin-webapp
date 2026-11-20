@@ -5,11 +5,13 @@ import { test as base, expect } from '@playwright/test';
 
 const LATER = () => new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
-/** Every store permission code the backend knows today (keep in step with render-app.jsx). */
+/** Every store permission code the backend knows (`StorePermission` at d2e6085; keep in step with render-app.jsx). */
 export const ALL_STORE_PERMISSIONS = Object.freeze([
   'store.roles.manage', 'store.roles.grant', 'customer.groups.manage', 'fulfillment.warehouse',
   'fulfillment.self_delivery', 'fulfillment.risk_clearance', 'feedback.moderate', 'feedback.surveys.manage',
-  'feedback.ideas.manage',
+  'feedback.ideas.manage', 'payment.manage', 'payment.read', 'store.settings.manage', 'order.read',
+  'customer.contact.read', 'store.sales_channels.manage', 'catalog.read', 'catalog.manage', 'inventory.read',
+  'inventory.manage', 'customer.read',
 ]);
 
 /** GET /iam/me body (backend E02-T17) for the given store IDs, each with every store permission. */

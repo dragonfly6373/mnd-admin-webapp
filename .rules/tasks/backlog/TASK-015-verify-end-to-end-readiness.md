@@ -4,7 +4,7 @@
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** All specifications under [`../../specs/`](../../specs/)
-- **Depends on:** [TASK-004](../completed/TASK-004-implement-authentication-lifecycle.md), [TASK-005](../completed/TASK-005-add-route-access-and-navigation-rules.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-007](./TASK-007-implement-catalog-and-inventory.md), [TASK-008](./TASK-008-implement-pricing-and-promotions.md), [TASK-009](./TASK-009-implement-store-configuration.md), [TASK-010](./TASK-010-implement-customer-management.md), [TASK-011](./TASK-011-implement-order-and-fulfillment.md), [TASK-012](./TASK-012-implement-payment-operations.md), [TASK-013](./TASK-013-implement-system-operations.md), [TASK-014](./TASK-014-integrate-cross-domain-recovery.md)
+- **Depends on:** [TASK-004](../completed/TASK-004-implement-authentication-lifecycle.md), [TASK-005](../completed/TASK-005-add-route-access-and-navigation-rules.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-007](./TASK-007-implement-catalog-and-inventory.md), [TASK-008](./TASK-008-implement-pricing-and-promotions.md), [TASK-009](../completed/TASK-009-implement-store-configuration.md), [TASK-010](./TASK-010-implement-customer-management.md), [TASK-011](./TASK-011-implement-order-and-fulfillment.md), [TASK-012](./TASK-012-implement-payment-operations.md), [TASK-013](./TASK-013-implement-system-operations.md), [TASK-014](./TASK-014-integrate-cross-domain-recovery.md)
 
 ## Scope
 
@@ -39,3 +39,7 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 ## Carried over from TASK-020
 
 - **Live identity check.** Against a running backend, check `GET /iam/me` with real grants: store list and names, a deleted store shown unavailable, a `403` refetch, and the empty `platformPermissions` when MFA is off. It was verified only against stubs (Vitest and Playwright).
+
+## Carried over from TASK-009
+
+- **Live store-configuration check.** Against a running backend, as an owner and as a manager: read and save store settings with a real step-up (phone code and authenticator), including the default channel/location pair and clearing the reservation expiry. Create and edit a sales channel, including the `409` when disabling a store's default channel. Check the regions list. Verified only against stubs (Vitest and Playwright).

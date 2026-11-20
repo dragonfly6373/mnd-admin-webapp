@@ -1,5 +1,5 @@
 // The admin route table (TASK-005): one entry per route with its layout, access rule, availability and nav placement.
-// Source: CONTEXT.md §4 (proposed). Changes, recorded in TASK-005:
+// Source: CONTEXT.md §4 (proposed). Changes, recorded in TASK-005 (and TASK-009 for /settings):
 // - Access rules use backend permission codes (ADR-028 store, ADR-036 platform), not the proposed role names, which
 //   do not exist in the backend. Most domains have no permission code, so they are `SESSION` and the backend
 //   decides per request.
@@ -12,6 +12,12 @@ export const Layout = Object.freeze({ PUBLIC: 'public', OPERATIONAL: 'operationa
 const SECRET_KEY_ONLY = Object.freeze({
   reason: 'This area of the backend accepts only server API keys, which the admin app never uses. Access for signed-in staff has been requested.',
   request: 'ADMIN-REQ-2026-11-17-human-session-admin-endpoints',
+});
+
+// ADR-038 D8: secret keys never reach the browser; staff management of publishable keys is planned (E02-T19).
+const API_KEYS_PLANNED = Object.freeze({
+  reason: 'Publishable key management for signed-in staff is planned on the backend but not built yet. Secret keys are never managed from the browser.',
+  request: 'backend E02-T19 (ADR-038 D8)',
 });
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
@@ -71,10 +77,11 @@ export const protectedRoutes = Object.freeze([
   op('/payments/refunds', 'Refunds', Access.SESSION, { icon: 'cash-refund', nav: 'Payments' }),
   op('/payments/blockchain-transactions', 'Blockchain transactions', Access.SESSION, { icon: 'bitcoin', nav: 'Payments' }),
 
-  settings('/settings/store', 'Store', Access.SESSION, { icon: 'store-cog-outline', nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  // Store configuration (TASK-009): any member reads; the pages check write permissions in the current store.
+  settings('/settings/store', 'Store', Access.SESSION, { icon: 'store-cog-outline', nav: 'Settings' }),
   settings('/settings/regions', 'Regions', Access.SESSION, { icon: 'earth', nav: 'Settings' }),
-  settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { icon: 'storefront-outline', nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
-  settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: SECRET_KEY_ONLY }),
+  settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { icon: 'storefront-outline', nav: 'Settings' }),
+  settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 
 export const allRoutes = Object.freeze([...publicRoutes, ...protectedRoutes]);

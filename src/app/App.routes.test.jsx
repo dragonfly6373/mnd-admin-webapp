@@ -146,10 +146,10 @@ describe('navigation and availability', () => {
 
   it('/settings opens the first available settings page inside the settings shell', async () => {
     const { router } = await signedIn('/settings');
-    expect(await heading('Regions')).toBeTruthy();
-    expect(at(router)).toBe('/settings/regions');
+    expect(await heading('Store')).toBeTruthy();
+    expect(at(router)).toBe('/settings/store');
     const settingsNav = screen.getByRole('navigation', { name: 'Settings' });
-    expect(within(settingsNav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Regions']);
+    expect(within(settingsNav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Store', 'Regions', 'Sales channels']);
   });
 
   it('a backend 403 is never treated as a sign-in problem', async () => {

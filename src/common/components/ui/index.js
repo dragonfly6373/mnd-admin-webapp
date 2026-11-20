@@ -15,6 +15,7 @@ export { VisuallyHidden } from './VisuallyHidden.jsx';
 export { DateText, MoneyText, QuantityText } from './FormattedText.jsx';
 export { Dialog, Drawer } from './Dialog.jsx';
 export { ConfirmDialog } from './ConfirmDialog.jsx';
+export { UnsavedChangesPrompt } from './UnsavedChangesPrompt.jsx';
 export { Popover } from './Popover.jsx';
 export { MenuButton } from './MenuButton.jsx';
 export { Tooltip } from './Tooltip.jsx';
@@ -28,6 +29,7 @@ export { Combobox } from './Combobox.jsx';
 export { TreeView } from './TreeView.jsx';
 export { FileDrop, MediaGrid, matchesAccept } from './FileDrop.jsx';
 export { useUrlFilters } from '../../hooks/useUrlFilters.js';
+export { useUnsavedChanges } from '../../hooks/useUnsavedChanges.js';
 // Feedback and notifications live in sibling folders and are re-exported here so features have one entry point.
 export { EmptyState } from '../feedback/EmptyState.jsx';
 export { ErrorBoundary } from '../feedback/ErrorBoundary.jsx';

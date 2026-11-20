@@ -20,6 +20,11 @@ The workflows below are proposed by `CONTEXT.md`; endpoint paths, entities, role
 - Store defaults, currencies/locales, regions/tax rates, sales channels, and stock-location/channel associations.
 - Source routes include `/settings/store`, `/settings/regions`, `/settings/sales-channels`, and `/settings/api-keys`.
 - Treat API-key management as IAM/security-owned even if surfaced in settings navigation.
+- **Built (TASK-009, backend E03-T10/E03-T08/E03-T11):**
+  - `/settings/store`: members read the current store's settings. Holders of `store.settings.manage` add currencies and locales, set the default currency, region, sales channel and stock location, and set or clear the reservation expiry. Each save is one `PATCH` with one `STORE_SETTINGS_CHANGE` step-up. There is no removal, no clearing of defaults, and no store-name change on the backend.
+  - `/settings/sales-channels`: the shared channels. Holders of `store.sales_channels.manage` (owner) or `platform.sales_channels.manage` create and edit them (name, description, enabled, stock-location links), one step-up per save. The backend refuses (`409`) to disable a store's default channel or unlink its default location.
+  - `/settings/regions`: read-only (`GET /regions`); no staff region or tax writes exist.
+  - `/settings/api-keys`: unavailable. Publishable keys are planned (backend E02-T19); secret keys never reach the browser (ADR-038 D8).
 
 ## Customer management
 
