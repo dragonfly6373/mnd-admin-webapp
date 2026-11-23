@@ -1,6 +1,6 @@
 # TASK-004: Implement authentication lifecycle
 
-- **Status:** Completed 2026-11-17. All acceptance criteria are met and tested. The live IdP/backend check is blocked externally and carried over to [TASK-015](../backlog/TASK-015-verify-end-to-end-readiness.md) (user-approved).
+- **Status:** Completed 2026-11-17. All acceptance criteria are met and tested. The live IdP/backend check is blocked externally and carried over to [TASK-015](../active/TASK-015-verify-end-to-end-readiness.md) (user-approved).
 - **Priority:** P1
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Specification:** [Identity and routing](../../specs/identity-and-routing.md)

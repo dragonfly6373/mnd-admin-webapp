@@ -1,6 +1,6 @@
 # TASK-005: Add route access and navigation rules
 
-- **Status:** Completed 2026-11-17. All acceptance criteria are met and tested. Pending backend requests (D1, D2) are tracked below and in [TASK-015](../backlog/TASK-015-verify-end-to-end-readiness.md).
+- **Status:** Completed 2026-11-17. All acceptance criteria are met and tested. Pending backend requests (D1, D2) are tracked below and in [TASK-015](../active/TASK-015-verify-end-to-end-readiness.md).
 - **Priority:** P1
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Specification:** [Identity and routing](../../specs/identity-and-routing.md)
