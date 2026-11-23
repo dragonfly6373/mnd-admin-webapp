@@ -4,7 +4,7 @@
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** All specifications under [`../../specs/`](../../specs/)
-- **Depends on:** [TASK-004](../completed/TASK-004-implement-authentication-lifecycle.md), [TASK-005](../completed/TASK-005-add-route-access-and-navigation-rules.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-007](../completed/TASK-007-implement-catalog-and-inventory.md), [TASK-008](./TASK-008-implement-pricing-and-promotions.md), [TASK-009](../completed/TASK-009-implement-store-configuration.md), [TASK-010](./TASK-010-implement-customer-management.md), [TASK-011](../active/TASK-011-implement-order-and-fulfillment.md), [TASK-012](../completed/TASK-012-implement-payment-operations.md), [TASK-013](./TASK-013-implement-system-operations.md), [TASK-014](./TASK-014-integrate-cross-domain-recovery.md)
+- **Depends on:** [TASK-004](../completed/TASK-004-implement-authentication-lifecycle.md), [TASK-005](../completed/TASK-005-add-route-access-and-navigation-rules.md), [TASK-006](../completed/TASK-006-build-responsive-application-shells.md), [TASK-007](../completed/TASK-007-implement-catalog-and-inventory.md), [TASK-008](./TASK-008-implement-pricing-and-promotions.md), [TASK-009](../completed/TASK-009-implement-store-configuration.md), [TASK-010](../active/TASK-010-implement-customer-management.md), [TASK-011](../active/TASK-011-implement-order-and-fulfillment.md), [TASK-012](../completed/TASK-012-implement-payment-operations.md), [TASK-013](./TASK-013-implement-system-operations.md), [TASK-014](./TASK-014-integrate-cross-domain-recovery.md)
 
 ## Scope
 

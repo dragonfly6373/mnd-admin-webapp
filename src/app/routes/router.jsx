@@ -29,6 +29,7 @@ const devRoutes = UiReviewPage
   ? [{ path: '__ui', element: <Suspense fallback={<LoadingState />}><UiReviewPage /></Suspense>, handle: { title: 'UI widgets' } }]
   : [];
 const catalogPage = (name) => lazy(() => import('@features/catalog').then((m) => ({ default: m[name] })));
+const customerPage = (name) => lazy(() => import('@features/customer').then((m) => ({ default: m[name] })));
 const omsPage = (name) => lazy(() => import('@features/oms').then((m) => ({ default: m[name] })));
 const pageComponents = {
   '/catalog/products': catalogPage('ProductsPage'),
@@ -41,6 +42,8 @@ const pageComponents = {
   '/inventory/stock-levels': catalogPage('StockLevelsPage'),
   '/inventory/locations': catalogPage('StockLocationsPage'),
   '/inventory/reservations': catalogPage('ReservationsPage'),
+  '/customers': customerPage('CustomersPage'),
+  '/customers/:id': customerPage('CustomerPage'),
   '/orders': omsPage('OrdersPage'),
   '/orders/:id': omsPage('OrderPage'),
   '/orders/:id/changes': omsPage('OrderChangesPage'),

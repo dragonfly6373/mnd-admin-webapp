@@ -25,6 +25,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     resolve: { alias },
     server: {
+      // .rules/ holds docs only, and .rules/backend-api is a symlink into another repo: a symlink loop there
+      // (e.g. a stray `.rules/.rules -> .rules`) crashed the dev server's file watcher with ELOOP.
+      watch: { ignored: ['**/.rules/**'] },
       // Same-origin API in dev: /api/* -> backend /*. The backend has no CORS config yet
       // (ADMIN-REQ-2026-11-17-admin-origin-cors), so the browser must not call it cross-origin.
       // Anchored regex key: a plain '/api' key is a prefix match and would also proxy SPA routes like /api-keys.

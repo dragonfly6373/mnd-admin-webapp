@@ -60,7 +60,7 @@ function Totals({ totals, currency }) {
 
 function OrderDetail({ storeId, orderId }) {
   const order = useOrder(storeId, orderId);
-  const { canReadCatalog } = useOrderAccess();
+  const { canReadCatalog, canReadCustomer } = useOrderAccess();
   const channels = useSalesChannels(storeId);
   usePageTitle(order.data ? `Order ${orderLabel(order.data)}` : null);
   if (!order.data) return <OrderQueryState query={order} what="order" />;
@@ -109,7 +109,10 @@ function OrderDetail({ storeId, orderId }) {
           )}
           <KeyValueList
             items={[
-              { term: 'Customer ID', value: code(data.customerId) },
+              {
+                term: 'Customer ID',
+                value: canReadCustomer && data.customerId ? <Link to={`/customers/${encodeURIComponent(data.customerId)}`}>{code(data.customerId)}</Link> : code(data.customerId),
+              },
               { term: 'Email', value: data.email || none },
               { term: 'Shipping address', value: <Address address={data.shippingAddress} /> },
               { term: 'Billing address', value: <Address address={data.billingAddress} /> },

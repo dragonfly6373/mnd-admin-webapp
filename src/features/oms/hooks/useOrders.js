@@ -40,6 +40,7 @@ export function useOrderAccess() {
   const { grants } = useAccess();
   return {
     canReadContact: permissions.includes(Codes.CUSTOMER_CONTACT_READ),
+    canReadCustomer: permissions.includes(Codes.CUSTOMER_READ),
     canReadCatalog: permissions.includes(Codes.CATALOG_READ) || grants.platform.has(Codes.PLATFORM_CATALOG_READ),
   };
 }

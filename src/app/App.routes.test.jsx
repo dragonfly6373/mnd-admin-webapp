@@ -131,7 +131,8 @@ describe('navigation and availability', () => {
     expect(within(nav).queryByRole('link', { name: 'Fulfillments' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Reviews' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Orders' })).toBeNull(); // needs order.read (TASK-011)
-    expect(within(nav).getByRole('link', { name: 'Customers' })).toBeTruthy(); // session-only rule
+    expect(within(nav).queryByRole('link', { name: 'Customers' })).toBeNull(); // needs customer.read (TASK-010)
+    expect(within(nav).getByRole('link', { name: 'Dashboard' })).toBeTruthy(); // session-only rule
 
     await act(() => view.router.navigate('/feedback/reviews'));
     expect(await screen.findByRole('heading', { name: "You don't have access to this page" })).toBeTruthy();

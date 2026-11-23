@@ -82,9 +82,11 @@ export const protectedRoutes = Object.freeze([
   op('/pricing/promotions', 'Promotions', Access.SESSION, { icon: 'sale-outline', nav: 'Pricing' }),
   op('/pricing/campaigns', 'Campaigns', Access.SESSION, { icon: 'bullhorn-outline', nav: 'Pricing' }),
 
-  op('/customers', 'Customers', Access.SESSION, { icon: 'account-multiple-outline', nav: 'Customers' }),
+  // Customers (TASK-010, backend E06-T12): read only, gated by the store permission customer.read. The store's
+  // customer field policy decides further fields; contact fields also need customer.contact.read (masked otherwise).
+  op('/customers', 'Customers', Access.store('customer.read'), { icon: 'account-multiple-outline', nav: 'Customers' }),
   op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { icon: 'account-group-outline', nav: 'Customers' }),
-  op('/customers/:id', 'Customer', Access.SESSION),
+  op('/customers/:id', 'Customer', Access.store('customer.read')),
 
   // Orders (TASK-011, backend E08-T06-A): read only, gated by the store permission order.read.
   op('/orders', 'Orders', ORDER_READ, { icon: 'receipt-text-outline', nav: 'Orders' }),
