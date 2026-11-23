@@ -151,7 +151,7 @@ describe('navigation and availability', () => {
     expect(await heading('Store')).toBeTruthy();
     expect(at(router)).toBe('/settings/store');
     const settingsNav = screen.getByRole('navigation', { name: 'Settings' });
-    expect(within(settingsNav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Store', 'Regions', 'Sales channels']);
+    expect(within(settingsNav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Store', 'Regions', 'Sales channels', 'Customer fields']);
   });
 
   it('a backend 403 is never treated as a sign-in problem', async () => {

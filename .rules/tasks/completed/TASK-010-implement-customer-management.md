@@ -1,6 +1,6 @@
 # TASK-010: Implement customer management
 
-- **Status:** Active, read slice and customer-groups slice done (2026-11-23); field-policy editor remaining. Customer list and detail ship against backend [E06-T12](../../backend-api/tasks/completed/E06-T12-staff-customers.md) (approved 2026-11-21, slices `36da45a`, `6fe522c`). Remaining in scope: customer-group management (`/customer-groups`, `customer.groups.manage`) and the platform field-policy editor (`PUT /stores/{storeId}/customer-field-policy`). Customer writes do not exist on the backend (`customer.manage` is not defined).
+- **Status:** **Completed** 2026-11-23. Read slice (`c4e2496`), customer-groups slice (`e8e9cc6`) and field-policy editor against backend [E06-T12](../../backend-api/tasks/completed/E06-T12-staff-customers.md) and E06-T07. Customer writes do not exist on the backend (`customer.manage` is not defined). The live-backend check is carried to TASK-015.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
@@ -101,3 +101,36 @@ Checked against backend source (`mnd-store-api` `main` `5434ced`: `CustomerGroup
 **Remaining**
 - Field-policy editor for holders of `platform.customer.field_policy.manage`: `GET|PUT /stores/{storeId}/customer-field-policy` with `STORE_SETTINGS_CHANGE` step-up (OD6-A). A body with `addressPhone` but not `addresses` gets a `400` without `field` (S2-a). Read `CustomerFieldPolicyController` and its DTOs before writing code.
 - Then close TASK-010 once the acceptance criteria are checked.
+
+## Field-policy slice (2026-11-23): backend E06-T12 OD6
+
+Checked against backend source (`mnd-store-api` `main` `543adcf`: `CustomerFieldPolicyController`, `CustomerFieldPolicyService`, `CustomerFieldPolicyView`, `CustomerFieldPolicyRequest`, `CustomerFieldPolicyWebMvcTest`).
+
+**Contract as built**
+- `GET /stores/{storeId}/customer-field-policy`: `customer.read` in the path store **or** `platform.customer.field_policy.manage` (`requireStoreOrPlatformPermission`), then an active store (`404` otherwise). Returns `{ storeId, email, phone, addresses, addressPhone, riskScore, updatedAt }`. A store that never saved one reads as every flag `false` with `updatedAt: null`. `updatedBy` is not returned.
+- `PUT` takes the whole policy: all five flags are `@NotNull` (a missing one is a `400` with that `field`). The order of checks: the platform code (`403`), then `addressPhone && !addresses` → `400` "addressPhone: requires addresses" with no `field` (S2-a; our client parses the `addressPhone:` prefix into a field error), then an active store (`404`), then one `STORE_SETTINGS_CHANGE` proof bound to the store, consumed in the same transaction. **An unchanged save still consumes its proof**, and returns the stored policy. A change is audited with flag names only.
+- API keys get `403`; human sessions only.
+
+**Decisions**
+- **Where it lives:** `/settings/customer-fields` ("Customer fields", Settings layout and navigation), not the customer detail: the policy belongs to the store, not to one customer, and its write takes the same step-up action as the other store settings. Route access mirrors the backend read: `Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'))`.
+- **Read-only vs edit:** with `customer.read` only, the switches are shown disabled with a "View only" notice. Only the platform code (`useCustomerAccess().canManageFieldPolicy`, from `grants.platform`) shows Save and Discard.
+- **S2-a in the browser:** "Address phones" is disabled while "Addresses" is off, and turning addresses off turns address phones off (`withPolicyFlag`). A server `400` is still shown in the error summary and next to the switch.
+- **No empty saves:** Save is disabled until a flag differs from the saved policy, because an unchanged save would still spend a step-up proof.
+- **Refreshing:** a save puts the returned policy in the cache and invalidates `customerKeys.all` (policy, list, details and groups); a `404` does the same. The policy query is keyed `customerKeys.detail({ kind: 'fieldPolicy', storeId })`.
+- **Customer detail:** the "Not shown in this store" line now links to the policy page.
+- **Known limit:** a platform administrator can only open the policy of a store in their own store list (the current-store context comes from `GET /iam/me`). There is no platform store directory in the app yet; not requested.
+
+**Delivered**
+- `src/features/customer/api/customer-field-policy-api.js`, `hooks/useCustomerFieldPolicy.js`, `pages/CustomerFieldPolicyPage.jsx`; `policyDraft`, `withPolicyFlag`, `samePolicy`, field help texts and `Codes.PLATFORM_FIELD_POLICY_MANAGE` in `utils/customer-copy.js`; `canManageFieldPolicy` in `useCustomerAccess`.
+- Route `/settings/customer-fields` in `route-table.js` and `router.jsx`; icon `account-eye-outline` added to `icons.scss` (both copies).
+
+**Verified (2026-11-23)**
+- `npm run lint`: clean. `npm test`: 58 files, 440 tests passed. New: `customer-field-policy-api.test.js`, policy-draft tests in `customer-copy.test.js`, and 9 app tests in `src/app/App.customer-field-policy.test.jsx` (access with neither code, read-only with `customer.read`, a backend 403, the platform code without `customer.read`, never-saved, the address-phone rule, save with step-up and refresh, the server 400, cancelled verification, a non-step-up 403 and discard). Updated: settings navigation expectations and the customer detail's policy link. `npm run build`: passes.
+- `npm run test:e2e`: 32 passed. New: the field-policy test in `e2e/customers.spec.js` at desktop and phone width (edit, step-up, save, no sideways scroll, axe clean). The screenshots were checked by eye.
+- Not checked against a live backend: carried over to TASK-015.
+
+## Acceptance check (2026-11-23)
+
+- **PII only to approved roles, masking followed:** contact fields come only from the backend's policy and masking; the page renders from `policy`, shows masked values as received and says when views are audited. Only the platform code can widen the policy. ✅
+- **Search, pagination, detail, empty/error states and approved mutations tested:** list and detail (`App.customers.test.jsx`), group create and membership (`App.customer-groups.test.jsx`), policy save (`App.customer-field-policy.test.jsx`), plus e2e at two widths. ✅
+- **Changes invalidate affected customer and group views:** membership changes and policy saves invalidate `customerKeys.all`; group creation refreshes the store's group list. ✅

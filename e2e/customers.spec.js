@@ -1,5 +1,6 @@
-// TASK-010 browser check: customer list, detail and store groups at desktop and phone width (layout, overflow, axe).
-import { axeViolations, expect, ok, signIn, test } from './support/backend.js';
+// TASK-010 browser check: customer list, detail, store groups and the field policy at desktop and phone width (layout,
+// overflow, axe).
+import { axeViolations, expect, fail, ok, signIn, test } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ROW = {
@@ -70,4 +71,34 @@ test('customer groups and a group with its add dialog fit the screen and pass ax
   await noSidewaysScroll(page);
   await page.screenshot({ path: testInfo.outputPath('customer-group-add.png') });
   expect(await axeViolations(page)).toEqual([]);
+});
+
+test('customer field policy: edit, verify, save; the form fits the screen', async ({ page, backend }, testInfo) => {
+  const policy = { storeId: 's1', email: true, phone: false, addresses: false, addressPhone: false, riskScore: false, updatedAt: at };
+  backend.signedInWith(['s1'], { platformPermissions: ['platform.customer.field_policy.manage'] });
+  backend.on('GET /stores/s1/customer-field-policy', ok(policy));
+  await signIn(page);
+  await openNav(page, 'Customer fields');
+  const form = page.getByRole('form', { name: 'Customer field policy' });
+  await expect(form.getByRole('switch', { name: 'Email' })).toBeChecked();
+  await expect(form.getByRole('switch', { name: 'Address phones' })).toBeDisabled();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('customer-field-policy.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+
+  await form.getByRole('switch', { name: 'Addresses' }).check();
+  await form.getByRole('switch', { name: 'Address phones' }).check();
+  const saved = { ...policy, addresses: true, addressPhone: true };
+  let puts = 0;
+  backend.on('PUT /stores/s1/customer-field-policy', () => (++puts === 1 ? fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required') : ok(saved)));
+  backend.on('POST /auth/step-up/totp', ok({ stepUpToken: 'proof-1', action: 'STORE_SETTINGS_CHANGE', targetRef: 's1', method: 'TOTP', expiresAt: new Date(Date.now() + 300_000).toISOString() }));
+  await form.getByRole('button', { name: 'Save policy' }).click();
+  const dialog = page.getByRole('dialog', { name: "Confirm it's you" });
+  await dialog.getByRole('button', { name: 'Use authenticator app' }).click();
+  backend.on('GET /stores/s1/customer-field-policy', ok(saved));
+  await dialog.getByLabel('Verification code').fill('123456');
+  await dialog.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Customer field policy saved')).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Save policy' })).toBeDisabled();
+  expect(puts).toBe(2);
 });

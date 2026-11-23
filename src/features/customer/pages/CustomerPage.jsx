@@ -156,7 +156,11 @@ function CustomerDetail({ storeId, customerId }) {
           </Card>
         )}
       </div>
-      {hidden.length > 0 && <p className="field-help">Not shown in this store (customer field policy): {hidden.join(', ')}.</p>}
+      {hidden.length > 0 && (
+        <p className="field-help">
+          Not shown in this store (<Link to="/settings/customer-fields">customer field policy</Link>): {hidden.join(', ')}.
+        </p>
+      )}
     </>
   );
 }

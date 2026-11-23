@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { accountFilter, customerName, normalizeSearch, policyFields, searchToSend, showsContact } from './customer-copy.js';
+import {
+  accountFilter,
+  customerName,
+  normalizeSearch,
+  policyDraft,
+  policyFields,
+  samePolicy,
+  searchToSend,
+  showsContact,
+  withPolicyFlag,
+} from './customer-copy.js';
 
 describe('customerName', () => {
   it('prefers the full name, then the company, then the ID', () => {
@@ -41,5 +51,24 @@ describe('field policy', () => {
     expect(showsContact(policy)).toBe(true);
     expect(showsContact({ riskScore: true })).toBe(false);
     expect(showsContact(undefined)).toBe(false);
+  });
+
+  it('makes a five-flag draft from a saved policy; never-saved is all off', () => {
+    expect(policyDraft({ ...policy, storeId: 's1', updatedAt: null })).toEqual(policy);
+    expect(policyDraft(null)).toEqual({ email: false, phone: false, addresses: false, addressPhone: false, riskScore: false });
+  });
+
+  it('keeps address phones off without addresses (backend S2-a)', () => {
+    const all = withPolicyFlag(policy, 'addressPhone', true);
+    expect(all.addressPhone).toBe(true);
+    expect(withPolicyFlag(all, 'addresses', false)).toMatchObject({ addresses: false, addressPhone: false, email: true });
+    expect(withPolicyFlag(policyDraft(null), 'addressPhone', true).addressPhone).toBe(false);
+    expect(withPolicyFlag(all, 'addresses', true).addressPhone).toBe(true); // turning addresses on keeps the choice
+  });
+
+  it('compares the flags only', () => {
+    expect(samePolicy(policy, { ...policy, storeId: 's1', updatedAt: 'x' })).toBe(true);
+    expect(samePolicy(policy, { ...policy, riskScore: true })).toBe(false);
+    expect(samePolicy(null, policyDraft(null))).toBe(true);
   });
 });

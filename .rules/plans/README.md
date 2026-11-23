@@ -21,7 +21,7 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-011 order and fulfillment | E08-T06-A order reads in review | Waiting for approval |
 | TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | Ready after TASK-011 order detail |
 | TASK-008 pricing and promotions | E05-T09 planned | Blocked |
-| TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | Active: read slice done 2026-11-23 |
+| TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | **Completed** 2026-11-23 |
 | TASK-013 system operations | E11-T03/T05 wait for E13 | Blocked |
 
 Also delivered: invitee provisioning (E02-T18), the CORS allow-list (E10-T04-A) and `ApiError.field` (E01-T15).

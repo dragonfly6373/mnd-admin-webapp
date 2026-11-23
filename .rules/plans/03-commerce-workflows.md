@@ -12,7 +12,7 @@ Deliver the primary merchant management features after shared APIs and authentic
 2. [TASK-009: Implement store configuration workflows](../tasks/completed/TASK-009-implement-store-configuration.md). **Completed** 2026-11-20 (settings, summary, sales channels; API keys deferred).
 3. [TASK-007: Implement catalog and inventory workflows](../tasks/completed/TASK-007-implement-catalog-and-inventory.md). **Completed** 2026-11-21 (products, variants, categories, collections, inventory items, levels and adjustments, stock locations, reservations; follow-up: `ADMIN-REQ-2026-11-20-variant-inventory-links-read`).
 4. [TASK-008: Implement pricing and promotion workflows](../tasks/backlog/TASK-008-implement-pricing-and-promotions.md). Blocked: backend E05-T09 planned.
-5. [TASK-010: Implement customer management workflows](../tasks/active/TASK-010-implement-customer-management.md). Active: read slice done (2026-11-23) against backend E06-T12 (approved 2026-11-21); group management and the field-policy editor remain.
+5. [TASK-010: Implement customer management workflows](../tasks/completed/TASK-010-implement-customer-management.md). **Completed** 2026-11-23 (customer list and detail, customer groups and membership, field-policy editor) against backend E06-T12 and E06-T07; live-backend check carried to TASK-015.
 
 ## Dependencies and risks
 

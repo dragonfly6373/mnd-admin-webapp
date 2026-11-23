@@ -78,7 +78,7 @@ describe('navigationFor', () => {
   });
 
   it('limits to one layout for the settings sub-navigation', () => {
-    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels']);
+    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/customer-fields']);
   });
 });
 

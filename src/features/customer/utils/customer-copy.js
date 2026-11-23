@@ -9,6 +9,8 @@ export const Codes = Object.freeze({
   CUSTOMER_CONTACT_READ: 'customer.contact.read',
   CUSTOMER_GROUPS_MANAGE: 'customer.groups.manage',
   ORDER_READ: 'order.read',
+  /** Platform code (ADR-036): edits any store's customer field policy. */
+  PLATFORM_FIELD_POLICY_MANAGE: 'platform.customer.field_policy.manage',
 });
 
 /** `relation`: how a customer is related to the store (OD7). Empty = either. */
@@ -52,11 +54,17 @@ export const accountFilter = (value) => (value === 'true' ? true : value === 'fa
  * `customer.contact.read` to be shown in full (OD4-A); the backend masks them otherwise.
  */
 export const POLICY_FIELDS = [
-  { key: 'email', label: 'Email', contact: true },
-  { key: 'phone', label: 'Phone', contact: true },
-  { key: 'addresses', label: 'Addresses', contact: true },
-  { key: 'addressPhone', label: 'Address phones', contact: true },
-  { key: 'riskScore', label: 'Risk score', contact: false },
+  { key: 'email', label: 'Email', contact: true, help: "The customer's email address." },
+  { key: 'phone', label: 'Phone', contact: true, help: "The customer's phone number." },
+  { key: 'addresses', label: 'Addresses', contact: true, help: 'Saved addresses: recipient names, street lines, city and postal code.' },
+  {
+    key: 'addressPhone',
+    label: 'Address phones',
+    contact: true,
+    requires: 'addresses',
+    help: 'The phone number on each address and when it was verified. Needs Addresses.',
+  },
+  { key: 'riskScore', label: 'Risk score', contact: false, help: 'The risk score and when it was last updated. Not contact data.' },
 ];
 
 /** Labels of the policy fields that are on (`true`) or off (`false`). A missing policy counts as all off. */
@@ -66,6 +74,24 @@ export function policyFields(policy, on = true) {
 
 /** True when the policy shows at least one contact field. */
 export const showsContact = (policy) => POLICY_FIELDS.some((f) => f.contact && policy?.[f.key]);
+
+/** The policy's five flags as an editable draft. A missing policy counts as all off (base fields only). */
+export const policyDraft = (policy) => Object.fromEntries(POLICY_FIELDS.map((f) => [f.key, Boolean(policy?.[f.key])]));
+
+/**
+ * The draft with one flag changed. `addressPhone` needs `addresses` (backend S2-a: a 400 otherwise), so turning
+ * addresses off turns address phones off too, and address phones cannot be turned on alone.
+ */
+export function withPolicyFlag(draft, key, on) {
+  const next = { ...draft, [key]: on };
+  for (const field of POLICY_FIELDS) {
+    if (field.requires && !next[field.requires]) next[field.key] = false;
+  }
+  return next;
+}
+
+/** True when both drafts allow the same fields. */
+export const samePolicy = (a, b) => POLICY_FIELDS.every((f) => Boolean(a?.[f.key]) === Boolean(b?.[f.key]));
 
 /** `CustomerGroupCreateRequest.name`: required, at most 255 characters. Customer IDs are 1–255 characters. */
 export const GROUP_NAME_MAX = 255;

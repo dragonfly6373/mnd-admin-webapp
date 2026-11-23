@@ -46,6 +46,7 @@ const pageComponents = {
   '/customers/:id': customerPage('CustomerPage'),
   '/customers/groups': customerPage('CustomerGroupsPage'),
   '/customers/groups/:groupId': customerPage('CustomerGroupPage'),
+  '/settings/customer-fields': customerPage('CustomerFieldPolicyPage'),
   '/orders': omsPage('OrdersPage'),
   '/orders/:id': omsPage('OrderPage'),
   '/orders/:id/changes': omsPage('OrderChangesPage'),

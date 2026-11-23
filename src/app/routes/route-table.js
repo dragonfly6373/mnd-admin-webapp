@@ -41,6 +41,7 @@ const BLOCKCHAIN_PLANNED = Object.freeze({
 const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
 const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
 const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platform('platform.inventory.read'));
+const CUSTOMER_FIELD_POLICY = Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
 const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, icon: null, ...extra });
@@ -116,6 +117,9 @@ export const protectedRoutes = Object.freeze([
   settings('/settings/store', 'Store', Access.SESSION, { icon: 'store-cog-outline', nav: 'Settings' }),
   settings('/settings/regions', 'Regions', Access.SESSION, { icon: 'earth', nav: 'Settings' }),
   settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { icon: 'storefront-outline', nav: 'Settings' }),
+  // Customer field policy (TASK-010, backend E06-T12 OD6): read with customer.read in the store or the platform code,
+  // which alone edits it (with STORE_SETTINGS_CHANGE step-up).
+  settings('/settings/customer-fields', 'Customer fields', CUSTOMER_FIELD_POLICY, { icon: 'account-eye-outline', nav: 'Settings' }),
   settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 

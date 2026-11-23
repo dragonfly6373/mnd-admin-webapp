@@ -159,7 +159,9 @@ describe('customer detail', () => {
     expect(within(contact).getByText('Default shipping')).toBeTruthy();
     expect(within(contact).getByText(/\*\*\*\*\*\*\*321/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Risk' })).toBeNull();
-    expect(screen.getByText('Not shown in this store (customer field policy): Risk score.')).toBeTruthy();
+    const policyLink = screen.getByRole('link', { name: 'customer field policy' });
+    expect(policyLink.getAttribute('href')).toBe('/settings/customer-fields');
+    expect(policyLink.closest('p').textContent).toBe('Not shown in this store (customer field policy): Risk score.');
 
     const main = screen.getByRole('main');
     expect(within(main).queryAllByRole('button')).toEqual([]); // read only: no customer writes exist yet

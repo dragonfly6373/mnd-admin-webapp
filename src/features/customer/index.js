@@ -7,5 +7,7 @@ export { CustomerPage } from './pages/CustomerPage.jsx';
 // Store customer groups (TASK-010, backend E06-T07): list, create, members.
 export { CustomerGroupsPage } from './pages/CustomerGroupsPage.jsx';
 export { CustomerGroupPage } from './pages/CustomerGroupPage.jsx';
+// The store's customer field policy (TASK-010, backend E06-T12 OD6): read, and edited by platform administrators.
+export { CustomerFieldPolicyPage } from './pages/CustomerFieldPolicyPage.jsx';
 // Group queries live under these keys too, so customerKeys.all refreshes customers and groups together.
 export { customerKeys } from './hooks/useCustomers.js';

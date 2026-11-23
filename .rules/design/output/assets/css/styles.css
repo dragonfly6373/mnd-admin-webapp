@@ -505,6 +505,10 @@
   content: "\F135C";
 }
 
+.mdi-account-eye-outline::before {
+  content: "\F127B";
+}
+
 .mdi-plus::before {
   content: "\F0415";
 }

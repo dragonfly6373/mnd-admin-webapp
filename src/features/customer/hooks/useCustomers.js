@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { createQueryKeys } from '@common/query/query-keys.js';
+import { useAccess } from '@features/iam';
 import { useCurrentStore } from '@features/storeconfig';
 import * as api from '../api/customer-api.js';
 import { Codes } from '../utils/customer-copy.js';
@@ -31,13 +32,16 @@ export function useCustomer(storeId, customerId) {
   });
 }
 
-/** Rendering hints from the current store's codes (the backend decides, and masks contact data itself). */
+/** Rendering hints from the current store's codes and platform grants (the backend decides, and masks contact data itself). */
 export function useCustomerAccess() {
   const { permissions } = useCurrentStore();
+  const { grants } = useAccess();
   return {
     canRead: permissions.includes(Codes.CUSTOMER_READ),
     canReadContact: permissions.includes(Codes.CUSTOMER_CONTACT_READ),
     canReadOrders: permissions.includes(Codes.ORDER_READ),
     canManageGroups: permissions.includes(Codes.CUSTOMER_GROUPS_MANAGE),
+    // A platform code (ADR-036), not a store one: it edits the field policy of any store.
+    canManageFieldPolicy: grants.platform.has(Codes.PLATFORM_FIELD_POLICY_MANAGE),
   };
 }
