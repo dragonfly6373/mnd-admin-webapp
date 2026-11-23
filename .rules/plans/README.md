@@ -18,11 +18,13 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-020 current identity and store context (new) | E02-T17 `GET /iam/me` approved | **Completed** 2026-11-20 |
 | TASK-009 store configuration | E03-T10/E03-T08 settings, E03-T11 sales channels approved; E02-T19 publishable keys planned | **Completed** 2026-11-20 (API keys deferred to E02-T19) |
 | TASK-007 catalog and inventory | E04-T08 and E04-T09 approved | Completed 2026-11-21 |
-| TASK-011 order and fulfillment | E08-T06-A order reads in review | Waiting for approval |
-| TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | Ready after TASK-011 order detail |
-| TASK-008 pricing and promotions | E05-T09 planned | Blocked |
+| TASK-011 order and fulfillment | E08-T06-A order reads approved; writes wait for E08-T04, fulfillment routes for E09-T06 (both not started, 2026-11-23) | Read slice done 2026-11-21; rest blocked |
+| TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | **Completed** |
+| TASK-008 pricing and promotions | Staff pricing routes planned (Wave 3), not started; the ID E05-T09 is ambiguous (ADR-046), clarification filed 2026-11-23 | Blocked |
 | TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | **Completed** 2026-11-23 |
-| TASK-013 system operations | E11-T03/T05 wait for E13 | Blocked |
+| TASK-013 system operations | E11-T03/T05 wait for E13 (all unchecked, 2026-11-23) | Blocked |
+
+**Recheck (2026-11-23, backend `543adcf`):** no admin task is unblocked. The next useful work is TASK-015's live-backend checks for the delivered screens.
 
 Also delivered: invitee provisioning (E02-T18), the CORS allow-list (E10-T04-A) and `ApiError.field` (E01-T15).
 

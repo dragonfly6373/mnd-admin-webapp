@@ -1,6 +1,6 @@
 # TASK-011: Implement order and fulfillment
 
-- **Status:** Active, read slice done (2026-11-21). Order list, detail and change history ship against backend E08-T06-A (approved 2026-11-20). Everything else is **blocked on the backend**: cancellation, returns and claims follow E08-T04 (not started), and the backend has no fulfillment HTTP routes at all. Those routes are marked `unavailable` in the app.
+- **Status:** Active, read slice done (2026-11-21); the rest is still **blocked on the backend** (rechecked 2026-11-23 at mnd-store-api `543adcf`). Order list, detail and change history ship against backend E08-T06-A (approved 2026-11-20). Cancellation, returns and claims wait for E08-T04 (not started). Staff fulfillment routes wait for E09-T06 (not started). Those routes are marked `unavailable` in the app.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -56,4 +56,15 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Remaining (blocked):**
 - Returns, claims and cancellation: wait for backend E08-T04, then add `order.manage` writes with confirmation and step-up where the backend requires it.
 - Fulfillment queue, labels, shipping profiles and providers: wait for backend staff fulfillment routes (`ADMIN-REQ-2026-11-17-admin-api-inventory.md` §4).
-- **Next action:** recheck the backend's E08-T04 and fulfillment status at the start of the next TASK-011 session. Until then, the task stays active and blocked.
+- **Next action:** superseded by the 2026-11-23 recheck below.
+
+## Backend recheck (2026-11-23)
+
+**Checked:** mnd-store-api source and `.rules/tasks` at `543adcf` (2026-11-23). Since 2026-11-21 the backend has shipped buyer order reads (E08-T06-B, `GET /me/orders`), checkout completion (E07-T20), and local market work (E19, E02-T23/T24, E03-T12). None of it adds a staff order write or a fulfillment route.
+- **E08-T04 (returns, exchanges, claims): not started.** It is still unchecked in `tasks/08-orders.md`. Its last ledger entry (2026-10-29) still says to define lifecycle transitions and compensation contracts first, and it has no brief in `tasks/active/`. `OrderStaffController` still has only the three `GET` routes. `StorePermission` has `order.read` but no `order.manage`.
+- **Fulfillment HTTP routes: none.** E09-T01–T04 (locations, providers and sets, shipping profiles and options, fulfillment planning) are done as internal services only. The protected `/fulfillments`, location and shipping-option management, and pick/pack/ship operations belong to **E09-T06**, which is unchecked and not activated. E09-T05 (labels and tracking) is partly done and unchecked. The only new fulfillment item is E09-T08 (pickup handoff and stall guard, approved 2026-11-22), which comes after E09-T06. No controller maps `/fulfillments`, shipping profiles or providers. `fulfillment.warehouse`, `fulfillment.self_delivery` and `fulfillment.risk_clearance` exist as permission codes, but no route enforces them for staff.
+- **Watch item, not in scope:** ADR-047 D4 (approved 2026-11-22) adds store-owned products (`owner_store_id`, backend E04-T12, not started) and partly supersedes ADR-038 D6. That affects catalog writes (TASK-007), not orders. Recheck it when E04-T12 is activated.
+
+**Remaining (blocked):** unchanged. The returns, claims and cancellation writes wait for E08-T04, and the fulfillment queue, labels, shipping profiles and providers wait for E09-T06. Both are still covered by `ADMIN-REQ-2026-11-17-admin-api-inventory.md` §4 (processed into the admin staff API plan), so no new request was filed.
+
+- **Next action:** recheck when the backend activates E08-T04 or E09-T06, which means a brief appears in `tasks/active/` or the item is checked in `08-orders.md` or `09-fulfillment-logistics.md`. Until then the task stays active and blocked, with no admin work to do.

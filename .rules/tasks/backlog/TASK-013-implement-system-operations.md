@@ -1,6 +1,6 @@
 # TASK-013: Implement system operations
 
-- **Status:** Blocked (2026-11-20). Unchanged on the backend: E11-T03/E11-T05 still wait for epic E13 (workflow contracts).
+- **Status:** Blocked (rechecked 2026-11-23). Unchanged on the backend: E13-T01–T06 are all unchecked, so E11-T03/E11-T05 have nothing to build on.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -22,3 +22,12 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 
 - The [admin staff API plan](../../backend-api/plans/admin-staff-api-plan.md) keeps system screens in Wave 4: workflow lists, detail and idempotent retry, plus notifications and search-index status. They wait for E13.
 - **Next:** nothing to do until E13 lands.
+
+## Backend recheck (2026-11-23)
+
+**Checked:** mnd-store-api source and `.rules` at `543adcf`.
+- **E13 (resilience workflows):** every task (E13-T01 workflow identity and checkpoints through E13-T06 recovery controls) is still unchecked, with no brief in `tasks/active/`. The `system` module has only migration bookkeeping (`LinkModuleMigration`, `ScriptMigration`) and no controller.
+- **E11-T03 (workflow monitoring APIs) and E11-T05 (workflow operations views):** unchecked, and both still depend on E13. No `/workflows`, notification, search-index or dashboard route exists.
+- **New platform routes with no admin task:** `/system/local-market/clusters` (E19-T02, approved 2026-11-23) and the feedback `/system/feedback/…` routes. They are outside TASK-013's scope (dashboards, workflows, search index, notifications). If the admin app should manage local market clusters, that needs its own task and a user decision.
+
+- **Next action:** nothing to do until the backend activates E13-T01. Recheck when it has a brief in `tasks/active/` or is checked in `13-resilience-workflows.md`.
