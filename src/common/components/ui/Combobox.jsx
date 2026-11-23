@@ -12,6 +12,7 @@ const contains = (text, query) => text.toLowerCase().includes(query.trim().toLow
  * - Focus stays in the input; the active option is aria-activedescendant. On blur the text returns to the selected
  *   option's label, so the field never shows a value that is not selected.
  * `options`: [{ value, label }]. `value` / `onChange(value)` hold the selection (null = none).
+ * `autoFocus` marks the input `data-autofocus`, so a Dialog focuses it first (React's autoFocus is unreliable there).
  */
 export function Combobox({
   label,
@@ -25,6 +26,7 @@ export function Combobox({
   help,
   error,
   emptyText = 'No matches',
+  autoFocus = false,
 }) {
   const id = useId();
   const listboxId = `${id}-listbox`;
@@ -107,6 +109,7 @@ export function Combobox({
           aria-invalid={error ? true : undefined}
           aria-describedby={[errorId, helpId].filter(Boolean).join(' ') || undefined}
           autoComplete="off"
+          data-autofocus={autoFocus || undefined}
           placeholder={placeholder}
           value={text}
           onChange={(event) => {

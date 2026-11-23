@@ -85,7 +85,10 @@ export const protectedRoutes = Object.freeze([
   // Customers (TASK-010, backend E06-T12): read only, gated by the store permission customer.read. The store's
   // customer field policy decides further fields; contact fields also need customer.contact.read (masked otherwise).
   op('/customers', 'Customers', Access.store('customer.read'), { icon: 'account-multiple-outline', nav: 'Customers' }),
+  // Customer groups (TASK-010, backend E06-T07): customer.groups.manage in the current store. Member names also need
+  // customer.read; without it members are listed by ID.
   op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { icon: 'account-group-outline', nav: 'Customers' }),
+  op('/customers/groups/:groupId', 'Customer group', Access.store('customer.groups.manage')),
   op('/customers/:id', 'Customer', Access.store('customer.read')),
 
   // Orders (TASK-011, backend E08-T06-A): read only, gated by the store permission order.read.

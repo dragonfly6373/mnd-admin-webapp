@@ -8,12 +8,13 @@ import { Codes } from '../utils/customer-copy.js';
 export const customerKeys = createQueryKeys('customer');
 
 /** One store's related customers; keeps the previous page on screen while the next one loads. */
-export function useCustomers(storeId, params) {
+export function useCustomers(storeId, params, { enabled = true } = {}) {
   const client = useApiClient();
   return useQuery({
     queryKey: customerKeys.list({ kind: 'customers', storeId, ...params }),
     queryFn: ({ signal }) => api.listCustomers(client, storeId, params, signal),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
@@ -37,5 +38,6 @@ export function useCustomerAccess() {
     canRead: permissions.includes(Codes.CUSTOMER_READ),
     canReadContact: permissions.includes(Codes.CUSTOMER_CONTACT_READ),
     canReadOrders: permissions.includes(Codes.ORDER_READ),
+    canManageGroups: permissions.includes(Codes.CUSTOMER_GROUPS_MANAGE),
   };
 }

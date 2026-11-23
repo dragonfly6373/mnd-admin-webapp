@@ -1,4 +1,4 @@
-// TASK-010 browser check: customer list and detail at desktop and phone width (layout, overflow, axe).
+// TASK-010 browser check: customer list, detail and store groups at desktop and phone width (layout, overflow, axe).
 import { axeViolations, expect, ok, signIn, test } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
@@ -23,6 +23,8 @@ test.beforeEach(({ backend }) => {
   backend.on(`GET /stores/s1/customers/${ROW.id}`, ok(DETAIL));
 });
 
+const GROUP = { id: 'grp_vip', storeId: 's1', name: 'VIP customers', createdBy: 'i1', metadata: null, createdAt: at };
+
 const openNav = async (page, name) => {
   const menu = page.getByRole('button', { name: 'Menu' });
   if (await menu.isVisible()) await menu.click();
@@ -43,5 +45,29 @@ test('customer list and detail fit the screen and pass axe', async ({ page }, te
   await expect(page.getByText('Contact details are masked.')).toBeVisible();
   await noSidewaysScroll(page);
   await page.screenshot({ path: testInfo.outputPath('customer.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test('customer groups and a group with its add dialog fit the screen and pass axe', async ({ page, backend }, testInfo) => {
+  backend.on('GET /customer-groups', ok([GROUP, { ...GROUP, id: 'grp_ws', name: 'Wholesale partners' }]), ok([GROUP]));
+  backend.on('GET /stores/s1/customers', ok({ data: [ROW], total: 1, page: 0, limit: 20 }));
+  await signIn(page);
+  await openNav(page, 'Customer groups');
+  await expect(page.getByRole('link', { name: 'Wholesale partners' })).toBeVisible();
+  await noSidewaysScroll(page);
+  expect(await axeViolations(page)).toEqual([]);
+
+  await page.getByRole('link', { name: 'VIP customers' }).click();
+  await expect(page.getByRole('heading', { name: 'VIP customers', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Nguyen Thi Thanh Lan' })).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('customer-group.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Add customer' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Add a customer to VIP customers' });
+  await expect(dialog.getByRole('combobox', { name: 'Find a customer' })).toBeFocused();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('customer-group-add.png') });
   expect(await axeViolations(page)).toEqual([]);
 });

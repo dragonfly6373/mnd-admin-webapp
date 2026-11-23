@@ -75,6 +75,11 @@ describe('Combobox (APG list autocomplete)', () => {
     expect(onInputChange).toHaveBeenCalledWith('zz');
     expect(screen.getByRole('status').textContent).toBe('Loading…');
   });
+
+  it('autoFocus marks the input for a Dialog to focus first', () => {
+    render(<Combobox label="Customer" options={[]} autoFocus />);
+    expect(screen.getByRole('combobox', { name: 'Customer' }).hasAttribute('data-autofocus')).toBe(true);
+  });
 });
 
 describe('TreeView (APG)', () => {

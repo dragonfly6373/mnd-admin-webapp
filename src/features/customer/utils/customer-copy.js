@@ -1,4 +1,7 @@
-// Labels, permission codes and filter helpers for staff customer reads (TASK-010, backend E06-T12).
+// Labels, permission codes and filter helpers for staff customer reads and store groups (TASK-010, backend E06-T12,
+// E06-T07).
+import { ErrorKind, isApiRequestError } from '@common/api/api-error.js';
+import { describeError } from '@common/components/feedback/ErrorState.jsx';
 
 /** Backend permission codes (E06-T12 V053; E08-T06-A V048; E06-T07). */
 export const Codes = Object.freeze({
@@ -63,3 +66,22 @@ export function policyFields(policy, on = true) {
 
 /** True when the policy shows at least one contact field. */
 export const showsContact = (policy) => POLICY_FIELDS.some((f) => f.contact && policy?.[f.key]);
+
+/** `CustomerGroupCreateRequest.name`: required, at most 255 characters. Customer IDs are 1–255 characters. */
+export const GROUP_NAME_MAX = 255;
+export const CUSTOMER_ID_MAX = 255;
+
+const FAILURE_BY_KIND = {
+  [ErrorKind.FORBIDDEN]: 'You do not have permission to manage customer groups in the current store.',
+  [ErrorKind.NOT_FOUND]: 'No active customer has this ID, or the group was deleted. The page was refreshed.',
+};
+
+/** One sentence for a failed group action, for a toast or a dialog. Conflicts carry the backend's own message. */
+export function describeGroupFailure(error) {
+  if (!isApiRequestError(error)) return describeError(error).body;
+  if (FAILURE_BY_KIND[error.kind]) return FAILURE_BY_KIND[error.kind];
+  if (error.kind === ErrorKind.VALIDATION) {
+    return error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? 'Check the details and try again.';
+  }
+  return describeError(error).body;
+}

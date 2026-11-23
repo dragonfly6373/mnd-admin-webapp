@@ -1,6 +1,6 @@
 # TASK-010: Implement customer management
 
-- **Status:** Active, read slice done (2026-11-23). Customer list and detail ship against backend [E06-T12](../../backend-api/tasks/completed/E06-T12-staff-customers.md) (approved 2026-11-21, slices `36da45a`, `6fe522c`). Remaining in scope: customer-group management (`/customer-groups`, `customer.groups.manage`) and the platform field-policy editor (`PUT /stores/{storeId}/customer-field-policy`). Customer writes do not exist on the backend (`customer.manage` is not defined).
+- **Status:** Active, read slice and customer-groups slice done (2026-11-23); field-policy editor remaining. Customer list and detail ship against backend [E06-T12](../../backend-api/tasks/completed/E06-T12-staff-customers.md) (approved 2026-11-21, slices `36da45a`, `6fe522c`). Remaining in scope: customer-group management (`/customer-groups`, `customer.groups.manage`) and the platform field-policy editor (`PUT /stores/{storeId}/customer-field-policy`). Customer writes do not exist on the backend (`customer.manage` is not defined).
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
@@ -64,4 +64,40 @@ Checked against backend source (`mnd-store-api` `main`: `CustomerStaffController
 **Remaining (next slices)**
 - Customer groups (`/customers/groups`): list and create through `/customer-groups?storeId=` (`customer.groups.manage`), and members through `GET /customer-groups/{groupId}/customers` (IDs only), joined with the customer list for names. Add and remove membership with `PUT|DELETE`. After a membership change, invalidate `customerKeys.all`.
 - Field policy editor for `platform.customer.field_policy.manage` holders: `PUT /stores/{storeId}/customer-field-policy` with `STORE_SETTINGS_CHANGE` step-up (OD6-A). A body with `addressPhone` but not `addresses` is a `400` without `field` (S2-a).
-- **Next action:** decide whether group management and the policy editor belong in TASK-010, or whether TASK-010 closes after the read slice and they get their own task.
+- **Next action:** ~~decide whether group management and the policy editor belong in TASK-010~~. Decided 2026-11-23: both stay in TASK-010 as further slices.
+
+## Customer-groups slice (2026-11-23): backend E06-T07
+
+Checked against backend source (`mnd-store-api` `main` `5434ced`: `CustomerGroupController`, `CustomerGroupService`, `CustomerGroupSummary`, `CustomerGroupCreateRequest`, `CustomerGroupMemberView`, `CustomerGroupMembershipRepository`, `CustomerStaffSpecifications`, `IamSecurityConfiguration`).
+
+**Contract as built**
+- Human sessions reach `/customer-groups/**` through the `anyRequest()` → `IAM_AUTHENTICATED` rule. Every route checks `customer.groups.manage` in the group's store (`requireGroupAdministrator`). `DefaultStoreRoles` gives it to `owner` and `manager`.
+- `GET /customer-groups?storeId=` returns the store's active groups as a list in `data`, not paged, ordered by name: `{ id, storeId, name, createdBy, metadata, createdAt }`. A missing `storeId` gets a `400`.
+- `POST /customer-groups` with `{ storeId, name, metadata? }`: `name` is required and at most 255 characters (`400`, field `name`). `201` returns the summary. An active group in the store with the same name gets a `409` ("An active customer group in this store already uses this name"). An inactive store gets a `404`.
+- `GET /customer-groups/{groupId}/customers` returns `[{ membershipId, customerId, groupId, groupName }]`, not paged, ordered by `customerId`. It lists only active memberships of non-deleted customers in a non-deleted group. A missing group gets a `404`.
+- `PUT /customer-groups/{groupId}/customers/{customerId}` takes an optional body (`{ metadata }`). It accepts **any** active customer, not only those related to the store, and is idempotent (an existing membership comes back unchanged with `200`). An unknown customer or group gets a `404`, and an invalid ID a `400`.
+- `DELETE …/{customerId}` returns `204` and is idempotent: a customer who is not a member also gets `204`. An unknown customer gets a `404`.
+- There is no single-group `GET`, and no rename or delete endpoint.
+
+**Decisions**
+- **Member names:** the customer list with `groupId` (`CustomerStaffSpecifications.groupRelation`) selects exactly the member endpoint's set: an active membership, a non-deleted customer, and a non-deleted group of the path store. With `customer.read`, the members table is therefore `GET /stores/{storeId}/customers?groupId=`, which brings names, server paging and search. That join costs one request. Joining IDs through the detail endpoint would cost one request per row and would write a contact-view audit entry for each row (OD4-A). Without `customer.read`, the table shows the member endpoint's IDs, paged in the browser, with a notice.
+- **Group page:** `/customers/groups/:groupId` (new route, `customer.groups.manage`). It finds the group in the store's group list. A group that is not one of the current store's active groups shows "Group not found". The member endpoint alone would answer for another store's group when the caller manages both stores.
+- **Adding:** a dialog with a customer ID field. With `customer.read`, a "Find a customer" search fills the ID field in. The search only finds customers already related to the store, so a new customer is added by exact ID, which the backend accepts.
+- **Refreshing:** every membership change, and a `404` from one, invalidates `customerKeys.all`, which covers the list, the details, the groups and the members. Group queries are keyed under `customerKeys` (`list({ kind: 'groups' | 'groupMembers' })`). Creating a group refreshes the store's group list, and so does a `409`.
+- **Not offered:** group `metadata` (free JSON), and renaming or deleting a group (no endpoint).
+
+**Delivered**
+- `src/features/customer/api/customer-group-api.js`, `hooks/useCustomerGroups.js`, `pages/CustomerGroupsPage.jsx` (list and create dialog), `pages/CustomerGroupPage.jsx` (members, add dialog, remove confirmation), and `describeGroupFailure`, `GROUP_NAME_MAX` and `CUSTOMER_ID_MAX` in `utils/customer-copy.js`. `useCustomers` takes `{ enabled }`, and `useCustomerAccess` adds `canManageGroups`.
+- `Combobox` gains `autoFocus`, which sets `data-autofocus` so a `Dialog` focuses the input first.
+- Route `/customers/groups/:groupId`. Both group pages are registered in `router.jsx`.
+
+**Verified (2026-11-23)**
+- `npm run lint`: clean. `npm test`: 56 files, 426 tests passed. New: `customer-group-api.test.js`, 11 app tests in `src/app/App.customer-groups.test.jsx` (access, create, 409, empty, members with and without `customer.read`, unknown group, add from search, add by ID with a 404, remove), and a `Combobox` `autoFocus` test. `npm run build`: passes.
+- `npm run test:e2e`: 30 passed. New: the groups test in `e2e/customers.spec.js` at desktop and phone width (no sideways scroll, axe clean, focus in the dialog). The phone screenshots were checked by eye.
+- Not checked against a live backend: carried over to TASK-015.
+
+**Housekeeping:** the backend's self-referencing symlink `mnd-store-api/.rules/.rules -> …/mnd-store-api/.rules` is still there (checked 2026-11-23). `vite.config.js` still ignores `.rules/`, so it does not break anything here. It is the backend's file and is left untouched.
+
+**Remaining**
+- Field-policy editor for holders of `platform.customer.field_policy.manage`: `GET|PUT /stores/{storeId}/customer-field-policy` with `STORE_SETTINGS_CHANGE` step-up (OD6-A). A body with `addressPhone` but not `addresses` gets a `400` without `field` (S2-a). Read `CustomerFieldPolicyController` and its DTOs before writing code.
+- Then close TASK-010 once the acceptance criteria are checked.

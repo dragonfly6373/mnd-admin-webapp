@@ -4,4 +4,8 @@
 // Staff customer reads (TASK-010, backend E06-T12). Pages are lazy-loaded by src/app/routes/router.jsx.
 export { CustomersPage } from './pages/CustomersPage.jsx';
 export { CustomerPage } from './pages/CustomerPage.jsx';
+// Store customer groups (TASK-010, backend E06-T07): list, create, members.
+export { CustomerGroupsPage } from './pages/CustomerGroupsPage.jsx';
+export { CustomerGroupPage } from './pages/CustomerGroupPage.jsx';
+// Group queries live under these keys too, so customerKeys.all refreshes customers and groups together.
 export { customerKeys } from './hooks/useCustomers.js';

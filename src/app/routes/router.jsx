@@ -44,6 +44,8 @@ const pageComponents = {
   '/inventory/reservations': catalogPage('ReservationsPage'),
   '/customers': customerPage('CustomersPage'),
   '/customers/:id': customerPage('CustomerPage'),
+  '/customers/groups': customerPage('CustomerGroupsPage'),
+  '/customers/groups/:groupId': customerPage('CustomerGroupPage'),
   '/orders': omsPage('OrdersPage'),
   '/orders/:id': omsPage('OrderPage'),
   '/orders/:id/changes': omsPage('OrderChangesPage'),
