@@ -1,5 +1,5 @@
 // TASK-011 browser check: order list, detail and change history at desktop and phone width (layout, overflow, axe).
-import { axeViolations, expect, ok, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ROW = { id: 'ord_1', displayId: 1042, customDisplayId: null, status: 'requires_action', fulfillmentStatus: 'partially_shipped', paymentStatus: 'partially_refunded', paymentStatusSource: 'oms_reconciled', currencyCode: 'vnd', total: 12500000, itemCount: 3, salesChannelId: 'sc1', customerId: 'cus_1', createdAt: at, canceledAt: null };
@@ -25,13 +25,6 @@ test.beforeEach(({ backend }) => {
   backend.on('GET /stores/s1/orders/ord_1/changes', ok(CHANGES));
   backend.on('GET /stores/s1/sales-channels', ok([{ id: 'sc1', name: 'Web shop', description: null, disabled: false, stockLocationIds: [] }]));
 });
-
-const openNav = async (page, name) => {
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
-};
-const noSidewaysScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test('order list, detail and change history fit the screen and pass axe', async ({ page }, testInfo) => {
   await signIn(page);

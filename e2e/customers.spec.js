@@ -1,6 +1,6 @@
 // TASK-010 browser check: customer list, detail, store groups and the field policy at desktop and phone width (layout,
 // overflow, axe).
-import { axeViolations, expect, fail, ok, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ROW = {
@@ -25,13 +25,6 @@ test.beforeEach(({ backend }) => {
 });
 
 const GROUP = { id: 'grp_vip', storeId: 's1', name: 'VIP customers', createdBy: 'i1', metadata: null, createdAt: at };
-
-const openNav = async (page, name) => {
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
-};
-const noSidewaysScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test('customer list and detail fit the screen and pass axe', async ({ page }, testInfo) => {
   await signIn(page);

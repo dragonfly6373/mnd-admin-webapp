@@ -1,6 +1,6 @@
 # TASK-015: Verify end-to-end readiness
 
-- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Live checks still blocked: no live backend or OIDC IdP is available (see "Live-run readiness"). Waiting on `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` (filed 2026-11-23, user decision; still unanswered on 2026-11-24 at backend `4c0343b`). Next action: add browser specs for the journeys that have no real-browser evidence yet (sign-in, access denied/expired, review moderation). When the backend answers, add the live-backend Playwright project and run the live checks below.
+- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Live checks still blocked: no live backend or OIDC IdP is available (see "Live-run readiness"). Waiting on `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` (filed 2026-11-23, user decision; still unanswered on 2026-11-24 at backend `709b58d`). Stubbed browser evidence now covers every delivered journey (2026-11-24). Next action: when the backend answers, add the live-backend Playwright project and run the live checks below.
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** All specifications under [`../../specs/`](../../specs/)
@@ -33,9 +33,10 @@ Started early as a partial slice, at the user's request. **Dependencies are inco
 | Payments (TASK-012) | Blocked: needs authentication |
 | Review moderation (TASK-019) | Blocked: needs authentication |
 
-### Stubbed verification (2026-11-24, admin `e3c813c` + `.gitignore` change)
+### Stubbed verification (2026-11-24, admin `e3c813c` + `.gitignore` change; extended at `559a11c`)
 
 **Backend request check.** `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` has no answer. It is still in `input/`, and the only new backend commits since 543adcf (`336f93d`, `4c0343b`, E19-T03 local market) do not touch IAM or the dev stack.
+Rechecked later on 2026-11-24 at backend `709b58d`: still unanswered. None of the 22 commits since `4c0343b` touch the compose files, `run.sh`, application config or an IdP. The IAM ones (E02-T23 local market permissions, E02-T24 buyer self-registration at first OIDC login) add no local issuer.
 
 **Commands** (Node 22.22.2, Playwright 1.65.1 Chromium). All pass:
 
@@ -44,7 +45,7 @@ Started early as a partial slice, at the user's request. **Dependencies are inco
 | `npm run build` | Pass: 251 modules, no warnings |
 | `npm run lint` | Pass: no findings |
 | `npm test` (Vitest, jsdom) | Pass: 58 files, 440 tests. The jsdom "HTMLCanvasElement getContext() not implemented" notice is expected (axe-core probes canvas) and is not a failure |
-| `npm run test:e2e` (stubbed `/api`) | Pass: 32 tests (16 specs × `desktop` Desktop Chrome and `mobile` Pixel 7), 29 s |
+| `npm run test:e2e` (stubbed `/api`) | Pass: 68 tests (34 specs × `desktop` Desktop Chrome and `mobile` Pixel 7), 53 s. Was 32 tests before the auth, access and moderation specs were added |
 
 **Evidence per journey.** "Browser" means Playwright with a stubbed `/api`: `axeViolations(page)` is real-browser axe (colour contrast included) and must return `[]`, and "fits" means no sideways page scroll (`scrollWidth - clientWidth <= 0`) at both desktop and Pixel 7 widths, with a full-page screenshot saved to `test-results/` (gitignored). "jsdom" means Vitest with `@common/testing/a11y.js` axe, which cannot check contrast or layout.
 
@@ -56,16 +57,18 @@ Started early as a partial slice, at the user's request. **Dependencies are inco
 | Customers: list, detail, groups and add dialog, field policy with step-up (TASK-010) | Browser: all screens | Browser: all fit | `e2e/customers.spec.js`; jsdom `App.customers*.test.jsx`, `App.customer-*.test.jsx` |
 | Orders, read-only: list, detail, change history (TASK-011 delivered part) | Browser: all three screens | Browser: all fit | `e2e/orders.spec.js`; jsdom `App.orders.test.jsx` |
 | Payments: payments tab, capture dialog (TASK-012) | Browser: tab and dialog | Browser: both fit | `e2e/payments.spec.js`; jsdom `App.payments.test.jsx` |
-| Review moderation: list, hide/restore, replies, reports, 403 (TASK-019) | jsdom only (2 axe checks) | **No evidence** | `App.feedback.test.jsx` (15 tests) |
-| Sign-in, MFA, device verification, invite, step-up, 401 expiry (TASK-004) | **No axe evidence** | **No evidence** | Behaviour only: `App.auth.test.jsx` (8 tests), `App.routes.test.jsx` |
-| Route access: denied in place, 403 is not a sign-in problem, expired session with return, route error state (TASK-005) | **No axe evidence** | **No evidence** | Behaviour only: `App.routes.test.jsx` (13 tests) |
+| Review moderation: list, status filter, hide dialog, reply drawer, delete-reply confirmation, reports queue and its empty state, 403 with `/iam/me` refetch (TASK-019) | Browser: all eight screens, contrast included | Browser: all fit; focus checked on the delete confirmation | `e2e/moderation.spec.js` (4 specs); jsdom `App.feedback.test.jsx` (15 tests) |
+| Sign-in, rejected ID token, MFA (code, wrong code, recovery code), device verification (send, enter code), invite accept, step-up dialog (method choice, phone code sent, wrong code) (TASK-004) | Browser: all eleven screens, contrast included | Browser: all fit; initial focus on each code field checked | `e2e/auth.spec.js` (5 specs); jsdom `App.auth.test.jsx` (8 tests) |
+| Route access and session states: deep link returns after sign-in, denied in place (no nav entry, dashboard link), standalone `/unauthorized`, backend 403 keeps the session, 401 expiry with return to the page, the 15-minute timer expiry (`page.clock`), signed-out notice, 5xx error state with retry, not found in the shell (TASK-004/TASK-005) | Browser: denied, `/unauthorized`, 403, expired, signed out, server error, not found | Browser: all fit | `e2e/access.spec.js` (9 specs); jsdom `App.routes.test.jsx` (13 tests) |
 | Application shell: nav disclosure, Escape/focus, breadcrumbs, focus on navigation (TASK-006) | No shell-only axe check. The shell is part of every browser axe scan above (axe runs on the whole page) | Browser: the phone "Menu" toggle is used by every spec on `mobile` | `App.shell.test.jsx` (9 tests) |
 | Shared widgets (TASK-016..018) | jsdom: 9 widget test files and the `/__ui` review page | Exercised through the journeys above | `src/common/components/ui/*.test.jsx`, `App.ui.test.jsx` |
 
 **Gaps (not release-ready):**
-- No real-browser axe or phone-width evidence for sign-in and MFA screens, access-denied and session-expired states, or review moderation. Adding Playwright specs for these is the next action. It needs no backend: the dev "paste an ID token" sign-in and the `/api` stub already exist.
-- The denied, expired and error paths pass only in jsdom (Vitest), not in a real browser.
+- ~~No real-browser axe or phone-width evidence for sign-in and MFA screens, access-denied and session-expired states, or review moderation.~~ Closed 2026-11-24: `e2e/auth.spec.js`, `e2e/access.spec.js`, `e2e/moderation.spec.js`.
+- ~~The denied, expired and error paths pass only in jsdom.~~ Closed 2026-11-24: they now pass in Chromium too. The one path still jsdom-only is a page that throws during render (route error boundary); a browser test would need a deliberately broken page in the app.
+- The browser specs sign in through the dev "paste an ID token" form, never through a real OIDC redirect (`/auth/callback`). That path stays unverified until there is an IdP.
 - Nothing has run against a live backend (see "Live-run readiness").
+- On phone width, wide tables (e.g. reviews) scroll inside their keyboard-focusable `table-scroll` region and the page itself does not scroll sideways. This is the agreed pattern, not a defect, but row actions sit off-screen until the table is scrolled.
 
 ## Scope
 

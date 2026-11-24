@@ -1,6 +1,6 @@
 // TASK-012 browser check: an order's Payments tab and the capture dialog at desktop and phone width
 // (layout, overflow, real focus, axe).
-import { axeViolations, expect, ok, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ORDER = { id: 'ord_1', displayId: 1042, customDisplayId: null, status: 'pending', fulfillmentStatus: 'not_fulfilled', paymentStatus: 'unreconciled', paymentStatusSource: 'oms_reconciled', currencyCode: 'vnd', total: 12500000, itemCount: 1, salesChannelId: 'sc1', customerId: 'cus_1', createdAt: at, canceledAt: null, storeId: 's1', regionId: 'reg_vn', locale: 'vi-VN', version: 1, contactMasked: true, email: 'l***@example.test', shippingAddress: null, billingAddress: null, totals: null, items: [], shippingMethods: [], promotionIds: [], fulfillments: [] };
@@ -26,13 +26,6 @@ test.beforeEach(({ backend }) => {
   backend.on('GET /stores/s1/orders/ord_1/payments', ok(PAYMENTS));
   backend.on('GET /stores/s1/sales-channels', ok([]));
 });
-
-const openNav = async (page, name) => {
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
-};
-const noSidewaysScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test('the payments tab and the capture dialog fit the screen and pass axe', async ({ page }, testInfo) => {
   await signIn(page);

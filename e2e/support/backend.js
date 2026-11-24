@@ -96,6 +96,19 @@ export async function signIn(page, token = 'id-token') {
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
 }
 
+/** Opens a main-navigation link, through the "Menu" toggle on phone width. */
+export async function openNav(page, name) {
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
+}
+
+/** The page does not scroll sideways: nothing is wider than the viewport. */
+export async function noSidewaysScroll(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, 'sideways page scroll in px').toBeLessThanOrEqual(0);
+}
+
 /**
  * Runs axe-core in the real browser (unlike jsdom, it can check colour contrast). Returns the violations,
  * reduced to what a failure message needs.

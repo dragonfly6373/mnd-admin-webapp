@@ -1,5 +1,5 @@
 // TASK-007 browser check: catalog and inventory screens at desktop and phone width (layout, overflow, axe).
-import { axeViolations, expect, ok, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
 
 const list = (rows) => ({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: rows, meta: { total: rows.length, page: 0, limit: 20 }, errors: [] }) });
 const at = '2026-11-19T10:00:00Z';
@@ -25,13 +25,6 @@ test.beforeEach(({ backend }) => {
   backend.on('GET /stores/s1/inventory-items', list([{ id: 'it1', sku: ITEM.sku, title: ITEM.title, thumbnail: null, requiresShipping: true, unitOfMeasure: 'piece', createdAt: at, updatedAt: at }]));
   backend.on('GET /stores/s1/inventory-items/it1', ok(ITEM));
 });
-
-const openNav = async (page, name) => {
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
-};
-const noSidewaysScroll = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test('product list and editor fit the screen and pass axe', async ({ page }, testInfo) => {
   await signIn(page);
