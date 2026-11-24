@@ -1,6 +1,6 @@
 # TASK-008: Implement pricing and promotions
 
-- **Status:** Blocked (rechecked 2026-11-23). The backend's staff pricing and promotion routes are planned (Wave 3) but not started. The backend task ID **E05-T09 is now ambiguous**: ADR-046 reuses it for slot markdown pricing. A clarification was filed: `ADMIN-REQ-2026-11-23-e05-t09-task-id-collision.md`.
+- **Status:** Blocked (rechecked 2026-11-24 at mnd-store-api `2cfc3a1`). The task-ID clarification is answered by backend [ADR-052](../../backend-api/adr/052-pricing-task-ids-and-price-writes.md) (approved 2026-11-24). TASK-008 now tracks **E04-T13** (variant prices) and **E05-T11** (price lists, promotions, campaigns, budgets). Neither is built, and their prerequisites E04-T12, E05-T10 and E02-T22 are all in the backend backlog. See "Backend answer (2026-11-24)".
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
@@ -20,9 +20,9 @@ Implement verified price-list/set, promotion, and campaign workflows, including 
 
 The backend processed our six requests on 2026-11-18 ([processing summary](../../backend-api/docs/ADMIN_WEBAPP_REQUESTS_PROCESSING_SUMMARY.md), [ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md)–041, [admin staff API plan](../../backend-api/plans/admin-staff-api-plan.md)).
 
-- **Planned:** E05-T09: staff price lists, promotions (list, detail, update), campaigns and budgets with `pricing.manage`/`promotion.manage` or the platform equivalents, under `/stores/{storeId}/…`. Shared across stores ([ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md) D6); writes default to `owner` only.
+- **Planned:** E05-T09 (renumbered E05-T11 by ADR-052 on 2026-11-24; see below): staff price lists, promotions (list, detail, update), campaigns and budgets with `pricing.manage`/`promotion.manage` or the platform equivalents, under `/stores/{storeId}/…`. Shared across stores ([ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md) D6); writes default to `owner` only.
 - The key-only `POST /promotions` is **not** widened for humans ([ADR-038](../../backend-api/adr/038-admin-client-staff-api-access.md) D3).
-- **Next:** wait for the E05-T09 brief to be activated; resume when it is approved.
+- **Next:** superseded by the 2026-11-24 backend answer below.
 
 ## Backend recheck (2026-11-23)
 
@@ -31,4 +31,23 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - **ID collision.** [ADR-046](../../backend-api/adr/046-slot-markdown-pricing.md) (slot markdown pricing, approved 2026-11-21), `plans/slot-markdown-pricing-plan.md` and the master index now use **E05-T09** for the booking-slot markdown stage and `SlotPriceAdjustmentContract`. It runs after Epic 17 phase 1. ADR-046 gives `pricing.manage` to a separate task, E02-T22. Meanwhile, the [admin staff API plan](../../backend-api/plans/admin-staff-api-plan.md) and the Wave 3 row still use E05-T09 for our staff price lists, promotions and campaigns. So "E05-T09 activated" no longer tells us that our routes are coming. Slot markdown rules (ADR-046 D11, `/stores/{storeId}/pricing/…`) are a separate admin feature, and no admin task covers them yet.
 - **Filed:** `.rules/backend-api/input/ADMIN-REQ-2026-11-23-e05-t09-task-id-collision.md` (Clarification, Normal). It asks the backend to give one of the scopes a new ID and to say which task adds `pricing.manage`/`promotion.manage`.
 
-- **Next action:** wait for the backend's answer to the clarification, which will be in `adr/INDEX.md` or the master index if the input file has gone. Then wait for the staff pricing and promotion brief to be activated and approved. Do not start TASK-008 on a slot-markdown brief.
+- **Next action:** superseded by the 2026-11-24 backend answer below.
+
+## Backend answer (2026-11-24)
+
+**Checked:** mnd-store-api source and `.rules` at `2cfc3a1`. The backend processed `ADMIN-REQ-2026-11-23-e05-t09-task-id-collision.md` into [ADR-052](../../backend-api/adr/052-pricing-task-ids-and-price-writes.md) (approved 2026-11-24, [processing summary](../../backend-api/specs/PRICING_TASK_ID_PROCESSING_SUMMARY.md)) and deleted the input file (`2cfc3a1`). The request is closed.
+
+- **IDs (D1).** E05-T09 stays the booking-slot markdown stage (ADR-046). Our staff scope is split in two:
+  - **E04-T13** ([brief](../../backend-api/tasks/backlog/E04-T13-staff-variant-prices.md), backlog): a variant's base prices, served by **catalog**: `GET` and `PUT /stores/{storeId}/products/{productId}/variants/{variantId}/prices`. `PUT` replaces the base prices (currency, amount, optional min/max quantity) and creates and links a price set when the variant has none. A repeated identical `PUT` gives the same result.
+  - **E05-T11** (no brief yet; written at activation): staff price lists, promotions (list, detail, update), campaigns and budgets under `/stores/{storeId}/…`.
+- **Permissions (D3, D4).** E02-T22 adds `pricing.manage` and `platform.pricing.manage`; E05-T11 adds `promotion.manage` and `platform.promotion.manage`. Default grant is `owner` only (`manager` does not get them). `pricing.manage` means "pricing data reachable from the acting store": an owned product's prices only from its owning store (`404` from any other store), a shared product's prices from any store except a `market_stall` (`403`). Promotions are shared, so a stall is always refused.
+- **Money (E05-T10).** Pricing validates the currency and its precision (VND has 0 decimals) and rejects negative amounts with a `400` field error (ADR-041). This fits the existing money rule (RULES.md §9, `src/features/payment/utils/payment-money.js`).
+- **Order (D6).** E04-T12 (store-owned products, backlog) → E05-T10 → E02-T22 → E04-T13. E05-T11 comes after E02-T22, recommended after E04-T13. Before E05-T11 is activated, the backend must decide how a price-list price may target an owned variant (D5). Nothing is activated until the backend user asks.
+- **Source check.** No `pricing.manage` or `promotion.manage` code in `src/main/java`, and no variant price route. Pricing still exposes only `GET /prices` and the key-only `POST /promotions`.
+- **Not ours.** Slot markdown rules (E05-T09, `/stores/{storeId}/pricing/…`, ADR-046 D11) are a separate admin feature. No admin task covers them; one would be added only on the user's request.
+
+**Planned admin slices** (when the backend delivers; contracts to be read from the approved briefs then, not from this summary):
+1. **Variant prices** (after E04-T13): a prices section in the catalog variant editor, gated by `pricing.manage` in the current store or `platform.pricing.manage`, read-only without it (the shared-resource rule in RULES.md §8).
+2. **Price lists, promotions, campaigns, budgets** (after E05-T11).
+
+- **Next action:** recheck when E04-T12, E05-T10, E02-T22 or E04-T13 leaves the backend backlog (a brief in `tasks/active/` or under `tasks/completed/`). Start slice 1 once E04-T13 is approved.

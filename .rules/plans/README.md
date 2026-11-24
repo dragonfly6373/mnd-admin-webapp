@@ -20,11 +20,13 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-007 catalog and inventory | E04-T08 and E04-T09 approved | Completed 2026-11-21 |
 | TASK-011 order and fulfillment | E08-T06-A order reads approved; writes wait for E08-T04, fulfillment routes for E09-T06 (both not started, 2026-11-23) | Read slice done 2026-11-21; rest blocked |
 | TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | **Completed** |
-| TASK-008 pricing and promotions | Staff pricing routes planned (Wave 3), not started; the ID E05-T09 is ambiguous (ADR-046), clarification filed 2026-11-23 | Blocked |
+| TASK-008 pricing and promotions | ID clarification answered by ADR-052 (2026-11-24): variant prices are E04-T13 (catalog route), price lists/promotions/campaigns/budgets are E05-T11; `pricing.manage` comes from E02-T22. All in the backend backlog | Blocked |
 | TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | **Completed** 2026-11-23 |
 | TASK-013 system operations | E11-T03/T05 wait for E13 (all unchecked, 2026-11-23) | Blocked |
 
 **Recheck (2026-11-23, backend `543adcf`):** no admin task is unblocked. The next useful work is TASK-015's live-backend checks for the delivered screens.
+
+**Recheck (2026-11-24, backend `2cfc3a1`):** still no admin task is unblocked. ADR-052 answered the TASK-008 ID request; E08-T04, E09-T06 and E13 are unchanged, and `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` (TASK-015 live checks) is still unanswered.
 
 Also delivered: invitee provisioning (E02-T18), the CORS allow-list (E10-T04-A) and `ApiError.field` (E01-T15).
 

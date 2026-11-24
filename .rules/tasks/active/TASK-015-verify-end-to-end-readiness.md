@@ -8,7 +8,7 @@
 
 ## Partial slice (2026-11-23)
 
-Started early as a partial slice, at the user's request. **Dependencies are incomplete:** TASK-008 (staff pricing routes; task-ID clarification in `.rules/backend-api/input/ADMIN-REQ-2026-11-23-e05-t09-task-id-collision.md`), TASK-011 (writes and fulfillment wait for backend E08-T04 and E09-T06), TASK-013 (waits for E13) and TASK-014 are not done. Rechecked against `mnd-store-api` 543adcf (commit 2483da5). This slice covers only completed work: live-backend checks of the delivered scope (authentication and `GET /iam/me`, store configuration, catalog, customers, read-only orders, payments, moderation). The full task stays open until the dependencies are done.
+Started early as a partial slice, at the user's request. **Dependencies are incomplete:** TASK-008 (staff pricing routes, now backend E04-T13 and E05-T11 per ADR-052; not built), TASK-011 (writes and fulfillment wait for backend E08-T04 and E09-T06), TASK-013 (waits for E13) and TASK-014 are not done. Rechecked against `mnd-store-api` 543adcf (commit 2483da5). This slice covers only completed work: live-backend checks of the delivered scope (authentication and `GET /iam/me`, store configuration, catalog, customers, read-only orders, payments, moderation). The full task stays open until the dependencies are done.
 
 ### Live-run readiness (checked 2026-11-23, backend 543adcf)
 
