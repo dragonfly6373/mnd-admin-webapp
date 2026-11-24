@@ -6,6 +6,8 @@ const PORT = 5199; // not Vite's default, so a running `npm run dev` (possibly w
 
 export default defineConfig({
   testDir: './e2e',
+  // e2e/live/ needs the backend's dev stack and has its own config (playwright.live.config.js).
+  testIgnore: 'live/**',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
