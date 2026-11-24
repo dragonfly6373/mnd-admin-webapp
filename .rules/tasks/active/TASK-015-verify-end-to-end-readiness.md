@@ -106,7 +106,7 @@ Built against ADR-055. Nothing below exists in the repository yet. Each item is 
 
 ### Remaining blocker (2026-11-24)
 
-**Live checks blocked: backend E01-T16, E02-T29 and E01-T17 are not built.** ADR-055 is approved, and all three tasks are authorized but sit in the backend `backlog/` without being activated (`mnd-store-api` `64e0458`). No new `ADMIN-REQ` is needed, because the request was answered in full. What unblocks each step:
+**Live checks blocked: backend E01-T16, E02-T29 and E01-T17 are not built.** ADR-055 is approved, and all three tasks are authorized but sit in the backend `backlog/` without being activated (`mnd-store-api` `64e0458`; rechecked 2026-11-24 at `9ec88be`: all three still in `backlog/` with Owner and Branch "not assigned", nothing in `tasks/active/`, no `docker/keycloak/`, no `keycloak` or `mailpit` service in `docker-compose.yml`, no `dev-stack` in `run.sh`). No new `ADMIN-REQ` is needed, because the request was answered in full. What unblocks each step:
 - **E01-T16** (Keycloak, Mailpit, `./run.sh dev-stack`, `mnd_store_dev`): build order step 1 can start.
 - **E02-T29** (OTP sink to Mailpit): device verification and step-up can run live.
 - **E01-T17** (seed, roles, orders): every authenticated check can run.
