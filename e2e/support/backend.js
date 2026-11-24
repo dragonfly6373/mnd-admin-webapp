@@ -5,13 +5,13 @@ import { test as base, expect } from '@playwright/test';
 
 const LATER = () => new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
-/** Every store permission code the backend knows (`StorePermission` at d2e6085; keep in step with render-app.jsx). */
+/** Every store permission code the backend knows (`StorePermission` at 9ec88be; keep in step with render-app.jsx). */
 export const ALL_STORE_PERMISSIONS = Object.freeze([
   'store.roles.manage', 'store.roles.grant', 'customer.groups.manage', 'fulfillment.warehouse',
   'fulfillment.self_delivery', 'fulfillment.risk_clearance', 'feedback.moderate', 'feedback.surveys.manage',
   'feedback.ideas.manage', 'payment.manage', 'payment.read', 'store.settings.manage', 'order.read',
   'customer.contact.read', 'store.sales_channels.manage', 'catalog.read', 'catalog.manage', 'inventory.read',
-  'inventory.manage', 'customer.read',
+  'inventory.manage', 'customer.read', 'booking.read', 'booking.manage', 'localmarket.read', 'localmarket.manage',
 ]);
 
 /** GET /iam/me body (backend E02-T17) for the given store IDs, each with every store permission. */
@@ -35,6 +35,12 @@ const envelope = (status, data, errors = []) => ({
 });
 export const ok = (data) => envelope(200, data);
 export const fail = (status, code, message) => envelope(status, null, [{ code, message }]);
+/** A list answer with the pagination `meta` the backend sends (like `paged` in render-app.jsx). */
+export const paged = (rows, total = rows.length, page = 0, limit = 20) => ({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify({ data: rows, meta: { total, page, limit, cursor: null }, errors: [] }),
+});
 
 /**
  * `backend.on('GET /iam/me', response)` sets the answer for "METHOD /path" (a value or a function of the request).

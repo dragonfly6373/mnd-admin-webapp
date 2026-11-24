@@ -31,6 +31,7 @@ const devRoutes = UiReviewPage
 const catalogPage = (name) => lazy(() => import('@features/catalog').then((m) => ({ default: m[name] })));
 const customerPage = (name) => lazy(() => import('@features/customer').then((m) => ({ default: m[name] })));
 const omsPage = (name) => lazy(() => import('@features/oms').then((m) => ({ default: m[name] })));
+const localmarketPage = (name) => lazy(() => import('@features/localmarket').then((m) => ({ default: m[name] })));
 const pageComponents = {
   '/catalog/products': catalogPage('ProductsPage'),
   '/catalog/products/new': catalogPage('ProductPage'),
@@ -53,6 +54,8 @@ const pageComponents = {
   '/orders/:id/payments': omsPage('OrderPaymentsPage'),
   '/feedback/reviews': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReviewsPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
+  '/system/local-market/stalls': localmarketPage('StallReviewPage'),
+  '/settings/stall': localmarketPage('StallProfilePage'),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
   '/settings/store': StoreSettingsPage,
   '/settings/regions': RegionsPage,

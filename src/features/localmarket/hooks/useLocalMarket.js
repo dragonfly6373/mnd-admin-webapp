@@ -1,0 +1,78 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useApiClient } from '@common/api/ApiClientProvider.jsx';
+import { createQueryKeys } from '@common/query/query-keys.js';
+import { useCurrentStore } from '@features/storeconfig';
+import * as api from '../api/localmarket-api.js';
+
+export const localmarketKeys = createQueryKeys('localmarket');
+
+const MANAGE = 'localmarket.manage';
+
+/** One page of the platform review queue; keeps the previous page on screen while the next one loads. */
+export function useStallQueue(params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'stall-queue', ...params }),
+    queryFn: ({ signal }) => api.listStallQueue(client, params, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * A review moves a stall from one status list to another, and approval also changes that store's profile, so each
+ * review refreshes the whole feature. A 404 or 409 refreshes too: the screen is known to be out of date.
+ */
+function useReviewMutation(mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: localmarketKeys.all });
+  return useMutation({
+    mutationFn,
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}
+
+export function useApproveStall() {
+  const client = useApiClient();
+  return useReviewMutation(({ stallId, ...body }) => api.approveStall(client, stallId, body));
+}
+
+/** `action`: 'reject' | 'suspend' (with a reason) | 'reinstate'. */
+export function useReviewStall() {
+  const client = useApiClient();
+  return useReviewMutation(({ stallId, action, reason }) =>
+    action === 'reinstate' ? api.reinstateStall(client, stallId) : api.reviewStallWithReason(client, stallId, action, reason),
+  );
+}
+
+/** The current store's stall. A 404 means the store is not a stall (or the module is off): never retried. */
+export function useStallProfile(storeId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.detail({ kind: 'stall-profile', storeId }),
+    queryFn: ({ signal }) => api.fetchStallProfile(client, storeId, signal),
+  });
+}
+
+export function useUpdateStallProfile(storeId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (changes) => api.updateStallProfile(client, storeId, changes),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(localmarketKeys.detail({ kind: 'stall-profile', storeId }), saved);
+      queryClient.invalidateQueries({ queryKey: localmarketKeys.lists() });
+    },
+    onError: (error) => {
+      if (error?.kind === 'not-found') queryClient.invalidateQueries({ queryKey: localmarketKeys.detail({ kind: 'stall-profile', storeId }) });
+    },
+  });
+}
+
+/** Whether the current store's grants allow editing its stall (a rendering hint; the backend decides). */
+export function useCanManageStall() {
+  const { permissions } = useCurrentStore();
+  return permissions.includes(MANAGE);
+}

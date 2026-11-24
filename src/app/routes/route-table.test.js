@@ -53,6 +53,8 @@ describe('route table', () => {
       '/payments/captures': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
       '/payments/refunds': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
       '/payments/blockchain-transactions': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5',
+      // TASK-022: the backend has cluster writes but no list or read.
+      '/system/local-market/clusters': 'ADMIN-REQ-2026-11-24-local-market-platform-cluster-reads',
     });
   });
 });
@@ -78,7 +80,7 @@ describe('navigationFor', () => {
   });
 
   it('limits to one layout for the settings sub-navigation', () => {
-    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/customer-fields']);
+    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/customer-fields', '/settings/stall']);
   });
 });
 

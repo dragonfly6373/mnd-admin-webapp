@@ -509,6 +509,18 @@
   content: "\F127B";
 }
 
+.mdi-storefront-check-outline::before {
+  content: "\F1B7E";
+}
+
+.mdi-map-marker-radius-outline::before {
+  content: "\F12FC";
+}
+
+.mdi-store-marker-outline::before {
+  content: "\F18CC";
+}
+
 .mdi-plus::before {
   content: "\F0415";
 }
@@ -599,6 +611,14 @@
 
 .mdi-content-save-outline::before {
   content: "\F0818";
+}
+
+.mdi-pause-circle-outline::before {
+  content: "\F03E6";
+}
+
+.mdi-play-circle-outline::before {
+  content: "\F040D";
 }
 
 .mdi-image-plus::before {

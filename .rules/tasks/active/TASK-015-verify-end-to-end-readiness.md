@@ -123,6 +123,7 @@ Activating these backend tasks is the user's decision in `mnd-store-api`. This t
 | Orders, read-only (TASK-011 delivered part) | Blocked: needs authentication |
 | Payments (TASK-012) | Blocked: needs authentication |
 | Review moderation (TASK-019) | Blocked: needs authentication |
+| Local market: stall review, stall profile (TASK-022) | Blocked: needs authentication, a platform admin with TOTP, `store.localmarket.enabled=true`, and a stall application (the E01-T17 seed has none) |
 
 ### Stubbed verification (2026-11-24, admin `e3c813c` + `.gitignore` change; extended at `559a11c`)
 

@@ -16,13 +16,13 @@ export const paged = (rows, total = rows.length, page = 0, limit = 20) =>
   new Response(JSON.stringify({ data: rows, meta: { total, page, limit, cursor: null }, errors: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
 export const LATER = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
-/** Every store permission code the backend knows (`StorePermission` at mnd-store-api d2e6085). */
+/** Every store permission code the backend knows (`StorePermission` at mnd-store-api 9ec88be). */
 export const ALL_STORE_PERMISSIONS = Object.freeze([
   'store.roles.manage', 'store.roles.grant', 'customer.groups.manage', 'fulfillment.warehouse',
   'fulfillment.self_delivery', 'fulfillment.risk_clearance', 'feedback.moderate', 'feedback.surveys.manage',
   'feedback.ideas.manage', 'payment.manage', 'payment.read', 'store.settings.manage', 'order.read',
   'customer.contact.read', 'store.sales_channels.manage', 'catalog.read', 'catalog.manage', 'inventory.read',
-  'inventory.manage', 'customer.read',
+  'inventory.manage', 'customer.read', 'booking.read', 'booking.manage', 'localmarket.read', 'localmarket.manage',
 ]);
 
 /** GET /iam/me body (backend E02-T17). By default: one store, `s1`, with every store permission. */

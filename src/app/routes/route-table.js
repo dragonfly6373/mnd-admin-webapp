@@ -38,6 +38,14 @@ const BLOCKCHAIN_PLANNED = Object.freeze({
   request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §5',
 });
 
+// Local market (TASK-022, backend E19-T02/E19-T03). Platform staff review stalls; clusters have only create and
+// edit routes on the backend, with no list or read, so the cluster screens wait for a read contract.
+const LOCALMARKET_PLATFORM = Access.platform('platform.localmarket.manage');
+const CLUSTER_READS_REQUESTED = Object.freeze({
+  reason: 'The backend can create and edit market clusters but cannot list or read them yet, so there is nothing to show or edit here.',
+  request: 'ADMIN-REQ-2026-11-24-local-market-platform-cluster-reads',
+});
+
 const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
 const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
 const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platform('platform.inventory.read'));
@@ -64,6 +72,8 @@ export const protectedRoutes = Object.freeze([
   op('/system/workflows', 'Workflows', Access.SESSION, { icon: 'sitemap-outline', nav: 'System' }),
   op('/system/search-indexes', 'Search indexes', Access.SESSION, { icon: 'database-search-outline', nav: 'System' }),
   op('/system/notifications', 'Notifications', Access.SESSION, { icon: 'bell-ring-outline', nav: 'System' }),
+  op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
+  op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market', unavailable: CLUSTER_READS_REQUESTED }),
 
   // Catalog and inventory (TASK-007, backend E04-T08/E04-T09): shared by every store, so the store code or its
   // platform equivalent admits the caller (ADR-038 D6). The pages check write codes in the current store.
@@ -120,6 +130,9 @@ export const protectedRoutes = Object.freeze([
   // Customer field policy (TASK-010, backend E06-T12 OD6): read with customer.read in the store or the platform code,
   // which alone edits it (with STORE_SETTINGS_CHANGE step-up).
   settings('/settings/customer-fields', 'Customer fields', CUSTOMER_FIELD_POLICY, { icon: 'account-eye-outline', nav: 'Settings' }),
+  // Stall profile (TASK-022): localmarket.read in the current store; the page edits with localmarket.manage. The
+  // default roles grant both in every store and /iam/me has no store kind, so ordinary stores get a "not a stall" page.
+  settings('/settings/stall', 'Stall profile', Access.store('localmarket.read'), { icon: 'store-marker-outline', nav: 'Settings' }),
   settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 
