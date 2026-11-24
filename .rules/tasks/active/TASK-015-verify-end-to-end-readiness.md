@@ -1,6 +1,6 @@
 # TASK-015: Verify end-to-end readiness
 
-- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Live checks still blocked: no live backend or OIDC IdP is available (see "Live-run readiness"). Waiting on `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` (filed 2026-11-23, user decision; still unanswered on 2026-11-24 at backend `709b58d`). Stubbed browser evidence now covers every delivered journey (2026-11-24). Next action: when the backend answers, add the live-backend Playwright project and run the live checks below.
+- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Stubbed browser evidence covers every delivered journey (2026-11-24). `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` is answered: backend ADR-055 was approved on 2026-11-24 (`6ebe104`; input removed in `4f53720`). The live-backend Playwright project is designed but not built or run (see "Live-backend Playwright project (design)"). **Live checks are still blocked** because the backend has built none of ADR-055: E01-T16, E02-T29 and E01-T17 are in the backend backlog and not activated (see "Remaining blocker"). Next action: when E01-T16 is done, build the live project's preflight and owner sign-in spec. Run the full live checks after E02-T29 and E01-T17.
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** All specifications under [`../../specs/`](../../specs/)
@@ -19,8 +19,99 @@ Started early as a partial slice, at the user's request. **Dependencies are inco
 - **No IdP is configured.** `IAM_OIDC_ISSUER_URI` and `IAM_OIDC_AUDIENCE` are empty by default, and no local IdP (for example Keycloak) exists in either Compose file. The backend spec allows "a single generic OIDC issuer configured per deployment", but none has been chosen. The only issuer used so far is `https://accounts.google.com` with a dummy audience, in the backend's E01-T12 Cloud Run logging check. With no issuer, current code answers `/auth/login` with 503 `INTERNAL_ERROR` "OIDC login is not configured" (`IamAuthenticationService.verifiedJwt`).
 - **Also needed for a live run:** a staff identity granted `STORE_OWNER` through `IAM_RBAC_BOOTSTRAP_STORE_OWNERS` (and a second account for a manager) once it has signed in, a migrated database (the Tomcat stack runs with `SPRING_FLYWAY_ENABLED=false`), and phone/TOTP delivery for step-up (`IAM_ZALO_ZNS_DEVELOPMENT_MODE` or SMTP).
 - ~~**`.rules/local.env` is not gitignored**~~ Fixed 2026-11-24: `.gitignore` now has a `.rules/local.env` rule (`git check-ignore -v` matches it).
-- **Decision (user, 2026-11-23):** do not set up an IdP on the admin side. Filed `.rules/backend-api/input/ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md`, which asks for a local OIDC issuer with test users, a non-browser way to get ID tokens, backend wiring, a current stack with migrations and seed data, and documented CORS values.
-- **Not started:** the live-backend Playwright project. Its design depends on how the IdP is provided (real redirect, or a pasted ID token in a dev build).
+- **Decision (user, 2026-11-23):** do not set up an IdP on the admin side. Filed `.rules/backend-api/input/ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md`, which asks for a local OIDC issuer with test users, a non-browser way to get ID tokens, backend wiring, a current stack with migrations and seed data, and documented CORS values. **Answered 2026-11-24 by backend ADR-055** (see "ADR-055 answer").
+- ~~**Not started:** the live-backend Playwright project. Its design depends on how the IdP is provided (real redirect, or a pasted ID token in a dev build).~~ Designed 2026-11-24 against ADR-055 (see "Live-backend Playwright project (design)"). Not built or run.
+
+### ADR-055 answer (recorded 2026-11-24, backend `4f53720`)
+
+Source: [`.rules/backend-api/adr/055-local-oidc-idp-dev-stack.md`](../../backend-api/adr/055-local-oidc-idp-dev-stack.md) (APPROVED 2026-11-24, not implemented), plus the [plan](../../backend-api/plans/local-dev-stack-plan.md) and the briefs [E01-T16](../../backend-api/tasks/backlog/E01-T16-local-oidc-idp-dev-stack.md), [E02-T29](../../backend-api/tasks/backlog/E02-T29-local-otp-mail-sink.md) and [E01-T17](../../backend-api/tasks/backlog/E01-T17-dev-seed-data.md). The request file is gone from `input/`; it can be read with `git show 6ebe104:.rules/input/ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` in `mnd-store-api`. The production provider policy and every API contract are unchanged.
+
+| Topic | Decision | ADR-055 |
+| --- | --- | --- |
+| IdP | Keycloak, pinned image, Compose service `keycloak` under the profile `dev-idp`, `start-dev`, host port **8180**. Imports the realm `mnd-store` from `docker/keycloak/realm-mnd-store.json` at startup and keeps no state that matters. Local and test use only. | D1 |
+| Issuer and audience | Issuer `http://localhost:8180/realms/mnd-store`, audience and client ID `mnd-admin-webapp`. The backend reads them as `IAM_OIDC_ISSUER_URI` and `IAM_OIDC_AUDIENCE`, and the admin app as `VITE_OIDC_ISSUER` and `VITE_OIDC_CLIENT_ID`. The backend must run **on the host** (`./run.sh dev-stack`), so that the browser and the backend both see `iss` with host `localhost:8180`. | D2, D4, §4 |
+| Admin client | One public client `mnd-admin-webapp`: authorization code flow, PKCE `S256` required. Redirect URIs `http://localhost:5173/auth/callback` and `http://localhost:5199/auth/callback`, with those two web origins. This matches `readOidcConfig` (`<origin>/auth/callback`) and the Playwright port 5199. | D2 |
+| ID tokens without a browser | **Direct access grants on the same client** (resource-owner password grant), in the local realm only. The backend accepts one audience and checks `azp`, so a second "test" client would be refused. Tokens come from the realm's standard token endpoint, `http://localhost:8180/realms/mnd-store/protocol/openid-connect/token`, with `grant_type=password`, `client_id=mnd-admin-webapp`, `scope=openid`, a username and a password. The response's `id_token` has `aud = azp = mnd-admin-webapp`. The endpoint path is standard Keycloak; E01-T16 confirms it. | D2 |
+| Test users | Four users with fixed Keycloak IDs (stable `sub`) and `example.test` emails: **store owner**, **store manager**, **platform admin**, and **invitee**. The seed gives the first three IAM identities, each with a verified account phone in a reserved test range. The invitee has **no IAM identity**, so it follows the ADR-039 invite flow (its token gets `401 unknownIdentity` until the invite is accepted). No password is in either repository: all four users share `DEV_IDP_TEST_USER_PASSWORD`, set in the environment. The usernames, emails, IDs and phones are not published yet (E01-T16 and E01-T17 fix them). | D3, D8 |
+| Roles | The owner's role comes from `IAM_RBAC_BOOTSTRAP_STORE_OWNERS` (which also creates the store's default roles) and the admin's from `IAM_RBAC_BOOTSTRAP_PLATFORM_ADMINS`. Both are set by `dev-stack` from the seeded IDs. The admin's platform role takes effect only after the admin enrolls TOTP through the API (`POST /auth/mfa/enrollment` and `/confirmation`). TOTP cannot be seeded. The manager's role is assigned through the IAM role API or a second seed step; E01-T17 records which. | D8 |
+| Phone OTP codes | A dev-only `PhoneOtpDelivery` (E02-T29) emails each code to `<E.164 digits>@otp.localhost` through Mailpit (Compose `mailpit`, profile `dev-idp`, SMTP 1025, UI and HTTP API on **8025**). The code is in the body only. Automated checks read it through Mailpit's HTTP API. Requires `IAM_OTP_LOCAL_SINK_ENABLED=true` and the `dev` profile. Codes are never logged. A "magic" code was rejected. Email verification codes go to Mailpit as well. | D6, D10 |
+| Database and seed | `./run.sh dev-stack` creates and migrates `mnd_store_dev` (never `medusa-store` or `mnd-store`). `./run.sh dev-seed` applies an idempotent SQL seed. It refuses databases not named `*_dev` and a different Flyway version. The seed holds one store, a sales channel, a VND region (zero tax), a stock location, products with variants and prices, inventory levels, a publishable key and customers. A script creates **orders through the real API** (cart, checkout, `cod`, completion). **Reviews are not seeded:** no route delivers an order yet (E09-T06, E09-T08). | D4, D7–D9 |
+| CORS | None with the admin Vite proxy (`/api` → `http://localhost:8081`, ADR-040 D5). Without the proxy: `STORE_CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:5199`, which `dev-stack` sets. | D9 |
+| Compose Tomcat | Not meant to track `main`. It is a deployment-shaped smoke stack and stays stale on the old `medusa-store` database. Live checks do not use it. | D5 |
+| Self-registration | `IAM_SELF_REGISTRATION_ENABLED` stays `false`, so an unknown `sub` is refused instead of registered as a buyer. | D4 |
+
+**What is still unbuilt (backend, 2026-11-24 at `64e0458`).** Nothing in ADR-055 exists yet: no `keycloak` or `mailpit` services, no realm file, no `./run.sh dev-stack` or `dev-seed`, no OTP sink, and no seed or order script. All three tasks are in `backlog/` and none is activated. The order is E01-T16 first. E02-T29 can be built beside it. E01-T17 comes after E01-T16. Until E01-T17, the test users' usernames, `sub` values, store ID and phones are not known, and the owner's token gets `401 unknownIdentity` (E01-T16's own exit check). ADR-055 keeps reviews out of the seed, so the live moderation check can show only an empty list.
+
+### Live-backend Playwright project (design, 2026-11-24; not built or run)
+
+Built against ADR-055. Nothing below exists in the repository yet. Each item is built only when the backend piece it needs is done (see "Build order").
+
+**Files and commands.**
+- `playwright.live.config.js`: a separate config, so `npm run test:e2e` (stubbed) never needs a backend. `testDir: './e2e/live'`. The stubbed `playwright.config.js` adds `testIgnore: 'live/**'`. Keeping the files under `e2e/` reuses the existing ESLint block (`e2e/**/*.js`) and `.dockerignore` (`e2e`).
+- `npm run test:e2e:live` → `playwright test -c playwright.live.config.js`.
+- `e2e/live/support/live.js`: `test` fixtures and the helpers below. It reuses `noSidewaysScroll`, `axeViolations` and `openNav` from `e2e/support/backend.js` and does not copy them. It does not import the `/api` stub fixture.
+- `e2e/live/support/dev-stack.js`: the stack's public constants. These are the issuer, client ID, ports, the four test users' usernames and `sub`s, the seeded store ID and the users' phone digits. Each constant has a comment naming the backend file it comes from (the realm file, `seed.sql`). They are values, not copied docs. The only secret is the password. It is read from `process.env.DEV_IDP_TEST_USER_PASSWORD` (shell or the gitignored `.rules/local.env`). It is never logged, put in a test title or attached to a report.
+
+**Dev server.** The config's `webServer` runs `npx vite --port 5199 --strictPort` with `VITE_OIDC_ISSUER=http://localhost:8180/realms/mnd-store`, `VITE_OIDC_CLIENT_ID=mnd-admin-webapp`, `VITE_API_BASE_URL=/api` and `API_PROXY_TARGET=http://localhost:8081`. It sets `reuseExistingServer: false`, because a reused server could be the stubbed suite's server in "paste a token" mode. Port 5199 is one of the two registered redirect URIs. The Vite proxy keeps the API same-origin, so the live run does not test CORS (ADR-055 D9). A separate cross-origin check against `STORE_CORS_ALLOWED_ORIGINS` is optional and not in scope.
+
+**Projects and run mode.** One project, `live-desktop` (Desktop Chrome). Phone-width layout and axe evidence already come from the stubbed suite at the same screens. The live run checks the contract and the real data. Each live screen still gets `noSidewaysScroll`, a full-page screenshot and `axeViolations(page)` → `[]`, because real data can be longer than the stubs. The run uses `workers: 1` and `fullyParallel: false`, because the specs share one database, one Mailpit inbox and ADR-029's OTP rate limits. `retries: 0`, because a retry would hide state leaks.
+
+**Global setup (preflight).** It checks the stack before any spec and stops with a message that names the missing piece and how to start it. It never prints a value:
+1. `GET http://localhost:8180/realms/mnd-store/.well-known/openid-configuration` → 200, and `issuer` equals the configured issuer. Otherwise: run `./run.sh dev-stack` (E01-T16).
+2. `GET http://localhost:8081/health/readiness` → 200.
+3. Mailpit `GET http://localhost:8025/api/v1/messages` → 200. Otherwise: no OTP-dependent spec can run (E02-T29 or E01-T16).
+4. `DEV_IDP_TEST_USER_PASSWORD` is set (the check reports only whether it is set).
+5. A direct-grant ID token for the owner, then `POST /auth/login` → `AUTHENTICATED` or `DEVICE_VERIFICATION_PENDING`. `401 unknownIdentity` means `./run.sh dev-seed` has not run (E01-T17), and `503` means the issuer is not configured.
+
+**Helpers (`e2e/live/support/live.js`).**
+- `idTokenFor(request, user)`: the direct grant from the "ADR-055 answer" table, returning `id_token`. For API-side setup only (invites, TOTP enrollment, role checks). The browser never receives a pasted token, because with OIDC configured the app uses the redirect source (`createIdTokenSource`).
+- `apiSessionFor(request, user)`: `POST http://localhost:8081/auth/login` with that token, and device verification through Mailpit when asked. Returns the session bearer for API-side setup.
+- `signInLive(page, user)`: the real browser path. `page.goto('/')`, start sign-in, fill Keycloak's username and password form on `localhost:8180`, then follow the redirect back to `/auth/callback`. Then complete what the backend asks for:
+  - `DEVICE_VERIFICATION_PENDING`: request the code and read it from Mailpit.
+  - `MFA_PENDING` (platform admin): enter `totp(secret)`.
+  - Wait for the Dashboard heading.
+  - A fresh browser context has no device token. The app keeps it in `localStorage` (`src/features/iam/utils/device-token-store.js`), and Playwright's `storageState` captures that. A setup project therefore signs each role in once, with one device step each, and saves `test-results/live-state/<role>.json` (gitignored). Specs start from that state, so later sign-ins skip the device step and use no OTP (ADR-029 limits). Keycloak's own SSO cookie is in the same state, so the redirect may come straight back without the form. The auth spec starts from an empty state, because it tests the form and the device step. These state files hold a device token and an IdP session cookie for a local test user. They stay under the gitignored `test-results/` and are never attached to reports.
+- `mailpitCode(request, phoneDigits, { after })`: polls the Mailpit search API for the newest message to `<digits>@otp.localhost` received after `after`, reads the body and extracts the 6-digit code. It times out with a message that names the address. It never prints the body. A spec clears the inbox (`DELETE /api/v1/messages`) before an OTP step, so it cannot read an older code. The endpoint paths are Mailpit's documented v1 API and are confirmed against the pinned image when E01-T16 lands.
+- `totp(secret)`: RFC 6238 (SHA-1, 30 s, 6 digits) with `node:crypto`, about 20 lines with no new dependency, plus a unit test against the RFC's test vectors.
+
+**Specs (`e2e/live/*.spec.js`), mapped to the "Live-run readiness" checks.**
+
+| Spec | Covers | Needs |
+| --- | --- | --- |
+| `auth.live.spec.js` | Owner sign-in through the real Keycloak redirect and `/auth/callback`, closing the gap noted under "Gaps". Device verification with a Mailpit code. Rejected identity: a Keycloak user with no IAM identity (the invitee before acceptance) gets the app's rejected-identity screen. Sign-out. The 15-minute client timer with `page.clock` (the server-side 401 path stays covered by the stubbed suite, because waiting 15 minutes live is not worth it). | E01-T16, E02-T29, E01-T17 |
+| `invite.live.spec.js` | The owner issues an invite through the API (`POST /invites` returns the raw token). The invitee signs in at `/accept-invite?…` through Keycloak, gets `AUTHENTICATED` with `phoneVerificationRequired=true` (ADR-039, E02-T18), and sees the store. **Runs once per fresh database:** after acceptance the invitee has an identity. | E01-T16, E01-T17 (Keycloak's invitee email must be verified, because acceptance needs a verified email claim) |
+| `mfa.live.spec.js` | Platform admin: TOTP enrollment through the API on first use, then `MFA_PENDING`, a TOTP code, a wrong code, and a recovery code. `GET /iam/me` with `platformPermissions` filled in after enrollment. | E01-T16, E01-T17 |
+| `identity.live.spec.js` | `GET /iam/me` with real grants for the owner and the manager. The store list and names in the switcher, and navigation that matches each role's codes (for example, the manager has no `catalog.manage`, so the catalog is read-only). A forced 403, with the refetch. | E01-T17 (and the manager's role step) |
+| `store-settings.live.spec.js` | As owner: read and save settings with a real step-up by phone code (Mailpit) and, for the admin, by authenticator. The default channel and location pair. Clearing the reservation expiry. Create and edit a sales channel, and the `409` for disabling the default channel. The regions list. As manager: the read and write rules. | E01-T17, E02-T29 |
+| `catalog.live.spec.js` | Seeded products, variants and prices. Inventory levels and an adjust with `expectedStockedQuantity`. | E01-T17 |
+| `customers.live.spec.js` | Seeded customers and the field policy as returned. Groups. The audited detail view, checking that no refetch happens on window focus. | E01-T17 |
+| `orders.live.spec.js` | Orders created by E01-T17's order script: the list and its filters, the detail, the change history, and masked contact as received. | E01-T17 (the order script) |
+| `payments.live.spec.js` | The payments tab on a `cod` order, read-only. A capture only if the backend allows it on a seeded `cod` payment; otherwise record what it answers. | E01-T17 |
+| `moderation.live.spec.js` | The list, filters and the reports queue, **empty only**. Reviews cannot be seeded until an order can be delivered (ADR-055 D9). Hide, reply and delete stay unverified live, and this is recorded as a gap, not a pass. | E01-T17; full check waits on backend E09-T06/E09-T08 |
+
+**State and isolation.** The database persists between runs and the seed adds rows without removing any. Specs therefore make their own data with unique names (for example a run-ID suffix on a sales channel). They never assume a count, and they undo what they change where the API allows it (for example, restoring the settings they edited). Two flows can run only once per database: invite acceptance and the admin's first TOTP enrollment. For these, the suite needs either a fresh `mnd_store_dev` per full run or a stored TOTP secret (see "Open points").
+
+**Evidence.** Screenshots and traces go to `test-results/` (gitignored), as in the stubbed suite. This file records each run's admin commit, backend commit, Keycloak and Mailpit image tags, the command and its result. Each "Live-run readiness" row changes from Blocked to Pass or Fail with the spec name.
+
+**Build order.**
+1. After **E01-T16**: the config, `dev-stack.js` (issuer and users from the realm file), the preflight, `idTokenFor`, and a first `auth.live.spec.js` case. It checks that a real redirect reaches `/auth/callback` and that the backend answers `401 unknownIdentity` (E01-T16's own exit check), which the app shows as a rejected identity. This proves the OIDC wiring before any seed exists.
+2. After **E02-T29**: `mailpitCode` and the device verification and step-up cases.
+3. After **E01-T17**: the remaining specs and the full live run.
+
+**Open points (to settle when building, not now).**
+- **TOTP secret across runs.** Option A (recommended): run against a fresh database each time (drop `mnd_store_dev`, then `dev-stack` and `dev-seed`). This also makes the invite spec repeatable. It depends on how cheap E01-T16 makes a reset. Option B: keep the enrolled secret in the gitignored `.rules/local.env`. This is a local secret for a test user, but it is still a secret, so it must never be committed or printed.
+- ~~**Device token reuse.**~~ Settled 2026-11-24: the device token is in `localStorage`, so the setup project's `storageState` per role reuses it (see `signInLive`). One open question stays: does the backend ask a known device to verify again after some time? Check the first live run.
+- **Keycloak login form selectors.** Use the labels Keycloak renders (`Username or email`, `Password`, `Sign In`) from the pinned version's theme. Confirm them against the pinned tag.
+- **`.env.example`.** When the project is built, add the ADR-055 local values (`VITE_OIDC_ISSUER=http://localhost:8180/realms/mnd-store`, `VITE_OIDC_CLIENT_ID=mnd-admin-webapp`) as the documented local example, and record the live-suite convention in RULES.md §9 "Tests".
+
+### Remaining blocker (2026-11-24)
+
+**Live checks blocked: backend E01-T16, E02-T29 and E01-T17 are not built.** ADR-055 is approved, and all three tasks are authorized but sit in the backend `backlog/` without being activated (`mnd-store-api` `64e0458`). No new `ADMIN-REQ` is needed, because the request was answered in full. What unblocks each step:
+- **E01-T16** (Keycloak, Mailpit, `./run.sh dev-stack`, `mnd_store_dev`): build order step 1 can start.
+- **E02-T29** (OTP sink to Mailpit): device verification and step-up can run live.
+- **E01-T17** (seed, roles, orders): every authenticated check can run.
+- **Backend E09-T06/E09-T08** (an order can be delivered): reviews, and with them a full live moderation check. Outside ADR-055.
+Activating these backend tasks is the user's decision in `mnd-store-api`. This task does not change the backend.
 
 | Check | Status |
 | --- | --- |
@@ -83,7 +174,7 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 
 ## Tooling
 
-- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real IdP) is still to be added.
+- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real Keycloak per backend ADR-055) is designed under "Live-backend Playwright project (design)". It is not built yet: `playwright.live.config.js`, `e2e/live/`, `npm run test:e2e:live`.
 
 ## Carried over from TASK-004
 
