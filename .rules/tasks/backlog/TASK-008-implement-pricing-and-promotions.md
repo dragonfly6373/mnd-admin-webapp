@@ -50,4 +50,4 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 1. **Variant prices** (after E04-T13): a prices section in the catalog variant editor, gated by `pricing.manage` in the current store or `platform.pricing.manage`, read-only without it (the shared-resource rule in RULES.md §8).
 2. **Price lists, promotions, campaigns, budgets** (after E05-T11).
 
-- **Next action:** recheck when E04-T12, E05-T10, E02-T22 or E04-T13 leaves the backend backlog (a brief in `tasks/active/` or under `tasks/completed/`). Start slice 1 once E04-T13 is approved.
+- **Next action:** recheck when E04-T12, E05-T10, E02-T22 or E04-T13 leaves the backend backlog (a brief in `tasks/active/` or under `tasks/completed/`). Start slice 1 once E04-T13 is approved. Rechecked 2026-11-24 at mnd-store-api `c9797dd`: E04-T12, E05-T10, E02-T22 and E04-T13 are all still in `backlog/`, and E05-T11 has no brief yet.
