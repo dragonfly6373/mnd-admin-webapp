@@ -1,0 +1,17 @@
+# Build context for Dockerfile: sources only. No installed modules, build output, test output,
+# local settings, or project records.
+node_modules
+dist
+test-results
+playwright-report
+blob-report
+coverage
+e2e
+.git
+# .rules holds project records and a symlink into the backend repository; the build does not use it.
+.rules
+.env
+.env.*
+*.local
+Dockerfile
+.dockerignore

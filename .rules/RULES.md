@@ -20,6 +20,7 @@
 
 ### Runtime and Security Facts
 * adding more description
+* **Production image (TASK-021).** `Dockerfile` builds the app and serves `dist/` from unprivileged nginx (uid 101) on `:8080`; `nginx/default.conf` is the site. The image serves static files only: `/api` is same-origin and the gateway in front of it routes it (backend ADR-040 D5), so never add a backend proxy or backend address to nginx. `VITE_*` values are build arguments, one image per environment, and all of them are public. Never pass a secret as a build argument. A new client route needs no nginx change, because every non-file path gets `index.html`. A new top-level folder that the build does not need goes in `.dockerignore`. `/healthz` is the health check.
 
 ## 4. Continuity File Structure & Operating Protocols
 The `.rules/` topology is structured as follows:

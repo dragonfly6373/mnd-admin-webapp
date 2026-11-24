@@ -8,6 +8,7 @@ Verify cross-domain flows and failure recovery end to end, then resolve release-
 
 1. [TASK-014: Integrate cross-domain recovery flows](../tasks/backlog/TASK-014-integrate-cross-domain-recovery.md)
 2. [TASK-015: Verify end-to-end behavior and readiness](../tasks/active/TASK-015-verify-end-to-end-readiness.md)
+3. [TASK-021: Production container image](../tasks/completed/TASK-021-production-container-image.md) (completed 2026-11-24; independent of the others)
 
 ## Dependencies and risks
 
