@@ -150,3 +150,64 @@ test('product ownership: create owned, another store\'s product read-only, a sta
   expect(await axeViolations(page)).toEqual([]);
   expect(backend.calls.some((c) => c.includes('/prices'))).toBe(false);
 });
+
+// TASK-024: a store creates an inventory item it owns from the variant's inventory-items drawer (backend E04-T12 Q1).
+// The drawer reads the current links (E04-T10), swaps to the item form in place, and returns to the links with the
+// new item and focus on its button. A stall's 403 for a shared product is explained in the form.
+// Drawer screenshots are viewport-only: the drawer is fixed to the viewport, so a full-page capture cuts it.
+test('variant inventory items: current links, a new linked item, and a stall\'s refusal', async ({ page, backend }, testInfo) => {
+  let linked = [{ inventoryItemId: 'it1', sku: ITEM.sku, title: ITEM.title, requiredQuantity: 1 }];
+  let created = null;
+  backend.on('GET /stores/s1/products/p1', ok({ ...PRODUCT, ownerStoreId: 's1' }));
+  backend.on('GET /stores/s1/products/p1/variants/var1/inventory-items', () => ok({ productId: 'p1', variantId: 'var1', manageInventory: true, sellable: true, items: linked }));
+  backend.on('POST /stores/s1/inventory-items', (request) => {
+    created = request.postDataJSON();
+    linked = [...linked, { inventoryItemId: 'it9', sku: created.sku, title: created.title, requiredQuantity: Number(created.variant.requiredQuantity) }];
+    return ok({ ...ITEM, id: 'it9', sku: created.sku, title: created.title, levels: [], variants: [{ variantId: 'var1', productId: 'p1', requiredQuantity: 0.5 }] });
+  });
+  await signIn(page);
+  await openNav(page, 'Products');
+  await page.getByRole('link', { name: PRODUCT.title }).click();
+  const actions = page.getByRole('button', { name: 'Actions for variant Small / White' });
+  await actions.click();
+  await page.getByRole('menuitem', { name: 'Inventory items' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Inventory items for Small / White' });
+  await expect(drawer.getByRole('rowheader', { name: `${ITEM.sku} · ${ITEM.title}` })).toBeVisible();
+  await expect(drawer.getByText(/owned by this store, so it can link only this store's items/)).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('variant-links.png') });
+  expect(await axeViolations(page)).toEqual([]);
+
+  await drawer.getByRole('button', { name: 'New item for this variant' }).click();
+  const form = page.getByRole('dialog', { name: 'New item for Small / White' });
+  await expect(form.getByRole('textbox', { name: /^Quantity per unit/ })).toBeFocused();
+  await form.getByRole('textbox', { name: /^Quantity per unit/ }).fill('0.50');
+  await form.getByRole('textbox', { name: 'SKU' }).fill('BUTTON-SET');
+  await form.getByRole('textbox', { name: 'Title' }).fill('Button set');
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('variant-new-item.png') });
+  expect(await axeViolations(page)).toEqual([]);
+  await form.getByRole('button', { name: 'Create item' }).click();
+  await expect(page.getByRole('region', { name: 'Notifications' }).getByText('BUTTON-SET is linked to Small / White.')).toBeVisible();
+  expect(created).toEqual({ requiresShipping: true, sku: 'BUTTON-SET', title: 'Button set', variant: { productId: 'p1', variantId: 'var1', requiredQuantity: '0.5' } });
+  await expect(drawer.getByRole('rowheader', { name: 'BUTTON-SET · Button set' })).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'New item for this variant' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(actions).toBeFocused(); // one drawer throughout, so focus returns to the row menu
+
+  backend.on('GET /stores/s1/products/p1', ok({ ...PRODUCT, ownerStoreId: null }));
+  backend.on('POST /stores/s1/inventory-items', fail(403, 'FORBIDDEN', 'A market stall cannot change shared catalog or inventory data'));
+  backend.signedInWith(['s1']);
+  await signIn(page); // a fresh page load, so the product is read again
+  await openNav(page, 'Products');
+  await page.getByRole('link', { name: PRODUCT.title }).click();
+  await page.getByRole('button', { name: 'Actions for variant Small / White' }).click();
+  await page.getByRole('menuitem', { name: 'Inventory items' }).click();
+  await page.getByRole('button', { name: 'New item for this variant' }).click();
+  await page.getByRole('button', { name: 'Create item' }).click();
+  await expect(page.getByText('This store cannot create an item for this product.')).toBeInViewport(); // scrolled to, from the button at the bottom
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('variant-new-item-stall.png') });
+  expect(await axeViolations(page)).toEqual([]);
+});

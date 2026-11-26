@@ -36,7 +36,12 @@ export async function fetchInventoryItem(client, storeId, itemId, signal) {
   return data;
 }
 
-/** `POST /inventory-items`: every field optional; `409` for a SKU a live item uses. Returns the detail. */
+/**
+ * `POST /inventory-items`: every field optional; `409` for a SKU a live item uses. Returns the detail. With
+ * `variant: { productId, variantId, requiredQuantity }` the item is created already linked to that variant, in one
+ * transaction under the product's owner rule (backend E04-T12 Q1): it then belongs to the product's owner, which is how
+ * a market stall creates an item. Without it the item is shared, which a stall cannot create (`403`).
+ */
 export async function createInventoryItem(client, storeId, body) {
   const { data } = await client.post(`${storePath(storeId)}/inventory-items`, body);
   return data;
@@ -99,9 +104,19 @@ export async function listReservations(client, storeId, params = {}, signal) {
 }
 
 /**
+ * `GET /products/{p}/variants/{v}/inventory-items` (backend E04-T10): the variant's current links, in item ID order,
+ * as the `PUT` below returns them. Needs `inventory.read`; `404` for a missing product or variant.
+ */
+export async function fetchVariantRequirements(client, storeId, productId, variantId, signal) {
+  const { data } = await client.get(`${storePath(storeId)}/products/${segment(productId)}/variants/${segment(variantId)}/inventory-items`, { signal });
+  return data;
+}
+
+/**
  * `PUT /products/{p}/variants/{v}/inventory-items` `{ items: [{ inventoryItemId, requiredQuantity }] }` replaces the
  * variant's links (at most 20; `[]` removes them). Returns `{ productId, variantId, manageInventory, sellable,
- * items: [{ inventoryItemId, sku, title, requiredQuantity }] }`.
+ * items: [{ inventoryItemId, sku, title, requiredQuantity }] }`. A new link to an item whose owner differs from the
+ * product's owner (shared items for a shared product) is `400` without a field.
  */
 export async function replaceVariantRequirements(client, storeId, productId, variantId, body) {
   const { data } = await client.put(`${storePath(storeId)}/products/${segment(productId)}/variants/${segment(variantId)}/inventory-items`, body);

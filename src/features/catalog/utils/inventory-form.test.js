@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   adjustmentBody,
+  createItemBody,
   createLocationBody,
+  itemFieldFor,
   normalizeDecimal,
   quantityError,
   toItemDraft,
@@ -54,6 +56,23 @@ describe('inventory items', () => {
     expect(updateItemBody(ITEM, draft)).toBeNull();
     expect(updateItemBody(ITEM, { ...draft, sku: '', requiresShipping: false, width: '30' })).toEqual({ requiresShipping: false, sku: '', width: 30 });
     expect(validateItem({ ...draft, weight: '', height: '1.5' }, ITEM)).toEqual({ weight: 'A saved value cannot be removed. Enter 0 instead.', height: 'Enter a whole number of 0 or more.' });
+  });
+
+  it('a linked create sends the variant with an exact quantity per unit (TASK-024, backend E04-T12 Q1)', () => {
+    const draft = toItemDraft(null, { linked: true });
+    expect(draft.requiredQuantity).toBe('1');
+    expect(createItemBody({ ...draft, sku: ' MUG-1 ', requiredQuantity: '0.250' }, { productId: 'p1', variantId: 'var1' })).toEqual({
+      requiresShipping: true,
+      sku: 'MUG-1',
+      variant: { productId: 'p1', variantId: 'var1', requiredQuantity: '0.25' },
+    });
+    expect(createItemBody(toItemDraft(null))).toEqual({ requiresShipping: true }); // unlinked: shared, no variant
+    expect(validateItem({ ...draft, requiredQuantity: '0' })).toEqual({ requiredQuantity: 'Enter a number above 0.' });
+    expect(validateItem({ ...draft, requiredQuantity: '1.5' })).toEqual({});
+    expect(validateItem(toItemDraft(null))).toEqual({}); // no quantity field without a link
+    expect(itemFieldFor('variant.requiredQuantity')).toBe('requiredQuantity');
+    expect(itemFieldFor('variant')).toBe('requiredQuantity');
+    expect(itemFieldFor('sku')).toBe('sku');
   });
 });
 

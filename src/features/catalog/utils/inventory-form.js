@@ -39,19 +39,29 @@ export function quantityError(input, sign) {
 const ITEM_TEXT = ['sku', 'title', 'unitOfMeasure', 'originCountry', 'hsCode', 'midCode', 'material'];
 export const ITEM_DIMENSIONS = Object.freeze(['weight', 'length', 'height', 'width']);
 
-export function toItemDraft(item) {
+/** `linked`: a new item created already linked to a variant, with its quantity per unit (TASK-024). */
+export function toItemDraft(item, { linked = false } = {}) {
   const draft = { description: item?.description ?? '', thumbnail: item?.thumbnail ?? '', requiresShipping: item?.requiresShipping ?? true };
+  if (linked) draft.requiredQuantity = '1';
   for (const key of ITEM_TEXT) draft[key] = item?.[key] ?? '';
   for (const key of ITEM_DIMENSIONS) draft[key] = item?.[key] === null || item?.[key] === undefined ? '' : String(item[key]);
   return draft;
 }
 
-export function createItemBody(draft) {
+/**
+ * `link` `{ productId, variantId }` adds `variant` with the draft's quantity per unit (backend E04-T12 Q1): the item is
+ * created linked to that variant and belongs to the product's owner.
+ */
+export function createItemBody(draft, link = null) {
   const body = { requiresShipping: draft.requiresShipping };
   for (const key of [...ITEM_TEXT, 'description', 'thumbnail']) if (text(draft[key])) body[key] = text(draft[key]);
   for (const key of ITEM_DIMENSIONS) if (text(draft[key])) body[key] = Number(draft[key]);
+  if (link) body.variant = { productId: link.productId, variantId: link.variantId, requiredQuantity: normalizeDecimal(draft.requiredQuantity) };
   return body;
 }
+
+/** Backend field paths of an item create (`variant.requiredQuantity` -> the quantity field). */
+export const itemFieldFor = (path) => (path.startsWith('variant') ? 'requiredQuantity' : path.split(/[[.]/)[0]);
 
 /** Only what changed, or null. "" clears a text field; dimensions cannot be cleared. */
 export function updateItemBody(item, draft) {
@@ -68,6 +78,10 @@ export function validateItem(draft, item = null) {
   if (text(draft.description).length > LIMITS.description) errors.description = `Use at most ${LIMITS.description} characters.`;
   const thumbnail = text(draft.thumbnail);
   if (thumbnail && (!IMAGE_URL_PATTERN.test(thumbnail) || thumbnail.length > LIMITS.url)) errors.thumbnail = 'Enter an https:// address.';
+  if (draft.requiredQuantity !== undefined) {
+    const quantity = quantityError(draft.requiredQuantity, 'positive');
+    if (quantity) errors.requiredQuantity = quantity;
+  }
   for (const key of ITEM_DIMENSIONS) {
     const value = text(draft[key]);
     if (!value) {

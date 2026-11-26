@@ -70,6 +70,38 @@ export const CREATE_PRODUCT_REACH = Object.freeze({
   },
 });
 
+/** Where a store creates an item it owns (TASK-024, backend E04-T12 Q1). */
+const LINKED_ITEM_PATH = 'open the product, choose "Inventory items" on a variant, then "New item for this variant"';
+/** Creating an unlinked (shared) inventory item: a stall's 403. */
+export const CREATE_ITEM_REACH = Object.freeze({
+  ...WRITE_REACH,
+  [ErrorKind.FORBIDDEN]: {
+    title: 'This store cannot create a shared item.',
+    body: `Creating items needs the inventory management permission in the current store. A market stall can create only items for products it owns: ${LINKED_ITEM_PATH}.`,
+  },
+});
+/** Creating an item linked to a variant: 403 for a stall with a shared product, 404 for a deleted or foreign product. */
+export const LINKED_ITEM_REACH = Object.freeze({
+  [ErrorKind.FORBIDDEN]: {
+    title: 'This store cannot create an item for this product.',
+    body: 'Creating items needs the inventory management permission in the current store. A market stall can add items only to products it owns, not to shared products.',
+  },
+  [ErrorKind.NOT_FOUND]: {
+    title: 'This product or variant was not found.',
+    body: `It may have been deleted, or the product belongs to another store. ${REACH_RULES.owner} The page was refreshed.`,
+  },
+});
+
+/**
+ * Which existing items a variant can link (backend `inventoryItemOwnerMismatch`), by `Ownership`: an item belongs to
+ * the owner of the products it is linked to, and a new link must keep it with the product's owner.
+ */
+export const LINK_RULE = Object.freeze({
+  shared: 'This product is shared, so it can link only shared items (items not linked to any store\'s own product). A new item made here is shared too.',
+  'this-store': 'This product is owned by this store, so it can link only this store\'s items. A new item made here belongs to this store.',
+  'other-store': 'This product belongs to another store, so it can link only that store\'s items. A new item made here belongs to that store.',
+});
+
 /** The reach copy for an error, or null when the error is about something else. */
 export const reachOf = (error, reach = WRITE_REACH) => (isApiRequestError(error) ? (reach[error.kind] ?? null) : null);
 

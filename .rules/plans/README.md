@@ -21,7 +21,8 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-011 order and fulfillment | E08-T06-A order reads approved; writes wait for E08-T04, fulfillment routes for E09-T06 (both not started, 2026-11-23) | Read slice done 2026-11-21; rest blocked |
 | TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | **Completed** |
 | TASK-008 pricing and promotions | ID clarification answered by ADR-052 (2026-11-24): variant prices are E04-T13 (catalog route), price lists/promotions/campaigns/budgets are E05-T11; `pricing.manage` comes from E02-T22. E04-T12, E05-T10, E02-T22 and E04-T13 approved by 2026-11-26; E05-T11 has no brief | Slice 1 delivered 2026-11-26; slice 2 blocked |
-| TASK-023 store-owned products | Backend E04-T12 approved 2026-11-25 (`ownerStoreId`, `404` foreign owner, `403` stall writes); split from TASK-008 on 2026-11-26 | Done 2026-11-26. Follow-ups: `ADMIN-REQ-2026-11-26-store-kind-in-store-summary` (stall known up front), owned inventory item create (not started) |
+| TASK-023 store-owned products | Backend E04-T12 approved 2026-11-25 (`ownerStoreId`, `404` foreign owner, `403` stall writes); split from TASK-008 on 2026-11-26 | Done 2026-11-26. Follow-ups: `ADMIN-REQ-2026-11-26-store-kind-in-store-summary` (stall known up front), owned inventory item create (TASK-024, done 2026-11-27) |
+| TASK-024 owned inventory items | Backend E04-T12 Q1 (`variant` link on item create) and E04-T10 (links read), both approved | **Completed** 2026-11-27. Store `kind` request still unanswered at backend `ed61e23` |
 | TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | **Completed** 2026-11-23 |
 | TASK-013 system operations | E11-T03/T05 wait for E13 (all unchecked, 2026-11-23) | Blocked |
 

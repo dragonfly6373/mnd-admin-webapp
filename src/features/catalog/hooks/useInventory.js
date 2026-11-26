@@ -32,6 +32,17 @@ export function useInventoryItem(storeId, itemId) {
   });
 }
 
+/** A variant's current inventory-item links (backend E04-T10). Every inventory write refreshes them (`inventoryKeys.all`). */
+export const requirementsKey = (storeId, variantId) => inventoryKeys.detail({ kind: 'requirements', id: variantId, storeId });
+
+export function useVariantRequirements(storeId, productId, variantId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: requirementsKey(storeId, variantId),
+    queryFn: ({ signal }) => api.fetchVariantRequirements(client, storeId, productId, variantId, signal),
+  });
+}
+
 export function useInventoryLevels(storeId, params, { enabled = true } = {}) {
   const client = useApiClient();
   return useQuery({
