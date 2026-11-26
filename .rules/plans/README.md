@@ -20,13 +20,15 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-007 catalog and inventory | E04-T08 and E04-T09 approved | Completed 2026-11-21 |
 | TASK-011 order and fulfillment | E08-T06-A order reads approved; writes wait for E08-T04, fulfillment routes for E09-T06 (both not started, 2026-11-23) | Read slice done 2026-11-21; rest blocked |
 | TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | **Completed** |
-| TASK-008 pricing and promotions | ID clarification answered by ADR-052 (2026-11-24): variant prices are E04-T13 (catalog route), price lists/promotions/campaigns/budgets are E05-T11; `pricing.manage` comes from E02-T22. All in the backend backlog | Blocked |
+| TASK-008 pricing and promotions | ID clarification answered by ADR-052 (2026-11-24): variant prices are E04-T13 (catalog route), price lists/promotions/campaigns/budgets are E05-T11; `pricing.manage` comes from E02-T22. E04-T12, E05-T10, E02-T22 and E04-T13 approved by 2026-11-26; E05-T11 has no brief | Slice 1 unblocked |
 | TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | **Completed** 2026-11-23 |
 | TASK-013 system operations | E11-T03/T05 wait for E13 (all unchecked, 2026-11-23) | Blocked |
 
 **Recheck (2026-11-23, backend `543adcf`):** no admin task is unblocked. The next useful work is TASK-015's live-backend checks for the delivered screens.
 
 **Recheck (2026-11-24, backend `2cfc3a1`):** still no admin task is unblocked. ADR-052 answered the TASK-008 ID request; E08-T04, E09-T06 and E13 are unchanged, and `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` (TASK-015 live checks) is still unanswered.
+
+**Recheck (2026-11-26, backend `d03e7fa`):** ADR-055's dev stack is built (E01-T16, E02-T29, E01-T17), and TASK-015's live suite runs against it (17 tests pass; see the task). TASK-008 slice 1 is unblocked (E04-T13 approved), and E04-T12 (store-owned products) needs a catalog follow-up on the admin side. Still blocked: TASK-008 slice 2 (E05-T11), TASK-011 writes (E08-T04, E09-T06), orders for live checks (E07-T04/E07-T22), TASK-013 (E13), and the market cluster screens (E19-T13, ADR-059, backend backlog).
 
 Also delivered: invitee provisioning (E02-T18), the CORS allow-list (E10-T04-A) and `ApiError.field` (E01-T15).
 

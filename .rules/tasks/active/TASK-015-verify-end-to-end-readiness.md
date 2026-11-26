@@ -1,6 +1,6 @@
 # TASK-015: Verify end-to-end readiness
 
-- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Stubbed browser evidence covers every delivered journey (2026-11-24). Backend ADR-055 is answered (2026-11-24) and now **built**: E01-T16 (`6c348b9`, approved `a57276a`), E02-T29 (`df58c87`, approved `0fcb379`) and E01-T17 (`eb58751`, approved `d03e7fa`), all on 2026-11-26. **Build step 1 is done (2026-11-26, see "Build step 1")**: the realm's test users, `idTokenFor`, the preflight's owner-login step and the first live spec, `auth.live.spec.js` (real Keycloak redirect → `/auth/callback` → rejected identity), which passed against `./run.sh dev-stack`. Next action: build step 2 (`mailpitCode`, device verification, step-up), then step 3 (`signInLive` with stored state per role, `totp`, and the remaining specs) against the E01-T17 seed.
+- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Stubbed browser evidence covers every delivered journey (2026-11-24). Backend ADR-055 is answered (2026-11-24) and now **built**: E01-T16 (`6c348b9`, approved `a57276a`), E02-T29 (`df58c87`, approved `0fcb379`) and E01-T17 (`eb58751`, approved `d03e7fa`), all on 2026-11-26. **Build step 1 is done (2026-11-26, see "Build step 1")**: the realm's test users, `idTokenFor`, the preflight's owner-login step and the first live spec, `auth.live.spec.js` (real Keycloak redirect → `/auth/callback` → rejected identity), which passed against `./run.sh dev-stack`. **Build steps 2–3 are done (2026-11-26, see "Build steps 2–3")**: `mailpitCode`, `totp`, `signInLive`, a `setup` project that stores each role's browser state, and live specs for auth, identity, store settings, catalog, customers and orders. The full live run passed (17 tests). Next action: the sales-channel writes (create, edit, `409`) as the owner when its phone has codes again (after 2026-11-27 05:49 UTC); orders, payments and moderation wait on backend E07-T04/E07-T22 and E09-T06/E09-T08.
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** All specifications under [`../../specs/`](../../specs/)
@@ -8,7 +8,7 @@
 
 ## Partial slice (2026-11-23)
 
-Started early as a partial slice, at the user's request. **Dependencies are incomplete:** TASK-008 (staff pricing routes, now backend E04-T13 and E05-T11 per ADR-052; not built), TASK-011 (writes and fulfillment wait for backend E08-T04 and E09-T06), TASK-013 (waits for E13) and TASK-014 are not done. Rechecked against `mnd-store-api` 543adcf (commit 2483da5). This slice covers only completed work: live-backend checks of the delivered scope (authentication and `GET /iam/me`, store configuration, catalog, customers, read-only orders, payments, moderation). The full task stays open until the dependencies are done.
+Started early as a partial slice, at the user's request. **Dependencies are incomplete:** TASK-008 (staff pricing routes, now backend E04-T13 and E05-T11 per ADR-052; E04-T13 approved 2026-11-26, so slice 1 can start; E05-T11 not built), TASK-011 (writes and fulfillment wait for backend E08-T04 and E09-T06), TASK-013 (waits for E13) and TASK-014 are not done. Rechecked against `mnd-store-api` 543adcf (commit 2483da5). This slice covers only completed work: live-backend checks of the delivered scope (authentication and `GET /iam/me`, store configuration, catalog, customers, read-only orders, payments, moderation). The full task stays open until the dependencies are done.
 
 ### Live-run readiness (checked 2026-11-23, backend 543adcf)
 
@@ -96,6 +96,56 @@ Evidence (admin on top of `1e452bc`; backend `d04875d` at the run, `java-store-k
 
 Confirmed open points: Keycloak 26.8.1's login labels are `Username or email`, `Password` and `Sign In`. The browser's code exchange at Keycloak works from `http://localhost:5199` (web origin registered). `.env.example` is done.
 
+#### Build steps 2–3 (2026-11-26, backend E02-T29 and E01-T17 approved, `d03e7fa`)
+
+Read first: the completed briefs [E02-T29](../../backend-api/tasks/completed/E02-T29-local-otp-mail-sink.md) and [E01-T17](../../backend-api/tasks/completed/E01-T17-dev-seed-data.md), `docker/dev-seed/seed.sql`, `bootstrap.env`, `lib.sh` and `api-seed.sh`, and `LocalMailOtpDelivery` (subject `[dev OTP] <purpose> challenge <challengeId>`, body `Your <purpose> code is <6 digits>.`).
+
+**Decisions (user, 2026-11-26):**
+- The password is passed for each run only, from the running Keycloak container's environment (`DEV_IDP_TEST_USER_PASSWORD="$(docker exec java-store-keycloak printenv DEV_IDP_TEST_USER_PASSWORD)" npm run test:e2e:live`), never printed or written.
+- The platform admin's TOTP secret is read at run time from the file E01-T17 left outside both repositories (`~/.local/state/mnd-store-dev-seed/dev-platform-admin.totp`, mode 600; `LIVE_ADMIN_TOTP_FILE` overrides the path). It is never copied, logged or committed. This settles the "TOTP secret across runs" open point without a fresh database.
+- The phone step-up save runs as the **manager**, because the owner's phone had one code left for the day (see "Phone code budget").
+
+Built:
+- `e2e/live/support/dev-stack.js`: `USERS` gains `role`, `authIdentityId` and `phone` (E.164 digits `849000000NN`); `STORE` (`dev_store_main`, "MND Dev Store", channel, region, location), `SEED_CATALOG`, `SEED_CUSTOMERS`; `otpAddress(user)`; `mailpitCode(user, challengeId)`: Mailpit `GET /api/v1/search?query=to:<digits>@otp.localhost subject:"challenge <id>"`, then `GET /api/v1/message/{ID}`, polling up to 15 s. `adminTotpFile`, `adminTotpSecret`. Preflight **step 6** (only once the seed has run): the admin's TOTP secret is readable and base32; the message names the file only.
+- `e2e/live/support/totp.js`: `base32Decode`, `hotp`, `totp` (SHA-1, 30 s, 6 digits, as backend `MfaService`) with `node:crypto`. `nextTotp` never reuses a step: the backend's replay counter refuses a step at or below the last one accepted, so the last step used is kept in `e2e/live/.state/platformAdmin.totp-counter` (a number) and the helper waits for the next step when needed.
+- `e2e/live/support/live.js`: `startSignIn` (fills Keycloak's form only when it is shown; a stored SSO session redirects straight back), `signInLive` (device step through Mailpit, MFA through `nextTotp`, up to the Dashboard; `onScreen` hook for evidence), `stepUpByPhone`, `adminTotp`, `useRole`, `statePath`, `dataOf`; `openNav` is re-exported from the stubbed module.
+- `e2e/live/roles.setup.js` and a `setup` project (`live-desktop` depends on it): signs the manager, the admin and the owner in, in that order and in serial mode, and stores each state in `e2e/live/.state/<role>.json` (gitignored, mode 600, folder 700).
+- Specs: `auth.live.spec.js` (+3: owner on its trusted device signs in and out, the 15-minute client timer, admin MFA wrong code then a fresh code), `identity.live.spec.js` (3), `store-settings.live.spec.js` (2), `catalog.live.spec.js` (2), `customers.live.spec.js` (2), `orders.live.spec.js` (1).
+- `playwright.live.config.js`: `timeout: 120_000`, the two projects. `.gitignore`: `e2e/live/.state/`.
+- Unit tests (`tests/live-support/`): RFC 6238 appendix B SHA-1 vectors, base32, the 6-digit form, `nextTotp` waiting and recording; `mailpitCode` query and parsing and its timeout message; step 6.
+
+Deviations from the design:
+- **State files are not under `test-results/`**: Playwright empties that folder at the start of every run, so each run would verify a new device and spend a phone code. They live in `e2e/live/.state/` instead.
+- **`mailpitCode` takes the challenge ID** the backend returned instead of `{ after }`, and never clears the inbox: the subject names the challenge, so an older code can never be picked.
+- **Device verification is checked by the setup project**, not by an auth case starting from an empty state: every new device costs a code. Its screens (`live-<role>-device*.png`) are the evidence. A role with a valid stored state signs in with no code (`AUTHENTICATED`, `check=trustedDevice`).
+- **`apiSessionFor` is not built**: no spec needed API-side setup beyond what the browser does.
+- **Not built yet:** `invite.live.spec.js` (runs once per database), a recovery-code case (no recovery code is stored), `payments.live.spec.js` (no order exists), `moderation.live.spec.js` (no reviews), and the sales-channel writes (below).
+
+**Phone code budget (ADR-029, backend `OtpChallengeService`).** Per phone and per identity: 2 codes per 5 minutes, 5 per 24 hours, and a 60-second cooldown per purpose. Step-up codes count too. Before this session, E01-T17 had used 4 of the owner's 5 codes (3 device, 1 step-up, 05:49–05:57 UTC). This session used: manager device 12:52, owner device 12:53 (the owner's 5th), manager step-up 12:58 and 13:01. Every **sales-channel write** consumes a step-up proof (`SalesChannelStaffService`: create, update, and the `409` path), and the admin has no store in `/iam/me`, so it cannot use its authenticator there. Creating and editing a channel and the `409` for disabling the default channel therefore wait for the owner's codes (one frees at 2026-11-27 05:49 UTC) or a manager budget of three codes spread over more than 5 minutes.
+
+Evidence (admin on top of `91c64e2`; backend `d03e7fa`, the backend on the host from `./run.sh dev-stack`, `java-store-keycloak` `keycloak/keycloak:26.8.1`, `java-store-mailpit` `axllent/mailpit:v1.33.1`; Node 22.22.2, Playwright 1.65.1):
+
+| Command | Result |
+| --- | --- |
+| `npx playwright test -c playwright.live.config.js --project setup --grep manager` (first run) | Pass. Manager: `DEVICE_VERIFICATION_PENDING` → Send code → code read from Mailpit → Dashboard. One `NEW_DEVICE_LOGIN` challenge for `+84900000002` |
+| `--project setup` | Pass: 3. Manager reused its device (no code); admin `MFA_PENDING` → TOTP; owner device step (one code) |
+| First run of the specs (all but the step-up save) | 15 passed, 1 failed: the add-customer dialog's button is "Add to group" (fixed). It left one empty group behind |
+| `--grep "reservation expiry"` | Pass. `PATCH /stores/dev_store_main/settings` → `403 STEP_UP_REQUIRED` → "Text me a code" → `STEP_UP` code from Mailpit → `200`, "Store settings saved" |
+| **`npm run test:e2e:live` (full)** | **Pass: 17 tests (3 setup + 14 specs), 53.9 s** |
+| `grep -F` for the password and for the TOTP secret over the run output, `test-results/` and `e2e/live/` | 0 files each |
+| `npm run lint` | Pass |
+| `npm test` | Pass: 63 files, 483 tests (12 new in `tests/live-support/`) |
+| `npm run build` | Pass: 259 modules |
+| `npm run test:e2e` (stubbed) | Pass: 72 tests; `--list` shows nothing under `live/` |
+
+What the live run showed:
+- **Identity.** Owner: `/iam/me` lists `dev_store_main` with `catalog.manage`, `store.settings.manage`, `order.read`; header "Store: MND Dev Store"; "New product" offered. Manager: `catalog.read`, `store.settings.manage`, `customer.groups.manage`, no `catalog.manage`; the product page has no "New product" or "Delete product". Admin after TOTP: `platform.localmarket.manage` and no stores; header "No store access"; "Market stalls" shows `MODULE_OFF`, because `dev-stack` leaves `store.localmarket.enabled` false.
+- **Catalog.** The three seeded products and the two coffee variants. An adjustment of +1 then −1 on `DEV-COFFEE-250` at "Dev main warehouse": both sent `expectedStockedQuantity` as a string, and the second carried the first one's result. The level ends where it started.
+- **Customers.** The store's list is empty until a customer has an order or a group in the store (backend `CustomerStaffSpecifications`). The spec makes a group `Live check <run id>`, adds `dev_cus_lan` by ID, and then "Lan Nguyen" shows in the list. The detail was read once and not again after `focus`/`visibilitychange` (the audited-read rule). The field policy shows contact fields off and is read-only for the owner. Each run leaves one group.
+- **Store settings.** Default region, channel and location as seeded; "Vietnam" and "Dev web storefront" marked "Store default". The manager's save leaves `reservation_expiry_minutes` at 17 or 18 (not restored: a restore costs another code).
+- **Orders.** `GET /stores/dev_store_main/orders` → `200`, `total=0`, "No orders yet". The spec opens the first row instead once orders exist.
+- **Sessions.** The owner's stored device and Keycloak session survive between runs, so later runs spend no code. The backend did not ask a known device to verify again within this session (one of the design's open questions; recheck after a day).
+
 **Files and commands.**
 - `playwright.live.config.js`: a separate config, so `npm run test:e2e` (stubbed) never needs a backend. `testDir: './e2e/live'`. The stubbed `playwright.config.js` adds `testIgnore: 'live/**'`. Keeping the files under `e2e/` reuses the existing ESLint block (`e2e/**/*.js`) and `.dockerignore` (`e2e`).
 - `npm run test:e2e:live` → `playwright test -c playwright.live.config.js`.
@@ -167,15 +217,15 @@ Activating these backend tasks is the user's decision in `mnd-store-api`. This t
 
 | Check | Status |
 | --- | --- |
-| Authentication: login, MFA, device verification, 15-minute expiry, invite, step-up (TASK-004) | **Partial pass 2026-11-26:** the real redirect and the rejected identity (`auth.live.spec.js`). The rest: build steps 2–3 |
-| `GET /iam/me`, real grants, store list, 403 refetch (TASK-005/TASK-020) | Blocked: needs authentication |
-| Store configuration: settings, step-up, channels, 409, regions (TASK-009) | Blocked: needs authentication |
-| Catalog and inventory (TASK-007) | Blocked: needs authentication |
-| Customers (TASK-010) | Blocked: needs authentication |
-| Orders, read-only (TASK-011 delivered part) | Blocked: needs authentication |
-| Payments (TASK-012) | Blocked: needs authentication |
-| Review moderation (TASK-019) | Blocked: needs authentication |
-| Local market: stall review, stall profile (TASK-022) | Blocked: needs authentication, a platform admin with TOTP, `store.localmarket.enabled=true`, and a stall application (the E01-T17 seed has none) |
+| Authentication: login, MFA, device verification, 15-minute expiry, invite, step-up (TASK-004) | **Pass 2026-11-26 except invite and recovery code:** real redirect and rejected identity, owner sign-in and sign-out on a trusted device, 15-minute client timer, admin MFA with a wrong code then TOTP (`auth.live.spec.js`); device verification with Mailpit codes (`roles.setup.js`); phone step-up (`store-settings.live.spec.js`). Not run: invite (once per database), recovery code, step-up by authenticator in a store |
+| `GET /iam/me`, real grants, store list, 403 refetch (TASK-005/TASK-020) | **Pass 2026-11-26** (`identity.live.spec.js`): owner, manager and admin grants, header store, read-only catalog for the manager. The 403 refetch stays stubbed-only |
+| Store configuration: settings, step-up, channels, 409, regions (TASK-009) | **Partial pass 2026-11-26** (`store-settings.live.spec.js`): settings, regions and channels as seeded; the manager's save with a real phone step-up. Pending: channel create, edit and the `409` (each needs a phone code) |
+| Catalog and inventory (TASK-007) | **Pass 2026-11-26** (`catalog.live.spec.js`): seeded products and variants, a level, adjust +1/−1 with `expectedStockedQuantity` |
+| Customers (TASK-010) | **Pass 2026-11-26** (`customers.live.spec.js`): group create and add by ID, the list, the audited detail with no refetch on focus, the field policy read-only |
+| Orders, read-only (TASK-011 delivered part) | **Partial 2026-11-26** (`orders.live.spec.js`): the real empty list. Detail and change history wait for an order (backend E07-T04/E07-T22, E01-T17 deferred criterion) |
+| Payments (TASK-012) | Blocked: no order exists (backend E07-T04/E07-T22) |
+| Review moderation (TASK-019) | Not built: no reviews can exist (backend E09-T06/E09-T08); only an empty list would be checked |
+| Local market: stall review, stall profile (TASK-022) | **Partial 2026-11-26:** the admin reaches "Market stalls" and sees `MODULE_OFF` (`identity.live.spec.js`). The rest needs `store.localmarket.enabled=true` and a stall application (the seed has none) |
 
 ### Stubbed verification (2026-11-24, admin `e3c813c` + `.gitignore` change; extended at `559a11c`)
 
@@ -227,7 +277,7 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 
 ## Tooling
 
-- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real Keycloak per backend ADR-055) is designed under "Live-backend Playwright project (design)". Its skeleton is built (`playwright.live.config.js`, `npm run test:e2e:live`, `e2e/live/support/dev-stack.js` and the preflight), and build step 1 added `live.js` and the first spec, `auth.live.spec.js` (2026-11-26).
+- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real Keycloak per backend ADR-055) is designed under "Live-backend Playwright project (design)". Its skeleton is built (`playwright.live.config.js`, `npm run test:e2e:live`, `e2e/live/support/dev-stack.js` and the preflight), build step 1 added `live.js` and the first spec, `auth.live.spec.js`, and build steps 2–3 added the `setup` project, `mailpitCode`, `totp`, `signInLive` and six live spec files (2026-11-26).
 
 ## Carried over from TASK-004
 

@@ -1,6 +1,10 @@
 // @vitest-environment node
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  ADMIN_TOTP_FILE_ENV,
   BACKEND_URL,
   MAILPIT_URL,
   OIDC_CLIENT_ID,
@@ -8,8 +12,11 @@ import {
   PASSWORD_ENV,
   TOKEN_ENDPOINT,
   USERS,
+  adminTotpSecret,
   checkDevStack,
   idTokenFor,
+  mailpitCode,
+  otpAddress,
 } from '../../e2e/live/support/dev-stack.js';
 
 const DISCOVERY = `${OIDC_ISSUER}/.well-known/openid-configuration`;
@@ -36,6 +43,11 @@ function stack(answers, { issuer = OIDC_ISSUER, idToken = ID_TOKEN } = {}) {
 
 const ALL_UP = { [DISCOVERY]: 200, [READINESS]: 200, [INBOX]: 200, [TOKEN_ENDPOINT]: 200, [LOGIN]: 401 };
 const ENV = { [PASSWORD_ENV]: PASSWORD };
+// A throwaway TOTP secret file (the RFC 6238 test key, base32), as step 6 reads it.
+const TOTP_DIR = mkdtempSync(join(tmpdir(), 'live-totp-'));
+const TOTP_FILE = join(TOTP_DIR, 'admin.totp');
+writeFileSync(TOTP_FILE, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ\n');
+const SEEDED_ENV = { ...ENV, [ADMIN_TOTP_FILE_ENV]: TOTP_FILE };
 
 describe('checkDevStack', () => {
   it('stops at Keycloak first and names the command that starts the stack', async () => {
@@ -76,7 +88,20 @@ describe('checkDevStack', () => {
     expect(JSON.parse(login.body)).toEqual({ idToken: ID_TOKEN });
 
     probe = stack({ ...ALL_UP, [LOGIN]: 200 });
-    await expect(checkDevStack({ fetchImpl: probe.fetchImpl, env: ENV })).resolves.toEqual({ seeded: true });
+    await expect(checkDevStack({ fetchImpl: probe.fetchImpl, env: SEEDED_ENV })).resolves.toEqual({ seeded: true });
+  });
+
+  it('once seeded, stops when the platform admin\'s TOTP secret is missing or not base32, naming only the file', async () => {
+    const missing = join(TOTP_DIR, 'nothing-here.totp');
+    let probe = stack({ ...ALL_UP, [LOGIN]: 200 });
+    await expect(checkDevStack({ fetchImpl: probe.fetchImpl, env: { ...ENV, [ADMIN_TOTP_FILE_ENV]: missing } })).rejects.toThrow(`not readable at ${missing}`);
+
+    const bad = join(TOTP_DIR, 'bad.totp');
+    writeFileSync(bad, 'not-base32-secret-1890');
+    probe = stack({ ...ALL_UP, [LOGIN]: 200 });
+    const error = await checkDevStack({ fetchImpl: probe.fetchImpl, env: { ...ENV, [ADMIN_TOTP_FILE_ENV]: bad } }).catch((e) => e);
+    expect(error.message).toBe(`${bad} does not hold a base32 TOTP secret.`);
+    expect(adminTotpSecret(SEEDED_ENV)).toBe('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
   });
 
   it('names an unconfigured issuer (503) and any other login answer', async () => {
@@ -127,5 +152,37 @@ describe('idTokenFor', () => {
   it('lists the four realm users with their fixed Keycloak IDs', () => {
     expect(Object.values(USERS).map((u) => u.username)).toEqual(['dev-owner', 'dev-manager', 'dev-platform-admin', 'dev-invitee']);
     expect(Object.values(USERS).map((u) => u.sub.at(-1))).toEqual(['1', '2', '3', '4']);
+  });
+});
+
+describe('mailpitCode', () => {
+  const user = USERS.manager;
+  const mailpit = (pages) => {
+    const urls = [];
+    let searches = 0;
+    const fetchImpl = async (url) => {
+      urls.push(url);
+      if (url.includes('/api/v1/search')) {
+        const messages = pages[Math.min(searches++, pages.length - 1)];
+        return new Response(JSON.stringify({ messages }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ Text: 'Your NEW_DEVICE_LOGIN code is 482913.\r\nIt expires in 5 minutes.' }), { status: 200 });
+    };
+    return { fetchImpl, urls };
+  };
+
+  it('searches for the challenge\'s message to the phone\'s sink address and reads the code from its body', async () => {
+    const { fetchImpl, urls } = mailpit([[], [{ ID: 'm 1' }]]);
+    await expect(mailpitCode(user, 'ch-7', { fetchImpl, intervalMs: 1 })).resolves.toBe('482913');
+    expect(otpAddress(user)).toBe('84900000002@otp.localhost');
+    const search = new URL(urls[0]);
+    expect(`${search.origin}${search.pathname}`).toBe(`${MAILPIT_URL}/api/v1/search`);
+    expect(search.searchParams.get('query')).toBe('to:84900000002@otp.localhost subject:"challenge ch-7"');
+    expect(urls.at(-1)).toBe(`${MAILPIT_URL}/api/v1/message/m%201`);
+  });
+
+  it('times out naming the address and the challenge, never a code', async () => {
+    const { fetchImpl } = mailpit([[]]);
+    await expect(mailpitCode(user, 'ch-8', { fetchImpl, timeoutMs: 5, intervalMs: 1 })).rejects.toThrow(/No Mailpit message to 84900000002@otp\.localhost for challenge ch-8/);
   });
 });

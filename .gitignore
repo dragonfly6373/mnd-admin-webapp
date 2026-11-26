@@ -5,5 +5,7 @@ dist/
 test-results/
 playwright-report/
 blob-report/
+# Live suite: stored browser state per role (device tokens, Keycloak cookies) and the TOTP step counter
+e2e/live/.state/
 # Machine-local env and API keys (RULES.md §4)
 .rules/local.env

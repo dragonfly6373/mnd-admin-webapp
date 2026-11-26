@@ -1,4 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Public values of the backend's local dev stack (mnd-store-api ADR-055, started with `./run.sh dev-stack`).
@@ -24,16 +26,98 @@ export const PASSWORD_ENV = 'DEV_IDP_TEST_USER_PASSWORD';
 
 /**
  * The four Keycloak test users of `docker/keycloak/realm-mnd-store.json` (E01-T16, fixed IDs recorded for
- * E01-T17). `sub` is the Keycloak user ID, which the backend stores as the OIDC subject. Phones and the seeded
- * store come from E01-T17's seed and are added when it lands. The invitee never has an IAM identity until an
- * invite is accepted, so it is the user for the rejected-identity case.
+ * E01-T17). `sub` is the Keycloak user ID, which the backend stores as the OIDC subject. `authIdentityId` and
+ * `phone` (the verified account phone's E.164 digits, a dev-only range) come from E01-T17's
+ * `docker/dev-seed/seed.sql`. The invitee never has an IAM identity until an invite is accepted, so it is the user
+ * for the rejected-identity case. `role` names its stored browser state (`statePath`).
+ * The owner gets every store permission (RBAC bootstrap, `docker/dev-seed/bootstrap.env`). The manager gets the
+ * store's default `manager` role through the IAM role API (`./run.sh dev-seed-api manager`): settings and payment
+ * writes, but only reads for catalog and inventory (backend `DefaultStoreRoles`). The platform admin has every
+ * platform permission once TOTP is enrolled, and no store.
  */
 export const USERS = Object.freeze({
-  owner: Object.freeze({ username: 'dev-owner', sub: 'd0000000-0000-4000-8000-000000000001' }),
-  manager: Object.freeze({ username: 'dev-manager', sub: 'd0000000-0000-4000-8000-000000000002' }),
-  platformAdmin: Object.freeze({ username: 'dev-platform-admin', sub: 'd0000000-0000-4000-8000-000000000003' }),
-  invitee: Object.freeze({ username: 'dev-invitee', sub: 'd0000000-0000-4000-8000-000000000004' }),
+  owner: Object.freeze({ role: 'owner', username: 'dev-owner', sub: 'd0000000-0000-4000-8000-000000000001', authIdentityId: 'dev_ai_owner', phone: '84900000001' }),
+  manager: Object.freeze({ role: 'manager', username: 'dev-manager', sub: 'd0000000-0000-4000-8000-000000000002', authIdentityId: 'dev_ai_manager', phone: '84900000002' }),
+  platformAdmin: Object.freeze({ role: 'platformAdmin', username: 'dev-platform-admin', sub: 'd0000000-0000-4000-8000-000000000003', authIdentityId: 'dev_ai_admin', phone: '84900000003' }),
+  invitee: Object.freeze({ role: 'invitee', username: 'dev-invitee', sub: 'd0000000-0000-4000-8000-000000000004' }),
 });
+
+/**
+ * The seeded store and its reference rows (`docker/dev-seed/seed.sql`, E01-T17, written for Flyway V062). The seed
+ * only adds rows, so specs may rely on these and must not rely on counts.
+ */
+export const STORE = Object.freeze({
+  id: 'dev_store_main',
+  name: 'MND Dev Store',
+  channel: Object.freeze({ id: 'dev_sc_web', name: 'Dev web storefront' }),
+  region: Object.freeze({ id: 'dev_reg_vn', name: 'Vietnam', currency: 'VND' }),
+  location: Object.freeze({ id: 'dev_sl_main', name: 'Dev main warehouse' }),
+});
+
+/** Seeded catalog rows (`seed.sql`): a product with two variants, and the inventory item of the first variant. */
+export const SEED_CATALOG = Object.freeze({
+  product: Object.freeze({ id: 'dev_prod_coffee', title: 'Robusta coffee beans', variants: Object.freeze(['250 g', '500 g']) }),
+  otherProducts: Object.freeze(['Thai Nguyen green tea', 'ST25 jasmine rice']),
+  inventoryItem: Object.freeze({ id: 'dev_inv_coffee_250', sku: 'DEV-COFFEE-250' }),
+});
+
+/** Seeded customers (`seed.sql`), as `first last`. */
+export const SEED_CUSTOMERS = Object.freeze(['Lan Nguyen', 'Minh Tran', 'Dev Manager']);
+
+/**
+ * Where the backend's dev-only OTP sink mails a phone's codes (E02-T29 `LocalMailOtpDelivery`, ADR-055 D6):
+ * `<E.164 digits>@otp.localhost`, subject `[dev OTP] <purpose> challenge <challengeId>`, the code only in the body
+ * (`Your <purpose> code is <6 digits>.`).
+ */
+export const otpAddress = (user) => `${user.phone}@otp.localhost`;
+
+/**
+ * The 6-digit code of one OTP challenge, read from Mailpit's v1 API (search, then the message). `challengeId` is
+ * the one the backend returned for the request (`POST /auth/device-verification` or `/auth/step-up`), so an
+ * older code in the inbox can never be picked and the inbox is never cleared. Polls until `timeoutMs`. The code
+ * and the body are never logged; errors name the address and the challenge only.
+ */
+export async function mailpitCode(user, challengeId, { fetchImpl = fetch, timeoutMs = 15000, intervalMs = 500 } = {}) {
+  const query = `to:${otpAddress(user)} subject:"challenge ${challengeId}"`;
+  const search = `${MAILPIT_URL}/api/v1/search?${new URLSearchParams({ query })}`;
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const found = await fetchImpl(search).then((r) => (r.ok ? r.json() : null), () => null);
+    const id = found?.messages?.[0]?.ID;
+    if (id) {
+      const message = await fetchImpl(`${MAILPIT_URL}/api/v1/message/${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null), () => null);
+      const code = /code is (\d{6})\./.exec(message?.Text ?? '')?.[1];
+      if (code) return code;
+      throw new Error(`The Mailpit message to ${otpAddress(user)} for challenge ${challengeId} holds no 6-digit code.`);
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(`No Mailpit message to ${otpAddress(user)} for challenge ${challengeId} within ${timeoutMs} ms. Is IAM_OTP_LOCAL_SINK_ENABLED on (backend E02-T29)?`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+}
+
+/**
+ * The platform admin's TOTP secret file. E01-T17 enrolled TOTP through the API and its helper keeps the secret
+ * outside both repositories (`docker/dev-seed/lib.sh`, mode 600). User decision 2026-11-26: the live suite reads it
+ * from there at run time and never copies, logs or commits it. Override the path with LIVE_ADMIN_TOTP_FILE.
+ */
+export const ADMIN_TOTP_FILE_ENV = 'LIVE_ADMIN_TOTP_FILE';
+export const adminTotpFile = (env = process.env) =>
+  env[ADMIN_TOTP_FILE_ENV] || join(env.XDG_STATE_HOME || join(homedir(), '.local/state'), 'mnd-store-dev-seed/dev-platform-admin.totp');
+
+/** Reads the admin's base32 TOTP secret. Errors name the file, never its contents. */
+export function adminTotpSecret(env = process.env) {
+  const file = adminTotpFile(env);
+  let secret;
+  try {
+    secret = readFileSync(file, 'utf8').trim();
+  } catch {
+    throw new Error(`The platform admin's TOTP secret is not readable at ${file}. Enroll it with backend E01-T17's flow, or set ${ADMIN_TOTP_FILE_ENV}.`);
+  }
+  if (!/^[A-Z2-7]+=*$/.test(secret)) throw new Error(`${file} does not hold a base32 TOTP secret.`);
+  return secret;
+}
 
 /** Set by the preflight for the specs (workers inherit it): '1' when the owner's IAM identity exists (E01-T17). */
 export const SEEDED_ENV = 'LIVE_OWNER_SEEDED';
@@ -110,7 +194,11 @@ export async function checkDevStack({ fetchImpl = fetch, env = process.env } = {
   } catch {
     // Reported below as "no answer".
   }
-  if (status === 200) return { seeded: true };
+  if (status === 200) {
+    // Step 6: the setup project signs the platform admin in with TOTP. Throws with the file's path only.
+    adminTotpSecret(env);
+    return { seeded: true };
+  }
   if (status === 401) return { seeded: false };
   if (status === 503) {
     throw new Error(`POST ${login} gave HTTP 503: the backend has no OIDC issuer configured. Start it with \`./run.sh dev-stack\`, not \`./run.sh dev\`.`);

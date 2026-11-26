@@ -12,6 +12,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  // Sign-ins go through Keycloak, Mailpit and, for the admin, may wait up to 30 s for a fresh TOTP step.
+  timeout: 120_000,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
@@ -21,7 +23,11 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   // Phone-width layout evidence comes from the stubbed suite; the live run checks the contract and real data.
-  projects: [{ name: 'live-desktop', use: { ...devices['Desktop Chrome'] } }],
+  // `setup` signs each role in once and stores its browser state (e2e/live/roles.setup.js); the specs start from it.
+  projects: [
+    { name: 'setup', testMatch: /roles\.setup\.js$/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'live-desktop', testMatch: /\.live\.spec\.js$/, dependencies: ['setup'], use: { ...devices['Desktop Chrome'] } },
+  ],
   webServer: {
     command: `npx vite --port ${APP_PORT} --strictPort`,
     url: `http://localhost:${APP_PORT}`,
