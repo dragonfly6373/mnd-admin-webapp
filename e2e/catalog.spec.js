@@ -54,3 +54,49 @@ test('inventory item: levels, the adjust dialog, and the over-reserved flag', as
   await page.screenshot({ path: testInfo.outputPath('adjust.png') });
   expect(await axeViolations(page)).toEqual([]);
 });
+
+// TASK-008 slice 1: the variant prices drawer (backend E04-T13). Tiered rows must fit a phone without sideways
+// scrolling, and a client-side error moves real focus to the summary.
+const PRICES = { productId: 'p1', variantId: 'var1', priceSetId: 'ps1', prices: [
+  { id: 'pr1', currencyCode: 'VND', amount: 1250000, minQuantity: null, maxQuantity: 9 },
+  { id: 'pr2', currencyCode: 'VND', amount: 1100000, minQuantity: 10, maxQuantity: null },
+  { id: 'pr3', currencyCode: 'USD', amount: 49.5, minQuantity: null, maxQuantity: null },
+] };
+const SETTINGS = { storeId: 's1', name: 'Store S1', defaultCurrencyCode: 'VND', supportedCurrencies: [{ code: 'VND', precision: 0 }, { code: 'USD', precision: 2 }], supportedLocales: ['vi-VN'], defaultRegionId: null, defaultSalesChannelId: null, defaultLocationId: null, reservationExpiryMinutes: null, incomplete: false };
+
+test('variant prices drawer: tiers fit the screen, errors take focus, the save sends exact strings', async ({ page, backend }, testInfo) => {
+  let sent = null;
+  backend.on('GET /stores/s1/settings', ok(SETTINGS));
+  backend.on('GET /stores/s1/products/p1/variants/var1/prices', ok(PRICES));
+  backend.on('PUT /stores/s1/products/p1/variants/var1/prices', (request) => {
+    sent = request.postDataJSON();
+    return ok({ ...PRICES, prices: sent.prices.map((p, i) => ({ id: `pr${i + 1}`, minQuantity: null, maxQuantity: null, ...p })) });
+  });
+  await signIn(page);
+  await openNav(page, 'Products');
+  await page.getByRole('link', { name: PRODUCT.title }).click();
+  await page.getByRole('button', { name: 'Actions for variant Small / White' }).click();
+  await page.getByRole('menuitem', { name: 'Prices' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Prices for Small / White' });
+  await expect(drawer.getByRole('group', { name: 'Price 3' })).toBeVisible();
+  await expect(drawer.getByRole('group', { name: 'Price 3' }).getByLabel('Amount')).toHaveValue('49.50');
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('variant-prices.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+
+  await drawer.getByRole('group', { name: 'Price 1' }).getByLabel('Amount').fill('1250000.5');
+  await drawer.getByRole('button', { name: 'Save prices' }).click();
+  const summary = drawer.getByRole('region', { name: 'Fix the following, then try again' });
+  await expect(summary).toBeFocused();
+  expect(sent).toBeNull();
+  expect(await axeViolations(page)).toEqual([]);
+
+  await drawer.getByRole('group', { name: 'Price 1' }).getByLabel('Amount').fill('1200000');
+  await drawer.getByRole('button', { name: 'Save prices' }).click();
+  await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Prices saved')).toBeVisible();
+  expect(sent).toEqual({ prices: [
+    { currencyCode: 'VND', amount: '1200000', maxQuantity: '9' },
+    { currencyCode: 'VND', amount: '1100000', minQuantity: '10' },
+    { currencyCode: 'USD', amount: '49.50' },
+  ] });
+});

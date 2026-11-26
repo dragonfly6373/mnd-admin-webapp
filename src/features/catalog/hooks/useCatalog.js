@@ -110,6 +110,27 @@ export function useDeleteVariant(storeId, productId) {
   );
 }
 
+/** A variant's base prices (TASK-008). Only asked for when `enabled` (the caller holds `pricing.manage`). */
+export const variantPricesKey = (variantId, storeId) => catalogKeys.detail({ kind: 'variant-prices', id: variantId, ...(storeId && { storeId }) });
+
+export function useVariantPrices(storeId, productId, variantId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: variantPricesKey(variantId, storeId),
+    queryFn: ({ signal }) => api.fetchVariantPrices(client, storeId, productId, variantId, signal),
+    enabled: enabled && Boolean(variantId),
+  });
+}
+
+/** Prices are not part of the product detail or its list row, so a save refreshes only the variant's prices. */
+export function useReplaceVariantPrices(storeId, productId) {
+  const client = useApiClient();
+  return useCatalogMutation(
+    ({ variantId, body }) => api.replaceVariantPrices(client, storeId, productId, variantId, body),
+    ({ variantId }) => [variantPricesKey(variantId)],
+  );
+}
+
 /** Category and collection changes show in product details and filters, so they refresh the whole catalog. */
 export function useSaveCategory(storeId) {
   const client = useApiClient();

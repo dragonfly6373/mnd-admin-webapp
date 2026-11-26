@@ -12,6 +12,9 @@ export const Codes = Object.freeze({
   INVENTORY_MANAGE: 'inventory.manage',
   PLATFORM_INVENTORY_READ: 'platform.inventory.read',
   PLATFORM_INVENTORY_MANAGE: 'platform.inventory.manage',
+  // Variant prices (TASK-008, backend E02-T22 V061): owner-only by default; no matching `.read` code.
+  PRICING_MANAGE: 'pricing.manage',
+  PLATFORM_PRICING_MANAGE: 'platform.pricing.manage',
 });
 
 export const PRODUCT_STATUS = {

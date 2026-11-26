@@ -16,5 +16,7 @@ export function useCatalogAccess() {
     canManageCatalog: has(Codes.CATALOG_MANAGE, Codes.PLATFORM_CATALOG_MANAGE),
     canReadInventory: has(Codes.INVENTORY_READ, Codes.PLATFORM_INVENTORY_READ),
     canManageInventory: has(Codes.INVENTORY_MANAGE, Codes.PLATFORM_INVENTORY_MANAGE),
+    // Reading a variant's prices needs this code too (backend E04-T13 Q3 = A).
+    canManagePrices: has(Codes.PRICING_MANAGE, Codes.PLATFORM_PRICING_MANAGE),
   };
 }

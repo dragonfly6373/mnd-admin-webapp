@@ -12,6 +12,8 @@ export { createStorePreference, STORE_ID_KEY } from './utils/store-preference.js
 export { storeconfigKeys } from './api/store-api.js';
 // The shared sales channels, for features that link to them (catalog product channels, TASK-007).
 export { useSalesChannels } from './hooks/useStoreSettings.js';
+// The store's currencies and their precision, for money inputs in other features (catalog variant prices, TASK-008).
+export { useStoreSettings } from './hooks/useStoreSettings.js';
 
 // Store configuration pages (TASK-009). This feature is loaded with the shell (store context, header switcher),
 // so a lazy import of it from the router would not split anything: the pages are lazy here instead.

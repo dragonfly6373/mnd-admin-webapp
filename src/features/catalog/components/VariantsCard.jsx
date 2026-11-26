@@ -5,11 +5,16 @@ import { describeFailure } from '../utils/catalog-copy.js';
 import { describeSelection } from '../utils/variant-form.js';
 import { RequirementsDrawer } from './RequirementsDrawer.jsx';
 import { VariantDrawer } from './VariantDrawer.jsx';
+import { VariantPricesDrawer } from './VariantPricesDrawer.jsx';
 
-/** A product's variants, with add, edit, delete and (with inventory.manage) its inventory items. */
-export function VariantsCard({ storeId, product, canManage, canManageInventory }) {
+/**
+ * A product's variants, with add, edit, delete, prices (for everyone who sees the product; the drawer explains when
+ * `pricing.manage` is missing) and (with inventory.manage) its inventory items.
+ */
+export function VariantsCard({ storeId, product, canManage, canManageInventory, canManagePrices }) {
   const [editing, setEditing] = useState(null); // { id } of a variant, or { id: null } for a new one
   const [linkingId, setLinkingId] = useState(null);
+  const [pricingId, setPricingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const remove = useDeleteVariant(storeId, product.id);
   const { notify } = useNotify();
@@ -18,10 +23,12 @@ export function VariantsCard({ storeId, product, canManage, canManageInventory }
   const find = (id) => product.variants.find((v) => v.id === id);
   const editingVariant = editing?.id ? find(editing.id) : null;
   const linkingVariant = linkingId && find(linkingId);
+  const pricingVariant = pricingId && find(pricingId);
   const deletingVariant = deletingId && find(deletingId);
 
   const actions = (v) => [
     ...(canManage ? [{ id: 'edit', label: 'Edit', icon: 'pencil-outline', onSelect: () => setEditing({ id: v.id }) }] : []),
+    { id: 'prices', label: 'Prices', icon: 'tag-outline', onSelect: () => setPricingId(v.id) },
     ...(canManageInventory ? [{ id: 'inventory', label: 'Inventory items', icon: 'warehouse', onSelect: () => setLinkingId(v.id) }] : []),
     ...(canManage ? [{ id: 'delete', label: 'Delete', icon: 'delete-outline', tone: 'danger', onSelect: () => setDeletingId(v.id) }] : []),
   ];
@@ -56,7 +63,7 @@ export function VariantsCard({ storeId, product, canManage, canManageInventory }
         ]}
         rows={variants}
         getRowLabel={(v) => `variant ${v.title}`}
-        rowActions={canManage || canManageInventory ? actions : undefined}
+        rowActions={actions}
         empty={
           <EmptyState title="No variants yet" actions={canManage ? <Button onClick={() => setEditing({ id: null })}>Add variant</Button> : null}>
             <p className="text-muted">A product is sold through its variants. Add at least one.</p>
@@ -66,6 +73,7 @@ export function VariantsCard({ storeId, product, canManage, canManageInventory }
       {editing && (editing.id === null || editingVariant) && (
         <VariantDrawer key={editing.id ?? 'new'} storeId={storeId} product={product} variant={editingVariant} onClose={() => setEditing(null)} />
       )}
+      {pricingVariant && <VariantPricesDrawer key={pricingVariant.id} storeId={storeId} product={product} variant={pricingVariant} canManagePrices={canManagePrices} onClose={() => setPricingId(null)} />}
       {linkingVariant && <RequirementsDrawer storeId={storeId} product={product} variant={linkingVariant} onClose={() => setLinkingId(null)} />}
       <ConfirmDialog
         open={Boolean(deletingVariant)}

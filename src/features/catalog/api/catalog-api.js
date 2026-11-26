@@ -71,6 +71,32 @@ export async function deleteVariant(client, storeId, productId, variantId) {
   await client.delete(`${storePath(storeId)}/products/${segment(productId)}/variants/${segment(variantId)}`);
 }
 
+// Variant base prices (TASK-008 slice 1, backend E04-T13 at a5705e1, ADR-052 D2/D3). Both routes need
+// `pricing.manage` in the path store or `platform.pricing.manage`; the read needs it too. An owned product's prices
+// are reachable only from its owning store (`404` from any other), and a shared product's not from a market stall
+// (`403`). Several live price sets on one variant are `409`. No step-up; a repeated identical `PUT` changes nothing.
+const pricesPath = (storeId, productId, variantId) => `${storePath(storeId)}/products/${segment(productId)}/variants/${segment(variantId)}/prices`;
+
+/**
+ * `GET …/variants/{variantId}/prices`: `{ productId, variantId, priceSetId, prices: [{ id, currencyCode, amount,
+ * minQuantity, maxQuantity }] }`. `priceSetId` is null and `prices` empty while the variant is unpriced. Prices are
+ * ordered by currency, then minimum quantity; amounts are at the currency's precision; bounds are nullable.
+ */
+export async function fetchVariantPrices(client, storeId, productId, variantId, signal) {
+  const { data } = await client.get(pricesPath(storeId, productId, variantId), { signal });
+  return data;
+}
+
+/**
+ * `PUT …/variants/{variantId}/prices` with `{ prices: [{ currencyCode, amount, minQuantity?, maxQuantity? }] }`
+ * (at most 50; amounts and bounds as decimal strings). Replaces every base price and returns the same shape as the
+ * read. The first non-empty write creates and links the variant's price set.
+ */
+export async function replaceVariantPrices(client, storeId, productId, variantId, body) {
+  const { data } = await client.put(pricesPath(storeId, productId, variantId), body);
+  return data;
+}
+
 /**
  * `GET /categories` (inactive and internal included), by rank.
  * Rows: `{ id, name, description, handle, parentCategoryId, depth, active, internal, rank, createdAt, updatedAt }`.

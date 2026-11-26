@@ -36,4 +36,4 @@ export function describeStallFailure(error, scope = 'review') {
 }
 
 /** Network and server failures leave the outcome unknown; the same request can be sent again. */
-export const isUnknownOutcome = (error) => isApiRequestError(error) && (error.kind === ErrorKind.NETWORK || error.kind === ErrorKind.SERVER);
+export { isUnknownOutcome } from '@common/api/api-error.js';

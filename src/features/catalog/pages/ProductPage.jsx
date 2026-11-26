@@ -22,7 +22,7 @@ function NewProduct({ storeId }) {
 }
 
 function ExistingProduct({ storeId, productId }) {
-  const { canManageCatalog, canManageInventory } = useCatalogAccess();
+  const { canManageCatalog, canManageInventory, canManagePrices } = useCatalogAccess();
   const product = useProduct(storeId, productId);
   const update = useUpdateProduct(storeId);
   const remove = useDeleteProduct(storeId);
@@ -50,7 +50,7 @@ function ExistingProduct({ storeId, productId }) {
         {canManageCatalog && <Button variant="danger" icon="delete-outline" onClick={() => setConfirming(true)}>Delete product</Button>}
       </PageActions>
       <ProductForm storeId={storeId} product={data} canManage={canManageCatalog} mutation={update} />
-      <VariantsCard storeId={storeId} product={data} canManage={canManageCatalog} canManageInventory={canManageInventory} />
+      <VariantsCard storeId={storeId} product={data} canManage={canManageCatalog} canManageInventory={canManageInventory} canManagePrices={canManagePrices} />
       <ConfirmDialog
         open={confirming}
         title={`Delete ${data.title}?`}

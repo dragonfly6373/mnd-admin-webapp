@@ -1,43 +1,13 @@
 // Exact money arithmetic and labels for staff payment operations (TASK-012, backend E07-T11/E07-T12).
 // Amounts are BigDecimal on the backend, in major units at the currency's standard fraction digits. They are
-// validated and sent as decimal strings and compared as scaled BigInts, never through floating point.
+// validated and sent as decimal strings and compared as scaled BigInts, never through floating point. The exact
+// decimal helpers are shared in `@common/utils/money.js`; they are re-exported here for the payment screens.
+import { currencyDigits, DECIMAL, fromMinor, toMinor } from '@common/utils/money.js';
+
+export { currencyDigits, fromMinor, toMinor };
 
 /** Backend permission codes (E07-T11 V044, E07-T12 V046). `payment.manage` does not imply `payment.read` (D2). */
 export const Codes = Object.freeze({ PAYMENT_READ: 'payment.read', PAYMENT_MANAGE: 'payment.manage' });
-
-/**
- * The currency's standard fraction digits (VND 0, USD 2, KWD 3), as the backend's `Currency.getDefaultFractionDigits`
- * applies them. Intl knows the same ISO 4217 table.
- */
-export function currencyDigits(currency) {
-  try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency: currency.toUpperCase() }).resolvedOptions().maximumFractionDigits;
-  } catch {
-    return null;
-  }
-}
-
-const DECIMAL = /^\d{1,20}(\.\d{1,18})?$/;
-
-/** A decimal (number from JSON, or string) as a BigInt in minor units, or null when it is not exact at `digits`. */
-export function toMinor(value, digits) {
-  if (value === null || value === undefined) return null;
-  // JSON numbers for BigDecimal arrive as plain decimals ("1250000", "12.5"); exponent forms are not exact here.
-  const text = typeof value === 'number' ? (Number.isFinite(value) ? String(value) : '') : String(value).trim();
-  if (!DECIMAL.test(text)) return null;
-  const [whole, fraction = ''] = text.split('.');
-  const trimmed = fraction.replace(/0+$/, '');
-  if (trimmed.length > digits) return null;
-  return BigInt(whole + trimmed.padEnd(digits, '0'));
-}
-
-/** Minor units back to a plain decimal string at `digits` ("1250000", "12.50"). */
-export function fromMinor(minor, digits) {
-  const negative = minor < 0n;
-  const text = (negative ? -minor : minor).toString().padStart(digits + 1, '0');
-  const result = digits ? `${text.slice(0, -digits)}.${text.slice(-digits)}` : text;
-  return negative ? `-${result}` : result;
-}
 
 const sum = (rows, digits, statuses) =>
   rows.filter((row) => statuses.includes(row.status)).reduce((total, row) => total + (toMinor(row.amount, digits) ?? 0n), 0n);

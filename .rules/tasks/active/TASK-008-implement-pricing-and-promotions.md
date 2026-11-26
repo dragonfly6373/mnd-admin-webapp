@@ -1,6 +1,6 @@
 # TASK-008: Implement pricing and promotions
 
-- **Status:** Slice 1 unblocked (rechecked 2026-11-26 at mnd-store-api `d03e7fa`): E04-T12 (approved 2026-11-25), E05-T10, E02-T22 and **E04-T13** (approved 2026-11-26, commit `a5705e1`) are complete, so slice 1 (variant prices) can start. Slice 2 stays blocked: E05-T11 has no brief. Not started on the admin side; read the contract from the [E04-T13 completed brief](../../backend-api/tasks/completed/E04-T13-staff-variant-prices.md) at activation. Earlier: blocked (rechecked 2026-11-24 at mnd-store-api `2cfc3a1`). The task-ID clarification is answered by backend [ADR-052](../../backend-api/adr/052-pricing-task-ids-and-price-writes.md) (approved 2026-11-24). TASK-008 now tracks **E04-T13** (variant prices) and **E05-T11** (price lists, promotions, campaigns, budgets). Neither is built, and their prerequisites E04-T12, E05-T10 and E02-T22 are all in the backend backlog. See "Backend answer (2026-11-24)".
+- **Status:** Active. **Slice 1 (variant prices) delivered 2026-11-26** against backend E04-T13 (`a5705e1`, checked at mnd-store-api `d03e7fa`); see "Slice 1: variant prices (2026-11-26)". Slice 2 (price lists, promotions, campaigns, budgets) is blocked: backend E05-T11 has no brief. The task stays active until slice 2 ships. History: slice 1 was unblocked 2026-11-26 when E04-T12, E05-T10, E02-T22 and E04-T13 were all approved; ADR-052 (2026-11-24) answered the task-ID clarification.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
@@ -51,3 +51,30 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 2. **Price lists, promotions, campaigns, budgets** (after E05-T11).
 
 - **Next action:** recheck when E04-T12, E05-T10, E02-T22 or E04-T13 leaves the backend backlog (a brief in `tasks/active/` or under `tasks/completed/`). Start slice 1 once E04-T13 is approved. Rechecked 2026-11-24 at mnd-store-api `c9797dd`: E04-T12, E05-T10, E02-T22 and E04-T13 are all still in `backlog/`, and E05-T11 has no brief yet. Rechecked 2026-11-25 at `8970ce5`: unchanged. Rechecked 2026-11-25 at `05e1327`: E04-T12 is now **active** (uncommitted, awaiting implementation approval; its brief adds `ownerStoreId` on staff product create and detail, `404` for another store's owned product, and `403` for shared catalog and inventory writes from a `market_stall`). E05-T10, E02-T22 and E04-T13 are still in `backlog/`, and E05-T11 has no brief. Do not build against E04-T12 until it is approved. Rechecked 2026-11-26 at `d03e7fa`: E04-T12, E05-T10, E02-T22 and E04-T13 are all in `tasks/completed/` (approved); E05-T11 still has no brief. **Slice 1 can start.** E04-T12 also needs a catalog follow-up on the admin side (store-owned products: `ownerStoreId` on staff product create and detail, `404` for another store's owned product, `403` for shared catalog and inventory writes from a `market_stall`); it belongs with slice 1 or its own task, by the user's choice.
+
+## Slice 1: variant prices (2026-11-26)
+
+**Contract** (read from the [E04-T13 completed brief](../../backend-api/tasks/completed/E04-T13-staff-variant-prices.md), backend source `CatalogStaffVariantPriceService`, `StaffVariantPricesRequest`, `StaffVariantPrices` and pricing `PriceSetWriteService` at `d03e7fa`):
+- `GET`/`PUT /stores/{storeId}/products/{productId}/variants/{variantId}/prices`, body and answer `{ productId, variantId, priceSetId, prices: [{ id, currencyCode, amount, minQuantity, maxQuantity }] }`. The `PUT` takes `{ prices: [...] }`, at most 50, and replaces every base price. An empty list removes them all. An identical replay changes nothing. No step-up, no `Idempotency-Key`.
+- Both routes need `pricing.manage` in the path store or `platform.pricing.manage` (owner-only default, V061). **The read needs the code too** (E04-T13 Q3 = A), so without it the app cannot show prices at all.
+- Owned product from another store: `404`. Shared product from a `market_stall`: `403`. Several live price sets: `409`. A deleted product or variant: `404`.
+- Pricing checks the currency registry, the currency's precision (VND 0), `amount ≥ 0`, bounds `≥ 0`, `min ≤ max`, and no overlapping inclusive quantity ranges in one currency. Its `400` carries `prices[i].field: message` text without a structured `field`; catalog's own shape errors carry the field.
+
+**Decisions (with the user, 2026-11-26):**
+- **E04-T12 follow-up is its own task**, [TASK-023](../backlog/TASK-023-adopt-store-owned-products.md). This slice handles only the price routes' `404`/`403` (a "reach" alert in the drawer).
+- **Own Prices drawer**, not a section of the Edit variant drawer. A "Prices" row action on every variant, for everyone who sees the product. With the code, the drawer reads and edits. Without it, the drawer explains that prices need `pricing.manage` and sends no request (the shared-resource rule: shown, never hidden; read-only here means "explained", because the backend has no price read without the code).
+
+**Built:**
+- `src/features/catalog/api/catalog-api.js` (`fetchVariantPrices`, `replaceVariantPrices`), `hooks/useCatalog.js` (`useVariantPrices`, `useReplaceVariantPrices`, key `detail({ kind: 'variant-prices', id, storeId })`), `useCatalogAccess().canManagePrices`.
+- `src/features/catalog/utils/price-form.js`: rows ↔ body, the backend's checks client-side (precision from the store settings' `supportedCurrencies[].precision`, ISO default otherwise), exact `BigInt` comparisons, backend path mapping.
+- `src/features/catalog/components/VariantPricesDrawer.jsx`: one fieldset per price (currency, amount with a formatted preview, minimum and maximum quantity), add and remove, Save disabled until the draft differs, an empty-list warning (unpriced variants are not listed, backend ADR-057). No answer (network/5xx) locks the rows and offers "Send again" with the same body (RULES §9 retry-safe writes).
+- Shared: `src/common/utils/money.js` (`currencyDigits`, `toMinor`, `fromMinor`, `DECIMAL`, moved from payment, which re-exports them) and `isUnknownOutcome` in `src/common/api/api-error.js` (localmarket re-exports it). `useStoreSettings` is exported from `@features/storeconfig`. `pricing.manage` added to both `ALL_STORE_PERMISSIONS` lists.
+
+**Verified 2026-11-26:**
+- `npm run lint` clean, `npm test` 495/495 (new: `price-form.test.js` 6, `App.variant-prices.test.jsx` 6), `npm run build` clean.
+- `npx playwright test` 74/74, including the new prices drawer case in `e2e/catalog.spec.js` at desktop and phone width (no sideways scroll, axe clean, real focus on the error summary, exact strings in the `PUT`). The phone screenshot was reviewed.
+- Live (`npm run test:e2e:live`, backend `d03e7fa`): `prices.live.spec.js` 2/2 together with `catalog.live.spec.js` 2/2. The owner adds a VND tier to the seeded 250 g variant and restores the seeded single price. The manager (no `pricing.manage`) gets the explanation and no price read. No phone code is spent (no step-up). The rest of the live suite was not rerun, to save phone codes.
+
+**Not verified live:** the `403` stall and `404` foreign-owner answers (the seed has no stall and no second store; stubbed only), the `409` for several price sets (no route creates them), and `platform.pricing.manage` (stubbed only).
+
+- **Next action:** recheck backend E05-T11 for a brief (slice 2). Nothing else is open in slice 1.

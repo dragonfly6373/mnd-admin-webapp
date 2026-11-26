@@ -112,3 +112,8 @@ export class ApiRequestError extends Error {
 export function isApiRequestError(error) {
   return error instanceof ApiRequestError;
 }
+
+/** Network and server failures leave a write's outcome unknown: only the same request may be sent again (RULES §9). */
+export function isUnknownOutcome(error) {
+  return isApiRequestError(error) && (error.kind === ErrorKind.NETWORK || error.kind === ErrorKind.SERVER);
+}

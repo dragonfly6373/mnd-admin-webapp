@@ -59,6 +59,10 @@ export const SEED_CATALOG = Object.freeze({
   product: Object.freeze({ id: 'dev_prod_coffee', title: 'Robusta coffee beans', variants: Object.freeze(['250 g', '500 g']) }),
   otherProducts: Object.freeze(['Thai Nguyen green tea', 'ST25 jasmine rice']),
   inventoryItem: Object.freeze({ id: 'dev_inv_coffee_250', sku: 'DEV-COFFEE-250' }),
+  // The 250 g variant's one base price (`seed.sql` `dev_price_coffee_250`, no quantity bounds). The store supports
+  // only VND (`dev_stc_main_vnd`). Owner has `pricing.manage` (bootstrap: every store code); the manager does not
+  // (backend V061, owner-only default).
+  price: Object.freeze({ variant: '250 g', currencyCode: 'VND', amount: '95000' }),
 });
 
 /** Seeded customers (`seed.sql`), as `first last`. */
