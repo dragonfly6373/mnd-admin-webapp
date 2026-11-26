@@ -16,7 +16,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${APP_PORT}`,
-    trace: 'retain-on-failure',
+    // No traces: a trace records typed values, and the Keycloak form gets the test-user password.
+    trace: 'off',
     screenshot: 'only-on-failure',
   },
   // Phone-width layout evidence comes from the stubbed suite; the live run checks the contract and real data.

@@ -1,6 +1,6 @@
 # TASK-015: Verify end-to-end readiness
 
-- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Stubbed browser evidence covers every delivered journey (2026-11-24). `ADMIN-REQ-2026-11-23-local-oidc-idp-and-dev-stack.md` is answered: backend ADR-055 was approved on 2026-11-24 (`6ebe104`; input removed in `4f53720`). The live-backend Playwright project is designed (see "Live-backend Playwright project (design)"), and its Keycloak-free skeleton is built (2026-11-25, see "Skeleton built"): the config, the npm script, the stubbed suite's `testIgnore` and a preflight that stops early. No live spec exists or has run. **Live checks are still blocked** because the backend has built none of ADR-055: E01-T16, E02-T29 and E01-T17 are in the backend backlog and not activated (see "Remaining blocker"). Next action: when E01-T16 is done, fill in the test users in `e2e/live/support/dev-stack.js`, add `idTokenFor`, the preflight's owner-login step and the first `auth.live.spec.js` case, and update `.env.example`. Run the full live checks after E02-T29 and E01-T17.
+- **Status:** Active (partial slice, started 2026-11-23). Non-live slice done 2026-11-24 (see "Stubbed verification"). Stubbed browser evidence covers every delivered journey (2026-11-24). Backend ADR-055 is answered (2026-11-24) and now **built**: E01-T16 (`6c348b9`, approved `a57276a`), E02-T29 (`df58c87`, approved `0fcb379`) and E01-T17 (`eb58751`, approved `d03e7fa`), all on 2026-11-26. **Build step 1 is done (2026-11-26, see "Build step 1")**: the realm's test users, `idTokenFor`, the preflight's owner-login step and the first live spec, `auth.live.spec.js` (real Keycloak redirect → `/auth/callback` → rejected identity), which passed against `./run.sh dev-stack`. Next action: build step 2 (`mailpitCode`, device verification, step-up), then step 3 (`signInLive` with stored state per role, `totp`, and the remaining specs) against the E01-T17 seed.
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** All specifications under [`../../specs/`](../../specs/)
@@ -42,7 +42,7 @@ Source: [`.rules/backend-api/adr/055-local-oidc-idp-dev-stack.md`](../../backend
 
 **What is still unbuilt (backend, 2026-11-24 at `64e0458`).** Nothing in ADR-055 exists yet: no `keycloak` or `mailpit` services, no realm file, no `./run.sh dev-stack` or `dev-seed`, no OTP sink, and no seed or order script. All three tasks are in `backlog/` and none is activated. The order is E01-T16 first. E02-T29 can be built beside it. E01-T17 comes after E01-T16. Until E01-T17, the test users' usernames, `sub` values, store ID and phones are not known, and the owner's token gets `401 unknownIdentity` (E01-T16's own exit check). ADR-055 keeps reviews out of the seed, so the live moderation check can show only an empty list.
 
-### Live-backend Playwright project (design, 2026-11-24; skeleton built 2026-11-25, no spec yet)
+### Live-backend Playwright project (design, 2026-11-24; skeleton built 2026-11-25; build step 1 done 2026-11-26)
 
 Built against ADR-055. Only the skeleton below exists in the repository (see "Skeleton built"). Each other item is built only when the backend piece it needs is done (see "Build order").
 
@@ -53,7 +53,7 @@ E01-T16 is not built, so only the parts that need no Keycloak were built:
 - `playwright.config.js` (stubbed) has `testIgnore: 'live/**'`. `package.json` has `test:e2e:live`.
 - `e2e/live/support/dev-stack.js`: the public constants (issuer, client ID, token endpoint, backend, Mailpit, port, password variable name), `loadLocalEnv()` for the gitignored `.rules/local.env` (shell values win), and `checkDevStack()`. It runs preflight steps 1–4 in order and stops at the first failure: Keycloak discovery and its `issuer`, backend `/health/readiness`, the Mailpit inbox, and whether `DEV_IDP_TEST_USER_PASSWORD` is set. Each message names the missing piece and `./run.sh dev-stack` (E01-T16), and none holds a secret. Step 5 (owner token and `POST /auth/login`) and the test users are left for build step 1, because they need the realm file.
 - `tests/live-support/dev-stack.test.js` (Vitest, node environment, stubbed `fetch`): the stop order, the issuer mismatch, the password message, and that no message holds the password.
-- Not built: `live.js`, `idTokenFor`, `apiSessionFor`, `signInLive`, `mailpitCode`, `totp` and every `*.live.spec.js`. `.env.example` is unchanged until the realm exists.
+- Not built: `live.js`, `idTokenFor`, `apiSessionFor`, `signInLive`, `mailpitCode`, `totp` and every `*.live.spec.js`. `.env.example` is unchanged until the realm exists. (`live.js`, `idTokenFor`, the first spec and `.env.example` were built on 2026-11-26; see "Build step 1".)
 
 Evidence (admin on top of `2aee26e`, backend `8970ce5`, nothing listening on 8180, 8081, 8025 or 5199):
 
@@ -65,6 +65,36 @@ Evidence (admin on top of `2aee26e`, backend `8970ce5`, nothing listening on 818
 | `npm run build` | Pass: 259 modules |
 | `npm test` | Pass: 62 files, 466 tests (5 new in `tests/live-support/`) |
 | `npm run test:e2e` | Pass: 72 tests |
+
+#### Build step 1 (2026-11-26, backend E01-T16 approved)
+
+Built:
+- `e2e/live/support/dev-stack.js`: `USERS` with the four realm users (`dev-owner`, `dev-manager`, `dev-platform-admin`, `dev-invitee`) and their fixed Keycloak IDs `d0000000-0000-4000-8000-00000000000{1..4}` from `docker/keycloak/realm-mnd-store.json`. `idTokenFor(user, { fetchImpl, env })`: the direct grant on the public client. Its errors name the user and the status, never the password, token or body. Preflight **step 5**: the owner's realm token → `POST /auth/login`. `200` resolves `{ seeded: true }`, `401` resolves `{ seeded: false }` (the seed has not run), `503` stops with "no OIDC issuer configured", and anything else stops.
+- `e2e/live/support/preflight.js` puts the result in `LIVE_OWNER_SEEDED` (`SEEDED_ENV`) for the specs. Workers inherit it.
+- `e2e/live/support/live.js`: the plain Playwright `test` and `expect`, `checkScreen` (built from `noSidewaysScroll` and `axeViolations` imported from `e2e/support/backend.js`), and `keycloakSignIn(page, user)`. It goes from the app's "Continue to sign in" through Keycloak's form (`Username or email`, `Password`, `Sign In`) to the redirect back.
+- `e2e/live/auth.live.spec.js`, first case: the invitee signs in through the real redirect, the browser navigates to `/auth/callback?…code=`, `POST /api/auth/login` answers `401`, and the app shows "This account could not be signed in. It may not be registered for admin access." on the Sign in screen, with no sideways scroll, a screenshot and no axe violations.
+- `playwright.live.config.js`: **`trace: 'off'`** (it was `retain-on-failure`). A trace records the values typed into fields, and the Keycloak form gets the test-user password. Screenshots on failure stay on, because the password field renders as dots.
+- `.env.example`: the ADR-055 local values (`VITE_OIDC_ISSUER=http://localhost:8180/realms/mnd-store`, `VITE_OIDC_CLIENT_ID=mnd-admin-webapp`), commented out.
+- `tests/live-support/dev-stack.test.js`: 5 new cases (10 in all). Step 5's call order and body, seeded and not seeded, `503`, no answer, the direct-grant form fields, a refused password and a missing token without leaking the password, and the four users.
+
+Deviations from the design:
+- `idTokenFor` takes `{ fetchImpl, env }` instead of Playwright's `request`, so that the preflight (no Playwright context) and the Vitest tests use the same function. `apiSessionFor` can wrap it later.
+- The design expected `401 unknownIdentity` in the response. The backend hides the reason (`Invalid credentials`, E01-T16's own note), so the preflight and the spec read the status only. The reason was confirmed in the backend's audit log (below).
+
+Evidence (admin on top of `1e452bc`; backend `d04875d` at the run, `java-store-keycloak` `keycloak/keycloak:26.8.1`, `java-store-mailpit` `axllent/mailpit:v1.33.1`, the backend on the host from `./run.sh dev-stack`):
+
+| Command | Result |
+| --- | --- |
+| `npm run test:e2e:live` (user choice: `DEV_IDP_TEST_USER_PASSWORD` passed for this run only, from the running Keycloak container's environment; never printed or written) | Pass: 1 test (2.4 s). Preflight printed "dev stack up, owner identity seeded": the E01-T17 seed had already run in `mnd_store_dev`, so the owner's login was `200` |
+| Backend `logs/` for the run's request reference `c101c41c-…` | `auth.login.failed provider=oidc reason=unknownIdentity`: the token passed the decoder, and the identity is unknown |
+| Screenshot `live-rejected-identity.png` | Sign in panel with the danger alert and its reference, and the "Continue to sign in" button |
+| `grep -F` for the password over the run's output and `test-results/` | 0 files |
+| `npm run lint` | Pass |
+| `npm test` | Pass: 62 files, 471 tests |
+| `npm run build` | Pass: 259 modules |
+| `npm run test:e2e` (stubbed) | Pass: 72 tests |
+
+Confirmed open points: Keycloak 26.8.1's login labels are `Username or email`, `Password` and `Sign In`. The browser's code exchange at Keycloak works from `http://localhost:5199` (web origin registered). `.env.example` is done.
 
 **Files and commands.**
 - `playwright.live.config.js`: a separate config, so `npm run test:e2e` (stubbed) never needs a backend. `testDir: './e2e/live'`. The stubbed `playwright.config.js` adds `testIgnore: 'live/**'`. Keeping the files under `e2e/` reuses the existing ESLint block (`e2e/**/*.js`) and `.dockerignore` (`e2e`).
@@ -124,9 +154,11 @@ Evidence (admin on top of `2aee26e`, backend `8970ce5`, nothing listening on 818
 - **Keycloak login form selectors.** Use the labels Keycloak renders (`Username or email`, `Password`, `Sign In`) from the pinned version's theme. Confirm them against the pinned tag.
 - **`.env.example`.** When the project is built, add the ADR-055 local values (`VITE_OIDC_ISSUER=http://localhost:8180/realms/mnd-store`, `VITE_OIDC_CLIENT_ID=mnd-admin-webapp`) as the documented local example, and record the live-suite convention in RULES.md §9 "Tests".
 
-### Remaining blocker (2026-11-24)
+### Remaining blocker (2026-11-24; cleared 2026-11-26)
 
-**Live checks blocked: backend E01-T16, E02-T29 and E01-T17 are not built.** ADR-055 is approved, and all three tasks are authorized but sit in the backend `backlog/` without being activated (`mnd-store-api` `64e0458`; rechecked 2026-11-24 at `9ec88be`: all three still in `backlog/` with Owner and Branch "not assigned", nothing in `tasks/active/`, no `docker/keycloak/`, no `keycloak` or `mailpit` service in `docker-compose.yml`, no `dev-stack` in `run.sh`; rechecked again 2026-11-24 at `c9797dd`: unchanged, the backend's only active task is E07-T21 cart read; rechecked 2026-11-25 at `8970ce5`: unchanged, E07-T21 is archived and the only active task is E03-T13 region country, uncommitted and awaiting implementation approval; rechecked 2026-11-25 at `05e1327`: unchanged, E03-T13 is archived and the only active task is E04-T12 store-owned products, uncommitted and awaiting implementation approval). No new `ADMIN-REQ` is needed, because the request was answered in full. What unblocks each step:
+**Cleared 2026-11-26:** E01-T16, E02-T29 and E01-T17 are built and approved (backend `d03e7fa`). Only the moderation row still waits on E09-T06/E09-T08. The history below is kept.
+
+~~**Live checks blocked: backend E01-T16, E02-T29 and E01-T17 are not built.**~~ ADR-055 is approved, and all three tasks are authorized but sit in the backend `backlog/` without being activated (`mnd-store-api` `64e0458`; rechecked 2026-11-24 at `9ec88be`: all three still in `backlog/` with Owner and Branch "not assigned", nothing in `tasks/active/`, no `docker/keycloak/`, no `keycloak` or `mailpit` service in `docker-compose.yml`, no `dev-stack` in `run.sh`; rechecked again 2026-11-24 at `c9797dd`: unchanged, the backend's only active task is E07-T21 cart read; rechecked 2026-11-25 at `8970ce5`: unchanged, E07-T21 is archived and the only active task is E03-T13 region country, uncommitted and awaiting implementation approval; rechecked 2026-11-25 at `05e1327`: unchanged, E03-T13 is archived and the only active task is E04-T12 store-owned products, uncommitted and awaiting implementation approval). No new `ADMIN-REQ` is needed, because the request was answered in full. What unblocks each step:
 - **E01-T16** (Keycloak, Mailpit, `./run.sh dev-stack`, `mnd_store_dev`): build order step 1 can start.
 - **E02-T29** (OTP sink to Mailpit): device verification and step-up can run live.
 - **E01-T17** (seed, roles, orders): every authenticated check can run.
@@ -135,7 +167,7 @@ Activating these backend tasks is the user's decision in `mnd-store-api`. This t
 
 | Check | Status |
 | --- | --- |
-| Authentication: login, MFA, device verification, 15-minute expiry, invite, step-up (TASK-004) | Blocked: no IdP, no current backend |
+| Authentication: login, MFA, device verification, 15-minute expiry, invite, step-up (TASK-004) | **Partial pass 2026-11-26:** the real redirect and the rejected identity (`auth.live.spec.js`). The rest: build steps 2–3 |
 | `GET /iam/me`, real grants, store list, 403 refetch (TASK-005/TASK-020) | Blocked: needs authentication |
 | Store configuration: settings, step-up, channels, 409, regions (TASK-009) | Blocked: needs authentication |
 | Catalog and inventory (TASK-007) | Blocked: needs authentication |
@@ -195,7 +227,7 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 
 ## Tooling
 
-- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real Keycloak per backend ADR-055) is designed under "Live-backend Playwright project (design)". Its skeleton is built (`playwright.live.config.js`, `npm run test:e2e:live`, `e2e/live/support/dev-stack.js` and the preflight); no live spec exists yet.
+- Browser tests run with Playwright (`npm run test:e2e`, added in TASK-020): `e2e/*.spec.js`, a stubbed `/api` in `e2e/support/backend.js`, and `axeViolations(page)` for real-browser axe checks. Extend it for the critical journeys here. A live-backend project (no `/api` stub, real Keycloak per backend ADR-055) is designed under "Live-backend Playwright project (design)". Its skeleton is built (`playwright.live.config.js`, `npm run test:e2e:live`, `e2e/live/support/dev-stack.js` and the preflight), and build step 1 added `live.js` and the first spec, `auth.live.spec.js` (2026-11-26).
 
 ## Carried over from TASK-004
 
