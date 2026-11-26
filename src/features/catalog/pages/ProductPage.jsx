@@ -1,14 +1,32 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
-import { Button, ConfirmDialog, EmptyState, ErrorState, LinkButton, LoadingState, StatusBadge, useNotify } from '@common/components/ui';
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, LinkButton, LoadingState, StatusBadge, useNotify } from '@common/components/ui';
 import { AccessDeniedPage } from '@features/iam';
-import { RequireStore } from '@features/storeconfig';
+import { RequireStore, useCurrentStore, useStoreSummaries } from '@features/storeconfig';
 import { ProductForm } from '../components/ProductForm.jsx';
 import { VariantsCard } from '../components/VariantsCard.jsx';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useCreateProduct, useDeleteProduct, useProduct, useUpdateProduct } from '../hooks/useCatalog.js';
 import { describeFailure, PRODUCT_STATUS } from '../utils/catalog-copy.js';
+import { Ownership } from '../utils/ownership.js';
+
+const NO_IDS = [];
+
+/**
+ * Who owns the product (backend E04-T12). Another store is named only when the caller belongs to it; its summary is
+ * not readable otherwise, so its ID stands in.
+ */
+function OwnershipBadge({ ownership, ownerStoreId }) {
+  const { stores } = useCurrentStore();
+  const member = ownership === Ownership.OTHER_STORE && stores.some((s) => s.storeId === ownerStoreId);
+  const summaries = useStoreSummaries(member ? [ownerStoreId] : NO_IDS);
+  if (ownership === Ownership.SHARED) return <Badge>Shared</Badge>;
+  if (ownership === Ownership.THIS_STORE) return <Badge tone="info">Owned by this store</Badge>;
+  return <Badge tone="warning">Owned by {member ? summaries.get(ownerStoreId).label : ownerStoreId}</Badge>;
+}
+
+const OWNED_ELSEWHERE_NOTE = 'This product belongs to another store. Only that store can change it, its variants, their prices and their stock.';
 
 const productPath = (id) => `/catalog/products/${encodeURIComponent(id)}`;
 
@@ -22,8 +40,8 @@ function NewProduct({ storeId }) {
 }
 
 function ExistingProduct({ storeId, productId }) {
-  const { canManageCatalog, canManageInventory, canManagePrices } = useCatalogAccess();
   const product = useProduct(storeId, productId);
+  const { canManageCatalog, canManageInventory, canManagePrices, ownership, ownedElsewhere } = useCatalogAccess(product.data);
   const update = useUpdateProduct(storeId);
   const remove = useDeleteProduct(storeId);
   const [confirming, setConfirming] = useState(false);
@@ -46,11 +64,19 @@ function ExistingProduct({ storeId, productId }) {
   return (
     <div className="stack">
       <PageActions>
+        <OwnershipBadge ownership={ownership} ownerStoreId={data.ownerStoreId} />
         <StatusBadge status={data.status} map={PRODUCT_STATUS} />
         {canManageCatalog && <Button variant="danger" icon="delete-outline" onClick={() => setConfirming(true)}>Delete product</Button>}
       </PageActions>
-      <ProductForm storeId={storeId} product={data} canManage={canManageCatalog} mutation={update} />
-      <VariantsCard storeId={storeId} product={data} canManage={canManageCatalog} canManageInventory={canManageInventory} canManagePrices={canManagePrices} />
+      <ProductForm storeId={storeId} product={data} canManage={canManageCatalog} mutation={update} readOnlyNote={ownedElsewhere ? OWNED_ELSEWHERE_NOTE : undefined} />
+      <VariantsCard
+        storeId={storeId}
+        product={data}
+        canManage={canManageCatalog}
+        canManageInventory={canManageInventory}
+        canManagePrices={canManagePrices}
+        ownedElsewhere={ownedElsewhere}
+      />
       <ConfirmDialog
         open={confirming}
         title={`Delete ${data.title}?`}

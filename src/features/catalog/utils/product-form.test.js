@@ -45,7 +45,16 @@ describe('product form', () => {
 
   it('a create sends only what was filled in, with derived defaults left to the backend', () => {
     const draft = { ...toProductDraft(null), title: ' Mug ', options: [{ title: 'Colour', values: 'Red, Blue,' }], weight: '1.5' };
-    expect(createProductBody(draft)).toEqual({ title: 'Mug', status: 'draft', giftcard: false, discountable: true, weight: 1.5, options: [{ title: 'Colour', values: ['Red', 'Blue'] }] });
+    expect(createProductBody(draft, 's1')).toEqual({ title: 'Mug', status: 'draft', giftcard: false, discountable: true, weight: 1.5, options: [{ title: 'Colour', values: ['Red', 'Blue'] }] });
+  });
+
+  it('a create is shared by default; owned names the current store (E04-T12), and an edit never sends an owner', () => {
+    const draft = { ...toProductDraft(null), title: 'Mug' };
+    expect(draft.ownership).toBe('shared');
+    expect(createProductBody(draft, 's1')).not.toHaveProperty('ownerStoreId');
+    expect(createProductBody({ ...draft, ownership: 'owned' }, 's1').ownerStoreId).toBe('s1');
+    expect(toProductDraft({ ...PRODUCT, ownerStoreId: 's1' })).not.toHaveProperty('ownership');
+    expect(updateProductBody({ ...PRODUCT, ownerStoreId: 's1' }, { ...toProductDraft(PRODUCT), title: 'Shirt' })).toEqual({ title: 'Shirt' });
   });
 
   it('an update sends changed fields only; "" clears; lists are sent whole when they change', () => {

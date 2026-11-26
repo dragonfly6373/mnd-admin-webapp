@@ -8,6 +8,8 @@ export { useCurrentStore } from './hooks/store-context.js';
 export { StorePicker } from './components/StorePicker.jsx';
 export { RequireStore } from './components/RequireStore.jsx';
 export { StoreStatus } from './utils/store-selection.js';
+// Store display names by ID, for features that name another store (catalog product owner, TASK-023).
+export { useStoreSummaries } from './hooks/useStoreSummaries.js';
 export { createStorePreference, STORE_ID_KEY } from './utils/store-preference.js';
 export { storeconfigKeys } from './api/store-api.js';
 // The shared sales channels, for features that link to them (catalog product channels, TASK-007).

@@ -1,6 +1,7 @@
 // Product form (TASK-007, backend E04-T08 S3): create and edit share one draft. Limits mirror the backend's
 // `StaffProductCreateRequest`/`StaffProductUpdateRequest` and `CatalogInputRules`, so a request the backend would
 // reject is caught before it is sent; the backend still decides.
+import { OWNERSHIP_CHOICES } from './ownership.js';
 
 export const LIMITS = Object.freeze({ text: 255, description: 20000, images: 20, url: 2048, options: 10, optionValues: 100, links: 50 });
 export const HANDLE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -46,14 +47,19 @@ export function toProductDraft(product) {
     images: [...(product?.images ?? [])].sort((a, b) => a.rank - b.rank).map((i) => i.url),
     options: productOptions(product).map((o) => ({ title: o.title, values: o.values.join(', ') })),
   };
+  // Create only (TASK-023, backend E04-T12): shared, as before, unless the store chooses to own it. Fixed afterwards.
+  if (!product) draft.ownership = OWNERSHIP_CHOICES.SHARED;
   for (const key of DIMENSIONS) draft[key] = numberText(product?.[key]);
   return draft;
 }
 
 const draftOptions = (draft) => draft.options.map((o) => ({ title: text(o.title), values: parseValues(o.values) })).filter((o) => o.title || o.values.length);
 
-/** `POST /products` body: only what was filled in. */
-export function createProductBody(draft) {
+/**
+ * `POST /products` body: only what was filled in. An owned product names the current store as `ownerStoreId`, the
+ * only owner the backend accepts from store staff (another store is 403); without it the product is shared.
+ */
+export function createProductBody(draft, storeId) {
   const body = { title: text(draft.title), status: draft.status, giftcard: draft.giftcard, discountable: draft.discountable };
   for (const key of ['handle', 'subtitle', 'description', 'thumbnail', 'originCountry', 'hsCode', 'midCode', 'material', 'collectionId']) {
     if (text(draft[key])) body[key] = text(draft[key]);
@@ -64,6 +70,7 @@ export function createProductBody(draft) {
   if (draft.images.length) body.images = [...draft.images];
   const options = draftOptions(draft);
   if (options.length) body.options = options;
+  if (draft.ownership === OWNERSHIP_CHOICES.OWNED) body.ownerStoreId = storeId;
   return body;
 }
 

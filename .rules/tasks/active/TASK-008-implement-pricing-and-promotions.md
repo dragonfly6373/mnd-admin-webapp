@@ -61,7 +61,7 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - Pricing checks the currency registry, the currency's precision (VND 0), `amount ≥ 0`, bounds `≥ 0`, `min ≤ max`, and no overlapping inclusive quantity ranges in one currency. Its `400` carries `prices[i].field: message` text without a structured `field`; catalog's own shape errors carry the field.
 
 **Decisions (with the user, 2026-11-26):**
-- **E04-T12 follow-up is its own task**, [TASK-023](../backlog/TASK-023-adopt-store-owned-products.md). This slice handles only the price routes' `404`/`403` (a "reach" alert in the drawer).
+- **E04-T12 follow-up is its own task**, [TASK-023](../completed/TASK-023-adopt-store-owned-products.md). This slice handles only the price routes' `404`/`403` (a "reach" alert in the drawer).
 - **Own Prices drawer**, not a section of the Edit variant drawer. A "Prices" row action on every variant, for everyone who sees the product. With the code, the drawer reads and edits. Without it, the drawer explains that prices need `pricing.manage` and sends no request (the shared-resource rule: shown, never hidden; read-only here means "explained", because the backend has no price read without the code).
 
 **Built:**
@@ -78,3 +78,4 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Not verified live:** the `403` stall and `404` foreign-owner answers (the seed has no stall and no second store; stubbed only), the `409` for several price sets (no route creates them), and `platform.pricing.manage` (stubbed only).
 
 - **Next action:** recheck backend E05-T11 for a brief (slice 2). Nothing else is open in slice 1.
+- **Recheck 2026-11-26 (mnd-store-api `45d035f`):** still no E05-T11 brief. `tasks/` has only `completed/E05-T10-price-set-write-contract.md`; ADR-052 D4–D6 and the master index name E05-T11 ("briefs are written at activation"), and nothing activates it. Slice 2 stays blocked. The prices drawer's reach alert now uses the shared `WriteError` component from TASK-023 (same wording).

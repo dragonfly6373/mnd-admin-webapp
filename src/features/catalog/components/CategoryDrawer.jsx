@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { isApiRequestError } from '@common/api/api-error.js';
-import { Button, Checkbox, Drawer, ErrorState, FormErrorSummary, Select, TextArea, TextInput, useNotify } from '@common/components/ui';
+import { Button, Checkbox, Drawer, FormErrorSummary, Select, TextArea, TextInput, useNotify } from '@common/components/ui';
 import { useSaveCategory } from '../hooks/useCatalog.js';
 import { FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
 import { createCategoryBody, parentChoices, pathLabel, toCategoryDraft, updateCategoryBody, validateCategory } from '../utils/category-tree.js';
+import { WriteError } from './WriteError.jsx';
 
 const ids = { name: 'category-name', handle: 'category-handle', description: 'category-description', parentCategoryId: 'category-parent', rank: 'category-rank' };
 const labels = { name: 'Name', handle: 'Handle', description: 'Description', parentCategoryId: 'Parent', rank: 'Position', active: 'Active', internal: 'Internal' };
@@ -46,7 +47,7 @@ export function CategoryDrawer({ storeId, categories, category, parentId = '', o
   return (
     <Drawer open title={category ? `Edit ${category.name}` : 'New category'} onClose={() => !pending && onClose()}>
       <form className="stack" onSubmit={submit} noValidate aria-label={category ? 'Edit category' : 'New category'}>
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={ids} labels={labels} />
         <fieldset className="stack fieldset--plain" disabled={pending}>
           <legend className="visually-hidden">Category</legend>

@@ -4,7 +4,8 @@ import { Alert, Button, Drawer, ErrorState, FormErrorSummary, IconButton, Loadin
 import { formatMoney } from '@common/utils/format.js';
 import { useStoreSettings } from '@features/storeconfig';
 import { useReplaceVariantPrices, useVariantPrices } from '../hooks/useCatalog.js';
-import { FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
+import { FORM_ERROR_KINDS, mapFieldErrors, reachOf, toSummary } from '../utils/catalog-copy.js';
+import { WriteError } from './WriteError.jsx';
 import { checkPrices, digitsFor, errorKey, MAX_PRICES, newPriceRow, PRICE_FIELD_LABELS, priceFieldFor, priceSignature, toPriceRows } from '../utils/price-form.js';
 
 const fieldId = (key) => `variant-${key.replaceAll('.', '-')}`;
@@ -22,21 +23,12 @@ const REACH = {
   },
 };
 
-function ReachAlert({ error }) {
-  const reach = REACH[error.kind];
-  return (
-    <Alert tone="warning" title={reach.title} live="polite">
-      {reach.body}
-    </Alert>
-  );
-}
-
 /**
  * A variant's base prices (`GET`/`PUT …/variants/{id}/prices`, TASK-008 slice 1). The backend asks for
  * `pricing.manage` (or `platform.pricing.manage`) for the read too, so without it the drawer explains instead of
  * showing prices. Saving replaces every base price of the variant.
  */
-export function VariantPricesDrawer({ storeId, product, variant, canManagePrices, onClose }) {
+export function VariantPricesDrawer({ storeId, product, variant, canManagePrices, ownedElsewhere = false, onClose }) {
   const prices = useVariantPrices(storeId, product.id, variant.id, { enabled: canManagePrices });
   const settings = useStoreSettings(storeId);
   const [pending, setPending] = useState(false);
@@ -46,7 +38,14 @@ export function VariantPricesDrawer({ storeId, product, variant, canManagePrices
   const close = () => !pending && onClose();
 
   let content;
-  if (!canManagePrices) {
+  if (!canManagePrices && ownedElsewhere) {
+    // The owner rule (E04-T12): the price routes answer 404 to every other store, so nothing is read.
+    content = (
+      <Alert tone="info" title="Prices are not shown to you.">
+        This product belongs to another store. Only the store that owns a product can see and change its prices.
+      </Alert>
+    );
+  } else if (!canManagePrices) {
     content = (
       <Alert tone="info" title="Prices are not shown to you.">
         Viewing and changing prices needs the pricing permission in this store (pricing.manage). Ask a store owner if you need it.
@@ -55,7 +54,7 @@ export function VariantPricesDrawer({ storeId, product, variant, canManagePrices
   } else if (prices.isPending || settings.isPending) {
     content = <LoadingState label="Loading prices…" />;
   } else if (prices.isError) {
-    content = isApiRequestError(prices.error) && REACH[prices.error.kind] ? <ReachAlert error={prices.error} /> : <ErrorState error={prices.error} onRetry={() => prices.refetch()} />;
+    content = reachOf(prices.error, REACH) ? <WriteError error={prices.error} reach={REACH} /> : <ErrorState error={prices.error} onRetry={() => prices.refetch()} />;
   } else {
     content = (
       <PricesForm
@@ -155,8 +154,7 @@ function PricesForm({ storeId, product, variant, saved, currencies, defaultCurre
           The prices may or may not have been saved. Send them again: saving the same prices twice changes nothing.
         </Alert>
       )}
-      {serverError && REACH[serverError.kind] && <ReachAlert error={serverError} />}
-      {serverError && !formError && !unknown && !REACH[serverError.kind] && <ErrorState error={serverError} />}
+      {serverError && !formError && !unknown && <WriteError error={serverError} reach={REACH} />}
       <FormErrorSummary error={shown} fieldIds={fieldIds} labels={labels} />
       <fieldset className="stack fieldset--plain" disabled={locked}>
         <legend className="visually-hidden">Base prices</legend>

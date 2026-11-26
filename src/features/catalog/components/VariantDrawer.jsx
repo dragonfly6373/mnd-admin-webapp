@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { isApiRequestError } from '@common/api/api-error.js';
-import { Button, Checkbox, Drawer, ErrorState, FormErrorSummary, Select, TextInput, useNotify } from '@common/components/ui';
+import { Button, Checkbox, Drawer, FormErrorSummary, Select, TextInput, useNotify } from '@common/components/ui';
 import { useSaveVariant } from '../hooks/useCatalog.js';
 import { FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
 import { DIMENSIONS } from '../utils/product-form.js';
 import { createVariantBody, toVariantDraft, updateVariantBody, validateVariant, variantFieldFor } from '../utils/variant-form.js';
+import { WriteError } from './WriteError.jsx';
 
 const CODES = [
   ['sku', 'SKU'],
@@ -59,7 +60,7 @@ export function VariantDrawer({ storeId, product, variant, onClose }) {
   return (
     <Drawer open title={variant ? `Edit ${variant.title}` : 'New variant'} onClose={() => !pending && onClose()}>
       <form className="stack" onSubmit={submit} noValidate aria-label={variant ? 'Edit variant' : 'New variant'}>
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={fieldIds} labels={labels} />
         <fieldset className="stack fieldset--plain" disabled={pending}>
           <legend className="visually-hidden">Variant</legend>

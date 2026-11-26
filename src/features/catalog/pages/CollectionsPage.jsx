@@ -10,7 +10,6 @@ import {
   DateText,
   Drawer,
   EmptyState,
-  ErrorState,
   FilterBar,
   FormErrorSummary,
   Pagination,
@@ -20,6 +19,7 @@ import {
   useUrlFilters,
 } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
+import { WriteError } from '../components/WriteError.jsx';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useCollections, useDeleteCollection, useSaveCollection } from '../hooks/useCatalog.js';
 import { collectionBody, toCollectionDraft, validateCollection } from '../utils/category-tree.js';
@@ -63,7 +63,7 @@ function CollectionDrawer({ storeId, collection, onClose }) {
   return (
     <Drawer open title={collection ? `Edit ${collection.title}` : 'New collection'} onClose={() => !pending && onClose()}>
       <form className="stack" onSubmit={submit} noValidate aria-label={collection ? 'Edit collection' : 'New collection'}>
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={ids} labels={labels} />
         <fieldset className="stack fieldset--plain" disabled={pending}>
           <legend className="visually-hidden">Collection</legend>

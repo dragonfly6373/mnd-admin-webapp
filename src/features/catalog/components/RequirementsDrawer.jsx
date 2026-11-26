@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isApiRequestError } from '@common/api/api-error.js';
-import { Alert, Button, Combobox, DataTable, Drawer, ErrorState, FormErrorSummary, IconButton, TextInput, useNotify } from '@common/components/ui';
+import { Alert, Button, Combobox, DataTable, Drawer, FormErrorSummary, IconButton, TextInput, useNotify } from '@common/components/ui';
 import { inventoryKeys, useInventoryItems, useReplaceRequirements } from '../hooks/useInventory.js';
 import { FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
 import { normalizeDecimal, quantityError } from '../utils/inventory-form.js';
+import { WriteError } from './WriteError.jsx';
 
 const MAX_ITEMS = 20;
 /** Cache key for the links last saved from this browser (the backend has no read for them; see TASK-007). */
@@ -71,7 +72,7 @@ export function RequirementsDrawer({ storeId, product, variant, onClose }) {
             : 'The current links cannot be read here yet, so the list starts empty. Check the inventory item pages first if this variant already has links.'}
         </Alert>
         {!variant.manageInventory && <Alert tone="info">This variant does not track inventory, so its links are not used at checkout.</Alert>}
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={{ items: 'requirements-search' }} labels={{ items: 'Inventory items' }} />
         <fieldset className="stack fieldset--plain" disabled={pending}>
           <legend className="visually-hidden">Linked inventory items</legend>

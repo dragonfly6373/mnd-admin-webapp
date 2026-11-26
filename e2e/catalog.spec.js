@@ -1,5 +1,5 @@
 // TASK-007 browser check: catalog and inventory screens at desktop and phone width (layout, overflow, axe).
-import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
 
 const list = (rows) => ({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: rows, meta: { total: rows.length, page: 0, limit: 20 }, errors: [] }) });
 const at = '2026-11-19T10:00:00Z';
@@ -99,4 +99,54 @@ test('variant prices drawer: tiers fit the screen, errors take focus, the save s
     { currencyCode: 'VND', amount: '1100000', minQuantity: '10' },
     { currencyCode: 'USD', amount: '49.50' },
   ] });
+});
+
+// TASK-023: store-owned products (backend E04-T12). The create form's ownership choice, another store's owned product
+// (read-only, owner named, no price read), and a market stall's 403 on a shared product, at both widths.
+test('product ownership: create owned, another store\'s product read-only, a stall\'s refusal explained', async ({ page, backend }, testInfo) => {
+  let created = null;
+  backend.on('POST /stores/s1/products', (request) => {
+    created = request.postDataJSON();
+    return ok({ ...PRODUCT, id: 'p9', title: created.title, handle: 'mug', variants: [], ownerStoreId: created.ownerStoreId ?? null });
+  });
+  backend.on('GET /stores/s1/products/p9', ok({ ...PRODUCT, id: 'p9', title: 'Mug', handle: 'mug', variants: [], ownerStoreId: 's1' }));
+  await signIn(page);
+  await openNav(page, 'Products');
+  await page.getByRole('link', { name: 'New product' }).first().click();
+  const ownership = page.getByRole('group', { name: 'Ownership' });
+  await expect(ownership.getByRole('radio', { name: 'Shared with every store' })).toBeChecked();
+  await page.getByRole('textbox', { name: /^Title/ }).fill('Mug');
+  await ownership.getByRole('radio', { name: 'Owned by this store' }).check();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('product-create-ownership.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Create product' }).click();
+  await expect(page.getByRole('heading', { name: 'Mug', level: 1 })).toBeVisible();
+  await expect(page.getByText('Owned by this store')).toBeVisible();
+  expect(created).toEqual({ title: 'Mug', status: 'draft', giftcard: false, discountable: true, ownerStoreId: 's1' });
+
+  backend.on('GET /stores/s1/products/p1', ok({ ...PRODUCT, ownerStoreId: 'store_far' }));
+  await openNav(page, 'Products');
+  await page.getByRole('link', { name: PRODUCT.title }).click();
+  await expect(page.getByText('Owned by store_far')).toBeVisible();
+  await expect(page.getByText(/This product belongs to another store/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save product' })).toHaveCount(0);
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('product-owned-elsewhere.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+
+  backend.on('GET /stores/s1/products/p1', ok({ ...PRODUCT, ownerStoreId: null }));
+  backend.on('PATCH /stores/s1/products/p1', fail(403, 'FORBIDDEN', 'A market stall cannot change shared catalog or inventory data'));
+  backend.signedInWith(['s1']);
+  await signIn(page); // a fresh page load, so the product is read again
+  await openNav(page, 'Products');
+  await page.getByRole('link', { name: PRODUCT.title }).click();
+  await expect(page.getByText('Shared', { exact: true })).toBeVisible();
+  await page.getByRole('textbox', { name: /^Subtitle/ }).fill('Winter');
+  await page.getByRole('button', { name: 'Save product' }).click();
+  await expect(page.getByText('This store cannot make this change.')).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('product-stall-refused.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+  expect(backend.calls.some((c) => c.includes('/prices'))).toBe(false);
 });

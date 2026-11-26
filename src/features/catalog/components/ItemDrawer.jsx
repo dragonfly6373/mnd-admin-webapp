@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { isApiRequestError } from '@common/api/api-error.js';
-import { Button, Checkbox, Drawer, ErrorState, FormErrorSummary, TextArea, TextInput, useNotify } from '@common/components/ui';
+import { Button, Checkbox, Drawer, FormErrorSummary, TextArea, TextInput, useNotify } from '@common/components/ui';
 import { useSaveInventoryItem } from '../hooks/useInventory.js';
 import { FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
 import { createItemBody, ITEM_DIMENSIONS, toItemDraft, updateItemBody, validateItem } from '../utils/inventory-form.js';
+import { WriteError } from './WriteError.jsx';
 
 const TEXT = [
   ['sku', 'SKU'],
@@ -53,7 +54,7 @@ export function ItemDrawer({ storeId, item, onClose }) {
   return (
     <Drawer open title={item ? 'Edit inventory item' : 'New inventory item'} onClose={() => !pending && onClose()}>
       <form className="stack" onSubmit={submit} noValidate aria-label={item ? 'Edit inventory item' : 'New inventory item'}>
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={ids} labels={labels} />
         <fieldset className="stack fieldset--plain" disabled={pending}>
           <legend className="visually-hidden">Inventory item</legend>

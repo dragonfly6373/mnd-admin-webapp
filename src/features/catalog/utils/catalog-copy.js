@@ -41,9 +41,41 @@ export const ADJUSTMENT_REASON_LABELS = {
   other: 'Other',
 };
 
+/**
+ * A 403 or 404 on a catalog or inventory write is about reach, not the form (backend E04-T12, ADR-047 D4): another
+ * store's owned product answers 404 as if it did not exist, and a market stall's write of shared data answers 403
+ * even with the store code. The app cannot tell a stall from `/iam/me`, so the 403 names both causes. The prices
+ * drawer (TASK-008) words the same rules for prices.
+ */
+export const REACH_RULES = Object.freeze({
+  stall: 'A market stall can change only its own products and their stock, not shared catalog or inventory data.',
+  owner: 'Only the store that owns a product can change it, its variants and their stock.',
+});
+export const WRITE_REACH = Object.freeze({
+  [ErrorKind.FORBIDDEN]: {
+    title: 'This store cannot make this change.',
+    body: `Changes need the management permission in the current store. ${REACH_RULES.stall}`,
+  },
+  [ErrorKind.NOT_FOUND]: {
+    title: 'This was not found.',
+    body: `It may have been deleted, or it belongs to a product owned by another store. ${REACH_RULES.owner} The page was refreshed.`,
+  },
+});
+/** Creating a product: a stall may create only products it owns (shared is its 403). */
+export const CREATE_PRODUCT_REACH = Object.freeze({
+  ...WRITE_REACH,
+  [ErrorKind.FORBIDDEN]: {
+    title: 'This store cannot create this product.',
+    body: 'Creating products needs the catalog management permission in the current store. A market stall can create only products it owns: choose "Owned by this store" and try again.',
+  },
+});
+
+/** The reach copy for an error, or null when the error is about something else. */
+export const reachOf = (error, reach = WRITE_REACH) => (isApiRequestError(error) ? (reach[error.kind] ?? null) : null);
+
 const BY_KIND = {
-  [ErrorKind.FORBIDDEN]: 'You do not have permission for this in the current store.',
-  [ErrorKind.NOT_FOUND]: 'It no longer exists: someone may have deleted it. The page was refreshed.',
+  [ErrorKind.FORBIDDEN]: WRITE_REACH[ErrorKind.FORBIDDEN].body,
+  [ErrorKind.NOT_FOUND]: WRITE_REACH[ErrorKind.NOT_FOUND].body,
 };
 
 /** One sentence for a failed action, for a toast. Conflicts and domain rules carry the backend's own message. */

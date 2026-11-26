@@ -11,7 +11,7 @@ import { VariantPricesDrawer } from './VariantPricesDrawer.jsx';
  * A product's variants, with add, edit, delete, prices (for everyone who sees the product; the drawer explains when
  * `pricing.manage` is missing) and (with inventory.manage) its inventory items.
  */
-export function VariantsCard({ storeId, product, canManage, canManageInventory, canManagePrices }) {
+export function VariantsCard({ storeId, product, canManage, canManageInventory, canManagePrices, ownedElsewhere = false }) {
   const [editing, setEditing] = useState(null); // { id } of a variant, or { id: null } for a new one
   const [linkingId, setLinkingId] = useState(null);
   const [pricingId, setPricingId] = useState(null);
@@ -73,7 +73,7 @@ export function VariantsCard({ storeId, product, canManage, canManageInventory, 
       {editing && (editing.id === null || editingVariant) && (
         <VariantDrawer key={editing.id ?? 'new'} storeId={storeId} product={product} variant={editingVariant} onClose={() => setEditing(null)} />
       )}
-      {pricingVariant && <VariantPricesDrawer key={pricingVariant.id} storeId={storeId} product={product} variant={pricingVariant} canManagePrices={canManagePrices} onClose={() => setPricingId(null)} />}
+      {pricingVariant && <VariantPricesDrawer key={pricingVariant.id} storeId={storeId} product={product} variant={pricingVariant} canManagePrices={canManagePrices} ownedElsewhere={ownedElsewhere} onClose={() => setPricingId(null)} />}
       {linkingVariant && <RequirementsDrawer storeId={storeId} product={product} variant={linkingVariant} onClose={() => setLinkingId(null)} />}
       <ConfirmDialog
         open={Boolean(deletingVariant)}

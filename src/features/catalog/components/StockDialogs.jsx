@@ -7,7 +7,6 @@ import {
   DateText,
   Dialog,
   Drawer,
-  ErrorState,
   FormErrorSummary,
   KeyValueList,
   Pagination,
@@ -22,11 +21,12 @@ import { ADJUSTMENT_REASONS } from '../api/inventory-api.js';
 import { useAdjustments, useAdjustStock, useCreateLevel, useUpdateIncoming } from '../hooks/useInventory.js';
 import { ADJUSTMENT_REASON_LABELS, FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
 import { adjustmentBody, normalizeDecimal, quantityError, resultingStock, validateAdjustment } from '../utils/inventory-form.js';
+import { WriteError } from './WriteError.jsx';
 
 const REASON_OPTIONS = ADJUSTMENT_REASONS.map((value) => ({ value, label: ADJUSTMENT_REASON_LABELS[value] }));
 const itemName = (level) => [level.sku, level.title].filter(Boolean).join(' · ') || level.inventoryItemId;
 
-/** Server error state shared by these forms: inline for input/domain errors, `ErrorState` for the rest. */
+/** Server error state shared by these forms: inline for input/domain errors, `WriteError` for the rest. */
 function useFormErrors(mutation, mapPath) {
   const serverError = isApiRequestError(mutation.error) ? mutation.error : null;
   const formError = serverError && FORM_ERROR_KINDS.has(serverError.kind) ? serverError : null;
@@ -84,7 +84,7 @@ export function AdjustStockDialog({ storeId, level, locationName, onClose }) {
           ]}
         />
         {serverError?.kind === 'conflict' && <Alert tone="warning">The stock changed while you were looking at it. The numbers were reloaded; check them and try again.</Alert>}
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summary} fieldIds={{ amount: 'adjust-amount', reason: 'adjust-reason', note: 'adjust-note' }} labels={{ amount: 'Amount', reason: 'Reason', note: 'Note' }} />
         <fieldset className="stack fieldset--plain" disabled={pending}>
           <legend className="visually-hidden">Change</legend>
@@ -160,7 +160,7 @@ export function IncomingDialog({ storeId, level, locationName, onClose }) {
   return (
     <Dialog open title="Incoming stock" description={`${itemName(level)} at ${locationName}`} onClose={() => !pending && onClose()}>
       <form className="stack" onSubmit={submit} noValidate aria-label="Incoming stock">
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <TextInput
           label="Incoming quantity"
           inputMode="decimal"
@@ -216,7 +216,7 @@ export function NewLevelDialog({ storeId, itemId, itemLabel, locationChoices, on
   return (
     <Dialog open title="Stock at a new location" description={itemLabel} onClose={() => !pending && onClose()}>
       <form className="stack" onSubmit={submit} noValidate aria-label="Stock at a new location">
-        {serverError && !formError && <ErrorState error={serverError} />}
+        {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summary} fieldIds={{ locationId: 'level-location', stocked: 'level-stocked', incoming: 'level-incoming' }} labels={{ locationId: 'Location', stocked: 'In stock', incoming: 'Incoming' }} />
         {locationChoices.length === 0 ? (
           <Alert tone="info">This item is already stocked at every location. Add a stock location first.</Alert>

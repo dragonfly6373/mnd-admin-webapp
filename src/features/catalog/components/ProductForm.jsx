@@ -5,11 +5,11 @@ import {
   Button,
   Card,
   Checkbox,
-  ErrorState,
   FormActions,
   FormErrorSummary,
   IconButton,
   MediaGrid,
+  RadioGroup,
   Select,
   TextArea,
   TextInput,
@@ -21,9 +21,11 @@ import { useSalesChannels } from '@features/storeconfig';
 import { MAX_PAGE } from '../api/catalog-api.js';
 import { useAllCategories, useCollections } from '../hooks/useCatalog.js';
 import { pathLabel } from '../utils/category-tree.js';
-import { FORM_ERROR_KINDS, mapFieldErrors, PRODUCT_STATUS_OPTIONS, toSummary } from '../utils/catalog-copy.js';
+import { CREATE_PRODUCT_REACH, FORM_ERROR_KINDS, mapFieldErrors, PRODUCT_STATUS_OPTIONS, toSummary } from '../utils/catalog-copy.js';
+import { OWNERSHIP_CHOICES } from '../utils/ownership.js';
 import { createProductBody, DIMENSIONS, IMAGE_URL_PATTERN, productFieldFor, toProductDraft, updateProductBody, validateProduct } from '../utils/product-form.js';
 import { MultiPicker } from './MultiPicker.jsx';
+import { WriteError } from './WriteError.jsx';
 
 const ids = {
   title: 'product-title',
@@ -66,11 +68,18 @@ const labels = {
 /** One saved image, numbered for its label. */
 const imageLabel = (index) => `Image ${index + 1}`;
 
+const OWNERSHIP_OPTIONS = [
+  { value: OWNERSHIP_CHOICES.SHARED, label: 'Shared with every store' },
+  { value: OWNERSHIP_CHOICES.OWNED, label: 'Owned by this store' },
+];
+const DEFAULT_READ_ONLY = 'Editing products needs the catalog management permission. Store owners have it.';
+
 /**
  * Create (`product` null) or edit a product. One save is one request; lists (images, categories, channels, options)
- * are sent whole when they change. Without `canManage` the form is read-only.
+ * are sent whole when they change. Without `canManage` the form is read-only, with `readOnlyNote` saying why.
+ * Create offers shared or owned by the current store (`ownerStoreId`, backend E04-T12), fixed after create.
  */
-export function ProductForm({ storeId, product, canManage, mutation, onSaved }) {
+export function ProductForm({ storeId, product, canManage, mutation, onSaved, readOnlyNote = DEFAULT_READ_ONLY }) {
   const [base, setBase] = useState(product);
   const [draft, setDraft] = useState(() => toProductDraft(product));
   const [initial] = useState(() => toProductDraft(product));
@@ -83,7 +92,7 @@ export function ProductForm({ storeId, product, canManage, mutation, onSaved }) 
   const collections = useCollections(storeId, { page: 0, limit: MAX_PAGE }, { picker: true });
   const channels = useSalesChannels(storeId);
 
-  const body = canManage ? (base ? updateProductBody(base, draft) : createProductBody(draft)) : null;
+  const body = canManage ? (base ? updateProductBody(base, draft) : createProductBody(draft, storeId)) : null;
   const dirty = canManage && (base ? body !== null : JSON.stringify(draft) !== JSON.stringify(initial));
 
   // A newer product from the server (after a save here, a variant change, or a refresh) replaces the form's state
@@ -167,10 +176,10 @@ export function ProductForm({ storeId, product, canManage, mutation, onSaved }) 
     <form className="stack" onSubmit={submit} noValidate aria-label={base ? 'Edit product' : 'New product'}>
       {!canManage && (
         <Alert tone="info" title="View only.">
-          Editing products needs the catalog management permission. Store owners have it.
+          {readOnlyNote}
         </Alert>
       )}
-      {serverError && !formError && <ErrorState error={serverError} />}
+      {serverError && !formError && <WriteError error={serverError} reach={base ? undefined : CREATE_PRODUCT_REACH} />}
       <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={ids} labels={labels} />
       <fieldset className="stack fieldset--plain" disabled={locked}>
         <legend className="visually-hidden">Product details</legend>
@@ -193,6 +202,15 @@ export function ProductForm({ storeId, product, canManage, mutation, onSaved }) 
             <Select id={ids.status} label="Status" value={draft.status} onChange={set('status')} options={PRODUCT_STATUS_OPTIONS} error={errorFor('status')} help="Only published products with an enabled sales channel appear in the storefront." />
           </div>
           <TextArea id={ids.description} label="Description" rows={5} value={draft.description} onChange={set('description')} error={errorFor('description')} />
+          {!base && (
+            <RadioGroup
+              legend="Ownership"
+              options={OWNERSHIP_OPTIONS}
+              value={draft.ownership}
+              onChange={(ownership) => setDraft((d) => ({ ...d, ownership }))}
+              help="Any store with catalog permission can change a shared product. Only this store can change one it owns. This cannot be changed later. A market stall can create only products it owns."
+            />
+          )}
           <div className="inline">
             <Checkbox label="Gift card" checked={draft.giftcard} onChange={setChecked('giftcard')} />
             <Checkbox label="Discountable" checked={draft.discountable} onChange={setChecked('discountable')} help="Promotions may apply to it." />
