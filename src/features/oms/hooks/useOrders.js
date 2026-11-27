@@ -18,11 +18,16 @@ export function useOrders(storeId, params) {
   });
 }
 
+/**
+ * With `customer.contact.read` the detail is an audited full view (contact fields and the buyer's note, E08-T17), so a
+ * re-focus must not read it again and write another audit entry (RULES §9).
+ */
 export function useOrder(storeId, orderId) {
   const client = useApiClient();
   return useQuery({
     queryKey: orderKeys.detail({ kind: 'order', id: orderId, storeId }),
     queryFn: ({ signal }) => api.getOrder(client, storeId, orderId, signal),
+    refetchOnWindowFocus: false,
   });
 }
 

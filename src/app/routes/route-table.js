@@ -16,17 +16,19 @@ const API_KEYS_PLANNED = Object.freeze({
   request: 'backend E02-T19 (ADR-038 D8)',
 });
 
-// Order writes and staff fulfillment routes do not exist on the backend yet (TASK-011): cancellation, returns and
-// claims follow backend E08-T04; fulfillment, shipping profiles and providers have no HTTP routes at all.
+// Order writes do not exist on the backend yet (TASK-011): cancellation, returns and claims follow backend E08-T04.
+// Staff fulfillment routes and read-only shipping profiles/options exist since backend E09-T06; providers do not.
 const ORDER_WRITES_PLANNED = Object.freeze({
   reason: 'Returns and claims are planned on the backend (order lifecycle services, E08-T04) but not built yet. The order summary and change history are available.',
   request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
 });
-const FULFILLMENT_PLANNED = Object.freeze({
-  reason: 'The backend has no fulfillment routes yet, for staff or API keys. Fulfillments already made are listed on each order.',
-  request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
+const PROVIDER_READS_REQUESTED = Object.freeze({
+  reason: 'The backend has no route that lists fulfillment providers or the locations they serve. A plan takes its provider from the order’s shipping method.',
+  request: 'ADMIN-REQ-2026-11-27-fulfillment-provider-reads',
 });
 const ORDER_READ = Access.store('order.read');
+// Backend E09-T06: any one of the three fulfillment codes reads; the pages decide each action from the exact code.
+const FULFILLMENT_READ = Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance');
 
 // Staff payment reads exist per order only (TASK-012, backend E07-T12): no store-wide lists of collections,
 // captures or refunds, and no blockchain views in the backend plan.
@@ -111,11 +113,15 @@ export const protectedRoutes = Object.freeze([
   op('/orders/:id/changes', 'Change history', ORDER_READ),
   // Payments (TASK-012, backend E07-T12): payment.read in the current store; order.read does not include it.
   op('/orders/:id/payments', 'Payments', Access.store('payment.read')),
+  // Fulfillments (TASK-011, backend E09-T06): the order's tab also needs order.read for the order itself.
+  op('/orders/:id/fulfillments', 'Fulfillments', FULFILLMENT_READ),
   op('/orders/:id/returns', 'Returns', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
   op('/orders/:id/claims', 'Claims', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
-  op('/fulfillments', 'Fulfillments', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery', 'fulfillment.risk_clearance'), { icon: 'truck-delivery-outline', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
-  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.SESSION, { icon: 'truck-outline', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
-  op('/fulfillments/providers', 'Fulfillment providers', Access.SESSION, { icon: 'transit-connection-variant', nav: 'Orders', unavailable: FULFILLMENT_PLANNED }),
+  op('/fulfillments', 'Fulfillments', FULFILLMENT_READ, { icon: 'truck-delivery-outline', nav: 'Orders' }),
+  // Read only (OP1 = A); the backend serves them with fulfillment.warehouse.
+  op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.store('fulfillment.warehouse'), { icon: 'truck-outline', nav: 'Orders' }),
+  op('/fulfillments/providers', 'Fulfillment providers', Access.store('fulfillment.warehouse'), { icon: 'transit-connection-variant', nav: 'Orders', unavailable: PROVIDER_READS_REQUESTED }),
+  op('/fulfillments/:id', 'Fulfillment', FULFILLMENT_READ),
 
   // Feedback (TASK-019): real staff APIs, gated by the store permission feedback.moderate.
   op('/feedback/reviews', 'Reviews', Access.store('feedback.moderate'), { icon: 'star-outline', nav: 'Feedback' }),

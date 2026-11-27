@@ -3,7 +3,9 @@ import { usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Card, DataTable, DateText, KeyValueList, MoneyText, QuantityText, StatusBadge } from '@common/components/ui';
 import { useSalesChannels } from '@features/storeconfig';
 import { OrderQueryState, OrderRoute, OrderTabs } from '../components/OrderShell.jsx';
+import { useFulfillmentAccess } from '../hooks/useFulfillments.js';
 import { useOrder, useOrderAccess } from '../hooks/useOrders.js';
+import { FULFILLMENT_MODE } from '../utils/fulfillment-copy.js';
 import { currencyOf, FULFILLMENT_STATUS, ORDER_STATUS, orderLabel, PAYMENT_STATUS } from '../utils/order-copy.js';
 
 const none = <span className="text-muted">None</span>;
@@ -20,6 +22,16 @@ function Address({ address }) {
     <address className="stack stack--tight">
       {lines.map((line, i) => <p key={i}>{line}</p>)}
     </address>
+  ) : none;
+}
+
+/** The buyer's note as typed, one paragraph per line (E08-T17; only sent with customer.contact.read). */
+function Note({ text }) {
+  const lines = (text ?? '').split(/\r?\n/).filter((line) => line.trim());
+  return lines.length ? (
+    <div className="stack stack--tight">
+      {lines.map((line, i) => <p key={i}>{line}</p>)}
+    </div>
   ) : none;
 }
 
@@ -61,6 +73,7 @@ function Totals({ totals, currency }) {
 function OrderDetail({ storeId, orderId }) {
   const order = useOrder(storeId, orderId);
   const { canReadCatalog, canReadCustomer } = useOrderAccess();
+  const { canRead: canReadFulfillments } = useFulfillmentAccess();
   const channels = useSalesChannels(storeId);
   usePageTitle(order.data ? `Order ${orderLabel(order.data)}` : null);
   if (!order.data) return <OrderQueryState query={order} what="order" />;
@@ -88,6 +101,7 @@ function OrderDetail({ storeId, orderId }) {
             items={[
               { term: 'Status', value: <StatusBadge status={data.status} map={ORDER_STATUS} /> },
               { term: 'Fulfillment', value: <StatusBadge status={data.fulfillmentStatus} map={FULFILLMENT_STATUS} /> },
+              { term: 'Delivery or pickup', value: FULFILLMENT_MODE[data.fulfillmentMode] ?? <span className="text-muted">Not recorded</span> },
               { term: 'Payment (reconciled)', value: <StatusBadge status={data.paymentStatus} map={PAYMENT_STATUS} /> },
               { term: 'Placed', value: date(data.createdAt) },
               ...(data.canceledAt ? [{ term: 'Canceled', value: date(data.canceledAt) }] : []),
@@ -103,7 +117,7 @@ function OrderDetail({ storeId, orderId }) {
         </Card>
         <Card title="Customer">
           {data.contactMasked ? (
-            <Alert tone="info" title="Contact details are masked.">Seeing them in full needs the customer contact permission in this store.</Alert>
+            <Alert tone="info" title="Contact details are masked.">Seeing them in full, and the buyer’s note, needs the customer contact permission in this store.</Alert>
           ) : (
             <Alert tone="info" title="Full contact details.">Each view of them is recorded in the audit log.</Alert>
           )}
@@ -116,6 +130,7 @@ function OrderDetail({ storeId, orderId }) {
               { term: 'Email', value: data.email || none },
               { term: 'Shipping address', value: <Address address={data.shippingAddress} /> },
               { term: 'Billing address', value: <Address address={data.billingAddress} /> },
+              ...(data.contactMasked ? [] : [{ term: 'Buyer’s note', value: <Note text={data.buyerNote} /> }]),
             ]}
           />
         </Card>
@@ -175,7 +190,12 @@ function OrderDetail({ storeId, orderId }) {
         <DataTable
           caption="Fulfillments of this order"
           columns={[
-            { id: 'id', header: 'Fulfillment', rowHeader: true, cell: (f) => code(f.id) },
+            {
+              id: 'id',
+              header: 'Fulfillment',
+              rowHeader: true,
+              cell: (f) => (canReadFulfillments ? <Link to={`/fulfillments/${encodeURIComponent(f.id)}`}>{code(f.id)}</Link> : code(f.id)),
+            },
             { id: 'location', header: 'Location', cell: (f) => code(f.locationId) },
             { id: 'provider', header: 'Provider', cell: (f) => code(f.providerId) },
             { id: 'packed', header: 'Packed', cell: (f) => date(f.packedAt) },

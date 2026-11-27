@@ -2,7 +2,7 @@
 // URL, the detail with masked or full contact data, the change history, and the routes the backend cannot serve yet.
 // Contract: backend E08-T06-A (OrderStaffController, StaffOrder* DTOs).
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
 import { fail, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
 
@@ -69,6 +69,8 @@ const DETAIL = {
   shippingMethods: [{ id: 'sm1', name: 'Standard', amount: 50000, taxInclusive: true, shippingOptionId: 'so1' }],
   promotionIds: ['promo_1'],
   fulfillments: [{ id: 'ful_1', locationId: 'loc1', providerId: 'manual', packedAt: '2026-11-19T12:00:00Z', shippedAt: null, deliveredAt: null, canceledAt: null }],
+  fulfillmentMode: 'DELIVERY',
+  buyerNote: null,
 };
 const CHANGES = {
   orderId: 'ord_1',
@@ -107,16 +109,17 @@ describe('order access', () => {
     expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
   });
 
-  it('returns, claims and fulfillments are not offered: they explain why, with the tracking request', async () => {
+  it('returns, claims and providers are not offered: they explain why, with the tracking request', async () => {
     const { router } = await at('/orders/ord_1/returns');
     expect(await screen.findByRole('heading', { name: 'Not available yet' })).toBeTruthy();
     expect(screen.getByText('ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04')).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).queryByRole('link', { name: 'Fulfillments' })).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // backend E09-T06
+    expect(within(nav).queryByRole('link', { name: 'Fulfillment providers' })).toBeNull();
     expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy();
 
-    await act(() => router.navigate('/fulfillments'));
-    expect(await screen.findByText('ADMIN-REQ-2026-11-17-admin-api-inventory §4')).toBeTruthy();
+    await act(() => router.navigate('/fulfillments/providers'));
+    expect(await screen.findByText('ADMIN-REQ-2026-11-27-fulfillment-provider-reads')).toBeTruthy();
   });
 });
 
@@ -192,17 +195,41 @@ describe('order detail', () => {
     expect(within(customer).getByText('Contact details are masked.')).toBeTruthy();
     expect(within(customer).getByText('l***@example.test')).toBeTruthy();
     expect(within(customer).getByText('*******789')).toBeTruthy();
+    // E08-T17: the mode is order data; the buyer's note needs customer.contact.read and is not listed without it.
+    expect(within(screen.getByRole('region', { name: 'Order' })).getByText('Delivery')).toBeTruthy();
+    expect(within(customer).queryByText('Buyer’s note')).toBeNull();
+    // Without a fulfillment code: no Fulfillments tab, and fulfillment IDs are not links.
+    expect(within(screen.getByRole('navigation', { name: 'Order sections' })).queryByRole('link', { name: 'Fulfillments' })).toBeNull();
+    expect(within(screen.getByRole('table', { name: 'Fulfillments of this order' })).queryByRole('link')).toBeNull();
 
     const main = screen.getByRole('main');
     expect(within(main).queryAllByRole('button')).toEqual([]); // read only: no order writes exist yet (E08-T04)
     expect(await axeViolations(main)).toEqual([]);
   });
 
-  it('full contact data says that views are audited; product lines link to the catalog with catalog.read', async () => {
+  it('full contact data says that views are audited and is not read again on focus; product lines link to the catalog', async () => {
     const { backend } = await at('/orders/ord_1');
-    backend.on('GET /stores/s1/orders/ord_1', ok({ ...DETAIL, contactMasked: false, email: 'lan@example.test', totals: { ...DETAIL.totals, capturedTotal: 1250000, refundedTotal: 0, netPaidTotal: 1250000 }, paymentStatus: 'paid' }));
+    backend.on('GET /stores/s1/orders/ord_1', ok({ ...DETAIL, contactMasked: false, email: 'lan@example.test', fulfillmentMode: 'PICKUP', buyerNote: 'Gate B\nCall on arrival', totals: { ...DETAIL.totals, capturedTotal: 1250000, refundedTotal: 0, netPaidTotal: 1250000 }, paymentStatus: 'paid' }));
     expect(await screen.findByText('Each view of them is recorded in the audit log.', {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText('lan@example.test')).toBeTruthy();
+    // E08-T17: pickup and the buyer's note, line by line.
+    expect(within(screen.getByRole('region', { name: 'Order' })).getByText('Pickup')).toBeTruthy();
+    const customer = screen.getByRole('region', { name: 'Customer' });
+    expect(within(customer).getByText('Buyer’s note')).toBeTruthy();
+    expect(within(customer).getByText('Gate B')).toBeTruthy();
+    expect(within(customer).getByText('Call on arrival')).toBeTruthy();
+    // An audited view: focusing the window again, once the data is stale, does not read it again (another audit entry).
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 60_000);
+    await act(async () => {
+      window.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('focus'));
+    });
+    clock.mockRestore();
+    expect(gets(backend, 'GET /stores/s1/orders/ord_1')).toHaveLength(1);
+    // With every code: the Fulfillments tab, and fulfillment IDs link to their pages.
+    expect(within(screen.getByRole('navigation', { name: 'Order sections' })).getByRole('link', { name: 'Fulfillments' }).getAttribute('href')).toBe('/orders/ord_1/fulfillments');
+    expect(within(screen.getByRole('table', { name: 'Fulfillments of this order' })).getByRole('link', { name: 'ful_1' }).getAttribute('href')).toBe('/fulfillments/ful_1');
     expect(screen.getByRole('link', { name: 'Linen shirt' }).getAttribute('href')).toBe('/catalog/products/p1');
     expect(screen.getByText('Net paid')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Order' })).getByText('Paid')).toBeTruthy();

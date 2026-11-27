@@ -1,6 +1,6 @@
 # TASK-011: Implement order and fulfillment
 
-- **Status:** Active, read slice done (2026-11-21); the rest is still **blocked on the backend** (rechecked 2026-11-23 at mnd-store-api `543adcf`). Order list, detail and change history ship against backend E08-T06-A (approved 2026-11-20). Cancellation, returns and claims wait for E08-T04 (not started). Staff fulfillment routes wait for E09-T06 (not started). Those routes are marked `unavailable` in the app.
+- **Status:** Active. Read slice done (2026-11-21). Fulfillment slice done (2026-11-27) against backend E09-T06 (approved, `e76fe86`), with E08-T17 on the order summary. Still **blocked on the backend**: cancellation, returns and claims wait for E08-T04 (not started, rechecked 2026-11-27 at mnd-store-api `d2fd19f`); fulfillment providers and labels wait for provider reads (`ADMIN-REQ-2026-11-27-fulfillment-provider-reads`) and E09-T05. Those routes are marked `unavailable` in the app.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -68,3 +68,57 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Remaining (blocked):** unchanged. The returns, claims and cancellation writes wait for E08-T04, and the fulfillment queue, labels, shipping profiles and providers wait for E09-T06. Both are still covered by `ADMIN-REQ-2026-11-17-admin-api-inventory.md` §4 (processed into the admin staff API plan), so no new request was filed.
 
 - **Next action:** recheck when the backend activates E08-T04 or E09-T06, which means a brief appears in `tasks/active/` or the item is checked in `08-orders.md` or `09-fulfillment-logistics.md`. Until then the task stays active and blocked, with no admin work to do. Rechecked 2026-11-24 at mnd-store-api `c9797dd`: E08-T04 and E09-T06 are still unchecked, with no brief in `tasks/active/`. Rechecked 2026-11-25 at `8970ce5`: unchanged. Rechecked 2026-11-25 at `05e1327`: unchanged. Rechecked 2026-11-27 at `da8ca38`: unchanged (E08-T04 and E09-T06 unchecked, no brief). Rechecked 2026-11-27 at `8a5ec23` (TASK-026): E08-T04 still unchecked with no brief. **E09-T06 now has a brief in `tasks/active/`** (status "active (approved 2026-11-27: OP1–OP5 = A)", untracked in the backend working tree, not implemented): fulfillment reads, planning with `Idempotency-Key`, pack/ship/deliver/cancel/risk-clearance transitions and shipping-option/profile reads under `/stores/{storeId}/…`; shipping writes, labels and carrier booking excluded. Do not build against it until it is implemented and approved. Separately, E08-T17 (`5739dd2`, approved) adds `fulfillmentMode` and `buyerNote` (only with `customer.contact.read`) to `StaffOrderDetail`, which the order summary could show.
+
+## Session 2026-11-27: fulfillment screens (backend E09-T06) and E08-T17
+
+**Checked:** mnd-store-api at `d2fd19f`. E09-T06 is implemented (`e76fe86`) and approved (`d2fd19f`); OMS SAD §16 is the contract. E08-T04 and E05-T11 still have no brief. Scope agreed with the user: the full fulfillment slice; the plan's provider comes from the order's shipping method; E08-T17 folded in.
+
+**Contract facts used:**
+- Reads (`GET /fulfillments`, `/fulfillments/{id}`) need any of `fulfillment.warehouse`, `.risk_clearance` or `.self_delivery`. A holder of only `self_delivery` sees `SELF_DELIVERY` fulfillments only, and another one is `404`. The list pages inside `data`.
+- Plan: `POST /orders/{orderId}/fulfillments` with `Idempotency-Key` and `warehouse`. Pack and cancel need `warehouse`. Ship and deliver need `self_delivery` for provider `SELF_DELIVERY` and `warehouse` otherwise. Risk clearance `{reason}` needs `risk_clearance`.
+- Each action from a status (FulfillmentExecutionService):
+  - Planned: pack or cancel.
+  - Packed: ship or cancel. Ship needs packing first.
+  - Shipped: deliver only (no cancel).
+  - Held: clear or cancel.
+  - Delivered and canceled: none.
+  - Replays are harmless and take no key.
+- Plan bounds: a quantity at most `quantity − fulfilledQuantity`; the location must match the reservation's (`409`); the provider must be enabled at the location (`400`); a given option must be the order's and match the provider (`409`).
+- Shipping options and profiles are read only, with `warehouse`.
+- No route lists providers or which locations they serve. The admin takes the provider from the order's shipping method (`shippingOptionId`, then the option's `providerId`, looked up over at most 5 pages of 100). When none can be found (stall orders with a method without an option, or an option without a provider), the drawer explains this and names **`ADMIN-REQ-2026-11-27-fulfillment-provider-reads`** (new, in `backend-api/input/`).
+
+**Built:**
+- Routes:
+  - `/fulfillments` (list: status, location and order filters in the URL);
+  - `/fulfillments/:id` (detail with header actions);
+  - `/orders/:id/fulfillments` (an order tab, shown only with a fulfillment code, with "Plan fulfillment" for `warehouse`);
+  - `/fulfillments/shipping-profiles` (read only, `warehouse`).
+  - `/fulfillments/providers` stays `unavailable` behind the new request.
+- A step the person cannot take is listed with the code it needs.
+- The actions:
+  - pack, ship, deliver and cancel each have a `ConfirmDialog`; clearing a hold takes a reason.
+  - A `404` or `409` closes the dialog, gives the backend's reason and refreshes the data.
+  - No answer, or a `5xx`, keeps the dialog open and offers only "Send again".
+- The planner:
+  - takes one key per opening, and an unknown outcome locks it to the same body;
+  - checks quantities as exact decimals;
+  - defaults the location to the store's default;
+  - needs `inventory.read` (or `platform.inventory.read`) for the locations, and names the code otherwise.
+- E08-T17 on the summary: "Delivery or pickup" from `fulfillmentMode`, and the buyer's note only when contact data is not masked. `useOrder` now sets `refetchOnWindowFocus: false`, because the full view is audited.
+- The summary's fulfillment IDs link to their pages for holders of a fulfillment code.
+- `storeconfig` now exports `useStockLocationList` and `useStockLocationNames`.
+
+**Verified:**
+- `npm run lint` passes.
+- `npm test`: 569 passed. One run had a timeout in `App.variant-prices.test.jsx` under full parallel load; that file passed alone and in the next full run.
+- `npm run build` passes.
+- `npm run test:e2e`: 92 passed, with `e2e/fulfillments.spec.js` at desktop and phone width (list, detail, ship confirmation, order tab with the plan drawer, shipping profiles; axe `[]`, no sideways scroll). The screenshots were checked.
+- The new app tests are in `src/app/App.fulfillments.test.jsx`, with unit tests for the api, copy and plan helpers. The order focus test fails without the `refetchOnWindowFocus` flag.
+- **No live case:** the dev seed (`docker/dev-seed/seed.sql`) has no orders, shipping options or providers, so a live plan would first need a full checkout. No phone code was spent.
+
+**Remaining (blocked):**
+- Returns, claims and cancellation: backend E08-T04.
+- Providers, and planning orders whose method names no provider: `ADMIN-REQ-2026-11-27-fulfillment-provider-reads`.
+- Labels and tracking: backend E09-T05.
+- Shipping-option writes: the proposed backend E09-T09, not yet added.
+- **Next action:** recheck the backend for E08-T04, E09-T05/T09 and the provider request.

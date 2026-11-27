@@ -3,16 +3,23 @@ import { EmptyState, ErrorState, LinkButton, LinkTabs, LoadingState } from '@com
 import { AccessDeniedPage } from '@features/iam';
 import { usePaymentAccess } from '@features/payment';
 import { RequireStore } from '@features/storeconfig';
+import { useFulfillmentAccess } from '../hooks/useFulfillments.js';
 
 /**
  * The tabs shared by an order's pages. Payments (TASK-012) is offered only with `payment.read` in the current store,
- * which `order.read` does not include. Returns, claims and cancellation are not offered until backend E08-T04
- * delivers them (TASK-011).
+ * and Fulfillments (backend E09-T06) only with a fulfillment code; `order.read` includes neither. Returns, claims and
+ * cancellation are not offered until backend E08-T04 delivers them (TASK-011).
  */
 export function OrderTabs({ orderId }) {
   const { canRead: canReadPayments } = usePaymentAccess();
+  const { canRead: canReadFulfillments } = useFulfillmentAccess();
   const base = `/orders/${encodeURIComponent(orderId)}`;
-  const items = [{ to: base, label: 'Summary' }, ...(canReadPayments ? [{ to: `${base}/payments`, label: 'Payments' }] : []), { to: `${base}/changes`, label: 'Change history' }];
+  const items = [
+    { to: base, label: 'Summary' },
+    ...(canReadFulfillments ? [{ to: `${base}/fulfillments`, label: 'Fulfillments' }] : []),
+    ...(canReadPayments ? [{ to: `${base}/payments`, label: 'Payments' }] : []),
+    { to: `${base}/changes`, label: 'Change history' },
+  ];
   return <LinkTabs label="Order sections" items={items} />;
 }
 

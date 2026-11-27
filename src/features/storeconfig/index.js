@@ -18,6 +18,8 @@ export { storeconfigKeys } from './api/store-api.js';
 export { useSalesChannels } from './hooks/useStoreSettings.js';
 // The store's currencies and their precision, for money inputs in other features (catalog variant prices, TASK-008).
 export { useStoreSettings } from './hooks/useStoreSettings.js';
+// Stock-location names and the first page of locations (need inventory.read), for the fulfillment screens (TASK-011).
+export { useStockLocationList, useStockLocationNames } from './hooks/useStoreSettings.js';
 
 // Store configuration pages (TASK-009). This feature is loaded with the shell (store context, header switcher),
 // so a lazy import of it from the router would not split anything: the pages are lazy here instead.

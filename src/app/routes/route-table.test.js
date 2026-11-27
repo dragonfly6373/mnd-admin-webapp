@@ -42,12 +42,10 @@ describe('route table', () => {
     const tracking = Object.fromEntries(protectedRoutes.filter((r) => r.unavailable).map((r) => [r.path, r.unavailable.request]));
     expect(tracking).toEqual({
       '/settings/api-keys': 'backend E02-T19 (ADR-038 D8)', // TASK-009: publishable keys planned
-      // TASK-011: order writes follow backend E08-T04; the backend has no fulfillment routes yet.
+      // TASK-011: order writes follow backend E08-T04. Fulfillments and shipping reads exist (E09-T06); providers do not.
       '/orders/:id/returns': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
       '/orders/:id/claims': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
-      '/fulfillments': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
-      '/fulfillments/shipping-profiles': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
-      '/fulfillments/providers': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4',
+      '/fulfillments/providers': 'ADMIN-REQ-2026-11-27-fulfillment-provider-reads',
       // TASK-012: staff payment reads exist per order only (the order's Payments tab); no blockchain views.
       '/payments/collections': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
       '/payments/captures': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
@@ -69,7 +67,9 @@ describe('navigationFor', () => {
     expect(nav).toContain('/inventory/stock-levels'); // TASK-007: staff inventory routes exist (backend E04-T09)
     expect(nav).not.toContain('/settings/api-keys');
     expect(nav).not.toContain('/orders/:id');
-    expect(nav).not.toContain('/fulfillments');
+    expect(nav).not.toContain('/fulfillments/providers');
+    expect(nav).not.toContain('/fulfillments/:id');
+    expect(nav).toContain('/fulfillments'); // TASK-011: backend E09-T06
   });
 
   it('drops denied routes, and empty sections disappear', () => {

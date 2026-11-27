@@ -7,4 +7,10 @@ export { OrderPage } from './pages/OrderPage.jsx';
 export { OrderChangesPage } from './pages/OrderChangesPage.jsx';
 // The order's Payments tab (TASK-012): the payment feature's view inside the order shell.
 export { OrderPaymentsPage } from './pages/OrderPaymentsPage.jsx';
+// Staff fulfillments (TASK-011, backend E09-T06): the store's list, one fulfillment with its actions, the order's
+// Fulfillments tab with "Plan fulfillment", and the read-only shipping profiles and options.
+export { FulfillmentsPage } from './pages/FulfillmentsPage.jsx';
+export { FulfillmentPage } from './pages/FulfillmentPage.jsx';
+export { OrderFulfillmentsPage } from './pages/OrderFulfillmentsPage.jsx';
+export { ShippingProfilesPage } from './pages/ShippingProfilesPage.jsx';
 export { orderKeys } from './hooks/useOrders.js';
