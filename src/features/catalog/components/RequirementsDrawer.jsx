@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isApiRequestError } from '@common/api/api-error.js';
 import { Alert, Button, Combobox, DataTable, Drawer, ErrorState, FormErrorSummary, IconButton, LoadingState, TextInput, useNotify } from '@common/components/ui';
+import { useCurrentStore } from '@features/storeconfig';
 import { requirementsKey, useInventoryItems, useReplaceRequirements, useSaveInventoryItem, useVariantRequirements } from '../hooks/useInventory.js';
-import { FORM_ERROR_KINDS, LINK_RULE, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
+import { FORM_ERROR_KINDS, LINK_RULE, mapFieldErrors, STALL_READ_ONLY, toSummary } from '../utils/catalog-copy.js';
 import { normalizeDecimal, quantityError, sameQuantity } from '../utils/inventory-form.js';
-import { ownershipOf } from '../utils/ownership.js';
+import { Ownership, ownershipOf } from '../utils/ownership.js';
 import { ItemForm } from './ItemDrawer.jsx';
 import { WriteError } from './WriteError.jsx';
 
@@ -69,6 +70,7 @@ export function RequirementsDrawer({ storeId, product, variant, onClose }) {
 
 function LinksForm({ storeId, product, variant, saved, replace, focusNewItem, onNewItem, onClose }) {
   const queryClient = useQueryClient();
+  const { isMarketStall } = useCurrentStore();
   const [draftRows, setDraftRows] = useState(null); // null until the first edit: the saved links are shown
   const rows = draftRows ?? toRows(saved);
   const edit = (change) => setDraftRows((all) => change(all ?? toRows(saved)));
@@ -120,15 +122,33 @@ function LinksForm({ storeId, product, variant, saved, replace, focusNewItem, on
 
   const pending = replace.isPending;
   const full = rows.length >= MAX_ITEMS;
+  // A stall's own product (TASK-026): the picker cannot leave out shared items (summaries carry no owner), so the
+  // drawer says so and offers "New item for this variant" first.
+  const stallOwned = isMarketStall && ownershipOf(product.ownerStoreId, storeId) === Ownership.THIS_STORE;
+  const newItem = (
+    <div className="stack stack--tight">
+      <div>
+        <Button ref={newItemButton} icon="plus" disabled={dirty || full} aria-describedby={dirty || full ? 'requirements-new-item-help' : undefined} onClick={onNewItem}>
+          New item for this variant
+        </Button>
+      </div>
+      {(dirty || full) && (
+        <p id="requirements-new-item-help" className="text-small text-muted">
+          {full ? `This variant already uses ${MAX_ITEMS} items, the most it can.` : 'Save or undo the link changes first.'}
+        </p>
+      )}
+    </div>
+  );
   return (
     <form className="stack" onSubmit={submit} noValidate aria-label="Variant inventory items">
       {!saved.manageInventory && <Alert tone="info">This variant does not track inventory, so its links are not used at checkout.</Alert>}
       {saved.manageInventory && !saved.sellable && <Alert tone="warning">This variant tracks inventory but has no items, so it cannot be sold.</Alert>}
-      <p className="text-small text-muted">{LINK_RULE[ownershipOf(product.ownerStoreId, storeId)]}</p>
+      <p className="text-small text-muted">{stallOwned ? STALL_READ_ONLY.links : LINK_RULE[ownershipOf(product.ownerStoreId, storeId)]}</p>
       {serverError && !formError && <WriteError error={serverError} />}
       <FormErrorSummary error={clientErrors ?? summaryError} fieldIds={{ items: 'requirements-search' }} labels={{ items: 'Inventory items' }} />
       <fieldset className="stack fieldset--plain" disabled={pending}>
         <legend className="visually-hidden">Linked inventory items</legend>
+        {stallOwned && newItem}
         <DataTable
           caption="Linked items"
           columns={[
@@ -172,18 +192,7 @@ function LinksForm({ storeId, product, variant, saved, replace, focusNewItem, on
             />
           </div>
         )}
-        <div className="stack stack--tight">
-          <div>
-            <Button ref={newItemButton} icon="plus" disabled={dirty || full} aria-describedby={dirty || full ? 'requirements-new-item-help' : undefined} onClick={onNewItem}>
-              New item for this variant
-            </Button>
-          </div>
-          {(dirty || full) && (
-            <p id="requirements-new-item-help" className="text-small text-muted">
-              {full ? `This variant already uses ${MAX_ITEMS} items, the most it can.` : 'Save or undo the link changes first.'}
-            </p>
-          )}
-        </div>
+        {!stallOwned && newItem}
       </fieldset>
       <div className="inline">
         <Button type="submit" variant="primary" icon="content-save-outline" pending={pending} pendingLabel="Saving…">Save links</Button>

@@ -23,7 +23,7 @@ import { WriteError } from '../components/WriteError.jsx';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useCollections, useDeleteCollection, useSaveCollection } from '../hooks/useCatalog.js';
 import { collectionBody, toCollectionDraft, validateCollection } from '../utils/category-tree.js';
-import { describeFailure, FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
+import { describeFailure, FORM_ERROR_KINDS, mapFieldErrors, STALL_READ_ONLY, toSummary } from '../utils/catalog-copy.js';
 
 const LIMIT = 20;
 const ids = { title: 'collection-title', handle: 'collection-handle' };
@@ -93,7 +93,9 @@ function CollectionDrawer({ storeId, collection, onClose }) {
 }
 
 function CollectionList({ storeId }) {
-  const { canManageCatalog: canManage } = useCatalogAccess();
+  // Collections are always shared: a market stall changes them only with the platform code (TASK-026).
+  const { canManageCatalog, canManageSharedCatalog: canManage } = useCatalogAccess();
+  const stallRefused = canManageCatalog && !canManage;
   const { filters, setFilters, reset } = useUrlFilters({ q: '', page: '0' });
   const page = Number(filters.page) || 0;
   const collections = useCollections(storeId, { q: filters.q, page, limit: LIMIT });
@@ -116,7 +118,7 @@ function CollectionList({ storeId }) {
       )}
       {!canManage && (
         <Alert tone="info" title="View only.">
-          Changing collections needs the catalog management permission. Store owners have it.
+          {stallRefused ? STALL_READ_ONLY.collections : 'Changing collections needs the catalog management permission. Store owners have it.'}
         </Alert>
       )}
       <FilterBar label="Collection filters" active={active} onClearAll={reset}>

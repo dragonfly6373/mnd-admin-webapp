@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
-import { Button, DataTable, DateText, EmptyState, FilterBar, Pagination, SearchInput, Select, useUrlFilters } from '@common/components/ui';
+import { Alert, Button, DataTable, DateText, EmptyState, FilterBar, Pagination, SearchInput, Select, useUrlFilters } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
 import { ItemDrawer } from '../components/ItemDrawer.jsx';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useInventoryItems, useLocationLookup } from '../hooks/useInventory.js';
+import { STALL_READ_ONLY } from '../utils/catalog-copy.js';
 
 const LIMIT = 20;
 
 function ItemList({ storeId }) {
-  const { canManageInventory } = useCatalogAccess();
+  // A standalone item is shared, which a market stall cannot create without the platform code (TASK-026): it is
+  // pointed to the linked create instead.
+  const { canManageInventory, canCreateSharedItem } = useCatalogAccess();
+  const canCreate = canManageInventory && canCreateSharedItem;
   const { filters, setFilters, reset } = useUrlFilters({ q: '', locationId: '', page: '0' });
   const page = Number(filters.page) || 0;
   const items = useInventoryItems(storeId, { q: filters.q, locationId: filters.locationId, page, limit: LIMIT });
@@ -25,11 +29,12 @@ function ItemList({ storeId }) {
 
   return (
     <div className="stack">
-      {canManageInventory && (
+      {canCreate && (
         <PageActions>
           <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>New inventory item</Button>
         </PageActions>
       )}
+      {canManageInventory && !canCreate && <Alert tone="info" title="This store is a market stall.">{STALL_READ_ONLY.items}</Alert>}
       <FilterBar label="Inventory item filters" active={active} onClearAll={reset}>
         <SearchInput label="Search" placeholder="SKU or title" value={filters.q} onChange={(text) => setFilters({ q: text.slice(0, 100) }, { replace: true })} />
         <Select label="Stocked at" value={filters.locationId} onChange={(e) => setFilters({ locationId: e.target.value })} options={[{ value: '', label: 'Any location' }, ...locations.options]} />
@@ -60,7 +65,7 @@ function ItemList({ storeId }) {
         empty={
           <EmptyState
             title={active.length ? 'No items match these filters' : 'No inventory items yet'}
-            actions={active.length ? <Button onClick={reset}>Clear filters</Button> : canManageInventory ? <Button onClick={() => setCreating(true)}>New inventory item</Button> : null}
+            actions={active.length ? <Button onClick={reset}>Clear filters</Button> : canCreate ? <Button onClick={() => setCreating(true)}>New inventory item</Button> : null}
           >
             <p className="text-muted">An inventory item is a stocked thing. Variants that track inventory are linked to the items they use.</p>
           </EmptyState>

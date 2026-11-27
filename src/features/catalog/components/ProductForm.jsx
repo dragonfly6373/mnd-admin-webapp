@@ -22,6 +22,7 @@ import { MAX_PAGE } from '../api/catalog-api.js';
 import { useAllCategories, useCollections } from '../hooks/useCatalog.js';
 import { pathLabel } from '../utils/category-tree.js';
 import { CREATE_PRODUCT_REACH, FORM_ERROR_KINDS, mapFieldErrors, PRODUCT_STATUS_OPTIONS, toSummary } from '../utils/catalog-copy.js';
+import { STALL_READ_ONLY } from '../utils/catalog-copy.js';
 import { OWNERSHIP_CHOICES } from '../utils/ownership.js';
 import { createProductBody, DIMENSIONS, IMAGE_URL_PATTERN, productFieldFor, toProductDraft, updateProductBody, validateProduct } from '../utils/product-form.js';
 import { MultiPicker } from './MultiPicker.jsx';
@@ -68,21 +69,24 @@ const labels = {
 /** One saved image, numbered for its label. */
 const imageLabel = (index) => `Image ${index + 1}`;
 
-const OWNERSHIP_OPTIONS = [
-  { value: OWNERSHIP_CHOICES.SHARED, label: 'Shared with every store' },
+const ownershipOptions = (ownedOnly) => [
+  { value: OWNERSHIP_CHOICES.SHARED, label: 'Shared with every store', disabled: ownedOnly },
   { value: OWNERSHIP_CHOICES.OWNED, label: 'Owned by this store' },
 ];
+const OWNERSHIP_HELP =
+  'Any store with catalog permission can change a shared product. Only this store can change one it owns. This cannot be changed later. A market stall can create only products it owns.';
 const DEFAULT_READ_ONLY = 'Editing products needs the catalog management permission. Store owners have it.';
 
 /**
  * Create (`product` null) or edit a product. One save is one request; lists (images, categories, channels, options)
  * are sent whole when they change. Without `canManage` the form is read-only, with `readOnlyNote` saying why.
  * Create offers shared or owned by the current store (`ownerStoreId`, backend E04-T12), fixed after create.
+ * `ownedOnly` (a market stall without the platform code, TASK-026) starts owned and disables the shared choice.
  */
-export function ProductForm({ storeId, product, canManage, mutation, onSaved, readOnlyNote = DEFAULT_READ_ONLY }) {
+export function ProductForm({ storeId, product, canManage, mutation, onSaved, readOnlyNote = DEFAULT_READ_ONLY, ownedOnly = false }) {
   const [base, setBase] = useState(product);
-  const [draft, setDraft] = useState(() => toProductDraft(product));
-  const [initial] = useState(() => toProductDraft(product));
+  const [draft, setDraft] = useState(() => toProductDraft(product, { ownedOnly }));
+  const [initial] = useState(() => toProductDraft(product, { ownedOnly }));
   const [clientErrors, setClientErrors] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
   const [imageError, setImageError] = useState(null);
@@ -205,10 +209,10 @@ export function ProductForm({ storeId, product, canManage, mutation, onSaved, re
           {!base && (
             <RadioGroup
               legend="Ownership"
-              options={OWNERSHIP_OPTIONS}
+              options={ownershipOptions(ownedOnly)}
               value={draft.ownership}
               onChange={(ownership) => setDraft((d) => ({ ...d, ownership }))}
-              help="Any store with catalog permission can change a shared product. Only this store can change one it owns. This cannot be changed later. A market stall can create only products it owns."
+              help={ownedOnly ? STALL_READ_ONLY.ownership : OWNERSHIP_HELP}
             />
           )}
           <div className="inline">

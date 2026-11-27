@@ -27,7 +27,7 @@ export function productOptions(product) {
 }
 
 /** A new product starts as a draft and discountable; an existing one from its current state. */
-export function toProductDraft(product) {
+export function toProductDraft(product, { ownedOnly = false } = {}) {
   const draft = {
     title: product?.title ?? '',
     handle: product?.handle ?? '',
@@ -48,7 +48,8 @@ export function toProductDraft(product) {
     options: productOptions(product).map((o) => ({ title: o.title, values: o.values.join(', ') })),
   };
   // Create only (TASK-023, backend E04-T12): shared, as before, unless the store chooses to own it. Fixed afterwards.
-  if (!product) draft.ownership = OWNERSHIP_CHOICES.SHARED;
+  // A market stall without the platform code can create only owned products (`ownedOnly`, TASK-026).
+  if (!product) draft.ownership = ownedOnly ? OWNERSHIP_CHOICES.OWNED : OWNERSHIP_CHOICES.SHARED;
   for (const key of DIMENSIONS) draft[key] = numberText(product?.[key]);
   return draft;
 }

@@ -8,7 +8,7 @@ import { ProductForm } from '../components/ProductForm.jsx';
 import { VariantsCard } from '../components/VariantsCard.jsx';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useCreateProduct, useDeleteProduct, useProduct, useUpdateProduct } from '../hooks/useCatalog.js';
-import { describeFailure, PRODUCT_STATUS } from '../utils/catalog-copy.js';
+import { describeFailure, PRODUCT_STATUS, STALL_READ_ONLY } from '../utils/catalog-copy.js';
 import { Ownership } from '../utils/ownership.js';
 
 const NO_IDS = [];
@@ -31,17 +31,20 @@ const OWNED_ELSEWHERE_NOTE = 'This product belongs to another store. Only that s
 const productPath = (id) => `/catalog/products/${encodeURIComponent(id)}`;
 
 function NewProduct({ storeId }) {
-  const { canManageCatalog } = useCatalogAccess();
+  const { canManageCatalog, canManageSharedCatalog } = useCatalogAccess();
+  const { kindPending } = useCurrentStore();
   const create = useCreateProduct(storeId);
   const navigate = useNavigate();
   const open = useCallback((saved) => navigate(productPath(saved.id), { replace: true }), [navigate]);
   if (!canManageCatalog) return <AccessDeniedPage />;
-  return <ProductForm storeId={storeId} product={null} canManage mutation={create} onSaved={open} />;
+  // The ownership choice starts from the store kind (TASK-026), so wait for it rather than reset a started form.
+  if (kindPending) return <LoadingState label="Loading…" />;
+  return <ProductForm storeId={storeId} product={null} canManage mutation={create} onSaved={open} ownedOnly={!canManageSharedCatalog} />;
 }
 
 function ExistingProduct({ storeId, productId }) {
   const product = useProduct(storeId, productId);
-  const { canManageCatalog, canManageInventory, canManagePrices, ownership, ownedElsewhere } = useCatalogAccess(product.data);
+  const { canManageCatalog, canManageInventory, canManagePrices, ownership, ownedElsewhere, stallShared } = useCatalogAccess(product.data);
   const update = useUpdateProduct(storeId);
   const remove = useDeleteProduct(storeId);
   const [confirming, setConfirming] = useState(false);
@@ -68,7 +71,7 @@ function ExistingProduct({ storeId, productId }) {
         <StatusBadge status={data.status} map={PRODUCT_STATUS} />
         {canManageCatalog && <Button variant="danger" icon="delete-outline" onClick={() => setConfirming(true)}>Delete product</Button>}
       </PageActions>
-      <ProductForm storeId={storeId} product={data} canManage={canManageCatalog} mutation={update} readOnlyNote={ownedElsewhere ? OWNED_ELSEWHERE_NOTE : undefined} />
+      <ProductForm storeId={storeId} product={data} canManage={canManageCatalog} mutation={update} readOnlyNote={ownedElsewhere ? OWNED_ELSEWHERE_NOTE : stallShared ? STALL_READ_ONLY.product : undefined} />
       <VariantsCard
         storeId={storeId}
         product={data}
@@ -76,6 +79,7 @@ function ExistingProduct({ storeId, productId }) {
         canManageInventory={canManageInventory}
         canManagePrices={canManagePrices}
         ownedElsewhere={ownedElsewhere}
+        stallShared={stallShared}
       />
       <ConfirmDialog
         open={confirming}

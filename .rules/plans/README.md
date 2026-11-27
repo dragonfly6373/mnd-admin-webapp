@@ -24,7 +24,7 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-023 store-owned products | Backend E04-T12 approved 2026-11-25 (`ownerStoreId`, `404` foreign owner, `403` stall writes); split from TASK-008 on 2026-11-26 | Done 2026-11-26. Follow-ups: `ADMIN-REQ-2026-11-26-store-kind-in-store-summary` (stall known up front), owned inventory item create (TASK-024, done 2026-11-27) |
 | TASK-024 owned inventory items | Backend E04-T12 Q1 (`variant` link on item create) and E04-T10 (links read), both approved | **Completed** 2026-11-27. Store `kind` answered by backend E03-T15 (2026-11-27); adoption is TASK-026 |
 | TASK-025 currency codes | Backend E03-T14 / ADR-065 approved 2026-11-27 (canonical upper-case codes, `400` for a malformed one) | **Completed** 2026-11-27 |
-| TASK-026 store kind (new) | Backend E03-T15 approved 2026-11-27 (`kind` on `GET /stores/{storeId}`, answering `ADMIN-REQ-2026-11-26-store-kind-in-store-summary`) | Backlog, ready |
+| TASK-026 store kind | Backend E03-T15 approved 2026-11-27 (`kind` on `GET /stores/{storeId}`, answering `ADMIN-REQ-2026-11-26-store-kind-in-store-summary`) | **Completed** 2026-11-27 (catalog, inventory, settings defaults, sales channels, `/settings/stall`) |
 | TASK-010 customer management | E06-T12 staff customers approved 2026-11-21 | **Completed** 2026-11-23 |
 | TASK-013 system operations | E11-T03/T05 wait for E13 (all unchecked, 2026-11-23) | Blocked |
 

@@ -44,8 +44,9 @@ export const ADJUSTMENT_REASON_LABELS = {
 /**
  * A 403 or 404 on a catalog or inventory write is about reach, not the form (backend E04-T12, ADR-047 D4): another
  * store's owned product answers 404 as if it did not exist, and a market stall's write of shared data answers 403
- * even with the store code. The app cannot tell a stall from `/iam/me`, so the 403 names both causes. The prices
- * drawer (TASK-008) words the same rules for prices.
+ * even with the store code. The store kind (TASK-026) lets the screens predict most stall refusals, but not an
+ * inventory item's (items carry no owner), and the server still decides, so the 403 still names both causes. The
+ * prices drawer (TASK-008) words the same rules for prices.
  */
 export const REACH_RULES = Object.freeze({
   stall: 'A market stall can change only its own products and their stock, not shared catalog or inventory data.',
@@ -100,6 +101,19 @@ export const LINK_RULE = Object.freeze({
   shared: 'This product is shared, so it can link only shared items (items not linked to any store\'s own product). A new item made here is shared too.',
   'this-store': 'This product is owned by this store, so it can link only this store\'s items. A new item made here belongs to this store.',
   'other-store': 'This product belongs to another store, so it can link only that store\'s items. A new item made here belongs to that store.',
+});
+
+/**
+ * Why a control is read-only in a market stall without the platform code (TASK-026, backend E03-T15): the stall's
+ * store codes do not reach shared data. A platform code still does, so these show only without it.
+ */
+export const STALL_READ_ONLY = Object.freeze({
+  product: 'This product is shared by every store. A market stall cannot change shared products, their variants, prices or inventory items. The platform team can.',
+  categories: 'Categories are shared by every store, so a market stall cannot change them. The platform team manages them.',
+  collections: 'Collections are shared by every store, so a market stall cannot change them. The platform team manages them.',
+  items: `Items not linked to a product are shared, so a market stall cannot create them here. To stock this store's own products, ${LINKED_ITEM_PATH}.`,
+  ownership: 'A market stall can create only products it owns, so the product will be owned by this store. This cannot be changed later.',
+  links: 'This store is a market stall: it can link only items made for its own products. The list below cannot tell them apart, so a shared item is refused when you save. "New item for this variant" makes one that belongs here.',
 });
 
 /** The reach copy for an error, or null when the error is about something else. */

@@ -8,6 +8,8 @@ export { useCurrentStore } from './hooks/store-context.js';
 export { StorePicker } from './components/StorePicker.jsx';
 export { RequireStore } from './components/RequireStore.jsx';
 export { StoreStatus } from './utils/store-selection.js';
+// Store kind (TASK-026): `useCurrentStore().kind` / `.isMarketStall`; values for route entries and tests.
+export { StoreKind } from './utils/store-kind.js';
 // Store display names by ID, for features that name another store (catalog product owner, TASK-023).
 export { useStoreSummaries } from './hooks/useStoreSummaries.js';
 export { createStorePreference, STORE_ID_KEY } from './utils/store-preference.js';

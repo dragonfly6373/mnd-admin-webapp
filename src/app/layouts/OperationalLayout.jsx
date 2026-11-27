@@ -8,7 +8,7 @@ import { Button } from '@common/components/ui/Button.jsx';
 import { Icon } from '@common/components/ui/Icon.jsx';
 import { PageChromeContext } from '@common/components/layout/PageChrome.jsx';
 import { AccountMenu, useAccess } from '@features/iam';
-import { StorePicker } from '@features/storeconfig';
+import { StorePicker, useCurrentStore } from '@features/storeconfig';
 import { breadcrumbsFor } from '../routes/breadcrumbs.js';
 import { navigationFor } from '../routes/route-table.js';
 
@@ -71,7 +71,8 @@ function PageHeader({ titleOverride, onActionsElement }) {
 
 function MainNavigation({ open, onNavigate, onEscape, id }) {
   const { evaluate } = useAccess();
-  const sections = navigationFor(evaluate);
+  const { kind } = useCurrentStore();
+  const sections = navigationFor(evaluate, undefined, { storeKind: kind });
   return (
     <nav
       id={id}
@@ -161,7 +162,8 @@ export function OperationalLayout() {
 /** Settings shell, nested in the operational one: settings section navigation beside the settings page. */
 export function SettingsLayout() {
   const { evaluate } = useAccess();
-  const items = navigationFor(evaluate, 'settings').flatMap((s) => s.items);
+  const { kind } = useCurrentStore();
+  const items = navigationFor(evaluate, 'settings', { storeKind: kind }).flatMap((s) => s.items);
   return (
     <div className="settings-layout">
       <nav aria-label="Settings">

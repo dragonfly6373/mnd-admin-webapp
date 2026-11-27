@@ -6,6 +6,7 @@
 // - Routes whose backend accepts only API keys are `unavailable` (decision D2) and stay out of navigation.
 // - Added /login/device (ADR-029 new-device check) and /auth/callback (OIDC redirect).
 import { Access } from '@features/iam';
+import { StoreKind } from '@features/storeconfig';
 
 export const Layout = Object.freeze({ PUBLIC: 'public', OPERATIONAL: 'operational', SETTINGS: 'settings' });
 
@@ -52,7 +53,9 @@ const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platfor
 const CUSTOMER_FIELD_POLICY = Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
-const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, icon: null, ...extra });
+// `storeKind`: listed in navigation only when the current store is of that kind (TASK-026). The route itself stays
+// reachable, and its page explains another kind.
+const route = (path, title, layout, access, extra = {}) => Object.freeze({ path, title, layout, access, unavailable: null, nav: null, icon: null, storeKind: null, ...extra });
 const op = (path, title, access, extra) => route(path, title, Layout.OPERATIONAL, access, extra);
 const settings = (path, title, access, extra) => route(path, title, Layout.SETTINGS, access, extra);
 
@@ -131,8 +134,8 @@ export const protectedRoutes = Object.freeze([
   // which alone edits it (with STORE_SETTINGS_CHANGE step-up).
   settings('/settings/customer-fields', 'Customer fields', CUSTOMER_FIELD_POLICY, { icon: 'account-eye-outline', nav: 'Settings' }),
   // Stall profile (TASK-022): localmarket.read in the current store; the page edits with localmarket.manage. The
-  // default roles grant both in every store and /iam/me has no store kind, so ordinary stores get a "not a stall" page.
-  settings('/settings/stall', 'Stall profile', Access.store('localmarket.read'), { icon: 'store-marker-outline', nav: 'Settings' }),
+  // default roles grant both in every store, so the entry is listed only in a market stall (store kind, TASK-026).
+  settings('/settings/stall', 'Stall profile', Access.store('localmarket.read'), { icon: 'store-marker-outline', nav: 'Settings', storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 
@@ -141,14 +144,17 @@ export const allRoutes = Object.freeze([...publicRoutes, ...protectedRoutes]);
 /**
  * Navigation entries, grouped by section, for a given access evaluator. Unavailable and denied routes are left out;
  * 'unverified' ones are listed: grants are unknown only while GET /iam/me loads or after it failed, and then the
- * backend decides (TASK-005 D1, TASK-020).
+ * backend decides (TASK-005 D1, TASK-020). A route with a `storeKind` is listed only when `storeKind` matches it
+ * (unknown kind: not listed).
  * @param {(rule: object) => 'allowed'|'unverified'|'denied'} evaluate
  * @param {string} [layout] limit to one layout
+ * @param {{ storeKind?: string|null }} [options] the current store's kind (`useCurrentStore().kind`)
  */
-export function navigationFor(evaluate, layout) {
+export function navigationFor(evaluate, layout, { storeKind = null } = {}) {
   const sections = new Map();
   for (const entry of protectedRoutes) {
     if (!entry.nav || entry.unavailable || (layout && entry.layout !== layout)) continue;
+    if (entry.storeKind && entry.storeKind !== storeKind) continue;
     if (evaluate(entry.access) === 'denied') continue;
     if (!sections.has(entry.nav)) sections.set(entry.nav, []);
     sections.get(entry.nav).push(entry);

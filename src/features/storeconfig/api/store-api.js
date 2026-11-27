@@ -24,8 +24,9 @@ export const storeconfigKeys = Object.freeze({
 const storePath = (storeId) => `/stores/${encodeURIComponent(storeId)}`;
 
 /**
- * `GET /stores/{storeId}` for any member of the store: `{ storeId, name, defaultCurrencyCode }`
- * (`defaultCurrencyCode` is null while the store has no single default currency). 403 for a non-member.
+ * `GET /stores/{storeId}` for any member of the store: `{ storeId, name, defaultCurrencyCode, kind }`
+ * (`defaultCurrencyCode` is null while the store has no single default currency; `kind` is `standard` or
+ * `market_stall`, never null, backend E03-T15). 403 for a non-member.
  */
 export async function fetchStoreSummary(client, storeId, { signal } = {}) {
   const { data } = await client.get(storePath(storeId), { signal });

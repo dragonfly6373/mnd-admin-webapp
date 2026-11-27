@@ -48,11 +48,12 @@ export function useReviewStall() {
 }
 
 /** The current store's stall. A 404 means the store is not a stall (or the module is off): never retried. */
-export function useStallProfile(storeId) {
+export function useStallProfile(storeId, { enabled = true } = {}) {
   const client = useApiClient();
   return useQuery({
     queryKey: localmarketKeys.detail({ kind: 'stall-profile', storeId }),
     queryFn: ({ signal }) => api.fetchStallProfile(client, storeId, signal),
+    enabled,
   });
 }
 

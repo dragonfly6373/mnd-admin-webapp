@@ -7,7 +7,7 @@ import { CategoryDrawer } from '../components/CategoryDrawer.jsx';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useAllCategories, useDeleteCategory } from '../hooks/useCatalog.js';
 import { buildTree, MAX_DEPTH, pathLabel } from '../utils/category-tree.js';
-import { describeFailure } from '../utils/catalog-copy.js';
+import { describeFailure, STALL_READ_ONLY } from '../utils/catalog-copy.js';
 
 const flags = (c) => [!c.active && 'inactive', c.internal && 'internal'].filter(Boolean);
 const treeLabel = (c) => (flags(c).length ? `${c.name} (${flags(c).join(', ')})` : c.name);
@@ -46,7 +46,9 @@ function CategoryDetail({ category, categories, canManage, onEdit, onAddChild, o
 }
 
 function CategoryTree({ storeId }) {
-  const { canManageCatalog: canManage } = useCatalogAccess();
+  // Categories are always shared: a market stall changes them only with the platform code (TASK-026).
+  const { canManageCatalog, canManageSharedCatalog: canManage } = useCatalogAccess();
+  const stallRefused = canManageCatalog && !canManage;
   const categories = useAllCategories(storeId);
   const remove = useDeleteCategory(storeId);
   const { notify } = useNotify();
@@ -73,7 +75,7 @@ function CategoryTree({ storeId }) {
       )}
       {!canManage && (
         <Alert tone="info" title="View only.">
-          Changing categories needs the catalog management permission. Store owners have it.
+          {stallRefused ? STALL_READ_ONLY.categories : 'Changing categories needs the catalog management permission. Store owners have it.'}
         </Alert>
       )}
       {!categories.data.complete && (

@@ -71,7 +71,13 @@ function notSet(value, options) {
   return value ? options : [{ value: '', label: 'Not set', disabled: true }, ...options];
 }
 
-function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
+// A market stall keeps the region, sales channel and stock location it was approved with (backend E03-T12 OD6):
+// the backend refuses any change to them with 403, whoever asks, before the step-up (TASK-026).
+const STALL_DEFAULTS =
+  'This store is a market stall. It keeps the default region, sales channel and stock location of its market cluster, set when the stall was approved, so they cannot be changed here. Ask the platform team if they are wrong.';
+
+/** `stallDefaults`: the store is a market stall, so its three checkout defaults are read-only (TASK-026). */
+function SettingsForm({ storeId, settings, canEdit, canReadLocations, stallDefaults = false }) {
   const [draft, setDraft] = useState(() => toDraft(settings));
   const [clientErrors, setClientErrors] = useState(null); // { fieldErrors } from validateDraft, in the summary's shape
   const regions = useRegions();
@@ -94,6 +100,7 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
   const serverFieldErrors = summaryError?.fieldErrors ?? {};
   const errorFor = (key) => clientErrors?.fieldErrors[key] ?? serverFieldErrors[key];
   const locked = !canEdit || update.isPending;
+  const defaultsLocked = locked || stallDefaults;
 
   const set = (key) => (event) => setDraft((d) => ({ ...d, [key]: event.target.value }));
   const setChannel = (event) => {
@@ -116,7 +123,8 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
     event.preventDefault();
     if (!body) return;
     const errors = validateDraft(draft);
-    const locationProblem = checkDefaultLocation(settings, draft, channels.data);
+    // A stall's defaults are never sent, so a stale saved location must not block its other changes.
+    const locationProblem = stallDefaults ? null : checkDefaultLocation(settings, draft, channels.data);
     if (locationProblem) errors.defaultLocationId = locationProblem;
     if (Object.keys(errors).length) {
       setClientErrors({ fieldErrors: Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, [v]])) });
@@ -232,13 +240,14 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
       </Card>
 
       <Card title="Checkout defaults">
+        {stallDefaults && <p className="text-muted">{STALL_DEFAULTS}</p>}
         <div className="form-grid">
           <Select
             id={fieldIds.defaultRegionId}
             label="Default region"
             help={regions.error ? 'Regions could not be loaded. Reload the page to try again.' : "The region's currency must be one of the store's currencies."}
             value={draft.defaultRegionId}
-            disabled={locked}
+            disabled={defaultsLocked}
             onChange={set('defaultRegionId')}
             options={notSet(draft.defaultRegionId, regionOptions)}
             error={errorFor('defaultRegionId')}
@@ -248,7 +257,7 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
             label="Default sales channel"
             help={channels.error ? 'Sales channels could not be loaded. Reload the page to try again.' : 'Only enabled channels can become the default.'}
             value={draft.defaultSalesChannelId}
-            disabled={locked}
+            disabled={defaultsLocked}
             onChange={setChannel}
             options={notSet(draft.defaultSalesChannelId, channelOptions)}
             error={errorFor('defaultSalesChannelId')}
@@ -258,7 +267,7 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
             label="Default stock location"
             help={channel && locationIds.length === 0 ? 'This channel has no stock locations. Link one on the Sales channels page.' : 'Locations linked to the default sales channel.'}
             value={draft.defaultLocationId}
-            disabled={locked}
+            disabled={defaultsLocked}
             onChange={set('defaultLocationId')}
             options={notSet(draft.defaultLocationId, locationOptions)}
             error={errorFor('defaultLocationId')}
@@ -307,7 +316,7 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
 }
 
 function StoreSettings({ storeId }) {
-  const { permissions } = useCurrentStore();
+  const { permissions, isMarketStall } = useCurrentStore();
   const settings = useStoreSettings(storeId);
   if (settings.isPending) return <LoadingState label="Loading store settings…" />;
   if (settings.error) return <ErrorState error={settings.error} onRetry={() => settings.refetch()} />;
@@ -317,6 +326,7 @@ function StoreSettings({ storeId }) {
       settings={settings.data}
       canEdit={permissions.includes(MANAGE)}
       canReadLocations={permissions.includes(INVENTORY_READ)}
+      stallDefaults={isMarketStall}
     />
   );
 }

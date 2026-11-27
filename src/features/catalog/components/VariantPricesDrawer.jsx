@@ -26,9 +26,10 @@ const REACH = {
 /**
  * A variant's base prices (`GET`/`PUT …/variants/{id}/prices`, TASK-008 slice 1). The backend asks for
  * `pricing.manage` (or `platform.pricing.manage`) for the read too, so without it the drawer explains instead of
- * showing prices. Saving replaces every base price of the variant.
+ * showing prices. Saving replaces every base price of the variant. A market stall reads and writes a shared product's
+ * prices only with the platform code (`stallShared`, TASK-026): the read is stall-guarded too, so nothing is sent.
  */
-export function VariantPricesDrawer({ storeId, product, variant, canManagePrices, ownedElsewhere = false, onClose }) {
+export function VariantPricesDrawer({ storeId, product, variant, canManagePrices, ownedElsewhere = false, stallShared = false, onClose }) {
   const prices = useVariantPrices(storeId, product.id, variant.id, { enabled: canManagePrices });
   const settings = useStoreSettings(storeId);
   const [pending, setPending] = useState(false);
@@ -43,6 +44,13 @@ export function VariantPricesDrawer({ storeId, product, variant, canManagePrices
     content = (
       <Alert tone="info" title="Prices are not shown to you.">
         This product belongs to another store. Only the store that owns a product can see and change its prices.
+      </Alert>
+    );
+  } else if (!canManagePrices && stallShared) {
+    // The stall rule (E04-T12): a stall's store code does not reach a shared product's prices, read included.
+    content = (
+      <Alert tone="info" title="Prices are not shown to you.">
+        This product is shared by every store. A market stall can see and change prices only of products it owns. The platform team can change these.
       </Alert>
     );
   } else if (!canManagePrices) {

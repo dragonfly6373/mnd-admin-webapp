@@ -37,8 +37,8 @@ export const meResponse = ({ stores = [{ storeId: 's1', permissions: ALL_STORE_P
   stores,
 });
 
-/** GET /stores/{id} body (backend E03-T10). */
-export const storeSummary = (storeId, name = `Store ${storeId.toUpperCase()}`) => ({ storeId, name, defaultCurrencyCode: 'VND' });
+/** GET /stores/{id} body (backend E03-T10; `kind` E03-T15: 'standard' or 'market_stall'). */
+export const storeSummary = (storeId, { name = `Store ${storeId.toUpperCase()}`, kind = 'standard' } = {}) => ({ storeId, name, defaultCurrencyCode: 'VND', kind });
 
 /**
  * A fake backend. `on(key, …responses)` queues one-shot responses for "METHOD /path"; `fallback(key, response)`
@@ -71,14 +71,14 @@ const manualSource = { kind: 'manual', isCallback: () => false, signOut: vi.fn(a
 /**
  * Renders the real app (providers, router, guards) at `path`. `probe` mounts a test component on a protected
  * route at /__probe, inside the operational shell, as a feature page would be. `me` is the GET /iam/me answer
- * (null for none: the test queues its own).
+ * (null for none: the test queues its own). `storeKinds` maps a store ID to its summary `kind` (default 'standard').
  */
-export function renderApp({ probe, deviceTokens, path = probe ? '/__probe' : '/', me = meResponse() } = {}) {
+export function renderApp({ probe, deviceTokens, path = probe ? '/__probe' : '/', me = meResponse(), storeKinds = {} } = {}) {
   const backend = stubBackend();
   // Background reads every signed-in screen makes; a test can still queue its own answers with `on`.
   if (me) {
     backend.fallback('GET /iam/me', ok(me));
-    for (const { storeId } of me.stores) backend.fallback(`GET /stores/${storeId}`, ok(storeSummary(storeId)));
+    for (const { storeId } of me.stores) backend.fallback(`GET /stores/${storeId}`, ok(storeSummary(storeId, { kind: storeKinds[storeId] })));
   }
   const services = createAppServices({
     apiConfig: { baseUrl: '/api' },

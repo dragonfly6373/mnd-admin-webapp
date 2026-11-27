@@ -12,10 +12,13 @@ const PLATFORM_MANAGE = 'platform.sales_channels.manage';
 const INVENTORY_READ = 'inventory.read';
 
 function ChannelList({ storeId }) {
-  const { permissions } = useCurrentStore();
+  const { permissions, isMarketStall } = useCurrentStore();
   const { grants } = useAccess();
-  // Channel writes: the store code in this store, or the platform code (backend E03-T11 OD6).
-  const canManage = permissions.includes(STORE_MANAGE) || grants.platform.has(PLATFORM_MANAGE);
+  // Channel writes: the store code in this store, or the platform code (backend E03-T11 OD6). A market stall's store
+  // code does not count, its platform code does (backend E03-T12 OD5, TASK-026).
+  const storeCode = permissions.includes(STORE_MANAGE);
+  const stallRefused = isMarketStall && storeCode;
+  const canManage = (storeCode && !isMarketStall) || grants.platform.has(PLATFORM_MANAGE);
   const canReadLocations = permissions.includes(INVENTORY_READ);
 
   const channels = useSalesChannels(storeId);
@@ -43,7 +46,9 @@ function ChannelList({ storeId }) {
       )}
       {!canManage && (
         <Alert tone="info" title="View only.">
-          Creating and editing sales channels needs the sales channel permission. Store owners have it.
+          {stallRefused
+            ? 'This store is a market stall. Sales channels are shared by every store, so a stall cannot create or change them with its own permissions. The platform team manages them.'
+            : 'Creating and editing sales channels needs the sales channel permission. Store owners have it.'}
         </Alert>
       )}
       <DataTable

@@ -61,7 +61,7 @@ test('stall review queue and its dialogs fit the screen and pass axe', async ({ 
 });
 
 test('stall profile fits the screen and passes axe', async ({ page, backend }, testInfo) => {
-  backend.signedInWith(['s1']);
+  backend.signedInWith(['s1'], { storeKinds: { s1: 'market_stall' } }); // the entry is listed only in a stall (TASK-026)
   backend.on('GET /stores/s1/local-market/stall', ok(VERIFIED));
   await signIn(page);
   await openNav(page, 'Stall profile');

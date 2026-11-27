@@ -26,8 +26,8 @@ export const meResponse = (storeIds = ['s1'], { platformPermissions = [], mfaEna
   stores: storeIds.map((storeId) => ({ storeId, permissions: ALL_STORE_PERMISSIONS })),
 });
 
-/** GET /stores/{id} body (backend E03-T10). */
-export const storeSummary = (storeId, name = `Store ${storeId.toUpperCase()}`) => ({ storeId, name, defaultCurrencyCode: 'VND' });
+/** GET /stores/{id} body (backend E03-T10; `kind` E03-T15: 'standard' or 'market_stall'). */
+export const storeSummary = (storeId, { name = `Store ${storeId.toUpperCase()}`, kind = 'standard' } = {}) => ({ storeId, name, defaultCurrencyCode: 'VND', kind });
 
 const envelope = (status, data, errors = []) => ({
   status,
@@ -71,14 +71,17 @@ async function installBackend(page) {
       handlers.set(key, response);
       return this;
     },
-    /** A signed-in identity with these stores: login, /iam/me and a summary per store. */
-    signedInWith(storeIds, options) {
+    /**
+     * A signed-in identity with these stores: login, /iam/me and a summary per store. `options.storeKinds` maps a
+     * store ID to its summary `kind` (default 'standard'); the rest goes to `meResponse`.
+     */
+    signedInWith(storeIds, { storeKinds = {}, ...options } = {}) {
       this.on('POST /auth/login', ok({
         state: 'AUTHENTICATED', authIdentityId: 'i1', provider: 'oidc', challengeToken: null,
         sessionToken: 'session-1', sessionExpiresAt: LATER(), deviceToken: null, phoneVerificationRequired: false,
       }));
       this.on('GET /iam/me', ok(meResponse(storeIds, options)));
-      for (const id of storeIds) this.on(`GET /stores/${id}`, ok(storeSummary(id)));
+      for (const id of storeIds) this.on(`GET /stores/${id}`, ok(storeSummary(id, { kind: storeKinds[id] })));
       return this;
     },
   };

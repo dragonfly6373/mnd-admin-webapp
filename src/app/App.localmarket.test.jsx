@@ -37,8 +37,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
-async function signedInAt(path, me) {
-  const view = renderApp({ path, me });
+/** `storeKinds` sets the summary `kind` per store; `setup(backend)` queues answers before sign-in. */
+async function signedInAt(path, me, { storeKinds, setup } = {}) {
+  const view = renderApp({ path, me, storeKinds });
+  setup?.(view.backend);
   view.backend.on('POST /auth/login', sessionLogin());
   await pasteIdToken();
   return view;
@@ -173,9 +175,10 @@ describe('stall review queue', () => {
 describe('stall profile', () => {
   const PROFILE = 'GET /stores/s1/local-market/stall';
   const PATCH = 'PATCH /stores/s1/local-market/stall';
+  const STALL = { storeKinds: { s1: 'market_stall' } };
 
   it('shows verification facts and saves only the changed fields', async () => {
-    const { backend, container } = await signedInAt('/settings/stall', meResponse());
+    const { backend, container } = await signedInAt('/settings/stall', meResponse(), STALL);
     backend.on(PROFILE, ok(VERIFIED));
     backend.on(PATCH, ok({ ...VERIFIED, unitLabel: null, offersPickup: true, version: 3 }));
     const unit = await screen.findByLabelText('Unit', {}, { timeout: 5000 });
@@ -192,7 +195,7 @@ describe('stall profile', () => {
   });
 
   it('checks the shape before sending', async () => {
-    const { backend } = await signedInAt('/settings/stall', meResponse());
+    const { backend } = await signedInAt('/settings/stall', meResponse(), STALL);
     backend.on(PROFILE, ok(VERIFIED));
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Self delivery' }, { timeout: 5000 }));
     fireEvent.change(screen.getByLabelText(/Closes at/), { target: { value: '05:00' } });
@@ -203,16 +206,46 @@ describe('stall profile', () => {
   });
 
   it('read only without localmarket.manage', async () => {
-    const { backend } = await signedInAt('/settings/stall', meResponse({ stores: [{ storeId: 's1', permissions: MANAGER_WITHOUT_MANAGE }] }));
+    const { backend } = await signedInAt('/settings/stall', meResponse({ stores: [{ storeId: 's1', permissions: MANAGER_WITHOUT_MANAGE }] }), STALL);
     backend.on(PROFILE, ok(VERIFIED));
     expect(await screen.findByText('View only.', {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByLabelText('Unit').closest('fieldset').disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
   });
 
-  it('an ordinary store (404) is explained, not shown as an error', async () => {
+  // Store kind (TASK-026, backend E03-T15).
+  const settingsNav = () => screen.getByRole('navigation', { name: 'Settings' });
+
+  it('an ordinary store is told it is not a stall without a request, and the entry is not listed', async () => {
     const { backend } = await signedInAt('/settings/stall', meResponse());
+    expect(await screen.findByText('This store is not a market stall', {}, { timeout: 5000 })).toBeTruthy();
+    expect(gets(backend, PROFILE)).toHaveLength(0);
+    expect(within(settingsNav()).queryByRole('link', { name: 'Stall profile' })).toBeNull();
+    expect(within(settingsNav()).getByRole('link', { name: 'Store' })).toBeTruthy();
+  });
+
+  it('an unknown kind renders as an ordinary store', async () => {
+    const { backend } = await signedInAt('/settings/stall', meResponse(), { storeKinds: { s1: 'kiosk' } });
+    expect(await screen.findByText('This store is not a market stall', {}, { timeout: 5000 })).toBeTruthy();
+    expect(gets(backend, PROFILE)).toHaveLength(0);
+  });
+
+  it('in a stall the entry is listed, and a 404 means local market is off', async () => {
+    const { backend } = await signedInAt('/settings/stall', meResponse(), STALL);
+    backend.on(PROFILE, fail(404, 'NOT_FOUND', 'Stall was not found'));
+    expect(await screen.findByText('The stall profile is not available', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText(/switched off on this backend/)).toBeTruthy();
+    expect(screen.queryByText('This store is not a market stall')).toBeNull();
+    expect(within(settingsNav()).getByRole('link', { name: 'Stall profile' })).toBeTruthy();
+  });
+
+  it('without a readable store summary the profile is still read, and a 404 names both causes', async () => {
+    const { backend } = await signedInAt('/settings/stall', meResponse(), {
+      setup: (b) => b.fallback('GET /stores/s1', fail(404, 'NOT_FOUND', 'Store not found')),
+    });
     backend.on(PROFILE, fail(404, 'NOT_FOUND', 'Stall was not found'));
     expect(await screen.findByText('This store is not a market stall', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText(/switched off on this backend/)).toBeTruthy();
+    expect(gets(backend, PROFILE)).toHaveLength(1);
   });
 });

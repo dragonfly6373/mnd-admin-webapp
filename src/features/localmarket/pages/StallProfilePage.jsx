@@ -18,7 +18,7 @@ import {
   useNotify,
   useUnsavedChanges,
 } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { RequireStore, StoreKind, useCurrentStore } from '@features/storeconfig';
 import { useCanManageStall, useStallProfile, useUpdateStallProfile } from '../hooks/useLocalMarket.js';
 import { describeStallFailure, MODULE_OFF, STALL_STATUS } from '../utils/stall-copy.js';
 import { diffProfile, toProfileDraft, validateProfile } from '../utils/stall-form.js';
@@ -138,14 +138,35 @@ function ProfileForm({ storeId, stall, canEdit }) {
   );
 }
 
+const NOT_A_STALL = 'Stall profiles exist only for stores created by approving a stall application.';
+
+/**
+ * The store's kind (TASK-026, backend E03-T15) says whether it is a stall, so an ordinary store sends no request.
+ * In a stall, a 404 means local market is switched off. Without a kind (the store summary failed), a 404 means
+ * either, as before.
+ */
 function StallProfile({ storeId }) {
-  const profile = useStallProfile(storeId);
+  const { kind, kindPending } = useCurrentStore();
+  const standard = kind === StoreKind.STANDARD;
+  const profile = useStallProfile(storeId, { enabled: !kindPending && !standard });
   const canEdit = useCanManageStall();
-  if (profile.isPending) return <LoadingState label="Loading the stall profile…" />;
-  if (profile.error?.kind === 'not-found') {
+  if (kindPending) return <LoadingState label="Loading the stall profile…" />;
+  if (standard) {
     return (
       <EmptyState title="This store is not a market stall">
-        <p className="text-muted">Stall profiles exist only for stores created by approving a stall application. {MODULE_OFF}</p>
+        <p className="text-muted">{NOT_A_STALL}</p>
+      </EmptyState>
+    );
+  }
+  if (profile.isPending) return <LoadingState label="Loading the stall profile…" />;
+  if (profile.error?.kind === 'not-found') {
+    return kind === StoreKind.MARKET_STALL ? (
+      <EmptyState title="The stall profile is not available">
+        <p className="text-muted">This store is a market stall, but the backend did not find its profile. {MODULE_OFF}</p>
+      </EmptyState>
+    ) : (
+      <EmptyState title="This store is not a market stall">
+        <p className="text-muted">{NOT_A_STALL} {MODULE_OFF}</p>
       </EmptyState>
     );
   }
