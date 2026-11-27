@@ -3,12 +3,23 @@
 //
 // Phone codes are scarce (ADR-029: 2 per 5 minutes and 5 per day per phone, step-up included), so the save runs
 // as the manager, whose default role has store.settings.manage. Every sales-channel write also consumes a step-up
-// proof (backend SalesChannelStaffService), so creating and editing a channel and the 409 for disabling the
-// default channel are a separate live check, run when a phone has codes to spare (TASK-015 "Build steps 2-3").
+// proof (backend SalesChannelStaffService), and only the owner has store.sales_channels.manage (backend V049), so
+// the channel writes spend three of the owner's codes and wait out the 5-minute window (`stepUpByPhone`).
 import { STORE, USERS } from './support/dev-stack.js';
 import { checkScreen, expect, openNav, signInLive, stepUpByPhone, test, useRole } from './support/live.js';
 
 const form = (page) => page.getByRole('form', { name: 'Store settings' });
+
+const channelsPath = `/api/stores/${STORE.id}/sales-channels`;
+/** Statuses of the channel writes (`POST` and `PATCH` under the store's sales channels), in order. */
+function channelWrites(page) {
+  const statuses = [];
+  page.on('response', (r) => {
+    const method = r.request().method();
+    if ((method === 'POST' || method === 'PATCH') && new URL(r.url()).pathname.startsWith(channelsPath)) statuses.push(`${method} ${r.status()}`);
+  });
+  return statuses;
+}
 
 test.describe('owner', () => {
   useRole(USERS.owner);
@@ -54,6 +65,72 @@ test.describe('owner, currency codes (TASK-025, backend ADR-065)', () => {
     await checkScreen(page, testInfo, 'live-store-settings-currency-refused');
     expect(patches).toEqual([]);
     await settings.getByRole('button', { name: 'Discard changes' }).click();
+  });
+});
+
+test.describe('owner, sales-channel writes (TASK-009)', () => {
+  useRole(USERS.owner);
+
+  // Three step-ups by phone: the third waits until the first leaves the 5-minute window (ADR-029), so up to ~6
+  // minutes. Channels cannot be deleted (no route), so the new one ends disabled and renamed "(retired)".
+  test('creates a channel, edits and disables it, and is refused disabling the default channel', async ({ page }, testInfo) => {
+    test.setTimeout(10 * 60_000);
+    const writes = channelWrites(page);
+    const name = `Live channel ${Date.now().toString(36)}`;
+    const retired = `${name} (retired)`;
+    const onScreen = (name) => checkScreen(page, testInfo, `live-channel-${name}`);
+
+    await signInLive(page, USERS.owner);
+    await openNav(page, 'Sales channels');
+    await expect(page.getByRole('rowheader', { name: new RegExp(STORE.channel.name) })).toContainText('Store default');
+
+    // Create: enabled, a description, no stock location.
+    await page.getByRole('button', { name: 'New sales channel' }).first().click();
+    const create = page.getByRole('dialog', { name: 'New sales channel' });
+    await expect(create.getByLabel('Name')).toBeFocused();
+    await create.getByLabel('Name').fill(name);
+    await create.getByLabel('Description').fill('Made by the admin live suite (TASK-015).');
+    await checkScreen(page, testInfo, 'live-channel-create');
+    await create.getByRole('button', { name: 'Create channel' }).click();
+    await stepUpByPhone(page, USERS.owner, { onScreen });
+    await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Sales channel created')).toBeVisible();
+    await expect(create).toBeHidden();
+    const row = page.getByRole('row', { name: new RegExp(name) });
+    await expect(row).toContainText('Enabled');
+    await expect(row).toContainText('Made by the admin live suite');
+
+    // Edit: rename, clear the description and disable, in one PATCH.
+    await page.getByRole('button', { name: `Actions for sales channel ${name}` }).click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    const edit = page.getByRole('dialog', { name: `Edit ${name}` });
+    await edit.getByLabel('Name').fill(retired);
+    await edit.getByLabel('Description').fill('');
+    await edit.getByLabel('Enabled').uncheck();
+    await edit.getByRole('button', { name: 'Save channel' }).click();
+    await stepUpByPhone(page, USERS.owner);
+    await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Sales channel saved')).toBeVisible();
+    await expect(edit).toBeHidden();
+    const retiredRow = page.getByRole('row', { name: retired });
+    await expect(retiredRow).toContainText('Disabled');
+    await expect(retiredRow).not.toContainText('Made by the admin live suite');
+    await checkScreen(page, testInfo, 'live-channels-after-edit');
+
+    // The store's default channel cannot be disabled: 409 after the step-up, shown in the drawer, nothing changed.
+    await page.getByRole('button', { name: `Actions for sales channel ${STORE.channel.name}` }).click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    const defaultEdit = page.getByRole('dialog', { name: `Edit ${STORE.channel.name}` });
+    await defaultEdit.getByLabel('Enabled').uncheck();
+    await defaultEdit.getByRole('button', { name: 'Save channel' }).click();
+    await stepUpByPhone(page, USERS.owner);
+    const summary = defaultEdit.getByRole('region', { name: 'Fix the following, then try again' });
+    await expect(summary).toContainText('default sales channel of');
+    await expect(defaultEdit.getByLabel('Enabled')).not.toBeChecked();
+    await checkScreen(page, testInfo, 'live-channel-default-409');
+    await defaultEdit.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('row', { name: new RegExp(STORE.channel.name) })).toContainText('Enabled');
+
+    // Each write: 403 STEP_UP_REQUIRED, then the answer with the proof.
+    expect(writes).toEqual(['POST 403', 'POST 200', 'PATCH 403', 'PATCH 200', 'PATCH 403', 'PATCH 409']);
   });
 });
 

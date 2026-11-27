@@ -121,4 +121,6 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - Providers, and planning orders whose method names no provider: `ADMIN-REQ-2026-11-27-fulfillment-provider-reads`.
 - Labels and tracking: backend E09-T05.
 - Shipping-option writes: the proposed backend E09-T09, not yet added.
-- **Next action:** recheck the backend for E08-T04, E09-T05/T09 and the provider request.
+- **Next action:** superseded by the 2026-11-27 recheck below.
+- **Recheck 2026-11-27 (mnd-store-api `754b300`, during the TASK-015 channel-writes slice):** E08-T04 still has no brief, E09-T05 is still open, E09-T09 has not been added, and `ADMIN-REQ-2026-11-27-fulfillment-provider-reads.md` is still unanswered in `input/`. **New:** E09-T08 is approved and archived (`5ff7e2c`, `754b300`; [brief](../../backend-api/tasks/completed/E09-T08-pickup-handoff-cod-stall-guard.md), OP1–OP6 = A). It adds stall pickup plans with no delivery address, `POST /stores/{storeId}/fulfillments/{id}/handoff` (`fulfillment.self_delivery`, packed `SELF_DELIVERY` with no address, ships and delivers in one idempotent step), COD capture on `/deliver` and `/handoff`, and the `market_stall` `403` on shared stock-location writes (OP6: `platform.inventory.manage` still admitted). Not built here yet. It is the next TASK-011 slice, to be scoped with the user from the brief and source.
+- **Next action:** scope the E09-T08 slice (handoff action, pickup display, stall guard on stock-location writes). Keep rechecking E08-T04, E09-T05/T09 and the provider request.

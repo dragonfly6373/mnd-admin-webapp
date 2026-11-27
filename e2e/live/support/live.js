@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test as base, expect } from '@playwright/test';
 import { axeViolations, noSidewaysScroll, openNav } from '../../support/backend.js';
-import { KEYCLOAK_URL, PASSWORD_ENV, adminTotpSecret, mailpitCode } from './dev-stack.js';
+import { KEYCLOAK_URL, PASSWORD_ENV, adminTotpSecret, mailpitCode, phoneCodeWait } from './dev-stack.js';
 import { nextTotp } from './totp.js';
 
 // Fixtures and helpers of the live suite (TASK-015). Plain Playwright `test`: no /api stub. The layout and axe
@@ -116,10 +116,18 @@ export function adminTotp() {
 
 /**
  * Completes the open "Confirm it's you" dialog by phone: "Text me a code", the code from Mailpit for the returned
- * challenge, "Verify". Each call spends one of the user's phone codes (ADR-029 limits).
+ * challenge, "Verify". Each call spends one of the user's phone codes (ADR-029 limits). Before asking, it waits
+ * until the backend will issue the code (`phoneCodeWait`), and records the wait as a `phone-code-wait`
+ * annotation; a spec with more than two step-ups per phone needs a test timeout that covers the 5-minute window.
  */
 export async function stepUpByPhone(page, user, { onScreen = async () => {} } = {}) {
   const dialog = page.getByRole('dialog', { name: "Confirm it's you" });
+  await expect(dialog.getByRole('button', { name: 'Text me a code' })).toBeVisible();
+  const wait = await phoneCodeWait(user, 'STEP_UP');
+  if (wait) {
+    test.info().annotations.push({ type: 'phone-code-wait', description: `${user.role}: ${Math.ceil(wait / 1000)} s` });
+    await page.waitForTimeout(wait);
+  }
   const sent = page.waitForResponse(isApiPost('/auth/step-up'));
   await dialog.getByRole('button', { name: 'Text me a code' }).click();
   const request = await sent;

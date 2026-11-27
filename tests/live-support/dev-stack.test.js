@@ -17,6 +17,7 @@ import {
   idTokenFor,
   mailpitCode,
   otpAddress,
+  phoneCodeWait,
 } from '../../e2e/live/support/dev-stack.js';
 
 const DISCOVERY = `${OIDC_ISSUER}/.well-known/openid-configuration`;
@@ -184,5 +185,51 @@ describe('mailpitCode', () => {
   it('times out naming the address and the challenge, never a code', async () => {
     const { fetchImpl } = mailpit([[]]);
     await expect(mailpitCode(user, 'ch-8', { fetchImpl, timeoutMs: 5, intervalMs: 1 })).rejects.toThrow(/No Mailpit message to 84900000002@otp\.localhost for challenge ch-8/);
+  });
+});
+
+describe('phoneCodeWait', () => {
+  const user = USERS.owner;
+  const NOW = Date.parse('2026-11-27T16:00:00Z');
+  const ago = (ms) => new Date(NOW - ms).toISOString();
+  const sent = (msAgo, purpose = 'STEP_UP') => ({ Created: ago(msAgo), Subject: `[dev OTP] ${purpose} challenge c-${msAgo}` });
+  const inbox = (messages, { status = 200 } = {}) => {
+    const urls = [];
+    const fetchImpl = async (url) => {
+      urls.push(url);
+      return new Response(JSON.stringify({ messages }), { status });
+    };
+    return { fetchImpl, urls };
+  };
+  const MIN = 60_000;
+
+  it('is 0 with nothing sent recently, and asks Mailpit for the phone\'s sink address only', async () => {
+    const { fetchImpl, urls } = inbox([sent(25 * 60 * MIN)]);
+    await expect(phoneCodeWait(user, 'STEP_UP', { fetchImpl, now: NOW })).resolves.toBe(0);
+    const search = new URL(urls[0]);
+    expect(`${search.origin}${search.pathname}`).toBe(`${MAILPIT_URL}/api/v1/search`);
+    expect(search.searchParams.get('query')).toBe('to:84900000001@otp.localhost');
+  });
+
+  it('waits out the 60-second cooldown of the same purpose only', async () => {
+    await expect(phoneCodeWait(user, 'STEP_UP', { fetchImpl: inbox([sent(20_000)]).fetchImpl, now: NOW })).resolves.toBe(42_000);
+    await expect(phoneCodeWait(user, 'STEP_UP', { fetchImpl: inbox([sent(20_000, 'NEW_DEVICE_LOGIN')]).fetchImpl, now: NOW })).resolves.toBe(0);
+  });
+
+  it('waits until the older of two codes in 5 minutes leaves the window', async () => {
+    const { fetchImpl } = inbox([sent(2 * MIN), sent(4 * MIN, 'NEW_DEVICE_LOGIN')]);
+    await expect(phoneCodeWait(user, 'STEP_UP', { fetchImpl, now: NOW })).resolves.toBe(MIN + 2_000);
+  });
+
+  it('refuses at once when the 24-hour budget is spent, naming when it frees and no code', async () => {
+    const { fetchImpl } = inbox([1, 2, 3, 4, 5].map((h) => sent(h * 60 * MIN)));
+    await expect(phoneCodeWait(user, 'STEP_UP', { fetchImpl, now: NOW })).rejects.toThrow(
+      '84900000001@otp.localhost has had 5 codes in 24 hours (limit 5); the next one frees at 2026-11-28T11:00:00.000Z.',
+    );
+  });
+
+  it('refuses when Mailpit does not answer, instead of guessing', async () => {
+    const { fetchImpl } = inbox([], { status: 500 });
+    await expect(phoneCodeWait(user, 'STEP_UP', { fetchImpl, now: NOW })).rejects.toThrow(/budget is unknown/);
   });
 });

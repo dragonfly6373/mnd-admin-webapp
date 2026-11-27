@@ -102,6 +102,43 @@ export async function mailpitCode(user, challengeId, { fetchImpl = fetch, timeou
 }
 
 /**
+ * The backend's phone code limits (ADR-029 §3, backend `OtpChallengeService`): per phone and per identity, a 60 s
+ * cooldown per purpose, 2 codes per 5 minutes and 5 per 24 hours. Step-up codes count too.
+ */
+export const PHONE_CODE_LIMITS = Object.freeze({ cooldownMs: 60_000, burstMs: 5 * 60_000, burst: 2, dayMs: 24 * 3_600_000, day: 5 });
+const PHONE_CODE_MARGIN_MS = 2_000;
+
+/**
+ * How long to wait before the backend will issue `user` another `purpose` code (`STEP_UP`, `NEW_DEVICE_LOGIN`):
+ * 0 when it can be sent now. Reads the sends from Mailpit (one message per challenge, newest first), so earlier
+ * runs and other specs count. Rejects, without waiting, when the 24-hour budget is spent, because a wait of hours
+ * is never useful in a run. Reads subjects and dates only, never a body.
+ */
+export async function phoneCodeWait(user, purpose, { fetchImpl = fetch, now = Date.now() } = {}) {
+  const query = `to:${otpAddress(user)}`;
+  const url = `${MAILPIT_URL}/api/v1/search?${new URLSearchParams({ query, limit: String(PHONE_CODE_LIMITS.day * 4) })}`;
+  const found = await fetchImpl(url).then((r) => (r.ok ? r.json() : null), () => null);
+  if (!found) throw new Error(`Mailpit did not list the codes sent to ${otpAddress(user)}, so the phone code budget is unknown.`);
+  const sends = (found.messages ?? [])
+    .map((m) => ({ at: Date.parse(m.Created), purpose: /\[dev OTP\] (\S+) challenge/.exec(m.Subject ?? '')?.[1] }))
+    .filter((s) => Number.isFinite(s.at) && s.at > now - PHONE_CODE_LIMITS.dayMs)
+    .sort((a, b) => a.at - b.at);
+
+  if (sends.length >= PHONE_CODE_LIMITS.day) {
+    const frees = new Date(sends[sends.length - PHONE_CODE_LIMITS.day].at + PHONE_CODE_LIMITS.dayMs).toISOString();
+    throw new Error(`${otpAddress(user)} has had ${sends.length} codes in 24 hours (limit ${PHONE_CODE_LIMITS.day}); the next one frees at ${frees}.`);
+  }
+  const last = sends.filter((s) => s.purpose === purpose).at(-1);
+  const recent = sends.filter((s) => s.at > now - PHONE_CODE_LIMITS.burstMs);
+  const ready = Math.max(
+    last ? last.at + PHONE_CODE_LIMITS.cooldownMs : 0,
+    // All but the newest (burst - 1) of the recent sends must leave the 5-minute window.
+    recent.length >= PHONE_CODE_LIMITS.burst ? recent[recent.length - PHONE_CODE_LIMITS.burst].at + PHONE_CODE_LIMITS.burstMs : 0,
+  );
+  return ready > now ? ready - now + PHONE_CODE_MARGIN_MS : 0;
+}
+
+/**
  * The platform admin's TOTP secret file. E01-T17 enrolled TOTP through the API and its helper keeps the secret
  * outside both repositories (`docker/dev-seed/lib.sh`, mode 600). User decision 2026-11-26: the live suite reads it
  * from there at run time and never copies, logs or commits it. Override the path with LIVE_ADMIN_TOTP_FILE.
