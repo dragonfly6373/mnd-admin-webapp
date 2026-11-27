@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { isApiRequestError } from '@common/api/api-error.js';
+import { sameCurrency } from '@common/utils/money.js';
 import {
   Alert,
   Badge,
@@ -180,7 +181,7 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
           columns={[
             { id: 'code', header: 'Currency', rowHeader: true, cell: (c) => c.code },
             { id: 'precision', header: 'Decimal digits', align: 'end', cell: (c) => c.precision },
-            { id: 'default', header: 'Default', cell: (c) => (c.code === settings.defaultCurrencyCode ? <Badge tone="success">Default</Badge> : 'No') },
+            { id: 'default', header: 'Default', cell: (c) => (sameCurrency(c.code, settings.defaultCurrencyCode) ? <Badge tone="success">Default</Badge> : 'No') },
           ]}
           rows={settings.supportedCurrencies}
           getRowId={(c) => c.code}
@@ -189,7 +190,7 @@ function SettingsForm({ storeId, settings, canEdit, canReadLocations }) {
           <TextInput
             id={fieldIds.addCurrencies}
             label="Add currencies"
-            help="ISO 4217 codes, separated by commas, for example USD, EUR. Currencies cannot be removed here."
+            help="Three-letter ISO 4217 codes, separated by commas, for example USD, EUR (upper or lower case). Currencies cannot be removed here."
             value={draft.addCurrencies}
             disabled={locked}
             onChange={set('addCurrencies')}

@@ -11,6 +11,7 @@ const awaitingProvider = (rows) => rows.some((row) => row.status === 'requires_r
 
 /** One payment: its balances, what can still be done with it, and every capture and refund attempt. */
 function PaymentCard({ payment, number, canManage, onOperate }) {
+  // Payment rows are snapshots that backend ADR-065 D5 does not rewrite: older ones may be lower case.
   const currency = payment.currencyCode?.toUpperCase();
   const balances = balancesOf(payment);
   const money = (amount) => <MoneyText amount={amount} currency={currency} />;

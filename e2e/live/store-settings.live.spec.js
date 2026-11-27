@@ -31,6 +31,32 @@ test.describe('owner', () => {
   });
 });
 
+test.describe('owner, currency codes (TASK-025, backend ADR-065)', () => {
+  useRole(USERS.owner);
+
+  // Read-only: the malformed code is refused in the form, so no PATCH is sent and no phone code is spent.
+  test('the seeded currency compares as the default, and a malformed code never reaches the backend', async ({ page }, testInfo) => {
+    const patches = [];
+    page.on('request', (r) => {
+      if (r.method() === 'PATCH' && new URL(r.url()).pathname.endsWith('/settings')) patches.push(r.url());
+    });
+    await signInLive(page, USERS.owner);
+    await openNav(page, 'Store');
+    const settings = form(page);
+    await expect(settings.getByRole('row', { name: new RegExp(`^${STORE.region.currency}\\b`) })).toContainText('Default');
+    await expect(settings.getByLabel('Default currency')).toHaveValue(STORE.region.currency);
+    await expect(settings.getByLabel('Default region').locator('option:checked')).toHaveText(`${STORE.region.name} (${STORE.region.currency})`);
+
+    await settings.getByLabel('Add currencies').fill('vn, v1d');
+    await settings.getByRole('button', { name: 'Save changes' }).click();
+    await expect(settings.getByText('Use three-letter codes, such as USD. Check: vn, v1d.').first()).toBeVisible();
+    await expect(page.getByRole('dialog', { name: "Confirm it's you" })).toHaveCount(0);
+    await checkScreen(page, testInfo, 'live-store-settings-currency-refused');
+    expect(patches).toEqual([]);
+    await settings.getByRole('button', { name: 'Discard changes' }).click();
+  });
+});
+
 test.describe('manager', () => {
   useRole(USERS.manager);
 

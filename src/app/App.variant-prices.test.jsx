@@ -130,6 +130,27 @@ describe('variant prices (TASK-008)', () => {
     expect(puts[2].body).toEqual({ prices: [{ currencyCode: 'VND', amount: '125000', maxQuantity: '9' }] });
   });
 
+  it('a store with no currencies types the code: sent upper case, a malformed one stays in the form (TASK-025)', async () => {
+    const { backend } = await at();
+    backend.on('GET /stores/s1/settings', ok({ ...SETTINGS, defaultCurrencyCode: null, supportedCurrencies: [] }));
+    backend.fallback(`GET ${PRICES_PATH}`, ok(prices([])));
+    backend.on(`PUT ${PRICES_PATH}`, fail(400, 'VALIDATION_ERROR', 'prices[0].currencyCode: must be three letters (ISO 4217)'), ok(prices([{ id: 'pr1', currencyCode: 'USD', amount: 4.5, minQuantity: null, maxQuantity: null }])));
+    const drawer = await openPrices();
+    fireEvent.click(await within(drawer).findByRole('button', { name: 'Add price' }));
+    fireEvent.change(field(drawer, 1, 'Currency'), { target: { value: 'v1d' } });
+    fireEvent.change(field(drawer, 1, 'Amount'), { target: { value: '4.5' } });
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Save prices' }));
+    expect(await within(drawer).findAllByText('Enter a three-letter currency code, such as VND.')).not.toHaveLength(0);
+    expect(backend.last(`PUT ${PRICES_PATH}`)).toBeUndefined();
+
+    fireEvent.change(field(drawer, 1, 'Currency'), { target: { value: ' usd ' } });
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Save prices' }));
+    // The backend's invalidCurrencyCode answer carries the row's path, so it lands at that row's currency.
+    expect(await within(drawer).findByText('must be three letters (ISO 4217)')).toBeTruthy();
+    expect(field(drawer, 1, 'Currency').getAttribute('aria-invalid')).toBe('true');
+    expect(backend.last(`PUT ${PRICES_PATH}`).body).toEqual({ prices: [{ currencyCode: 'USD', amount: '4.50' }] });
+  });
+
   it('without pricing.manage the action stays and explains; nothing is read', async () => {
     const { backend } = await at({ me: only(['catalog.read']) });
     const drawer = await openPrices();

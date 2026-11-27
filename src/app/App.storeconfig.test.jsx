@@ -120,6 +120,30 @@ describe('store settings page (TASK-009)', () => {
     expect(backend.calls.filter((c) => c.key === 'POST /auth/step-up/totp')).toHaveLength(0);
   });
 
+  it('refuses a malformed currency code before verification and never offers it as the default (TASK-025)', async () => {
+    const { backend } = await signedInAt('/settings/store');
+    await form();
+    fireEvent.change(screen.getByLabelText('Add currencies'), { target: { value: 'usd, vn, v1d' } });
+    const options = [...screen.getByLabelText('Default currency').options].map((o) => o.value);
+    expect(options).toEqual(['VND', 'USD']);
+    fireEvent.click(save());
+    const summary = await screen.findByRole('heading', { name: 'Fix the following, then try again' });
+    expect(summary.closest('section').textContent).toContain('Use three-letter codes, such as USD. Check: vn, v1d.');
+    expect(screen.getByLabelText('Add currencies').getAttribute('aria-invalid')).toBe('true');
+    expect(backend.calls.some((c) => c.key === 'PATCH /stores/s1/settings')).toBe(false); // no step-up, no phone code
+  });
+
+  it('shows the backend\'s form-level invalid currency 400 in the summary (backend ADR-065)', async () => {
+    const { backend } = await signedInAt('/settings/store');
+    await form();
+    fireEvent.change(screen.getByLabelText('Add currencies'), { target: { value: ' eur ' } });
+    backend.on('PATCH /stores/s1/settings', fail(400, 'VALIDATION_ERROR', 'Currency code must be three letters (ISO 4217)'));
+    fireEvent.click(save());
+    const summary = await screen.findByRole('heading', { name: 'Fix the following, then try again' });
+    expect(summary.closest('section').textContent).toContain('Currency code must be three letters (ISO 4217)');
+    expect(backend.last('PATCH /stores/s1/settings').body).toEqual({ addCurrencies: ['EUR'] });
+  });
+
   it('checks the expiry and the channel/location pair before asking for verification', async () => {
     const { backend } = await signedInAt('/settings/store');
     await form();

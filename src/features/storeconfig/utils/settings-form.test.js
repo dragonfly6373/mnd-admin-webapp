@@ -4,6 +4,7 @@ import {
   currencyOptions,
   diffSettings,
   formFieldFor,
+  malformedCurrencies,
   missingDefaults,
   parseList,
   ReservationMode,
@@ -64,6 +65,18 @@ describe('store settings form', () => {
     expect(currencyOptions(SETTINGS, draft({ addCurrencies: 'usd vnd' }))).toEqual(['VND', 'USD']);
   });
 
+  it('works in canonical upper-case codes (backend ADR-065, TASK-025)', () => {
+    // A malformed entry is never offered as the default.
+    expect(currencyOptions(SETTINGS, draft({ addCurrencies: 'usd, vn, v1d' }))).toEqual(['VND', 'USD']);
+    expect(malformedCurrencies(' usd, vn ;vndd v1d eur')).toEqual(['vn', 'vndd', 'v1d']);
+    // A legacy lower-case row (before backend V063) is the same currency: not added again, not a changed default.
+    const legacy = { ...SETTINGS, defaultCurrencyCode: 'vnd', supportedCurrencies: [{ code: 'vnd', precision: 0 }] };
+    expect(toDraft(legacy).defaultCurrencyCode).toBe('VND');
+    expect(diffSettings(legacy, { ...toDraft(legacy), addCurrencies: 'VND' })).toBeNull();
+    expect(diffSettings(legacy, { ...toDraft(legacy), defaultCurrencyCode: 'vnd' })).toBeNull();
+    expect(diffSettings(SETTINGS, draft({ addCurrencies: 'usd', defaultCurrencyCode: 'usd' }))).toEqual({ addCurrencies: ['USD'], defaultCurrencyCode: 'USD' });
+  });
+
   it('checks the expiry and the backend limit of 20 additions before asking for verification', () => {
     expect(validateDraft(draft())).toEqual({});
     expect(validateDraft(draft({ reservationMinutes: '0' }))).toHaveProperty('reservationMinutes');
@@ -71,6 +84,11 @@ describe('store settings form', () => {
     expect(validateDraft(draft({ reservationMode: ReservationMode.DEFAULT, reservationMinutes: '' }))).toEqual({});
     const many = Array.from({ length: 21 }, (_, i) => `C${i}`).join(',');
     expect(validateDraft(draft({ addCurrencies: many }))).toHaveProperty('addCurrencies');
+  });
+
+  it('refuses malformed currency codes before verification, since the backend checks them after the step-up', () => {
+    expect(validateDraft(draft({ addCurrencies: 'usd, EUR' }))).toEqual({});
+    expect(validateDraft(draft({ addCurrencies: 'usd, vn, v1d' }))).toEqual({ addCurrencies: 'Use three-letter codes, such as USD. Check: vn, v1d.' });
   });
 
   it('the default location must be linked to the resulting default channel', () => {

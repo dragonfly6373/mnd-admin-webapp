@@ -2,6 +2,25 @@
 // currency's standard fraction digits. Check them and send them as decimal strings, and compare them as scaled
 // BigInts. Never put them through floating point. Formatting for display is in `format.js`.
 
+/** A canonical ISO 4217 code: three ASCII letters, upper case (backend ADR-065 D1). */
+export const CURRENCY_CODE = /^[A-Z]{3}$/;
+
+/**
+ * A typed or received currency code in the backend's canonical form (ADR-065 D2: trim, upper-case, `[A-Z]{3}`),
+ * or null when it is not three letters. Send codes through this. Responses from configuration reads (store
+ * settings, regions, prices) are already canonical; order and payment snapshots may not be (ADR-065 D5).
+ */
+export function normalizeCurrencyCode(code) {
+  const normalized = code === null || code === undefined ? '' : String(code).trim().toUpperCase();
+  return CURRENCY_CODE.test(normalized) ? normalized : null;
+}
+
+/** Whether two codes name the same currency, ignoring case and spacing. False when either is not a code. */
+export function sameCurrency(a, b) {
+  const x = normalizeCurrencyCode(a);
+  return x !== null && x === normalizeCurrencyCode(b);
+}
+
 /**
  * The currency's standard fraction digits (VND 0, USD 2, KWD 3), as the backend's `Currency.getDefaultFractionDigits`
  * applies them. Intl knows the same ISO 4217 table. Null for a code Intl rejects.

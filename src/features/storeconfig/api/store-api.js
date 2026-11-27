@@ -37,6 +37,7 @@ export async function fetchStoreSummary(client, storeId, { signal } = {}) {
  * `{ storeId, name, defaultCurrencyCode, supportedCurrencies: [{ code, precision }], supportedLocales: string[],
  *    defaultRegionId, defaultSalesChannelId, defaultLocationId, reservationExpiryMinutes, incomplete }`.
  * Nullable: `defaultCurrencyCode`, the three default IDs, and `reservationExpiryMinutes` (null = global default).
+ * Currency codes are canonical upper case (backend ADR-065, E03-T14).
  */
 export async function fetchStoreSettings(client, storeId, { signal } = {}) {
   const { data } = await client.get(`${storePath(storeId)}/settings`, { signal });
@@ -48,6 +49,8 @@ export async function fetchStoreSettings(client, storeId, { signal } = {}) {
  * step-up proof (target: the store ID) in `headers`. Body fields are all optional, at least one is required:
  * `addCurrencies`, `addLocales`, `defaultCurrencyCode`, `defaultRegionId`, `defaultSalesChannelId`,
  * `defaultLocationId`, `reservationExpiry: { minutes }` (`minutes: null` clears it). Returns the new settings.
+ * Currency codes are upper-cased by the backend (ADR-065); one that is not three letters is a form-level `400`
+ * ("Currency code must be three letters (ISO 4217)", no field path), checked only after the step-up is consumed.
  */
 export async function updateStoreSettings(client, storeId, body, { headers } = {}) {
   const { data } = await client.patch(`${storePath(storeId)}/settings`, body, { headers });

@@ -1,6 +1,8 @@
 // Store settings form (TASK-009): the editable draft, the PATCH body it produces, and client-side checks.
 // The backend (E03-T10) only adds currencies and locales and only sets defaults: nothing can be removed or cleared,
 // except the reservation expiry, which can return to the global default.
+// Currency codes follow backend ADR-065: sent and compared in canonical upper case through `normalizeCurrencyCode`.
+import { normalizeCurrencyCode, sameCurrency } from '@common/utils/money.js';
 
 export const ReservationMode = Object.freeze({ DEFAULT: 'default', CUSTOM: 'custom' });
 
@@ -16,13 +18,19 @@ export function parseList(text, { upperCase = false } = {}) {
   return [...new Set(items)];
 }
 
+/** The store's currency codes, canonical (backend values already are; this keeps a legacy row from being re-sent). */
+const supportedCodes = (settings) => settings.supportedCurrencies.map((c) => normalizeCurrencyCode(c.code) ?? c.code);
+
+/** Typed entries that are not three-letter codes, as typed (the backend refuses them with `invalidCurrencyCode`). */
+export const malformedCurrencies = (text) => parseList(text).filter((code) => normalizeCurrencyCode(code) === null);
+
 /** The form's starting state for a settings read. */
 export function toDraft(settings) {
   const minutes = settings.reservationExpiryMinutes;
   return {
     addCurrencies: '',
     addLocales: '',
-    defaultCurrencyCode: settings.defaultCurrencyCode ?? '',
+    defaultCurrencyCode: normalizeCurrencyCode(settings.defaultCurrencyCode) ?? settings.defaultCurrencyCode ?? '',
     defaultRegionId: settings.defaultRegionId ?? '',
     defaultSalesChannelId: settings.defaultSalesChannelId ?? '',
     defaultLocationId: settings.defaultLocationId ?? '',
@@ -31,10 +39,10 @@ export function toDraft(settings) {
   };
 }
 
-/** Currencies the store will support after the save: existing ones, then the ones being added. */
+/** Currencies the store will support after the save: existing ones, then the well-formed ones being added. */
 export function currencyOptions(settings, draft) {
-  const existing = settings.supportedCurrencies.map((c) => c.code);
-  return [...new Set([...existing, ...parseList(draft.addCurrencies, { upperCase: true })])];
+  const added = parseList(draft.addCurrencies).map(normalizeCurrencyCode).filter(Boolean);
+  return [...new Set([...supportedCodes(settings), ...added])];
 }
 
 /**
@@ -43,14 +51,17 @@ export function currencyOptions(settings, draft) {
  */
 export function diffSettings(settings, draft) {
   const body = {};
-  const existingCurrencies = new Set(settings.supportedCurrencies.map((c) => c.code));
+  const existingCurrencies = new Set(supportedCodes(settings));
   const existingLocales = new Set(settings.supportedLocales);
   const addCurrencies = parseList(draft.addCurrencies, { upperCase: true }).filter((code) => !existingCurrencies.has(code));
   const addLocales = parseList(draft.addLocales).filter((locale) => !existingLocales.has(locale));
   if (addCurrencies.length) body.addCurrencies = addCurrencies;
   if (addLocales.length) body.addLocales = addLocales;
 
-  for (const key of ['defaultCurrencyCode', 'defaultRegionId', 'defaultSalesChannelId', 'defaultLocationId']) {
+  if (draft.defaultCurrencyCode && !sameCurrency(draft.defaultCurrencyCode, settings.defaultCurrencyCode)) {
+    body.defaultCurrencyCode = normalizeCurrencyCode(draft.defaultCurrencyCode) ?? draft.defaultCurrencyCode;
+  }
+  for (const key of ['defaultRegionId', 'defaultSalesChannelId', 'defaultLocationId']) {
     if (draft[key] && draft[key] !== (settings[key] ?? '')) body[key] = draft[key];
   }
 
@@ -71,7 +82,11 @@ export function diffSettings(settings, draft) {
  */
 export function validateDraft(draft) {
   const errors = {};
+  // The backend checks codes only after the step-up (StoreSettingsService.update), so a malformed one would cost a
+  // phone code before its 400. Refuse it here.
+  const malformed = malformedCurrencies(draft.addCurrencies);
   if (parseList(draft.addCurrencies).length > MAX_ADDED) errors.addCurrencies = `Add at most ${MAX_ADDED} currencies at a time.`;
+  else if (malformed.length) errors.addCurrencies = `Use three-letter codes, such as USD. Check: ${malformed.join(', ')}.`;
   if (parseList(draft.addLocales).length > MAX_ADDED) errors.addLocales = `Add at most ${MAX_ADDED} locales at a time.`;
   if (draft.reservationMode === ReservationMode.CUSTOM) {
     const minutes = Number(draft.reservationMinutes);

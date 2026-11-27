@@ -3,12 +3,11 @@
 // removes them all, and an unpriced variant is hidden from storefront listings (backend ADR-057). Amounts are exact
 // decimals at the currency's precision and quantity bounds are exact decimals: both are checked and sent as
 // strings, never through floating point (RULES §9). The backend checks everything again and is final.
-import { currencyDigits, DECIMAL, fromMinor, toMinor } from '@common/utils/money.js';
+import { currencyDigits, DECIMAL, fromMinor, normalizeCurrencyCode, toMinor } from '@common/utils/money.js';
 import { normalizeDecimal, quantityError } from './inventory-form.js';
 
 /** Backend `StaffVariantPricesRequest.MAX_PRICES` and `currencyCode` `@Size(max = 16)`. */
 export const MAX_PRICES = 50;
-const CURRENCY = /^[A-Z]{3}$/;
 const FIELDS = Object.freeze(['currencyCode', 'amount', 'minQuantity', 'maxQuantity']);
 export const PRICE_FIELD_LABELS = Object.freeze({ currencyCode: 'currency', amount: 'amount', minQuantity: 'minimum quantity', maxQuantity: 'maximum quantity' });
 
@@ -86,10 +85,12 @@ export function checkPrices(rows, precisions = new Map()) {
   const checked = [];
   rows.forEach((row, index) => {
     const key = (field) => errorKey(index, field);
-    const currency = text(row.currencyCode).toUpperCase();
+    // Backend ADR-065: send the canonical upper-case code; pricing refuses anything else with invalidCurrencyCode.
+    const typed = text(row.currencyCode);
+    const currency = normalizeCurrencyCode(typed) ?? typed.toUpperCase();
     let digits = null;
     if (!currency) errors[key('currencyCode')] = 'Choose a currency.';
-    else if (!CURRENCY.test(currency) || (digits = digitsFor(precisions, currency)) === null) errors[key('currencyCode')] = 'Enter a three-letter currency code, such as VND.';
+    else if (normalizeCurrencyCode(typed) === null || (digits = digitsFor(precisions, currency)) === null) errors[key('currencyCode')] = 'Enter a three-letter currency code, such as VND.';
 
     const amountText = text(row.amount).replace(',', '.');
     let amount = null;

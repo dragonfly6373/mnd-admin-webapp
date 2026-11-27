@@ -32,6 +32,19 @@ describe('variant price form (TASK-008)', () => {
     expect(checkPrices([row('VND', '0')], STORE).body).toEqual({ prices: [{ currencyCode: 'VND', amount: '0' }] }); // free is allowed
   });
 
+  it('sends the canonical upper-case code and refuses what pricing refuses (backend ADR-065, TASK-025)', () => {
+    expect(checkPrices([row(' vnd ', '1')], STORE).body).toEqual({ prices: [{ currencyCode: 'VND', amount: '1' }] });
+    const { errors, body } = checkPrices([row('vn', '1'), row('vndd', '1'), row('v1d', '1')], STORE);
+    expect(body).toBeNull();
+    expect(errors).toEqual({
+      'prices.0.currencyCode': 'Enter a three-letter currency code, such as VND.',
+      'prices.1.currencyCode': 'Enter a three-letter currency code, such as VND.',
+      'prices.2.currencyCode': 'Enter a three-letter currency code, such as VND.',
+    });
+    // The same tier in "vnd" and "VND" is one currency, so the ranges overlap.
+    expect(Object.keys(checkPrices([row('vnd', '1'), row('VND', '2')], STORE).errors)).toEqual(['prices.1.minQuantity']);
+  });
+
   it('applies the backend precision and sign rules', () => {
     const { errors, body } = checkPrices([row('VND', '1.5'), row('USD', '1.005'), row('USD', '-1'), row('', ''), row('EURO', '1')], STORE);
     expect(body).toBeNull();

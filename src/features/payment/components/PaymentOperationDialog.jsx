@@ -57,7 +57,7 @@ function OperationError({ error, summarized, denied }) {
  */
 export function PaymentOperationDialog({ kind, storeId, orderId, payment, balances, onChanged, onClose }) {
   const copy = COPY[kind];
-  const currency = payment.currencyCode?.toUpperCase();
+  const currency = payment.currencyCode?.toUpperCase(); // a snapshot row, maybe lower case (backend ADR-065 D5)
   const max = kind === 'capture' ? balances.capturable : balances.refundable;
   const [draft, setDraft] = useState({ amount: kind === 'capture' ? fromMinor(max, balances.digits) : '', note: '' });
   const [operationKey] = useState(() => newOperationKey(kind));

@@ -62,5 +62,5 @@ export function orderLabel(order) {
 /** `q` is an exact match on the backend; trim it and keep it within the backend's 320 characters. */
 export const normalizeSearch = (text) => text.trim().slice(0, 320);
 
-/** ISO 4217 code for formatting; order currency codes may arrive in lower case. */
+/** ISO 4217 code for formatting. Order rows are snapshots that backend ADR-065 D5 leaves as stored, so they may be lower case. */
 export const currencyOf = (order) => order?.currencyCode?.toUpperCase();

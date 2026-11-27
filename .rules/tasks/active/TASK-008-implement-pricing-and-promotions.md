@@ -79,3 +79,4 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 
 - **Next action:** recheck backend E05-T11 for a brief (slice 2). Nothing else is open in slice 1.
 - **Recheck 2026-11-26 (mnd-store-api `45d035f`):** still no E05-T11 brief. `tasks/` has only `completed/E05-T10-price-set-write-contract.md`; ADR-052 D4–D6 and the master index name E05-T11 ("briefs are written at activation"), and nothing activates it. Slice 2 stays blocked. The prices drawer's reach alert now uses the shared `WriteError` component from TASK-023 (same wording).
+- **Recheck 2026-11-27 (mnd-store-api `da8ca38`):** still no E05-T11 brief; slice 2 stays blocked. TASK-025 checked the prices drawer against backend ADR-065 (canonical upper-case currency codes): it already sent upper-case codes; it now uses the shared `normalizeCurrencyCode`.

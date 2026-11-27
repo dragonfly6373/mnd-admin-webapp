@@ -1,5 +1,5 @@
 // TASK-009 browser check: store settings and sales channels at desktop and phone width.
-import { axeViolations, expect, fail, ok, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, noSidewaysScroll, ok, signIn, test } from './support/backend.js';
 
 const SETTINGS = {
   storeId: 's1',
@@ -72,6 +72,36 @@ test('store settings: edit, verify, save; the form fits the screen', async ({ pa
   await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Store settings saved')).toBeVisible();
   await expect(form.getByText('fr-FR')).toBeVisible();
   expect(patches).toBe(2);
+});
+
+// TASK-025 (backend ADR-065): the backend checks currency codes only after the step-up, so the form refuses a
+// malformed one first, and sends the rest in canonical upper case.
+test('store settings: a malformed currency code is refused before verification; a typed one is sent upper case', async ({ page, backend }, testInfo) => {
+  const patches = [];
+  backend.on('PATCH /stores/s1/settings', (request) => {
+    patches.push(request.postDataJSON());
+    return fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required');
+  });
+  await signIn(page);
+  await openSettings(page, 'Store');
+  const form = page.getByRole('form', { name: 'Store settings' });
+  await expect(form.getByLabel('Default region')).toHaveValue('reg_vn');
+
+  await form.getByLabel('Add currencies').fill('eur, vn, v1d');
+  await expect(form.getByLabel('Default currency').locator('option')).toHaveText(['VND', 'USD', 'EUR']);
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(form.getByText('Use three-letter codes, such as USD. Check: vn, v1d.').first()).toBeVisible();
+  await expect(form.getByLabel('Add currencies')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('dialog', { name: "Confirm it's you" })).toHaveCount(0);
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('settings-currency-refused.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+  expect(patches).toEqual([]);
+
+  await form.getByLabel('Add currencies').fill(' eur ');
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('dialog', { name: "Confirm it's you" })).toBeVisible();
+  expect(patches).toEqual([{ addCurrencies: ['EUR'] }]);
 });
 
 test('store settings pass axe, colour contrast included', async ({ page }) => {
