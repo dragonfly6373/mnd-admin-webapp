@@ -17,14 +17,11 @@ const API_KEYS_PLANNED = Object.freeze({
 });
 
 // Order writes do not exist on the backend yet (TASK-011): cancellation, returns and claims follow backend E08-T04.
-// Staff fulfillment routes and read-only shipping profiles/options exist since backend E09-T06; providers do not.
+// Staff fulfillment routes and read-only shipping profiles/options exist since backend E09-T06, and the providers each
+// stock location serves since E09-T11.
 const ORDER_WRITES_PLANNED = Object.freeze({
   reason: 'Returns and claims are planned on the backend (order lifecycle services, E08-T04) but not built yet. The order summary and change history are available.',
   request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
-});
-const PROVIDER_READS_REQUESTED = Object.freeze({
-  reason: 'The backend has no route that lists fulfillment providers or the locations they serve. A plan takes its provider from the order’s shipping method.',
-  request: 'ADMIN-REQ-2026-11-27-fulfillment-provider-reads',
 });
 const ORDER_READ = Access.store('order.read');
 // Backend E09-T06: any one of the three fulfillment codes reads; the pages decide each action from the exact code.
@@ -120,7 +117,7 @@ export const protectedRoutes = Object.freeze([
   op('/fulfillments', 'Fulfillments', FULFILLMENT_READ, { icon: 'truck-delivery-outline', nav: 'Orders' }),
   // Read only (OP1 = A); the backend serves them with fulfillment.warehouse.
   op('/fulfillments/shipping-profiles', 'Shipping profiles', Access.store('fulfillment.warehouse'), { icon: 'truck-outline', nav: 'Orders' }),
-  op('/fulfillments/providers', 'Fulfillment providers', Access.store('fulfillment.warehouse'), { icon: 'transit-connection-variant', nav: 'Orders', unavailable: PROVIDER_READS_REQUESTED }),
+  op('/fulfillments/providers', 'Fulfillment providers', Access.store('fulfillment.warehouse'), { icon: 'transit-connection-variant', nav: 'Orders' }),
   op('/fulfillments/:id', 'Fulfillment', FULFILLMENT_READ),
 
   // Feedback (TASK-019): real staff APIs, gated by the store permission feedback.moderate.

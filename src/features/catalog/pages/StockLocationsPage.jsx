@@ -112,7 +112,8 @@ function LocationDrawer({ storeId, location, onClose }) {
 }
 
 function LocationList({ storeId }) {
-  const { canManageInventory: canManage } = useCatalogAccess();
+  // Stock locations are shared by every store: in a market stall only a platform code writes them (E09-T08).
+  const { canManageLocations: canManage, canManageInventory, isMarketStall } = useCatalogAccess();
   const { filters, setFilters, reset } = useUrlFilters({ q: '', page: '0' });
   const page = Number(filters.page) || 0;
   const locations = useStockLocations(storeId, { q: filters.q, page, limit: LIMIT });
@@ -127,6 +128,11 @@ function LocationList({ storeId }) {
         <PageActions>
           <Button variant="primary" icon="plus" onClick={() => setEditing({ id: null })}>New stock location</Button>
         </PageActions>
+      )}
+      {isMarketStall && canManageInventory && !canManage && (
+        <Alert tone="info">
+          This store is a market stall. Stock locations are shared by every store, so they can be created and changed only by the platform team.
+        </Alert>
       )}
       <FilterBar label="Stock location filters" active={active} onClearAll={reset}>
         <SearchInput label="Search" placeholder="Name" value={filters.q} onChange={(text) => setFilters({ q: text.slice(0, 100) }, { replace: true })} />
@@ -163,7 +169,7 @@ function LocationList({ storeId }) {
   );
 }
 
-/** /inventory/locations (TASK-007, backend E04-T09 S3). */
+/** /inventory/locations (TASK-007, backend E04-T09 S3; stall guard E09-T08). */
 export function StockLocationsPage() {
   return <RequireStore>{(storeId) => <LocationList key={storeId} storeId={storeId} />}</RequireStore>;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkReason, codeFor, FulfillmentCodes, lastChange, nextSteps, REASON_MAX, SELF_DELIVERY_PROVIDER } from './fulfillment-copy.js';
+import { capturesCod, checkReason, codeFor, FulfillmentCodes, lastChange, nextSteps, REASON_MAX, SELF_DELIVERY_PROVIDER } from './fulfillment-copy.js';
 
 const { WAREHOUSE, SELF_DELIVERY, RISK_CLEARANCE } = FulfillmentCodes;
 const f = (status, providerId = 'ghtk', extra = {}) => ({ id: 'ful_1', status, providerId, ...extra });
@@ -19,11 +19,30 @@ describe('fulfillment steps', () => {
     expect(codeFor('ship', f('PACKED', SELF_DELIVERY_PROVIDER))).toBe(SELF_DELIVERY);
     expect(codeFor('deliver', f('SHIPPED'))).toBe(WAREHOUSE);
     expect(codeFor('cancel', f('PACKED', SELF_DELIVERY_PROVIDER))).toBe(WAREHOUSE);
-    // A driver ships their own delivery but cannot cancel it.
-    expect(nextSteps(f('PACKED', SELF_DELIVERY_PROVIDER), [SELF_DELIVERY])).toEqual({ allowed: ['ship'], missing: [{ action: 'cancel', code: WAREHOUSE }] });
-    // Warehouse staff cannot ship a self-delivery.
-    expect(nextSteps(f('PACKED', SELF_DELIVERY_PROVIDER), [WAREHOUSE])).toEqual({ allowed: ['cancel'], missing: [{ action: 'ship', code: SELF_DELIVERY }] });
+    // A driver ships (or hands over) their own delivery but cannot cancel it.
+    expect(nextSteps(f('PACKED', SELF_DELIVERY_PROVIDER), [SELF_DELIVERY])).toEqual({ allowed: ['handoff', 'ship'], missing: [{ action: 'cancel', code: WAREHOUSE }] });
+    // Warehouse staff cannot ship or hand over a self-delivery.
+    expect(nextSteps(f('PACKED', SELF_DELIVERY_PROVIDER), [WAREHOUSE])).toEqual({
+      allowed: ['cancel'],
+      missing: [
+        { action: 'handoff', code: SELF_DELIVERY },
+        { action: 'ship', code: SELF_DELIVERY },
+      ],
+    });
     expect(nextSteps(f('AWAITING_RISK_CLEARANCE'), [WAREHOUSE]).missing).toEqual([{ action: 'clear', code: RISK_CLEARANCE }]);
+  });
+
+  it('the handoff is for a packed self-delivery that is not known to be a delivery (E09-T08); COD may be captured', () => {
+    const packed = f('PACKED', SELF_DELIVERY_PROVIDER);
+    expect(codeFor('handoff', packed)).toBe(SELF_DELIVERY);
+    expect(nextSteps(packed, [SELF_DELIVERY], { mode: 'PICKUP' }).allowed).toEqual(['handoff', 'ship']);
+    expect(nextSteps(packed, [SELF_DELIVERY], { mode: 'DELIVERY' }).allowed).toEqual(['ship']); // has an address: no handoff
+    expect(nextSteps(f('PACKED'), [WAREHOUSE, SELF_DELIVERY]).allowed).toEqual(['ship', 'cancel']); // a carrier: never
+    expect(nextSteps(f('PLANNED', SELF_DELIVERY_PROVIDER), [WAREHOUSE, SELF_DELIVERY]).allowed).toEqual(['pack', 'cancel']); // not packed yet (OP2)
+    expect(capturesCod('handoff', packed)).toBe(true);
+    expect(capturesCod('deliver', f('SHIPPED', SELF_DELIVERY_PROVIDER))).toBe(true);
+    expect(capturesCod('deliver', f('SHIPPED'))).toBe(false); // the carrier path captures on its own events
+    expect(capturesCod('ship', packed)).toBe(false);
   });
 
   it('the last change is the latest timestamp; a reason is trimmed and bounded', () => {

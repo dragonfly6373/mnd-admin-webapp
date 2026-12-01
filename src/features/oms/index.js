@@ -13,4 +13,5 @@ export { FulfillmentsPage } from './pages/FulfillmentsPage.jsx';
 export { FulfillmentPage } from './pages/FulfillmentPage.jsx';
 export { OrderFulfillmentsPage } from './pages/OrderFulfillmentsPage.jsx';
 export { ShippingProfilesPage } from './pages/ShippingProfilesPage.jsx';
+export { FulfillmentProvidersPage } from './pages/FulfillmentProvidersPage.jsx';
 export { orderKeys } from './hooks/useOrders.js';

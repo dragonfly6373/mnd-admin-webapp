@@ -1,4 +1,5 @@
-// Labels, permission codes and status rules for staff fulfillments (TASK-011, backend E09-T06; OMS SAD §16).
+// Labels, permission codes and status rules for staff fulfillments (TASK-011, backend E09-T06, E09-T08; OMS SAD §13,
+// §16).
 
 /** Backend permission codes (E09-T04). */
 export const FulfillmentCodes = Object.freeze({
@@ -40,11 +41,24 @@ export const FULFILLMENT_MODE = {
   PICKUP: 'Pickup',
 };
 
+/** `StaffOrderDetail.fulfillmentMode` values (E08-T17). */
+export const FulfillmentMode = Object.freeze({ DELIVERY: 'DELIVERY', PICKUP: 'PICKUP' });
+
 /**
  * What each action needs and does. `code` is the permission, or 'provider' for ship and deliver (self_delivery for
  * SELF_DELIVERY, warehouse otherwise). `consequence` is shown in the confirmation.
  */
 export const FULFILLMENT_ACTIONS = {
+  handoff: {
+    label: 'Hand over to buyer',
+    icon: 'hand-extended-outline',
+    code: FulfillmentCodes.SELF_DELIVERY,
+    title: 'Hand this order over to the buyer?',
+    consequence:
+      'Use this when the buyer collects the items in person. It marks the fulfillment shipped and delivered at once and uses up the stock reserved for its items. It cannot be undone.',
+    pending: 'Handing over…',
+    done: 'Handed over to the buyer',
+  },
   pack: {
     label: 'Mark packed',
     icon: 'package-variant-closed',
@@ -93,10 +107,13 @@ export const FULFILLMENT_ACTIONS = {
   },
 };
 
-/** The actions the backend accepts in each status (FulfillmentExecutionService); anything else is a 409. */
+/**
+ * The actions the backend accepts in each status (FulfillmentExecutionService); anything else is a 409. `handoff` is
+ * offered only on SELF_DELIVERY (see `nextSteps`).
+ */
 export const STEPS = {
   [FulfillmentStatus.PLANNED]: ['pack', 'cancel'],
-  [FulfillmentStatus.PACKED]: ['ship', 'cancel'],
+  [FulfillmentStatus.PACKED]: ['handoff', 'ship', 'cancel'],
   [FulfillmentStatus.SHIPPED]: ['deliver'],
   [FulfillmentStatus.AWAITING_RISK_CLEARANCE]: ['clear', 'cancel'],
   [FulfillmentStatus.DELIVERED]: [],
@@ -111,13 +128,22 @@ export function codeFor(action, fulfillment) {
 }
 
 /**
- * The next steps for a fulfillment: `{ allowed: [action], missing: [{ action, code }] }`. `codes` are the current
- * store's permission codes. A step the person cannot take is listed with the code it needs, never hidden silently.
+ * Whether the handoff applies (E09-T08 OP5): only a SELF_DELIVERY fulfillment, and the backend takes it only when it
+ * has no address (a pickup). A fulfillment does not say whether it has one, so it is offered unless the order is known
+ * to be a delivery; a delivery gets a 409 with the backend's reason.
  */
-export function nextSteps(fulfillment, codes) {
+export const canHandOver = (fulfillment, mode) => fulfillment.providerId === SELF_DELIVERY_PROVIDER && mode !== FulfillmentMode.DELIVERY;
+
+/**
+ * The next steps for a fulfillment: `{ allowed: [action], missing: [{ action, code }] }`. `codes` are the current
+ * store's permission codes; `mode` is the order's `fulfillmentMode` when it is known. A step the person cannot take is
+ * listed with the code it needs, never hidden silently.
+ */
+export function nextSteps(fulfillment, codes, { mode = null } = {}) {
   const allowed = [];
   const missing = [];
   for (const action of STEPS[fulfillment.status] ?? []) {
+    if (action === 'handoff' && !canHandOver(fulfillment, mode)) continue;
     const code = codeFor(action, fulfillment);
     if (codes.includes(code)) allowed.push(action);
     else missing.push({ action, code });
@@ -141,5 +167,12 @@ export function checkReason(input) {
   return { reason };
 }
 
-/** Why the provider of a plan cannot be found from the order (no provider route exists; see the ADMIN-REQ). */
-export const PROVIDER_REQUEST = 'ADMIN-REQ-2026-11-27-fulfillment-provider-reads';
+/**
+ * Said before a self-delivery is delivered or handed over (E09-T08): a COD order's payment is captured once nothing
+ * is left to deliver, and a capture Payment refuses undoes the delivery (409, OP4).
+ */
+export const COD_NOTE =
+  'If the buyer pays cash on delivery, the payment is recorded as collected once the whole order is delivered. If the payment cannot be recorded, the delivery is not recorded either.';
+
+/** The actions that may capture a COD payment: deliver and handoff on SELF_DELIVERY. */
+export const capturesCod = (action, fulfillment) => (action === 'deliver' || action === 'handoff') && fulfillment.providerId === SELF_DELIVERY_PROVIDER;

@@ -1,9 +1,10 @@
 // The "Plan fulfillment" form (TASK-011, backend E09-T06). Quantities are exact decimals (BigDecimal on the backend):
 // checked as scaled BigInts and sent as strings, never through floating point (RULES §9).
 //
-// The plan needs a provider, and no backend route lists providers or which locations they serve. The only source is
-// the order's shipping method: its `shippingOptionId` names a shipping option, whose `providerId` the backend also
-// requires to match (FulfillmentExecutionService.validateShippingOption). See ADMIN-REQ-2026-11-27-fulfillment-provider-reads.
+// The provider comes from the order's shipping method: `providerId` on the staff order detail (backend E09-T11 D2) is
+// SELF_DELIVERY for a stall order, else the method's shipping option's current provider, else null. The locations to
+// offer are the ones that serve that provider (`GET …/stock-locations?providerId=`, E09-T11 D4), so a listed pair
+// passes the backend's plan check. A stall pickup plans with no address (E09-T08 OP1); the backend decides that.
 import { fromMinor, toMinor } from '@common/utils/money.js';
 
 /** Fraction digits the backend keeps for quantities. */
@@ -32,31 +33,37 @@ export function plannableItems(order) {
 
 /** Why a shipping method cannot name the provider, or null when it can. */
 export const MethodProblem = Object.freeze({
-  NO_OPTION: 'no-option', // the method was not made from a shipping option
-  UNKNOWN_OPTION: 'unknown-option', // the option is not in the shipping option list (deleted, or beyond the pages read)
-  NO_PROVIDER: 'no-provider', // the option names no provider
+  NO_PROVIDER: 'no-provider', // neither a stall method nor a shipping option with a provider
 });
 
-/**
- * The order's shipping methods as plan choices: `{ method, option, providerId, problem }`. `options` is a Map
- * id → shipping option (from `findShippingOptions`).
- */
-export function methodChoices(order, options) {
+/** The order's shipping methods as plan choices: `{ method, providerId, problem }`. */
+export function methodChoices(order) {
   return (order?.shippingMethods ?? []).map((method) => {
-    if (!method.shippingOptionId) return { method, option: null, providerId: null, problem: MethodProblem.NO_OPTION };
-    const option = options.get(method.shippingOptionId) ?? null;
-    if (!option) return { method, option: null, providerId: null, problem: MethodProblem.UNKNOWN_OPTION };
-    if (!option.providerId) return { method, option, providerId: null, problem: MethodProblem.NO_PROVIDER };
-    return { method, option, providerId: option.providerId, problem: null };
+    if (!method.providerId) return { method, providerId: null, problem: MethodProblem.NO_PROVIDER };
+    return { method, providerId: method.providerId, problem: null };
   });
 }
 
+/** The provider of the draft's method, or null while none usable is chosen. */
+export function providerOf(draft, choices) {
+  return choices.find((c) => c.method.id === draft.methodId && !c.problem)?.providerId ?? null;
+}
+
 /** The first draft: every unfulfilled line at its full remaining quantity; the one usable method chosen. */
-export function toPlanDraft(order, choices, defaultLocationId = '') {
+export function toPlanDraft(order, choices) {
   const usable = choices.filter((c) => !c.problem);
   const quantities = {};
   for (const { item, remaining } of plannableItems(order)) quantities[item.orderItemId] = remaining;
-  return { locationId: defaultLocationId ?? '', methodId: usable.length === 1 ? usable[0].method.id : '', quantities };
+  return { locationId: '', methodId: usable.length === 1 ? usable[0].method.id : '', quantities };
+}
+
+/**
+ * The location to preselect from the ones serving the chosen provider: the store's default when it is one of them,
+ * else the only one, else none.
+ */
+export function defaultLocation(locations, storeDefault) {
+  if (storeDefault && locations.some((l) => l.id === storeDefault)) return storeDefault;
+  return locations.length === 1 ? locations[0].id : '';
 }
 
 /**
@@ -90,7 +97,8 @@ export function checkPlan(draft, order, choices) {
   if (!items.length && !Object.keys(fieldErrors).some((key) => key.startsWith('quantity.'))) formErrors.push('Enter a quantity for at least one line.');
 
   if (formErrors.length || Object.keys(fieldErrors).length) return { errors: { formErrors, fieldErrors } };
-  const body = { locationId: draft.locationId, providerId: choice.providerId, shippingOptionId: choice.method.shippingOptionId, items };
+  // A stall method has no shipping option: the key is left out rather than sent as null.
+  const body = { locationId: draft.locationId, providerId: choice.providerId, ...(choice.method.shippingOptionId ? { shippingOptionId: choice.method.shippingOptionId } : {}), items };
   return { body };
 }
 

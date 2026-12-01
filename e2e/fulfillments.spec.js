@@ -1,6 +1,7 @@
-// TASK-011 browser check (backend E09-T06): the fulfillment list, one fulfillment with its header actions and the
-// ship confirmation, an order's Fulfillments tab with the plan drawer, and the shipping profiles page, at desktop and
-// phone width (layout, overflow, real focus, axe). Long IDs and names on purpose.
+// TASK-011 browser check (backend E09-T06, E09-T08, E09-T11): the fulfillment list, one fulfillment with its header
+// actions and the ship confirmation, an order's Fulfillments tab with the plan drawer, a pickup's handoff, the providers
+// by location, and the shipping profiles page, at desktop and phone width (layout, overflow, real focus, axe). Long IDs
+// and names on purpose.
 import { axeViolations, expect, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
 
 const at = '2026-11-27T08:00:00Z';
@@ -20,7 +21,7 @@ const ORDER = {
   currencyCode: 'vnd', total: 12500000, itemCount: 3, regionId: 'reg_vn', locale: 'vi-VN', salesChannelId: null, customerId: null, version: 1, createdAt: at, canceledAt: null,
   contactMasked: true, email: null, shippingAddress: null, billingAddress: null, totals: null, promotionIds: [], fulfillmentMode: 'DELIVERY', buyerNote: null,
   items: [item(1, 2), item(2, 0), item(3, 1)],
-  shippingMethods: [{ id: 'sm1', name: 'Giao hang tiet kiem', amount: 500000, taxInclusive: true, shippingOptionId: 'so_01JD8ZK3M4N5P6Q7R8S9T0V1W3' }],
+  shippingMethods: [{ id: 'sm1', name: 'Giao hang tiet kiem', amount: 500000, taxInclusive: true, shippingOptionId: 'so_01JD8ZK3M4N5P6Q7R8S9T0V1W3', providerId: 'ghtk_express_delivery' }],
   fulfillments: [{ id: FUL_ID, locationId: 'loc_hanoi_main', providerId: 'ghtk_express_delivery', packedAt: at, shippedAt: null, deliveredAt: null, canceledAt: null }],
 };
 const OPTION = { id: 'so_01JD8ZK3M4N5P6Q7R8S9T0V1W3', name: 'Giao hang tiet kiem', priceType: 'FLAT', serviceZoneId: 'sz_vietnam_north_01JD8ZK3M4N5', shippingProfileId: 'sp_default', providerId: 'ghtk_express_delivery', carrierId: 'ghtk', typeCode: 'standard', typeLabel: 'Standard delivery, 2 to 4 days', defaultProfilePriority: 1 };
@@ -84,7 +85,7 @@ test('an order’s Fulfillments tab and the plan drawer fit the screen and pass 
   const plan = page.getByRole('button', { name: 'Plan fulfillment' });
   await plan.click();
   const drawer = page.getByRole('dialog', { name: 'Plan a fulfillment' });
-  await expect(drawer.getByLabel(/^Stock location/)).toBeFocused();
+  await expect(drawer.getByLabel(/^Shipping method/)).toBeFocused();
   await expect(drawer.getByLabel(/^Stock location/)).toHaveValue('loc_hanoi_main');
   await expect(drawer.getByLabel(/^Quantity: Linen shirt with a rather long name 2/)).toHaveValue('2');
   await expect(drawer.getByLabel(/^Quantity: Linen shirt with a rather long name 1/)).toHaveCount(0); // already fulfilled
@@ -94,6 +95,46 @@ test('an order’s Fulfillments tab and the plan drawer fit the screen and pass 
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await expect(plan).toBeFocused();
+});
+
+test('a pickup’s fulfillment and its handoff confirmation fit the screen and pass axe', async ({ page, backend }, testInfo) => {
+  const pickup = ful({ providerId: 'SELF_DELIVERY', shippingOptionId: null });
+  backend.on('GET /stores/s1/orders/ord_1', ok({ ...ORDER, fulfillmentMode: 'PICKUP', shippingMethods: [{ id: 'sm9', name: 'Lay tai quay', amount: 0, taxInclusive: true, shippingOptionId: null, providerId: 'SELF_DELIVERY' }] }));
+  backend.on('GET /stores/s1/fulfillments', page1([pickup]));
+  backend.on(`GET /stores/s1/fulfillments/${FUL_ID}`, ok(pickup));
+  await signIn(page);
+  await openNav(page, 'Fulfillments');
+  await page.getByRole('link', { name: 'ord_1' }).first().click();
+  await page.getByRole('navigation', { name: 'Order sections' }).getByRole('link', { name: 'Fulfillments' }).click();
+  await expect(page.getByText('The buyer collects this order.')).toBeVisible();
+  await page.getByRole('link', { name: FUL_ID }).click();
+  await expect(page.getByText('Ready for pickup.')).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('pickup.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
+
+  const handoff = page.getByRole('button', { name: 'Hand over to buyer' });
+  await handoff.click();
+  const dialog = page.getByRole('dialog', { name: 'Hand this order over to the buyer?' });
+  await expect(dialog.getByText(/If the buyer pays cash on delivery/)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('handoff.png') });
+  expect(await axeViolations(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(handoff).toBeFocused();
+});
+
+test('the providers by location fit the screen and pass axe', async ({ page, backend }, testInfo) => {
+  backend.on('GET /stores/s1/stock-locations/loc_hanoi_main/fulfillment-providers', ok([{ id: 'SELF_DELIVERY', isSelfDelivery: true }, { id: 'ghtk_express_delivery', isSelfDelivery: false }]));
+  backend.on('GET /stores/s1/stock-locations/loc_danang/fulfillment-providers', ok([]));
+  await signIn(page);
+  await openNav(page, 'Fulfillment providers');
+  await expect(page.getByText('ghtk_express_delivery')).toBeVisible();
+  await expect(page.getByText('No enabled provider.')).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('providers.png'), fullPage: true });
+  expect(await axeViolations(page)).toEqual([]);
 });
 
 test('the shipping profiles page fits the screen and passes axe', async ({ page }, testInfo) => {

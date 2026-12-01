@@ -1,7 +1,8 @@
 // Staff fulfillments (TASK-011) through the real app: route access by the three fulfillment codes, the store's list
 // with filters in the request and the URL, one fulfillment's actions by status and code, stale and unknown outcomes,
-// risk clearance, planning from an order (provider from the shipping method, one Idempotency-Key per opening), and the
-// read-only shipping profiles. Contract: backend E09-T06 (FulfillmentStaffController, ShippingOptionStaffController).
+// risk clearance, planning from an order (provider from the shipping method, locations serving it, one Idempotency-Key
+// per opening), the pickup handoff, the providers by location, and the read-only shipping profiles. Contract: backend
+// E09-T06 (FulfillmentStaffController, ShippingOptionStaffController), E09-T08 (handoff), E09-T11 (provider reads).
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
@@ -32,11 +33,18 @@ const ORDER = {
     { orderItemId: 'oi1', lineItemId: 'li1', title: 'Linen shirt', variantTitle: 'S', sku: 'SHIRT-S', productId: 'p1', variantId: 'v1', unitPrice: 600000, quantity: 2, fulfilledQuantity: 1, shippedQuantity: 0, deliveredQuantity: 0, returnRequestedQuantity: 0 },
     { orderItemId: 'oi2', lineItemId: 'li2', title: 'Tote bag', variantTitle: null, sku: 'TOTE', productId: 'p2', variantId: 'v2', unitPrice: 100000, quantity: 1, fulfilledQuantity: 0, shippedQuantity: 0, deliveredQuantity: 0, returnRequestedQuantity: 0 },
   ],
-  shippingMethods: [{ id: 'sm1', name: 'Standard', amount: 30000, taxInclusive: true, shippingOptionId: 'so1' }],
+  shippingMethods: [{ id: 'sm1', name: 'Standard', amount: 30000, taxInclusive: true, shippingOptionId: 'so1', providerId: 'ghtk' }],
   fulfillments: [{ id: 'ful_1', locationId: 'loc1', providerId: 'ghtk', packedAt: null, shippedAt: null, deliveredAt: null, canceledAt: null }],
 };
 const OPTION = { id: 'so1', name: 'Standard', priceType: 'FLAT', serviceZoneId: 'sz1', shippingProfileId: 'sp1', providerId: 'ghtk', carrierId: 'ghtk', typeCode: 'standard', typeLabel: 'Standard delivery', defaultProfilePriority: 1 };
 const LOCATIONS = [{ id: 'loc1', name: 'Hanoi warehouse' }, { id: 'loc2', name: 'Da Nang shop' }];
+const STALL_ORDER = {
+  ...ORDER,
+  fulfillmentMode: 'PICKUP',
+  shippingAddress: null,
+  shippingMethods: [{ id: 'sm9', name: 'Stall pickup', amount: 0, taxInclusive: true, shippingOptionId: null, providerId: 'SELF_DELIVERY' }],
+  fulfillments: [],
+};
 const SETTINGS = { storeId: 's1', name: 'Store S1', defaultCurrencyCode: 'VND', supportedCurrencies: [], supportedLocales: [], defaultRegionId: null, defaultSalesChannelId: null, defaultLocationId: 'loc2', reservationExpiryMinutes: null, incomplete: false };
 
 const only = (...permissions) => meResponse({ stores: [{ storeId: 's1', permissions }] });
@@ -204,7 +212,6 @@ describe('planning from an order', () => {
     const view = await at_('/orders/ord_1/fulfillments', options);
     view.backend.fallback('GET /stores/s1/orders/ord_1', ok(order));
     view.backend.fallback('GET /stores/s1/fulfillments', listOf([ful()]));
-    view.backend.fallback('GET /stores/s1/shipping-options', ok({ data: [OPTION], total: 1, page: 0, limit: 100 }));
     await screen.findByRole('heading', { level: 1, name: 'Fulfillments of order #1042' }, { timeout: 5000 });
     return view;
   }
@@ -218,10 +225,13 @@ describe('planning from an order', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Plan fulfillment' }));
     const drawer = await screen.findByRole('dialog', { name: 'Plan a fulfillment' });
-    const location = await within(drawer).findByRole('combobox', { name: /Stock location/ });
-    expect(location.value).toBe('loc2'); // the store's default location
-    expect(within(drawer).getByRole('combobox', { name: /Shipping method/ }).value).toBe('sm1');
+    expect((await within(drawer).findByRole('combobox', { name: /Shipping method/ })).value).toBe('sm1');
     expect(within(drawer).getByRole('option', { name: 'Standard · ghtk' })).toBeTruthy();
+    const location = within(drawer).getByRole('combobox', { name: /Stock location/ });
+    await waitFor(() => expect(location.value).toBe('loc2')); // the store's default, which serves the provider
+    // Only the locations the method's provider serves (E09-T11 D4); no shipping-option lookup any more.
+    expect(gets(backend, 'GET /stores/s1/stock-locations').map((c) => c.url)).toContain('/api/stores/s1/stock-locations?page=0&limit=100&providerId=ghtk');
+    expect(gets(backend, 'GET /stores/s1/shipping-options')).toEqual([]);
     const shirt = within(drawer).getByRole('textbox', { name: 'Quantity: Linen shirt (S)' });
     expect(shirt.value).toBe('1'); // 2 ordered, 1 already fulfilled
     expect(within(drawer).getByRole('textbox', { name: 'Quantity: Tote bag' }).value).toBe('1');
@@ -254,21 +264,55 @@ describe('planning from an order', () => {
     const { backend } = await tab();
     fireEvent.click(screen.getByRole('button', { name: 'Plan fulfillment' }));
     const drawer = await screen.findByRole('dialog', { name: 'Plan a fulfillment' });
-    await within(drawer).findByRole('combobox', { name: /Stock location/ });
+    await waitFor(() => expect(within(drawer).getByRole('combobox', { name: /Stock location/ }).value).toBe('loc2'));
     backend.on('POST /stores/s1/orders/ord_1/fulfillments', fail(409, 'CONFLICT', 'Fulfillment location does not match the inventory reservation location'));
     fireEvent.click(within(drawer).getByRole('button', { name: 'Plan fulfillment' }));
     expect(await within(drawer).findByText('Fulfillment location does not match the inventory reservation location')).toBeTruthy();
     expect(within(drawer).getByRole('combobox', { name: /Stock location/ }).matches(':disabled')).toBe(false);
   });
 
-  it('when no shipping method names a provider, it says so and names the request instead of a form', async () => {
-    await tab({ ...ORDER, shippingMethods: [{ id: 'sm9', name: 'Stall delivery', amount: 0, taxInclusive: true, shippingOptionId: null }] });
+  it('when no shipping method has a provider, it says so instead of a form', async () => {
+    await tab({ ...ORDER, shippingMethods: [{ id: 'sm8', name: 'Old courier', amount: 0, taxInclusive: true, shippingOptionId: 'so8', providerId: null }] });
     fireEvent.click(screen.getByRole('button', { name: 'Plan fulfillment' }));
     const drawer = await screen.findByRole('dialog', { name: 'Plan a fulfillment' });
-    expect(await within(drawer).findByText('The provider cannot be found from this order.')).toBeTruthy();
-    expect(within(drawer).getByText('Stall delivery was not made from a shipping option.')).toBeTruthy();
-    expect(within(drawer).getByText(/ADMIN-REQ-2026-11-27-fulfillment-provider-reads/)).toBeTruthy();
+    expect(await within(drawer).findByText('This order has no shipping method with a provider.')).toBeTruthy();
+    expect(within(drawer).getByText('Old courier has no shipping option with a provider, and is not a market stall method.')).toBeTruthy();
     expect(within(drawer).queryByRole('button', { name: 'Plan fulfillment' })).toBeNull();
+  });
+
+  it('a stall pickup plans with self-delivery from the stall’s location, without a shipping option (E09-T08, E09-T11)', async () => {
+    const { backend } = await tab(STALL_ORDER);
+    expect(screen.getByText('The buyer collects this order.')).toBeTruthy();
+    backend.on('GET /stores/s1/stock-locations', paged([{ id: 'loc_stall', name: 'Stall 12 counter' }], 1));
+    fireEvent.click(screen.getByRole('button', { name: 'Plan fulfillment' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Plan a fulfillment' });
+    expect(await within(drawer).findByRole('option', { name: 'Stall pickup · self-delivery' })).toBeTruthy();
+    const location = within(drawer).getByRole('combobox', { name: /Stock location/ });
+    await waitFor(() => expect(location.value).toBe('loc_stall')); // the only location serving SELF_DELIVERY
+    expect(backend.last('GET /stores/s1/stock-locations').url).toContain('providerId=SELF_DELIVERY');
+    backend.on('POST /stores/s1/orders/ord_1/fulfillments', ok(ful({ id: 'ful_9', providerId: 'SELF_DELIVERY', shippingOptionId: null, locationId: 'loc_stall' })));
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Plan fulfillment' }));
+    expect(await toast('Fulfillment planned')).toBeTruthy();
+    expect(backend.last('POST /stores/s1/orders/ord_1/fulfillments').body).toEqual({
+      locationId: 'loc_stall',
+      providerId: 'SELF_DELIVERY',
+      items: [
+        { orderItemId: 'oi1', quantity: '1' },
+        { orderItemId: 'oi2', quantity: '1' },
+      ],
+    });
+  });
+
+  it('when no location serves the method’s provider, it says so and nothing can be sent', async () => {
+    const { backend } = await tab();
+    backend.on('GET /stores/s1/stock-locations', paged([], 0));
+    fireEvent.click(screen.getByRole('button', { name: 'Plan fulfillment' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Plan a fulfillment' });
+    expect(await within(drawer).findByText('No stock location can ship with this provider.')).toBeTruthy();
+    expect(within(drawer).getByRole('combobox', { name: /Stock location/ }).value).toBe('');
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Plan fulfillment' }));
+    expect(await within(drawer).findByText('Choose the stock location the items leave from.', { selector: '.field-error' })).toBeTruthy();
+    expect(gets(backend, 'POST /stores/s1/orders/ord_1/fulfillments')).toEqual([]);
   });
 
   it('without inventory.read the planner names the code instead of a form', async () => {
@@ -284,6 +328,91 @@ describe('planning from an order', () => {
     await tab(ORDER, { me: only('order.read', 'fulfillment.risk_clearance') });
     expect(screen.queryByRole('button', { name: 'Plan fulfillment' })).toBeNull();
     expect(screen.getByText(/Planning a fulfillment needs/).textContent).toContain('fulfillment.warehouse');
+  });
+});
+
+describe('pickup handoff (E09-T08)', () => {
+  const packed = ful({ providerId: 'SELF_DELIVERY', shippingOptionId: null, status: 'PACKED', packedAt: at });
+
+  it('from a pickup order, a packed self-delivery is handed over in one step, with the COD note', async () => {
+    const { backend } = await at_('/orders/ord_1/fulfillments');
+    backend.fallback('GET /stores/s1/orders/ord_1', ok(STALL_ORDER));
+    backend.fallback('GET /stores/s1/fulfillments', listOf([packed]));
+    backend.fallback('GET /stores/s1/fulfillments/ful_1', ok(packed));
+    fireEvent.click(await screen.findByRole('link', { name: 'ful_1' }, { timeout: 5000 }));
+    await screen.findByRole('heading', { level: 1, name: 'Fulfillment ful_1' });
+    expect(screen.getByText('Ready for pickup.')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Fulfillment' })).getByText('Pickup')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mark shipped' })).toBeTruthy(); // still accepted (OP5)
+    expect(gets(backend, 'GET /stores/s1/orders/ord_1')).toHaveLength(1); // the mode came from the order already read
+    expect(await axeViolations(screen.getByRole('main'))).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hand over to buyer' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Hand this order over to the buyer?' });
+    expect(within(dialog).getByText(/If the buyer pays cash on delivery/)).toBeTruthy();
+    expect(await axeViolations(dialog)).toEqual([]);
+    backend.on('POST /stores/s1/fulfillments/ful_1/handoff', ok({ ...packed, status: 'DELIVERED', shippedAt: at, deliveredAt: at }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hand over to buyer' }));
+    expect(await toast('Handed over to the buyer')).toBeTruthy();
+    expect(backend.last('POST /stores/s1/fulfillments/ful_1/handoff').body).toBeUndefined();
+    expect(within(screen.getByRole('region', { name: 'Fulfillment' })).getByText('Delivered')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Hand over|Mark/ })).toBeNull();
+  });
+
+  it('a delivery order offers no handoff; opened directly, the handoff is offered and a refusal explains itself', async () => {
+    const { backend, router } = await at_('/orders/ord_1/fulfillments');
+    backend.fallback('GET /stores/s1/orders/ord_1', ok(ORDER)); // DELIVERY
+    backend.fallback('GET /stores/s1/fulfillments', listOf([packed]));
+    backend.fallback('GET /stores/s1/fulfillments/ful_1', ok(packed));
+    fireEvent.click(await screen.findByRole('link', { name: 'ful_1' }, { timeout: 5000 }));
+    await screen.findByRole('heading', { level: 1, name: 'Fulfillment ful_1' });
+    expect(screen.getByRole('button', { name: 'Mark shipped' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hand over to buyer' })).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Fulfillment' })).getByText('Delivery')).toBeTruthy();
+
+    // Another fulfillment, opened without its order: the mode is unknown, so the handoff is offered.
+    const other = { ...packed, id: 'ful_2', orderId: 'ord_2' };
+    backend.fallback('GET /stores/s1/fulfillments/ful_2', ok(other));
+    await act(() => router.navigate('/fulfillments/ful_2'));
+    await screen.findByRole('heading', { level: 1, name: 'Fulfillment ful_2' });
+    expect(gets(backend, 'GET /stores/s1/orders/ord_2')).toEqual([]); // no audited order read for the mode
+    expect(screen.queryByText('Ready for pickup.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Hand over to buyer' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Hand this order over to the buyer?' });
+    backend.on('POST /stores/s1/fulfillments/ful_2/handoff', fail(409, 'CONFLICT', 'Only a pickup without a delivery address can be handed over'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hand over to buyer' }));
+    expect(await toast('Only a pickup without a delivery address can be handed over The fulfillment has been refreshed.')).toBeTruthy();
+  });
+
+  it('warehouse staff see the handoff needs self_delivery', async () => {
+    const view = await at_('/fulfillments/ful_1', { me: only('fulfillment.warehouse', 'order.read') });
+    view.backend.on('GET /stores/s1/fulfillments/ful_1', ok(packed));
+    await screen.findByRole('heading', { level: 1, name: 'Fulfillment ful_1' }, { timeout: 5000 });
+    expect(screen.queryByRole('button', { name: 'Hand over to buyer' })).toBeNull();
+    expect(screen.getByText(/Hand over to buyer needs/).textContent).toContain('fulfillment.self_delivery');
+  });
+});
+
+describe('providers by location (E09-T11)', () => {
+  it('lists each location’s providers, marks self-delivery and says when there are none', async () => {
+    const { backend } = await at_('/fulfillments/providers');
+    backend.on('GET /stores/s1/stock-locations/loc1/fulfillment-providers', ok([{ id: 'SELF_DELIVERY', isSelfDelivery: true }, { id: 'ghtk', isSelfDelivery: false }]));
+    backend.on('GET /stores/s1/stock-locations/loc2/fulfillment-providers', ok([]));
+    expect(await screen.findByRole('list', { name: 'Providers by stock location' }, { timeout: 5000 })).toBeTruthy();
+    const hanoi = screen.getByRole('region', { name: 'Hanoi warehouse' });
+    expect(await within(hanoi).findByText('ghtk')).toBeTruthy();
+    expect(within(hanoi).getByText('SELF_DELIVERY')).toBeTruthy();
+    expect(within(hanoi).getByText('Self-delivery')).toBeTruthy();
+    expect(within(hanoi).getByText('loc1')).toBeTruthy();
+    expect(await within(screen.getByRole('region', { name: 'Da Nang shop' })).findByText('No enabled provider.')).toBeTruthy();
+    expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Fulfillment providers' })).toBeTruthy();
+    expect(await axeViolations(screen.getByRole('main'))).toEqual([]);
+  });
+
+  it('without inventory.read the locations cannot be listed, and the code is named', async () => {
+    const { backend } = await at_('/fulfillments/providers', { me: only('fulfillment.warehouse') });
+    expect(await screen.findByText('Listing locations needs another permission.', {}, { timeout: 5000 })).toBeTruthy();
+    expect(gets(backend, 'GET /stores/s1/stock-locations')).toEqual([]);
   });
 });
 

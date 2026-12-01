@@ -31,6 +31,19 @@ export function useOrder(storeId, orderId) {
   });
 }
 
+/**
+ * The order's detail only if this session already read it (for example on the order's pages): never a request. For
+ * screens that need one field of the order without causing another audited full view.
+ */
+export function useCachedOrder(storeId, orderId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: orderKeys.detail({ kind: 'order', id: orderId, storeId }),
+    queryFn: ({ signal }) => api.getOrder(client, storeId, orderId, signal),
+    enabled: false,
+  }).data;
+}
+
 export function useOrderChanges(storeId, orderId) {
   const client = useApiClient();
   return useQuery({

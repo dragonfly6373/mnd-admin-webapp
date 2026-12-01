@@ -1,11 +1,12 @@
 // Staff fulfillment and shipping reads (TASK-011). Contract: mnd-store-api modules/oms FulfillmentStaffController,
-// ShippingOptionStaffController, FulfillmentResponse and StaffShipping* DTOs (backend E09-T06, approved 2026-11-27,
-// `e76fe86`; OMS SAD §16). Human sessions only; API keys get 403.
+// ShippingOptionStaffController, StockLocationStaffController, FulfillmentResponse and StaffShipping* DTOs (backend
+// E09-T06, approved 2026-11-27, `e76fe86`; E09-T08 handoff, approved 2026-11-27; E09-T11 provider reads, approved
+// 2026-12-01, `acd3cb8`; OMS SAD §13, §16). Human sessions only; API keys get 403.
 //
 // Permissions in the path store: reads need any of fulfillment.warehouse / .risk_clearance / .self_delivery (a holder
 // of only self_delivery sees only SELF_DELIVERY fulfillments); plan, pack and cancel need warehouse; ship and deliver
-// need self_delivery for SELF_DELIVERY and warehouse otherwise; risk clearance needs risk_clearance; the shipping
-// reads need warehouse. A fulfillment of another store is 404.
+// need self_delivery for SELF_DELIVERY and warehouse otherwise; the handoff needs self_delivery; risk clearance needs
+// risk_clearance; the shipping reads and a location's providers need warehouse. A fulfillment of another store is 404.
 
 const store = (storeId) => `/stores/${encodeURIComponent(storeId)}`;
 const fulfillmentPath = (storeId, id) => `${store(storeId)}/fulfillments/${encodeURIComponent(id)}`;
@@ -57,10 +58,15 @@ export async function planFulfillment(client, storeId, orderId, body, idempotenc
   return data;
 }
 
-/** The transitions without a body. Each replay returns the current state and never moves stock twice. */
-export const TRANSITIONS = Object.freeze(['pack', 'ship', 'deliver', 'cancel']);
+/**
+ * The transitions without a body. Each replay returns the current state and never moves stock twice. `handoff`
+ * (E09-T08) ships and delivers a packed pickup (a SELF_DELIVERY fulfillment with no address) in one step; any other
+ * fulfillment is a 409. `deliver` and `handoff` on SELF_DELIVERY capture a COD payment once the order has nothing left
+ * to deliver; when Payment refuses, nothing is recorded and the answer is a 409.
+ */
+export const TRANSITIONS = Object.freeze(['pack', 'ship', 'deliver', 'handoff', 'cancel']);
 
-/** `POST …/fulfillments/{id}/{pack|ship|deliver|cancel}` → FulfillmentResponse. */
+/** `POST …/fulfillments/{id}/{pack|ship|deliver|handoff|cancel}` → FulfillmentResponse. */
 export async function transitionFulfillment(client, storeId, fulfillmentId, action) {
   if (!TRANSITIONS.includes(action)) throw new Error(`Unknown fulfillment transition: ${action}`);
   const { data } = await client.post(`${fulfillmentPath(storeId, fulfillmentId)}/${action}`);
@@ -96,21 +102,12 @@ export async function listShippingProfiles(client, storeId, params = {}, signal)
   return page(await client.get(`${store(storeId)}/shipping-profiles`, { query: { page: pageIndex, limit }, signal }));
 }
 
-/** Pages read at most when looking options up by ID (there is no by-ID route). */
-export const OPTION_LOOKUP_PAGES = 5;
-
 /**
- * Shipping options by ID, for the planner: the list has no ID filter or by-ID route, so read pages of 100 until every
- * wanted ID is found or the list ends (at most OPTION_LOOKUP_PAGES pages). Returns a Map id → option; IDs not found
- * are missing from it.
+ * `GET /stores/{storeId}/stock-locations/{locationId}/fulfillment-providers` (E09-T11 D1): the providers a plan from
+ * this location accepts, `[{ id, isSelfDelivery }]` in ID order, not paged. Disabled providers are never listed; a
+ * location with none is `[]`. There is no provider name. Needs warehouse; an unknown location is 404.
  */
-export async function findShippingOptions(client, storeId, ids, signal) {
-  const wanted = new Set(ids);
-  const found = new Map();
-  for (let pageIndex = 0; pageIndex < OPTION_LOOKUP_PAGES && found.size < wanted.size; pageIndex += 1) {
-    const result = await listShippingOptions(client, storeId, { page: pageIndex, limit: MAX_LIMIT }, signal);
-    for (const option of result.rows) if (wanted.has(option.id)) found.set(option.id, option);
-    if ((pageIndex + 1) * MAX_LIMIT >= result.total || result.rows.length === 0) break;
-  }
-  return found;
+export async function listLocationProviders(client, storeId, locationId, signal) {
+  const { data } = await client.get(`${store(storeId)}/stock-locations/${encodeURIComponent(locationId)}/fulfillment-providers`, { signal });
+  return data ?? [];
 }

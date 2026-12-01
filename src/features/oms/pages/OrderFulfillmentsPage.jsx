@@ -8,7 +8,7 @@ import { useFulfillmentAccess, useFulfillments } from '../hooks/useFulfillments.
 import { useOrder } from '../hooks/useOrders.js';
 import { MAX_LIMIT } from '../api/fulfillment-api.js';
 import { orderLabel } from '../utils/order-copy.js';
-import { FulfillmentCodes } from '../utils/fulfillment-copy.js';
+import { FulfillmentCodes, FulfillmentMode } from '../utils/fulfillment-copy.js';
 
 function Fulfillments({ storeId, orderId }) {
   const order = useOrder(storeId, orderId);
@@ -32,6 +32,11 @@ function Fulfillments({ storeId, orderId }) {
       {!canPlan && !canceled && (
         <Alert tone="info">Planning a fulfillment needs <code className="text-mono">{FulfillmentCodes.WAREHOUSE}</code> in this store.</Alert>
       )}
+      {order.data.fulfillmentMode === FulfillmentMode.PICKUP && !canceled && (
+        <Alert tone="info" title="The buyer collects this order.">
+          It is a pickup, so there is no delivery address. Once a fulfillment is packed, open it and hand it over when the buyer arrives.
+        </Alert>
+      )}
       {selfDeliveryOnly && <Alert tone="info">Only this order’s self-delivery fulfillments are listed: your permission in this store is for delivering orders yourself.</Alert>}
       <FulfillmentTable
         storeId={storeId}
@@ -51,7 +56,7 @@ function Fulfillments({ storeId, orderId }) {
   );
 }
 
-/** /orders/:id/fulfillments: the order's fulfillments and "Plan fulfillment" (TASK-011, backend E09-T06). */
+/** /orders/:id/fulfillments: the order's fulfillments and "Plan fulfillment" (TASK-011, backend E09-T06, E09-T08). */
 export function OrderFulfillmentsPage() {
   return <OrderRoute>{(storeId, id) => <Fulfillments storeId={storeId} orderId={id} />}</OrderRoute>;
 }

@@ -2,6 +2,7 @@
 // GET /stores/{storeId} is `standard` or `market_stall`. In a stall the store codes do not reach shared catalog,
 // inventory and sales-channel data (`CatalogOwnerGuard.shared`, `SalesChannelStaffService.requireManage`), the
 // platform codes still do, and the checkout defaults cannot change whoever asks (`requireStallDefaultsUnchanged`).
+// Shared stock-location writes are refused in a stall unless a platform code admits the caller (backend E09-T08).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
@@ -202,5 +203,28 @@ describe('sales channels in a market stall (TASK-026)', () => {
   it('stay editable with platform.sales_channels.manage', async () => {
     await at('/settings/sales-channels', { platformPermissions: PLATFORM });
     expect(await screen.findByRole('button', { name: 'New sales channel' }, { timeout: 5000 })).toBeTruthy();
+  });
+});
+
+describe('stock locations in a market stall (E09-T08 stall guard)', () => {
+  const LOCATION = { id: 'loc_cluster', name: 'Riverside pickup', address: null, createdAt: '2026-11-27T10:00:00Z', updatedAt: '2026-11-27T10:00:00Z' };
+
+  it('are read-only with the reason without the platform code', async () => {
+    const { backend, container } = await at('/inventory/locations');
+    backend.on('GET /stores/s1/stock-locations', paged([LOCATION]));
+    expect(await screen.findByText(/This store is a market stall. Stock locations are shared by every store/, {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText('Riverside pickup')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'New stock location' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Actions for location Riverside pickup' })).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('stay editable with platform.inventory.manage, and a standard store is unchanged', async () => {
+    await at('/inventory/locations', { platformPermissions: PLATFORM });
+    expect(await screen.findAllByRole('button', { name: 'New stock location' }, { timeout: 5000 })).not.toHaveLength(0);
+    expect(screen.queryByText(/This store is a market stall/)).toBeNull();
+    cleanup();
+    await at('/inventory/locations', { storeKinds: { s1: 'standard' } });
+    expect(await screen.findAllByRole('button', { name: 'New stock location' }, { timeout: 5000 })).not.toHaveLength(0);
   });
 });

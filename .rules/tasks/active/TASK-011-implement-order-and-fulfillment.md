@@ -1,6 +1,6 @@
 # TASK-011: Implement order and fulfillment
 
-- **Status:** Active. Read slice done (2026-11-21). Fulfillment slice done (2026-11-27) against backend E09-T06 (approved, `e76fe86`), with E08-T17 on the order summary. Still **blocked on the backend**: cancellation, returns and claims wait for E08-T04 (not started, rechecked 2026-11-27 at mnd-store-api `d2fd19f`); fulfillment providers and labels wait for provider reads (`ADMIN-REQ-2026-11-27-fulfillment-provider-reads`) and E09-T05. Those routes are marked `unavailable` in the app.
+- **Status:** Active. Read slice done (2026-11-21). Fulfillment slice done (2026-11-27) against backend E09-T06 (approved, `e76fe86`), with E08-T17 on the order summary. **Provider and pickup slice done (2026-12-01)** against E09-T11 (approved, `acd3cb8`) and E09-T08 (approved, `5ff7e2c`): see "Session 2026-12-01". Still **blocked on the backend**: returns and claims wait for E08-T04 (no brief, rechecked 2026-12-01 at mnd-store-api `598a4ac`); labels and tracking wait for E09-T05; shipping-option writes wait for E09-T09. **Ready to build:** E08-T15 cancel-uncollected (approved 2026-11-28), not built yet.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -124,3 +124,52 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - **Next action:** superseded by the 2026-11-27 recheck below.
 - **Recheck 2026-11-27 (mnd-store-api `754b300`, during the TASK-015 channel-writes slice):** E08-T04 still has no brief, E09-T05 is still open, E09-T09 has not been added, and `ADMIN-REQ-2026-11-27-fulfillment-provider-reads.md` is still unanswered in `input/`. **New:** E09-T08 is approved and archived (`5ff7e2c`, `754b300`; [brief](../../backend-api/tasks/completed/E09-T08-pickup-handoff-cod-stall-guard.md), OP1–OP6 = A). It adds stall pickup plans with no delivery address, `POST /stores/{storeId}/fulfillments/{id}/handoff` (`fulfillment.self_delivery`, packed `SELF_DELIVERY` with no address, ships and delivers in one idempotent step), COD capture on `/deliver` and `/handoff`, and the `market_stall` `403` on shared stock-location writes (OP6: `platform.inventory.manage` still admitted). Not built here yet. It is the next TASK-011 slice, to be scoped with the user from the brief and source.
 - **Next action:** scope the E09-T08 slice (handoff action, pickup display, stall guard on stock-location writes). Keep rechecking E08-T04, E09-T05/T09 and the provider request.
+
+## Session 2026-12-01: provider reads (E09-T11) and pickup handoff (E09-T08)
+
+**Checked:** mnd-store-api at `598a4ac`. E09-T11 (staff fulfillment planning reads) answers `ADMIN-REQ-2026-11-27-fulfillment-provider-reads` and is approved (`acd3cb8`). E09-T08 (pickup handoff, COD on self-delivery, stall guard) is approved (`5ff7e2c`). The user chose to build both together (2026-12-01). E08-T15 (cancel-uncollected) is also approved, but it is not part of this slice.
+
+**Contract facts used:**
+- E09-T11 D2: `StaffOrderShippingMethod.providerId`. It is `SELF_DELIVERY` for a stall method; otherwise it is the shipping option's current provider (kept even after the option is soft-deleted), or `null`.
+- E09-T11 D4: `GET /stores/{storeId}/stock-locations?providerId=` returns only the live locations with a live link to that provider while it is enabled, which are exactly the locations the plan check accepts. Access is unchanged (`inventory.read`). An unknown or disabled provider gives an empty page.
+- E09-T11 D1: `GET /stores/{storeId}/stock-locations/{locationId}/fulfillment-providers` (`fulfillment.warehouse`) returns `[{ id, isSelfDelivery }]`, not paged. Disabled providers are never listed, and there is no name.
+- E09-T11 D3 (the `id` filter on shipping options) is not used: D2 made the lookup unnecessary.
+- E09-T08:
+  - A stall pickup plans with no address (OP1).
+  - `POST /stores/{storeId}/fulfillments/{id}/handoff` (`fulfillment.self_delivery`) applies only to a **packed** `SELF_DELIVERY` fulfillment with no address; anything else is a `409`. It ships and delivers in one idempotent step (OP2, OP5). `/ship` and `/deliver` still work on a pickup.
+  - `/deliver` and `/handoff` on `SELF_DELIVERY` capture a COD payment once the order has nothing undelivered. When Payment refuses, the delivery is rolled back with a `409` (OP3, OP4).
+  - In a `market_stall`, stock-location create and update are `403` unless the caller has `platform.inventory.manage` (OP6).
+- `FulfillmentResponse` does not say whether a fulfillment has an address. Pickup versus delivery is the order's `fulfillmentMode`.
+
+**Built:**
+- **Planner:**
+  - The provider comes from `method.providerId`. `findShippingOptions` (the 5-page lookup), `useShippingOptionsById` and `PROVIDER_REQUEST` are removed.
+  - The method is now the first field. The location list is `useStockLocationList(storeId, { providerId })`, preselecting the store's default when it is listed, else the only location.
+  - When no location serves the provider, the planner says so.
+  - A stall method sends no `shippingOptionId`.
+  - The "no provider" state no longer names the request.
+- **`/fulfillments/providers`:** now available (`fulfillment.warehouse`). It shows one card per stock location with its providers, self-delivery marked, from one D1 read per location on the first page of 100. It names `inventory.read` when that code is missing. A table was tried first; on a phone it scrolled sideways and cut off provider codes, so the page uses cards.
+- **Handoff:**
+  - "Hand over to buyer" on a packed `SELF_DELIVERY` fulfillment (`fulfillment.self_delivery`), shown first, with "Mark shipped" still offered.
+  - It is hidden when the order is known to be `DELIVERY`. The mode comes only from the order query already in the cache (`useCachedOrder`, which never sends a request), because a fresh order read with `customer.contact.read` is an audited full view. Without a cached order the handoff is offered, and a delivery gets the backend's `409` reason.
+  - The detail page shows "Delivery or pickup" and "Ready for pickup" when the mode is known.
+  - Deliver and handoff on self-delivery show the COD note.
+  - The order's Fulfillments tab explains that a pickup is handed over.
+- **Stall guard:** `useCatalogAccess().canManageLocations` (the shared-write rule). `/inventory/locations` hides create and edit in a stall without `platform.inventory.manage`, and explains why.
+- New icon: `hand-extended-outline`.
+- The `storeconfig` stock-location key and hook take an optional `providerId`. The key extends the plain one, so the catalog's invalidation still covers it.
+
+**Verified (2026-12-01):**
+- `eslint` on every changed file passes.
+- `npm test`: 584 passed, 75 files, 2 workers. In the first full run, `App.orders.test.jsx` had one timeout under parallel load (other sessions were running backend tests at the same time). It passed alone and in the next full run.
+- `vite build` passes.
+- Stubbed Playwright, desktop and phone: `fulfillments` (now 5 cases, adding the pickup handoff and the providers page), `store-kind`, `catalog`, `store-settings` and `orders` give 48 passed, with axe `[]` and no sideways scroll. The pickup, handoff and providers screenshots were reviewed.
+- New app tests:
+  - `App.fulfillments.test.jsx`, now 22 tests: provider-filtered locations, the stall pickup plan without an option, no serving location, the handoff from a pickup order, delivery mode hiding the handoff, an uncached order not being read, the handoff `409`, warehouse missing `self_delivery`, and the providers page with and without `inventory.read`.
+  - `App.store-kind.test.jsx`: the stock-location stall guard with and without the platform code, and a standard store.
+- Unit tests cover the plan helpers, the handoff steps and COD rules, and the location-providers API.
+- `.rules/design/output/scss/icons.scss` is synced (design-sync test).
+
+**Not covered live:** the dev seed has no orders, so a live plan or handoff needs a checkout first (same as 2026-11-27). No phone code was spent.
+
+**Next action:** build E08-T15 cancel-uncollected (`POST /stores/{storeId}/orders/{orderId}/cancel-uncollected`, `order.manage`, optional `{reason}` of at most 500 characters, returns the staff order detail). Scope it with the user from the [brief](../../backend-api/tasks/completed/E08-T15-payment-instructions-cancel-uncollected.md). Keep rechecking E08-T04, E09-T05 and E09-T09.

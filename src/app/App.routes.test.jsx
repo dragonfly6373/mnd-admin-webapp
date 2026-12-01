@@ -117,7 +117,7 @@ describe('navigation and availability', () => {
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // backend E09-T06 (TASK-011)
-    expect(within(nav).queryByRole('link', { name: 'Fulfillment providers' })).toBeNull(); // granted, but no backend route
+    expect(within(nav).getByRole('link', { name: 'Fulfillment providers' })).toBeTruthy(); // backend E09-T11 (TASK-011)
     expect(within(nav).getByRole('link', { name: 'Stock levels' })).toBeTruthy(); // inventory.read in s1 (TASK-007)
     expect(within(nav).queryByRole('link', { name: 'API keys' })).toBeNull();
     expect(within(nav).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page');

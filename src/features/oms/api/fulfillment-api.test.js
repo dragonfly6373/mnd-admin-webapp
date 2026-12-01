@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { clearRiskHold, findShippingOptions, listFulfillments, planFulfillment, transitionFulfillment } from './fulfillment-api.js';
+import { clearRiskHold, listFulfillments, listLocationProviders, planFulfillment, transitionFulfillment } from './fulfillment-api.js';
 
 const pageOf = (data, total = data.length, page = 0, limit = 100) => ({ data: { data, total, page, limit }, meta: null });
 
@@ -20,19 +20,19 @@ describe('fulfillment api', () => {
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/orders/o%2F1/fulfillments', { locationId: 'l1' }, { headers: { 'Idempotency-Key': 'key-1' } });
     await transitionFulfillment(client, 's1', 'f1', 'ship');
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/ship');
+    await transitionFulfillment(client, 's1', 'f1', 'handoff');
+    expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/handoff');
     await clearRiskHold(client, 's1', 'f1', 'Checked');
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/risk-clearance', { reason: 'Checked' });
     await expect(transitionFulfillment(client, 's1', 'f1', 'risk-clearance')).rejects.toThrow('Unknown fulfillment transition');
   });
 
-  it('finds options by ID across pages and stops once all are found or the list ends', async () => {
-    const rows = Array.from({ length: 250 }, (_, i) => ({ id: `so${i}` }));
-    const client = { get: vi.fn(async (_, { query }) => pageOf(rows.slice(query.page * 100, query.page * 100 + 100), rows.length, query.page)) };
-    const found = await findShippingOptions(client, 's1', ['so5', 'so150']);
-    expect([...found.keys()]).toEqual(['so5', 'so150']);
-    expect(client.get).toHaveBeenCalledTimes(2);
-    const missing = await findShippingOptions(client, 's1', ['nope']);
-    expect(missing.size).toBe(0);
-    expect(client.get).toHaveBeenCalledTimes(5); // three more pages: the list ends at 250
+  it('reads a location’s providers as a plain list', async () => {
+    const client = { get: vi.fn(async () => ({ data: [{ id: 'SELF_DELIVERY', isSelfDelivery: true }], meta: null })) };
+    const signal = new AbortController().signal;
+    expect(await listLocationProviders(client, 's1', 'loc/1', signal)).toEqual([{ id: 'SELF_DELIVERY', isSelfDelivery: true }]);
+    expect(client.get).toHaveBeenCalledWith('/stores/s1/stock-locations/loc%2F1/fulfillment-providers', { signal });
+    client.get.mockResolvedValueOnce({ data: null, meta: null });
+    expect(await listLocationProviders(client, 's1', 'loc1')).toEqual([]);
   });
 });

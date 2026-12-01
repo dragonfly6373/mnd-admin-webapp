@@ -6,8 +6,9 @@ import { AccessDeniedPage } from '@features/iam';
 import { RequireStore, useCurrentStore, useStockLocationNames } from '@features/storeconfig';
 import { FulfillmentActionDialog } from '../components/FulfillmentActionDialog.jsx';
 import { useFulfillment, useFulfillmentAccess } from '../hooks/useFulfillments.js';
+import { useCachedOrder } from '../hooks/useOrders.js';
 import { Codes } from '../utils/order-copy.js';
-import { FULFILLMENT_ACTIONS, FULFILLMENT_STATE, FulfillmentCodes, FulfillmentStatus, nextSteps } from '../utils/fulfillment-copy.js';
+import { FULFILLMENT_ACTIONS, FULFILLMENT_MODE, FULFILLMENT_STATE, FulfillmentCodes, FulfillmentMode, FulfillmentStatus, nextSteps, SELF_DELIVERY_PROVIDER } from '../utils/fulfillment-copy.js';
 
 const none = <span className="text-muted">None</span>;
 const code = (value) => (value ? <code className="text-mono">{value}</code> : none);
@@ -36,6 +37,8 @@ function Detail({ storeId, fulfillmentId }) {
   const [open, setOpen] = useState(null);
   const data = query.data;
   const names = useStockLocationNames(storeId, data?.locationId ? [data.locationId] : [], { enabled: canReadLocations });
+  // Pickup or delivery is on the order, not the fulfillment: known only when the order was already read (no new read).
+  const mode = useCachedOrder(storeId, data?.orderId ?? '')?.fulfillmentMode ?? null;
   usePageTitle(data ? `Fulfillment ${data.id}` : null);
 
   if (!data) {
@@ -51,7 +54,8 @@ function Detail({ storeId, fulfillmentId }) {
     return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   }
 
-  const { allowed, missing } = nextSteps(data, codes);
+  const { allowed, missing } = nextSteps(data, codes, { mode });
+  const pickupReady = data.providerId === SELF_DELIVERY_PROVIDER && data.status === FulfillmentStatus.PACKED && mode === FulfillmentMode.PICKUP;
   const canReadOrder = permissions.includes(Codes.ORDER_READ);
   const held = data.status === FulfillmentStatus.AWAITING_RISK_CLEARANCE;
 
@@ -62,7 +66,7 @@ function Detail({ storeId, fulfillmentId }) {
           {allowed.map((action) => {
             const copy = FULFILLMENT_ACTIONS[action];
             return (
-              <Button key={action} variant={action === 'cancel' ? 'default' : 'primary'} icon={copy.icon} onClick={() => setOpen(action)}>
+              <Button key={action} variant={action === 'cancel' || (action === 'ship' && allowed.includes('handoff')) ? 'default' : 'primary'} icon={copy.icon} onClick={() => setOpen(action)}>
                 {copy.label}
               </Button>
             );
@@ -74,6 +78,11 @@ function Detail({ storeId, fulfillmentId }) {
           It cannot be packed or shipped until someone with <code className="text-mono">{FulfillmentCodes.RISK_CLEARANCE}</code> clears the hold.
         </Alert>
       )}
+      {pickupReady && (
+        <Alert tone="info" title="Ready for pickup.">
+          The buyer collects this order in person. Hand it over when they arrive: that records it as shipped and delivered.
+        </Alert>
+      )}
       <MissingSteps missing={missing} />
       <div className="content-grid">
         <Card title="Fulfillment">
@@ -83,6 +92,7 @@ function Detail({ storeId, fulfillmentId }) {
               { term: 'Order', value: canReadOrder ? <Link to={`/orders/${encodeURIComponent(data.orderId)}`}>{code(data.orderId)}</Link> : code(data.orderId) },
               { term: 'Location', value: data.locationId ? names.get(data.locationId) ?? data.locationId : none },
               { term: 'Provider', value: code(data.providerId) },
+              ...(mode ? [{ term: 'Delivery or pickup', value: FULFILLMENT_MODE[mode] ?? mode }] : []),
               { term: 'Shipping option', value: code(data.shippingOptionId) },
               { term: 'Fulfillment ID', value: code(data.id) },
             ]}
@@ -126,7 +136,7 @@ function Detail({ storeId, fulfillmentId }) {
   );
 }
 
-/** /fulfillments/:id: one fulfillment and its next steps (TASK-011, backend E09-T06). */
+/** /fulfillments/:id: one fulfillment and its next steps (TASK-011, backend E09-T06; handoff E09-T08). */
 export function FulfillmentPage() {
   const { id } = useParams();
   return <RequireStore>{(storeId) => <div key={`${storeId}:${id}`} className="stack"><Detail storeId={storeId} fulfillmentId={id} /></div>}</RequireStore>;

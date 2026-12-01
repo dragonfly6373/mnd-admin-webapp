@@ -15,8 +15,11 @@ export const storeconfigKeys = Object.freeze({
   channels: (storeId) => (storeId ? ['storeconfig', 'channels', storeId] : ['storeconfig', 'channels']),
   /** GET /regions (shared). */
   regions: () => ['storeconfig', 'regions'],
-  /** GET /stores/{storeId}/stock-locations: the first page, to offer locations for linking. */
-  stockLocations: (storeId) => ['storeconfig', 'stock-locations', storeId],
+  /**
+   * GET /stores/{storeId}/stock-locations: the first page, to offer locations for linking. With a `providerId`, only
+   * the locations that provider serves (planning); the key extends the plain one, so invalidating that covers both.
+   */
+  stockLocations: (storeId, providerId) => ['storeconfig', 'stock-locations', storeId, ...(providerId ? [{ providerId }] : [])],
   /** GET /stores/{storeId}/stock-locations/{id}: used only for display names. */
   stockLocation: (storeId, locationId) => ['storeconfig', 'stock-location', storeId, locationId],
 });
@@ -103,9 +106,12 @@ export const STOCK_LOCATION_PAGE = 100;
 
 /**
  * `GET /stores/{storeId}/stock-locations?limit=100` with `inventory.read`: the first page of locations by name,
- * `{ rows: [{ id, name, … }], total }`. Used to offer locations when linking them to a channel.
+ * `{ rows: [{ id, name, … }], total }`. Used to offer locations when linking them to a channel. `providerId` (backend
+ * E09-T11 D4) keeps only the live locations with a live link to that provider while it is enabled: exactly the
+ * locations a fulfillment plan with that provider accepts. An unknown or disabled provider gives no rows.
  */
-export async function listStockLocations(client, storeId, { signal } = {}) {
-  const { data, meta } = await client.get(`${storePath(storeId)}/stock-locations`, { query: { page: 0, limit: STOCK_LOCATION_PAGE }, signal });
+export async function listStockLocations(client, storeId, { providerId, signal } = {}) {
+  const query = { page: 0, limit: STOCK_LOCATION_PAGE, providerId: providerId || undefined };
+  const { data, meta } = await client.get(`${storePath(storeId)}/stock-locations`, { query, signal });
   return { rows: data ?? [], total: meta?.total ?? (data ?? []).length };
 }

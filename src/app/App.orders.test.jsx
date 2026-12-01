@@ -109,17 +109,14 @@ describe('order access', () => {
     expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
   });
 
-  it('returns, claims and providers are not offered: they explain why, with the tracking request', async () => {
-    const { router } = await at('/orders/ord_1/returns');
+  it('returns and claims are not offered: they explain why, with the tracking request', async () => {
+    await at('/orders/ord_1/returns');
     expect(await screen.findByRole('heading', { name: 'Not available yet' })).toBeTruthy();
     expect(screen.getByText('ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04')).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // backend E09-T06
-    expect(within(nav).queryByRole('link', { name: 'Fulfillment providers' })).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Fulfillment providers' })).toBeTruthy(); // backend E09-T11
     expect(within(nav).getByRole('link', { name: 'Orders' })).toBeTruthy();
-
-    await act(() => router.navigate('/fulfillments/providers'));
-    expect(await screen.findByText('ADMIN-REQ-2026-11-27-fulfillment-provider-reads')).toBeTruthy();
   });
 });
 

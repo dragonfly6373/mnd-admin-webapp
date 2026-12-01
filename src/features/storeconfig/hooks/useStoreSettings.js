@@ -50,12 +50,15 @@ export function useStockLocationNames(storeId, locationIds, { enabled = true } =
   });
 }
 
-/** The first page of stock locations (needs `inventory.read`; only asked for when `enabled`). */
-export function useStockLocationList(storeId, { enabled = true } = {}) {
+/**
+ * The first page of stock locations (needs `inventory.read`; only asked for when `enabled`). With `providerId`, only
+ * the locations that provider can fulfill from.
+ */
+export function useStockLocationList(storeId, { enabled = true, providerId } = {}) {
   const client = useApiClient();
   return useQuery({
-    queryKey: storeconfigKeys.stockLocations(storeId),
-    queryFn: ({ signal }) => api.listStockLocations(client, storeId, { signal }),
+    queryKey: storeconfigKeys.stockLocations(storeId, providerId),
+    queryFn: ({ signal }) => api.listStockLocations(client, storeId, { providerId, signal }),
     staleTime: LOCATION_STALE_MS,
     enabled,
   });

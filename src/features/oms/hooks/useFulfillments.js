@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { useAccess } from '@features/iam';
 import { useCurrentStore } from '@features/storeconfig';
@@ -78,15 +78,20 @@ const SHIPPING_STALE_MS = 5 * 60_000;
 // `orderKeys.lists()` and a fulfillment change does not refetch them.
 const shippingKey = (params) => [...orderKeys.all, 'shipping', params];
 
-/** The shipping options the order's methods name, as a Map id → option (read only when `enabled`). */
-export function useShippingOptionsById(storeId, ids, { enabled = true } = {}) {
+/**
+ * The providers each location serves (backend E09-T11 D1), one read per location: `{ byId: Map id → query }`. Links
+ * between providers and locations change only through backend writes the admin does not make, like the shipping reads.
+ */
+export function useLocationProviders(storeId, locationIds, { enabled = true } = {}) {
   const client = useApiClient();
-  const sorted = [...new Set(ids)].sort();
-  return useQuery({
-    queryKey: shippingKey({ kind: 'option-lookup', storeId, ids: sorted }),
-    queryFn: ({ signal }) => api.findShippingOptions(client, storeId, sorted, signal),
-    staleTime: SHIPPING_STALE_MS,
-    enabled: enabled && sorted.length > 0,
+  return useQueries({
+    queries: locationIds.map((id) => ({
+      queryKey: shippingKey({ kind: 'location-providers', storeId, locationId: id }),
+      queryFn: ({ signal }) => api.listLocationProviders(client, storeId, id, signal),
+      staleTime: SHIPPING_STALE_MS,
+      enabled,
+    })),
+    combine: (results) => ({ byId: new Map(results.map((result, index) => [locationIds[index], result])) }),
   });
 }
 

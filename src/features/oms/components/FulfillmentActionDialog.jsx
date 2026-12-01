@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { isUnknownOutcome } from '@common/api/api-error.js';
 import { Alert, Button, ConfirmDialog, Dialog, ErrorState, TextArea, useNotify } from '@common/components/ui';
 import { useFulfillmentAction } from '../hooks/useFulfillments.js';
-import { checkReason, codeFor, FULFILLMENT_ACTIONS, REASON_MAX } from '../utils/fulfillment-copy.js';
+import { capturesCod, checkReason, COD_NOTE, codeFor, FULFILLMENT_ACTIONS, REASON_MAX } from '../utils/fulfillment-copy.js';
 
 // A 404 or 409 means the screen is out of date: the hook has refreshed it, so close and say what happened.
 const STALE = new Set(['conflict', 'not-found']);
@@ -69,6 +69,7 @@ function TransitionDialog({ storeId, fulfillment, action, onClose }) {
     >
       <div className="stack">
         <p>{copy.consequence}</p>
+        {capturesCod(action, fulfillment) && <p>{COD_NOTE}</p>}
         <p className="text-small text-muted">Fulfillment <code className="text-mono">{fulfillment.id}</code></p>
         <Failure error={mutation.error} code={codeFor(action, fulfillment)} />
       </div>
@@ -130,7 +131,7 @@ function ClearHoldDialog({ storeId, fulfillment, onClose }) {
   );
 }
 
-/** The dialog for one action on a fulfillment: 'pack' | 'ship' | 'deliver' | 'cancel' | 'clear'. */
+/** The dialog for one action on a fulfillment: 'pack' | 'ship' | 'deliver' | 'handoff' | 'cancel' | 'clear'. */
 export function FulfillmentActionDialog({ storeId, fulfillment, action, onClose }) {
   if (action === 'clear') return <ClearHoldDialog storeId={storeId} fulfillment={fulfillment} onClose={onClose} />;
   return <TransitionDialog storeId={storeId} fulfillment={fulfillment} action={action} onClose={onClose} />;

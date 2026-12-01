@@ -14,7 +14,8 @@ import { Ownership, ownershipOf } from '../utils/ownership.js';
  * In a market stall (store kind, TASK-026) the store codes do not reach shared data, but the platform codes do
  * (backend `CatalogOwnerGuard.shared`). So a shared product's write flags need the platform code there, and
  * `canManageSharedCatalog` (categories, collections, a shared product create) and `canCreateSharedItem` (an item
- * not linked to a variant) are the flags for data that is always shared. `stallShared` says the product is shared
+ * not linked to a variant) are the flags for data that is always shared, as is `canManageLocations` (stock-location
+ * create and edit; backend E09-T08 stall guard). `stallShared` says the product is shared
  * and the store is a stall, for the read-only note. An item's owner is not in the API, so item edits and stock
  * levels keep the general flags and the screens explain the 403.
  */
@@ -37,6 +38,7 @@ export function useCatalogAccess(product = null) {
     canManagePrices: write(Codes.PRICING_MANAGE, Codes.PLATFORM_PRICING_MANAGE),
     canManageSharedCatalog: sharedWrite(Codes.CATALOG_MANAGE, Codes.PLATFORM_CATALOG_MANAGE),
     canCreateSharedItem: sharedWrite(Codes.INVENTORY_MANAGE, Codes.PLATFORM_INVENTORY_MANAGE),
+    canManageLocations: sharedWrite(Codes.INVENTORY_MANAGE, Codes.PLATFORM_INVENTORY_MANAGE),
     isMarketStall,
     stallShared,
     ownership,
