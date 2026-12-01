@@ -245,3 +245,4 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Next action:** TASK-011 is blocked again: E08-T04 (returns and claims), E09-T05 (labels) and E09-T09 (shipping-option writes). Recheck them when the backend activates any of them.
 
 - **Recheck 2026-12-01 (mnd-store-api `31fd436`, during the TASK-008 E05-T11 check):** unchanged, still blocked. E08-T04 is still unchecked in `08-orders.md` (last ledger entry 2026-10-29, no brief). E09-T05 is still unchecked with no brief. E09-T09 has still not been added (only the E09-T10 line mentions it). No backend `input/` file is ours.
+- **Recheck 2026-12-01, second pass (mnd-store-api `31fd436`):** unchanged, still blocked. E08-T04 and E09-T05 are unchecked with no brief; E09-T09 is still only reserved in the E09-T10 line. No backend `input/` file is ours.
