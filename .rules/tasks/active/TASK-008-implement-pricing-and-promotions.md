@@ -1,6 +1,6 @@
 # TASK-008: Implement pricing and promotions
 
-- **Status:** Active. **Slice 1 (variant prices) delivered 2026-11-26** against backend E04-T13 (`a5705e1`, checked at mnd-store-api `d03e7fa`); see "Slice 1: variant prices (2026-11-26)". Slice 2 (price lists, promotions, campaigns, budgets) is blocked: backend E05-T11 has no brief. The task stays active until slice 2 ships. History: slice 1 was unblocked 2026-11-26 when E04-T12, E05-T10, E02-T22 and E04-T13 were all approved; ADR-052 (2026-11-24) answered the task-ID clarification.
+- **Status:** Active. **Slice 1 (variant prices) delivered 2026-11-26** against backend E04-T13 (`a5705e1`, checked at mnd-store-api `d03e7fa`); see "Slice 1: variant prices (2026-11-26)". Slice 2 (price lists, promotions, campaigns, budgets) is blocked: backend E05-T11 has been **active since 2026-12-01** (Q1–Q7 = A), but it is not implemented or approved yet (recheck 2026-12-01 below). The task stays active until slice 2 ships. History: slice 1 was unblocked 2026-11-26 when E04-T12, E05-T10, E02-T22 and E04-T13 were all approved; ADR-052 (2026-11-24) answered the task-ID clarification.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
@@ -82,3 +82,16 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - **Recheck 2026-11-27 (mnd-store-api `8a5ec23`, TASK-026):** still no E05-T11 brief; slice 2 stays blocked. TASK-026 made the prices drawer explain a stall's shared product without reading (the price read is stall-guarded too).
 - **Recheck 2026-11-27 (mnd-store-api `da8ca38`):** still no E05-T11 brief; slice 2 stays blocked. TASK-025 checked the prices drawer against backend ADR-065 (canonical upper-case currency codes): it already sent upper-case codes; it now uses the shared `normalizeCurrencyCode`.
 - **Recheck 2026-11-27 (mnd-store-api `754b300`):** still no E05-T11 brief (only ADR-052, the index and the quick reference name it); slice 2 stays blocked.
+- **Recheck 2026-12-01 (mnd-store-api `31fd436` plus uncommitted work):** E05-T11 **has a brief now**, but it is **not approved**, so slice 2 is still blocked (RULES §7: do not build against it).
+  - **Brief:** [tasks/active/E05-T11](../../backend-api/tasks/active/E05-T11-staff-price-lists-promotions.md), activated 2026-12-01. The brief, the master index and the admin staff API plan lines are all uncommitted in the backend working tree.
+  - **Decisions (Q1–Q7 = A, the user, 2026-12-01):**
+    - Q1: three backend slices: S1 permissions, V071 and every read; S2 price-list writes; S3 promotion, campaign and budget writes.
+    - Q2: reads need the write code (`pricing.manage` for price lists, `promotion.manage` for promotions, campaigns and budgets, or the platform code) and pass the stall guard. A `market_stall` gets `403` unless the caller holds the platform code. This is the same rule as the variant prices drawer.
+    - Q3: there is a staff promotion create, `standard` type only, with one `fixed` or `percentage` application method. `buyget` and quantity limits get `400`.
+    - Q4: a price-list price on an owned variant's price set gets `409 priceSetOwned` for everyone. Without the catalog port, writes get `503`.
+    - Q5: no deletes. A price list is deactivated by moving to `draft`, a promotion by moving to `inactive`.
+    - Q6: budgets can be created (one active per campaign) and their `limit` changed. A limit below `used` gets `409`. Counters are never writable.
+    - Q7: last write wins, with no version precondition.
+    - Defaults: no step-up and no `Idempotency-Key`. Lists use the paged envelope. Filters: price lists by `status`; promotions by `status`, `campaignId` and an exact `code`. A code or identifier collision gets `409`. Errors carry `field`.
+  - **Progress:** S1 has started and is uncommitted: the `promotion.manage`/`platform.promotion.manage` codes, the repository queries, the security carve-out, and an untracked `PricingStaffController`. Its draft routes are `GET`/`POST /price-lists`, `GET`/`PUT /price-lists/{id}`, `PUT /price-lists/{id}/prices`, `GET`/`POST /promotions`, `GET`/`PUT /promotions/{id}`, `GET`/`POST /promotion-campaigns`, `GET`/`PUT /promotion-campaigns/{id}`, and `PUT /promotion-campaigns/{id}/budget`, all under `/stores/{storeId}`. These are a preview only and may change before approval. No acceptance criterion is checked, and no test run is recorded.
+  - **Next action:** recheck when E05-T11 moves to `tasks/completed/`, or when an approved slice is recorded. Then read the contract from the approved brief and the source, and propose the slice-2 scope to the user. Because the backend ships in three slices, the admin could follow it: reads first (after S1), then price-list writes, then promotion, campaign and budget writes.
