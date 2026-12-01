@@ -47,3 +47,30 @@ test('order list, detail and change history fit the screen and pass axe', async 
   await page.screenshot({ path: testInfo.outputPath('changes.png'), fullPage: true });
   expect(await axeViolations(page)).toEqual([]);
 });
+
+test('cancel uncollected: the header action and its dialog fit the screen and pass axe (backend E08-T15)', async ({ page, backend }, testInfo) => {
+  const pending = { ...DETAIL, status: 'pending', fulfillmentStatus: 'fulfilled', paymentStatus: 'unreconciled', fulfillments: [{ ...DETAIL.fulfillments[0], shippedAt: null }] };
+  backend.on('GET /stores/s1/orders/ord_1', ok(pending));
+  await signIn(page);
+  await openNav(page, 'Orders');
+  await page.getByRole('link', { name: '#1042' }).click();
+  const action = page.getByRole('button', { name: 'Cancel uncollected order' });
+  await expect(action).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('order-cancel-action.png'), fullPage: true });
+
+  await action.click();
+  const dialog = page.getByRole('dialog', { name: 'Cancel this uncollected order?' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: /Reason/ })).toBeFocused();
+  await noSidewaysScroll(page);
+  await page.screenshot({ path: testInfo.outputPath('order-cancel-dialog.png') });
+  expect(await axeViolations(page)).toEqual([]);
+
+  backend.on('POST /stores/s1/orders/ord_1/cancel-uncollected', ok({ ...pending, status: 'canceled', canceledAt: at }));
+  await dialog.getByRole('textbox', { name: /Reason/ }).fill('Buyer never came');
+  await dialog.getByRole('button', { name: 'Cancel order' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(action).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Order' }).getByText('Canceled').first()).toBeVisible();
+});

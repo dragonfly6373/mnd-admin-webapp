@@ -1,12 +1,14 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { usePageTitle } from '@common/components/layout/PageChrome.jsx';
-import { Alert, Card, DataTable, DateText, KeyValueList, MoneyText, QuantityText, StatusBadge } from '@common/components/ui';
+import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
+import { Alert, Button, Card, DataTable, DateText, KeyValueList, MoneyText, QuantityText, StatusBadge } from '@common/components/ui';
 import { useSalesChannels } from '@features/storeconfig';
+import { CancelUncollectedDialog } from '../components/CancelUncollectedDialog.jsx';
 import { OrderQueryState, OrderRoute, OrderTabs } from '../components/OrderShell.jsx';
 import { useFulfillmentAccess } from '../hooks/useFulfillments.js';
 import { useOrder, useOrderAccess } from '../hooks/useOrders.js';
 import { FULFILLMENT_MODE } from '../utils/fulfillment-copy.js';
-import { currencyOf, FULFILLMENT_STATUS, ORDER_STATUS, orderLabel, PAYMENT_STATUS } from '../utils/order-copy.js';
+import { currencyOf, FULFILLMENT_STATUS, mayCancelUncollected, ORDER_STATUS, orderLabel, PAYMENT_STATUS } from '../utils/order-copy.js';
 
 const none = <span className="text-muted">None</span>;
 const code = (value) => (value ? <code className="text-mono">{value}</code> : none);
@@ -72,9 +74,10 @@ function Totals({ totals, currency }) {
 
 function OrderDetail({ storeId, orderId }) {
   const order = useOrder(storeId, orderId);
-  const { canReadCatalog, canReadCustomer } = useOrderAccess();
+  const { canManage, canReadCatalog, canReadCustomer } = useOrderAccess();
   const { canRead: canReadFulfillments } = useFulfillmentAccess();
   const channels = useSalesChannels(storeId);
+  const [canceling, setCanceling] = useState(false);
   usePageTitle(order.data ? `Order ${orderLabel(order.data)}` : null);
   if (!order.data) return <OrderQueryState query={order} what="order" />;
   const data = order.data;
@@ -93,6 +96,12 @@ function OrderDetail({ storeId, orderId }) {
 
   return (
     <>
+      {canManage && mayCancelUncollected(data) && (
+        <PageActions>
+          <Button variant="danger" icon="close" onClick={() => setCanceling(true)}>Cancel uncollected order</Button>
+        </PageActions>
+      )}
+      {canceling && <CancelUncollectedDialog storeId={storeId} order={data} onClose={() => setCanceling(false)} />}
       <OrderTabs orderId={data.id} />
       {/* Status and customer first (they lead on a phone); the wide tables get the full width. */}
       <div className="content-grid">
@@ -212,7 +221,10 @@ function OrderDetail({ storeId, orderId }) {
   );
 }
 
-/** /orders/:id: one order, read only (TASK-011, backend E08-T06-A). */
+/**
+ * /orders/:id: one order (TASK-011, backend E08-T06-A). Its one write is "Cancel uncollected order" (backend E08-T15),
+ * offered with `order.manage` while the order may still be canceled.
+ */
 export function OrderPage() {
   return <OrderRoute>{(storeId, id) => <OrderDetail storeId={storeId} orderId={id} />}</OrderRoute>;
 }

@@ -1,6 +1,6 @@
 # TASK-011: Implement order and fulfillment
 
-- **Status:** Active. Read slice done (2026-11-21). Fulfillment slice done (2026-11-27) against backend E09-T06 (approved, `e76fe86`), with E08-T17 on the order summary. **Provider and pickup slice done (2026-12-01)** against E09-T11 (approved, `acd3cb8`) and E09-T08 (approved, `5ff7e2c`): see "Session 2026-12-01". Still **blocked on the backend**: returns and claims wait for E08-T04 (no brief, rechecked 2026-12-01 at mnd-store-api `598a4ac`); labels and tracking wait for E09-T05; shipping-option writes wait for E09-T09. **Ready to build:** E08-T15 cancel-uncollected (approved 2026-11-28), not built yet.
+- **Status:** Active. Read slice done (2026-11-21). Fulfillment slice done (2026-11-27) against backend E09-T06 (approved, `e76fe86`), with E08-T17 on the order summary. **Provider and pickup slice done (2026-12-01)** against E09-T11 (approved, `acd3cb8`) and E09-T08 (approved, `5ff7e2c`): see "Session 2026-12-01". **Cancel-uncollected slice done (2026-12-01)** against E08-T15 (approved, `cde715e`): see "Session 2026-12-01 (2)". Still **blocked on the backend**: returns and claims wait for E08-T04 (no brief, rechecked 2026-12-01 at mnd-store-api `598a4ac`); labels and tracking wait for E09-T05; shipping-option writes wait for E09-T09 (not yet added).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -173,3 +173,74 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Not covered live:** the dev seed has no orders, so a live plan or handoff needs a checkout first (same as 2026-11-27). No phone code was spent.
 
 **Next action:** build E08-T15 cancel-uncollected (`POST /stores/{storeId}/orders/{orderId}/cancel-uncollected`, `order.manage`, optional `{reason}` of at most 500 characters, returns the staff order detail). Scope it with the user from the [brief](../../backend-api/tasks/completed/E08-T15-payment-instructions-cancel-uncollected.md). Keep rechecking E08-T04, E09-T05 and E09-T09.
+
+## Session 2026-12-01 (2): cancel uncollected (E08-T15)
+
+**Recheck (mnd-store-api `598a4ac`):**
+- E08-T04 is still unchecked in `08-orders.md`; its last ledger entry is 2026-10-29, and it has no brief.
+- E09-T05 is still unchecked, with no brief.
+- E09-T09 is only "reserved" in the E09-T10 line, and has not been added.
+- `tasks/active/` holds only E02-T19 (publishable API keys, another session). Its `store.api_keys.manage` change in `StorePermission` is uncommitted, so it was not added to the admin's permission lists.
+
+**Contract facts used** (`OrderCancellationStaffController` → `OrderUncollectedCancellationService`; the route is not in `OrderStaffController`):
+- **Route:** `POST /stores/{storeId}/orders/{orderId}/cancel-uncollected`. Human sessions only, and it needs `order.manage` (owner and manager by default, V067). It has no step-up, so it spends no phone code.
+- **Body and response:** the body is optional, `{reason}` of at most 500 characters, stored as the change's internal note. The response is the staff order detail.
+- **Replays:** a replay on a canceled order returns `200` with no second effect. There is no `Idempotency-Key`.
+- **409 cases:**
+  - The status is not `pending` or `requires_action`.
+  - The provider is not `cod` or `vietqr_direct`.
+  - The collection is not `pending_collection`.
+  - A fulfillment has shipped, been delivered or been handed over.
+  - The order has no collection or inconsistent data.
+  - It lost a race with a confirm-received or a handoff.
+- **Other errors:** `404` for another store's order or an unknown one; `403` without `order.manage`; `400` for a reason over 500 characters.
+- **Not in the staff detail:** the payment provider and the collection state. So the admin cannot pre-check those, and the backend's `409` explains them.
+
+**Scope agreed with the user (2026-12-01):**
+- **Placement:** a danger "Cancel uncollected order" button in the header of the Summary tab.
+- **Gating (strict):** offered with `order.manage` on a `pending` or `requires_action` order with no live fulfillment that has shipped or been delivered.
+- **Dialog:** a confirmation with an optional reason.
+- **Outcome handling:** an unknown outcome locks the reason and offers "Send again".
+
+**Built:**
+- `order-api.js` `cancelUncollected`. The body is left out when there is no reason.
+- `order-copy.js`: `Codes.ORDER_MANAGE`, `mayCancelUncollected`, `checkCancelReason` (trimmed, empty → `null`, at most 500).
+- `useOrders.js`: `useOrderAccess().canManage` and `useCancelUncollected`.
+  - **On success:** the returned detail is written into the order's cache with `setQueryData`. It is never read again, because with `customer.contact.read` a second read would be another audited full view.
+  - **On success, a 404 or a 409:** the oms lists, the change history, the fulfillment details and the order's payments are refreshed.
+  - **On a 404 or a 409:** the order is also read again, because the page is out of date.
+  - **Inventory keys are not refreshed.** Importing `@features/catalog` into `oms` made Rollup merge the features' code: the order pages would load a shared 74 kB chunk. Fulfillment transitions already leave inventory to its 30-second `staleTime`.
+- `CancelUncollectedDialog.jsx`. On a definite answer it closes:
+  - success: a toast;
+  - `404` or `409`: a warning toast with the backend's reason.
+
+  On anything else it stays open:
+  - no answer or a `5xx`: the reason is read-only and only "Send again" sends the same body;
+  - `403`: names `order.manage`;
+  - `400`: shown at the reason field.
+- `OrderPage.jsx`: the button sits in `PageActions` and is hidden once the order is canceled.
+- `OrderShell` and the `order-api` header comments are updated.
+- `order.manage` is added to `ALL_STORE_PERMISSIONS` in `render-app.jsx` and `e2e/support/backend.js`.
+
+**Acceptance criteria (this slice):**
+- **Historical state:** the client never edits the order. It shows the backend's answer, and the backend records the confirmed `UNCOLLECTED_CANCELED` change in the change history.
+- **High-impact actions:** there is an explicit confirmation, the reason is checked (at most 500), the action is offered only with `order.manage`, and the backend decides eligibility.
+
+**Verified (2026-12-01):**
+- `npm run lint` passes. `npm run build` passes; chunks are unchanged apart from oms going from 66.0 to 69.8 kB.
+- `npm test`: 594 passed.
+- New app tests (`App.orders.test.jsx`, 6):
+  - the offer rules (permission, a shipped fulfillment, the status);
+  - a success that sends the trimmed reason and makes no second detail read;
+  - no body without a reason, and a reason over 500 refused before sending;
+  - a `409` that closes, gives the backend's reason and reads the order again;
+  - an unknown outcome that locks the reason and sends the same body again;
+  - a `403` that names `order.manage`, and a `400` shown at the field.
+- New unit tests: `order-copy.test.js` (eligibility, reason) and `order-api.test.js` (path, body).
+- Playwright (`orders`, `fulfillments`, `payments`, `access`): 34 passed at desktop and phone width.
+  - The new `orders.spec.js` case covers the header action, the dialog (focus on the reason, axe `[]`, no sideways scroll) and the cancel.
+  - The dialog screenshots were reviewed. The order label moved onto its own line after the first look.
+- **Not covered live:** the dev seed has no orders, so a live cancel would first need a COD or VietQR checkout. No phone code was spent.
+
+**Next action:** TASK-011 is blocked again: E08-T04 (returns and claims), E09-T05 (labels) and E09-T09 (shipping-option writes). Recheck them when the backend activates any of them.
+

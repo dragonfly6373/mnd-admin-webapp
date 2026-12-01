@@ -23,7 +23,7 @@ export const ALL_STORE_PERMISSIONS = Object.freeze([
   'feedback.ideas.manage', 'payment.manage', 'payment.read', 'store.settings.manage', 'order.read',
   'customer.contact.read', 'store.sales_channels.manage', 'catalog.read', 'catalog.manage', 'inventory.read',
   'inventory.manage', 'customer.read', 'booking.read', 'booking.manage', 'localmarket.read', 'localmarket.manage',
-  'pricing.manage',
+  'pricing.manage', 'order.manage',
 ]);
 
 /** GET /iam/me body (backend E02-T17). By default: one store, `s1`, with every store permission. */

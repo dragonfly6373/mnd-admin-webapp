@@ -7,8 +7,8 @@ import { useFulfillmentAccess } from '../hooks/useFulfillments.js';
 
 /**
  * The tabs shared by an order's pages. Payments (TASK-012) is offered only with `payment.read` in the current store,
- * and Fulfillments (backend E09-T06) only with a fulfillment code; `order.read` includes neither. Returns, claims and
- * cancellation are not offered until backend E08-T04 delivers them (TASK-011).
+ * and Fulfillments (backend E09-T06) only with a fulfillment code; `order.read` includes neither. Returns and claims are
+ * not offered until backend E08-T04 delivers them; cancel-uncollected (E08-T15) is an action on the Summary tab.
  */
 export function OrderTabs({ orderId }) {
   const { canRead: canReadPayments } = usePaymentAccess();

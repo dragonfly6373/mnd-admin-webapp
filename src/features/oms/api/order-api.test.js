@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getOrderChanges, listOrders } from './order-api.js';
+import { cancelUncollected, getOrderChanges, listOrders } from './order-api.js';
 
 const client = (data) => ({ get: vi.fn(async () => ({ data, meta: null })) });
 
@@ -21,5 +21,13 @@ describe('order api', () => {
     const history = client({ orderId: 'o/1', changes: [] });
     await getOrderChanges(history, 's1', 'o/1');
     expect(history.get.mock.calls[0][0]).toBe('/stores/s1/orders/o%2F1/changes');
+  });
+
+  it('cancels uncollected with the reason, or with no body without one (backend E08-T15)', async () => {
+    const api = { post: vi.fn(async () => ({ data: { id: 'o/1', status: 'canceled' }, meta: null })) };
+    expect(await cancelUncollected(api, 's1', 'o/1', 'Buyer never came')).toEqual({ id: 'o/1', status: 'canceled' });
+    expect(api.post).toHaveBeenCalledWith('/stores/s1/orders/o%2F1/cancel-uncollected', { reason: 'Buyer never came' });
+    await cancelUncollected(api, 's1', 'o1', null);
+    expect(api.post).toHaveBeenLastCalledWith('/stores/s1/orders/o1/cancel-uncollected', undefined);
   });
 });

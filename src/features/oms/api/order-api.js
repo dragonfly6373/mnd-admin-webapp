@@ -1,6 +1,7 @@
 // Staff order reads (TASK-011). Contract: mnd-store-api modules/oms OrderStaffController and StaffOrder* DTOs
-// (backend E08-T06-A, approved 2026-11-20). Every route needs `order.read` in the path store; API keys get 403.
-// There are no order writes yet: cancellation, returns and claims follow backend E08-T04.
+// (backend E08-T06-A, approved 2026-11-20). Every read needs `order.read` in the path store; API keys get 403.
+// The one order write is cancel-uncollected (backend E08-T15, OrderCancellationStaffController, `order.manage`).
+// Returns and claims follow backend E08-T04.
 
 const order = (storeId, orderId) => `/stores/${encodeURIComponent(storeId)}/orders/${encodeURIComponent(orderId)}`;
 
@@ -45,5 +46,16 @@ export async function getOrder(client, storeId, orderId, signal) {
 /** Change history, oldest first, not paged: { orderId, storeId, changes: [...] }. */
 export async function getOrderChanges(client, storeId, orderId, signal) {
   const { data } = await client.get(`${order(storeId, orderId)}/changes`, { signal });
+  return data;
+}
+
+/**
+ * `POST …/cancel-uncollected` (backend E08-T15, OMS SAD §13): cancels an order whose `cod` or `vietqr_direct` payment
+ * is still uncollected, with its unshipped fulfillments, reservations and collection. `reason` (at most 500 characters)
+ * becomes the change's internal note; the body is left out without one. Resolves to the staff order detail. A replay
+ * on a canceled order returns it again, so a retry after no answer is safe without a key.
+ */
+export async function cancelUncollected(client, storeId, orderId, reason) {
+  const { data } = await client.post(`${order(storeId, orderId)}/cancel-uncollected`, reason ? { reason } : undefined);
   return data;
 }

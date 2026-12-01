@@ -247,6 +247,112 @@ describe('order detail', () => {
   });
 });
 
+describe('cancel uncollected (backend E08-T15)', () => {
+  const toast = (text) => within(screen.getByRole('region', { name: 'Notifications' })).findByText(text);
+  const CANCEL = 'POST /stores/s1/orders/ord_1/cancel-uncollected';
+  const CANCELED = { ...DETAIL, status: 'canceled', canceledAt: '2026-11-20T08:00:00Z' };
+
+  async function order(detail = DETAIL, options) {
+    const view = await at('/orders/ord_1', options);
+    view.backend.on('GET /stores/s1/orders/ord_1', ok(detail));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Order #1042' }, { timeout: 5000 })).toBeTruthy();
+    return view;
+  }
+
+  async function openDialog() {
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel uncollected order' }));
+    return screen.findByRole('dialog', { name: 'Cancel this uncollected order?' });
+  }
+
+  it('is offered only with order.manage, on a pending order with nothing shipped', async () => {
+    await order(DETAIL, { me: only('order.read', 'order.manage') });
+    expect(screen.getByRole('button', { name: 'Cancel uncollected order' })).toBeTruthy();
+    cleanup();
+    await order(DETAIL, { me: only('order.read') });
+    expect(screen.queryByRole('button', { name: 'Cancel uncollected order' })).toBeNull();
+    cleanup();
+    await order({ ...DETAIL, fulfillments: [{ ...DETAIL.fulfillments[0], shippedAt: '2026-11-19T13:00:00Z' }] }, { me: only('order.read', 'order.manage') });
+    expect(screen.queryByRole('button', { name: 'Cancel uncollected order' })).toBeNull();
+    cleanup();
+    await order({ ...DETAIL, status: 'completed' }, { me: only('order.read', 'order.manage') });
+    expect(screen.queryByRole('button', { name: 'Cancel uncollected order' })).toBeNull();
+  });
+
+  it('cancels with the trimmed reason and shows the answer without reading the order again', async () => {
+    const { backend } = await order();
+    const dialog = await openDialog();
+    expect(within(dialog).getByText(/releases the reserved stock, and cancels the payment request/)).toBeTruthy();
+    expect(await axeViolations(dialog)).toEqual([]);
+    backend.on(CANCEL, ok(CANCELED));
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Reason/ }), { target: { value: '  Buyer never came  ' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await toast('Order canceled')).toBeTruthy();
+    expect(backend.last(CANCEL).body).toEqual({ reason: 'Buyer never came' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const card = screen.getByRole('region', { name: 'Order' });
+    expect(within(card).getByText('Canceled', { selector: '.badge, .badge *' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancel uncollected order' })).toBeNull();
+    // The answer is the detail: no second (audited) read of it.
+    expect(gets(backend, 'GET /stores/s1/orders/ord_1')).toHaveLength(1);
+  });
+
+  it('sends no body without a reason; a reason over 500 characters is refused before sending', async () => {
+    const { backend } = await order();
+    const dialog = await openDialog();
+    const reason = within(dialog).getByRole('textbox', { name: /Reason/ });
+    fireEvent.change(reason, { target: { value: 'x'.repeat(501) } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await within(dialog).findByText('Use at most 500 characters.')).toBeTruthy();
+    expect(gets(backend, CANCEL)).toEqual([]);
+    backend.on(CANCEL, ok(CANCELED));
+    fireEvent.change(reason, { target: { value: '   ' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await toast('Order canceled')).toBeTruthy();
+    expect(backend.last(CANCEL).body).toBeUndefined();
+  });
+
+  it('a 409 closes with the backend’s reason and reads the order again', async () => {
+    const { backend } = await order();
+    const dialog = await openDialog();
+    backend.on(CANCEL, fail(409, 'CONFLICT', "The order's payment is no longer uncollected"));
+    backend.on('GET /stores/s1/orders/ord_1', ok({ ...DETAIL, paymentStatus: 'paid' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await toast("The order's payment is no longer uncollected The order has been refreshed.")).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(gets(backend, 'GET /stores/s1/orders/ord_1')).toHaveLength(2));
+  });
+
+  it('after no answer the reason is locked and only the same request is sent again', async () => {
+    const { backend } = await order();
+    const dialog = await openDialog();
+    backend.on(CANCEL, fail(503, 'UNAVAILABLE', 'Down'), ok(CANCELED));
+    const reason = within(dialog).getByRole('textbox', { name: /Reason/ });
+    fireEvent.change(reason, { target: { value: 'Buyer never came' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await within(dialog).findByText('No answer from the server.')).toBeTruthy();
+    expect(reason.readOnly).toBe(true);
+    fireEvent.change(reason, { target: { value: 'Something else' } }); // ignored by a read-only field in a browser; the sent body is kept regardless
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send again' }));
+    expect(await toast('Order canceled')).toBeTruthy();
+    const [first, second] = gets(backend, CANCEL);
+    expect(first.body).toEqual({ reason: 'Buyer never came' });
+    expect(second.body).toEqual(first.body);
+  });
+
+  it('a 403 names order.manage and a 400 shows at the reason field; the dialog stays open', async () => {
+    const { backend } = await order();
+    const dialog = await openDialog();
+    backend.on(CANCEL, fail(403, 'FORBIDDEN', 'Missing permission'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await within(dialog).findByText('order.manage')).toBeTruthy();
+    backend.on(CANCEL, fail(400, 'VALIDATION_ERROR', 'reason: size must be between 0 and 500'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    expect(await within(dialog).findByText('size must be between 0 and 500')).toBeTruthy();
+    expect(within(dialog).queryByText('order.manage')).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Cancel order' })).toBeTruthy();
+  });
+});
+
 describe('change history', () => {
   it('lists every change newest first with its actors, reasons and actions', async () => {
     const { backend } = await at('/orders/ord_1/changes');
