@@ -461,6 +461,10 @@
   content: "\F129B";
 }
 
+.mdi-hand-extended-outline::before {
+  content: "\F18B7";
+}
+
 .mdi-truck-outline::before {
   content: "\F129D";
 }
@@ -703,6 +707,34 @@
 
 .mdi-phone-outline::before {
   content: "\F0DF0";
+}
+
+.mdi-clipboard-text-outline::before {
+  content: "\F0A38";
+}
+
+.mdi-calendar-clock-outline::before {
+  content: "\F16E1";
+}
+
+.mdi-calendar-check-outline::before {
+  content: "\F0C44";
+}
+
+.mdi-calendar-month-outline::before {
+  content: "\F0E18";
+}
+
+.mdi-account-cancel-outline::before {
+  content: "\F12E0";
+}
+
+.mdi-login::before {
+  content: "\F0342";
+}
+
+.mdi-check-all::before {
+  content: "\F012D";
 }
 
 *,
