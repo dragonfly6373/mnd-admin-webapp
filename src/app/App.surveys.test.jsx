@@ -1,0 +1,101 @@
+// Store surveys, slice 1 (TASK-029) through the real app, against backend E16-T08 (`StoreSurveyController`):
+// the list, one survey with its current version, and the pause, resume and close moves with the settings version.
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { axeViolations } from '@common/testing/a11y.js';
+import { fail, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
+
+const SETTINGS = { storeId: 's1', name: 'Store S1', defaultCurrencyCode: 'VND', supportedCurrencies: [{ code: 'VND', precision: 0 }], supportedLocales: ['vi-VN'] };
+const LINE = { id: 'sv1', name: 'After delivery', trigger: 'post_delivery', status: 'active', currentVersion: 2, closesAt: null, createdAt: '2026-11-20T10:00:00Z', audience: 'customer' };
+const LIST = { data: [LINE], total: 1, page: 0, limit: 20 };
+const DETAIL = {
+  id: 'sv1', storeId: 's1', name: 'After delivery', trigger: 'post_delivery', status: 'active', open: true, closedReason: null,
+  samplingRate: 1, fatigueDays: 30, invitationTtlDays: 14, opensAt: null, closesAt: null, maxResponses: null, responseCount: 12,
+  currentVersion: 2, version: 5, createdAt: '2026-11-20T10:00:00Z', updatedAt: '2026-11-21T10:00:00Z', scopeType: 'store', audience: 'customer', periodDays: null,
+  current: {
+    version: 2, respondentMode: 'identified', defaultLocale: 'vi',
+    questions: [
+      { key: 'nps', type: 'nps', label: { vi: 'Bạn có giới thiệu cửa hàng không?' }, required: true, options: null, page: 1 },
+      { key: 'why', type: 'single_choice', label: { vi: 'Lý do chính' }, required: false, options: [{ key: 'a', label: { vi: 'Giá' } }, { key: 'b', label: { vi: 'Giao hàng' } }], page: 1 },
+    ],
+    profileFields: [{ field: 'age', requirement: 'optional' }], publishedAt: '2026-11-21T10:00:00Z', profilePlacement: 'first',
+  },
+  versions: [{ version: 2, respondentMode: 'identified', publishedAt: '2026-11-21T10:00:00Z' }, { version: 1, respondentMode: 'identified', publishedAt: '2026-11-20T11:00:00Z' }],
+};
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+const toast = (text) => within(screen.getByRole('region', { name: 'Notifications' })).findByText(text);
+
+async function at(path, { me = meResponse() } = {}) {
+  const view = renderApp({ path, me });
+  view.backend.on('POST /auth/login', sessionLogin());
+  view.backend.fallback('GET /stores/s1/settings', ok(SETTINGS));
+  await pasteIdToken();
+  return view;
+}
+
+describe('store surveys (TASK-029 slice 1)', () => {
+  it('lists the surveys with their status and links to each', async () => {
+    const { backend, container } = await at('/feedback/surveys');
+    backend.fallback('GET /stores/s1/feedback/surveys', ok(LIST));
+    const link = await screen.findByRole('link', { name: 'After delivery' }, { timeout: 5000 });
+    expect(link.getAttribute('href')).toBe('/feedback/surveys/sv1');
+    expect(screen.getByText('Active')).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('explains that surveys may be switched off (404) instead of a generic error', async () => {
+    const { backend } = await at('/feedback/surveys');
+    backend.fallback('GET /stores/s1/feedback/surveys', fail(404, 'NOT_FOUND', 'Not found'));
+    expect(await screen.findByText('Surveys are not available', {}, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('shows the survey, its current questions and the version history', async () => {
+    const { backend, container } = await at('/feedback/surveys/sv1');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    expect(await screen.findByText('Bạn có giới thiệu cửa hàng không?', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText('Giá · Giao hàng')).toBeTruthy();
+    expect(screen.getByText('Taking answers')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Published versions' })).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('pauses the survey with the settings version on screen', { timeout: 20000 }, async () => {
+    const { backend } = await at('/feedback/surveys/sv1');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    backend.on('POST /stores/s1/feedback/surveys/sv1/status', ok({ ...DETAIL, status: 'paused', open: false, closedReason: 'paused', version: 6 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }, { timeout: 5000 }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Pause' }));
+    expect(await toast('Survey paused')).toBeTruthy();
+    expect(backend.last('POST /stores/s1/feedback/surveys/sv1/status').body).toEqual({ version: 5, status: 'paused' });
+    expect(await screen.findByText('It is paused.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy();
+  });
+
+  it('reloads and explains a stale version (409)', { timeout: 20000 }, async () => {
+    const { backend } = await at('/feedback/surveys/sv1');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    backend.on('POST /stores/s1/feedback/surveys/sv1/status', fail(409, 'CONFLICT', 'The survey was changed; reload it and try again'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close for good' }, { timeout: 5000 }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Closing is final/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close for good' }));
+    expect(await toast('Survey not changed')).toBeTruthy();
+    await waitFor(() => expect(backend.calls.filter((c) => c.key === 'GET /stores/s1/feedback/surveys/sv1').length).toBeGreaterThan(1));
+  });
+
+  it('offers no move for a draft or a closed survey', async () => {
+    const { backend } = await at('/feedback/surveys/sv1');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok({ ...DETAIL, status: 'closed', open: false, closedReason: 'closed' }));
+    expect(await screen.findByText('A closed survey cannot be reopened.', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+  });
+
+  it('sends no request without feedback.surveys.manage', async () => {
+    const { backend } = await at('/feedback/surveys', { me: meResponse({ stores: [{ storeId: 's1', permissions: ['feedback.moderate'] }] }) });
+    expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
+    expect(backend.calls.some((c) => c.key === 'GET /stores/s1/feedback/surveys')).toBe(false);
+  });
+});

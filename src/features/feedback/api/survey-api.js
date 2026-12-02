@@ -1,0 +1,40 @@
+// Store survey endpoints (TASK-029 slice 1). Contract: mnd-store-api `StoreSurveyController` and the survey DTOs
+// (backend E16-T08, E16-T10, E16-T14), read at backend `main` 7aba1b2. Signed-in identities only; the service checks
+// `feedback.surveys.manage` in the path store and answers 404 while the survey engine is switched off. Settings
+// writes carry the survey's settings `version` (409 when stale). No Idempotency-Key.
+
+const segment = encodeURIComponent;
+const base = (storeId) => `/stores/${segment(storeId)}/feedback/surveys`;
+
+/** Survey statuses, as the backend names them. */
+export const SurveyStatus = Object.freeze({ DRAFT: 'draft', ACTIVE: 'active', PAUSED: 'paused', CLOSED: 'closed' });
+
+/**
+ * `GET /feedback/surveys?page=&limit=`: newest first. The page is inside the envelope `data`: `{ data: [{ id, name,
+ * trigger, status, currentVersion, closesAt, createdAt, audience }], total, page, limit }`; normalized to
+ * `{ rows, total, page, limit }` (RULES §9).
+ */
+export async function listSurveys(client, storeId, { page = 0, limit = 20 } = {}, signal) {
+  const { data } = await client.get(base(storeId), { query: { page, limit }, signal });
+  return { rows: data?.data ?? [], total: data?.total ?? 0, page: data?.page ?? page, limit: data?.limit ?? limit };
+}
+
+/**
+ * `GET /feedback/surveys/{id}`: `{ id, storeId, name, trigger, status, open, closedReason, samplingRate, fatigueDays,
+ * invitationTtlDays, opensAt, closesAt, maxResponses, responseCount, currentVersion, version (settings), createdAt,
+ * updatedAt, current: { version, respondentMode, defaultLocale, questions[], profileFields[], publishedAt,
+ * profilePlacement }, versions: [{ version, respondentMode, publishedAt }], scopeType, audience, periodDays }`.
+ */
+export async function fetchSurvey(client, storeId, surveyId, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}`, { signal });
+  return data;
+}
+
+/**
+ * `POST /feedback/surveys/{id}/status` `{ version, status }` with `status` one of `active`, `paused`, `closed`. Closing is
+ * final. A replay on the same state is a 400 ("already has that status"), so an unknown outcome is checked by reloading.
+ */
+export async function changeSurveyStatus(client, storeId, surveyId, { version, status }) {
+  const { data } = await client.post(`${base(storeId)}/${segment(surveyId)}/status`, { version, status });
+  return data;
+}

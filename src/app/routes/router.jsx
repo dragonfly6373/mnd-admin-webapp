@@ -74,6 +74,8 @@ const pageComponents = {
   '/fulfillments/shipping-profiles': omsPage('ShippingProfilesPage'),
   '/fulfillments/providers': omsPage('FulfillmentProvidersPage'),
   '/feedback/reviews': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReviewsPage }))),
+  '/feedback/surveys': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveysPage }))),
+  '/feedback/surveys/:id': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   '/system/local-market/stalls': localmarketPage('StallReviewPage'),
   '/settings/stall': localmarketPage('StallProfilePage'),

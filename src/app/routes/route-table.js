@@ -141,6 +141,9 @@ export const protectedRoutes = Object.freeze([
   // Feedback (TASK-019): real staff APIs, gated by the store permission feedback.moderate.
   op('/feedback/reviews', 'Reviews', Access.store('feedback.moderate'), { icon: 'star-outline', nav: 'Feedback' }),
   op('/feedback/reports', 'Review reports', Access.store('feedback.moderate'), { icon: 'flag-outline', nav: 'Feedback' }),
+  // Surveys (TASK-029, backend E16-T08): feedback.surveys.manage in the current store, for reads too.
+  op('/feedback/surveys', 'Surveys', Access.store('feedback.surveys.manage'), { icon: 'clipboard-text-outline', nav: 'Feedback' }),
+  op('/feedback/surveys/:id', 'Survey', Access.store('feedback.surveys.manage')),
 
   op('/payments/collections', 'Payment collections', Access.store('payment.read'), { icon: 'credit-card-outline', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
   op('/payments/captures', 'Captures', Access.store('payment.read'), { icon: 'cash-check', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),

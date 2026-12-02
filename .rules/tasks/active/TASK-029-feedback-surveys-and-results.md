@@ -1,0 +1,36 @@
+# TASK-029: Feedback surveys, results, exports and benchmarks
+
+- **Status:** Active. Approved for implementation (user decision 2026-12-02). **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. Host gate pending.
+- **Priority:** P2
+- **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
+- **Depends on:** TASK-019 (completed), TASK-020 (completed)
+- **Backend source checked:** mnd-store-api `main` `7aba1b2` (controllers and approved briefs under `/mnd-store-api/.rules/tasks/completed/`, read 2026-12-02).
+
+## Why
+TASK-019 delivered review moderation only ("store surveys and ideas later", its D1). The backend has since built the survey engine and its staff and platform routes. Shipping still waits for the backend's legal review (`store.feedback.surveys.enabled`), so every route can answer `404` while the switch is off.
+
+## Backend contract (approved briefs; re-read at activation)
+- **Store surveys** `/stores/{storeId}/feedback/surveys` (`feedback.surveys.manage`): create, list, detail, patch, new version, status, `GET …/results` (E16-T18a–c: answer quality, group-by, trend and compare), `GET …/exports/aggregate.csv` and `responses.csv` (audited, E16-T18d), responses and response detail ([E16-T08](../../backend-api/tasks/completed/E16-T08-survey-engine-post-delivery.md), [E16-T14](../../backend-api/tasks/completed/E16-T14-skip-logic-pages-drafts.md)).
+- **Targeting and channels** (E16-T17), **follow-up queue** (E16-T16: rules, assignment, status, reply, contact reveal), **result shares and featured answers** (E16-T13), **benchmarks** `GET /stores/{storeId}/feedback/benchmarks` (E16-T19).
+- **Platform surveys** `/system/feedback/surveys` and **survey templates** `/system/feedback/survey-templates` (`platform.feedback.surveys.manage`; E16-T10, E16-T15).
+- Refusal reasons: E16-T25.
+
+## Proposed slices (each needs a user decision)
+1. Survey list, detail, status changes (read-heavy). 2. Authoring with versions, skip logic and pages. 3. Results and CSV downloads (files; needs a safe download pattern, the CSV exports are audited). 4. Follow-up queue and contact reveal (personal data: follow RULES §9 masked-data rules). 5. Platform surveys and templates. 6. Benchmarks.
+
+## Open questions for the user
+- Which slice first? Is the Q18 legal review done (otherwise nothing can be tested live)?
+- CSV downloads: a browser download of an audited export needs a decision on the bearer-token download pattern (no new dependency).
+
+## Slice 1: survey list, detail and status moves (2026-12-02, autopilot run 2)
+
+**Contract** (`StoreSurveyController`, `SurveyDefinitionService`, survey DTOs at backend `main` `7aba1b2`): `GET /stores/{storeId}/feedback/surveys` (page inside `data`: `{ data, total, page, limit }`), `GET …/{id}` (settings, `open`/`closedReason`, `current` version with questions and profile fields, `versions`), `POST …/{id}/status` `{ version, status }` (`active`, `paused`, `closed`; `409` for a stale settings version or a closed survey, `400` when already in that status, `422` resuming a survey whose schedule ended). `feedback.surveys.manage` in the store for reads too; `404` while the engine is off.
+
+**Built** (`src/features/feedback/`): `SurveysPage` (`/feedback/surveys`), `SurveyPage` (`/feedback/surveys/:id`: status card with the pause/resume/close moves from `STATUS_MOVES`, settings, current version with its questions, version history), `SurveyStatusDialog` (sends the on-screen settings `version`; a `409`/`400`/`404` closes the dialog with the reason and reloads the survey; an unknown outcome keeps it open with "Send again"), `survey-api.js`, `useSurveys.js`, `survey-copy.js`. A `404` on the list shows "Surveys are not available" (`SURVEYS_OFF`). Without the code the page shows `SurveysNotice` and sends no request. Platform surveys (`scopeType: platform`) are shown read only (their status is a platform action; slice 5).
+- Read only here: authoring (create, settings edit, publish a version: slice 2), results and CSV (slice 3), follow-ups (slice 4), platform surveys and templates (slice 5), benchmarks (slice 6).
+
+**ASSUMPTION (needs user confirmation):** the first slice reads, pauses, resumes and closes only; closing asks for a confirmation that says it is final (`SurveyStatusDialog.jsx`, `MOVE_TEXT` in `survey-copy.js`).
+**ASSUMPTION (needs user confirmation):** question labels are shown in the version's default locale only (`SurveyPage.jsx`).
+
+**Verified 2026-12-02:** `npm run lint` clean; `App.surveys.test.jsx` 7 and `App.feedback.test.jsx` (existing moderation) passed; `npx playwright test --list`: 106 tests (new `e2e/surveys.spec.js`). **DEFERRED: full suite and build (resource check: MemAvailable about 1.5 GiB, below 2 GiB).** **Host e2e pending.** Live: SKIPPED: host-only (live suite). The survey engine's legal-review switch (`store.feedback.surveys.enabled`) means a live case may also depend on the backend setting.
+Note: `App.shell` ("unknown paths and failing pages keep the shell", a lazy `/orders` chunk under the default 1 s `findBy` timeout) and `App.routes` ("/settings opens the first available settings page") failed in a combined scoped run under host load (load average 5 to 7) and passed on a rerun of the two files alone (22/22): the known load flake, not related to the surveys code.

@@ -1,0 +1,52 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useApiClient } from '@common/api/ApiClientProvider.jsx';
+import { useCurrentStore } from '@features/storeconfig';
+import * as api from '../api/survey-api.js';
+import { feedbackKeys } from './useModeration.js';
+
+const MANAGE = 'feedback.surveys.manage';
+
+/** Whether the current store grants survey management (a rendering hint; the backend decides). */
+export function useCanManageSurveys() {
+  const { permissions } = useCurrentStore();
+  return permissions.includes(MANAGE);
+}
+
+export function useSurveys(storeId, params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.list({ kind: 'surveys', storeId, ...params }),
+    queryFn: ({ signal }) => api.listSurveys(client, storeId, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function useSurvey(storeId, surveyId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }),
+    queryFn: ({ signal }) => api.fetchSurvey(client, storeId, surveyId, signal),
+    enabled: enabled && Boolean(surveyId),
+  });
+}
+
+/** A status move changes the survey and its list line; a 404 or 409 (stale version, closed) refreshes both too. */
+export function useChangeSurveyStatus(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+    queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+  };
+  return useMutation({
+    mutationFn: (body) => api.changeSurveyStatus(client, storeId, surveyId, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }), saved);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+    },
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found' || error?.kind === 'validation') refresh();
+    },
+  });
+}

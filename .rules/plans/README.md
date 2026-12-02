@@ -46,3 +46,4 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 
 **Autopilot run 2 (2026-12-02):** host gate at `f1b80cd` recorded (lint, 630/630 vitest, build, 102/102 stubbed Playwright); TASK-008 completed (live case carried, host-only). User decision 2026-12-02: TASK-027, 028, 029, 030 and 031 approved (order: 027, 029, 031, 028, 030); TASK-032 NOT approved (platform roles move to mnd-iam-api, backend Epic 20).
 **Autopilot run 2, TASK-027 (2026-12-02):** booking screens built (resources, schedule, closures, slots, roster with transitions); ADMIN-REQ-2026-12-02-booking-schedule-reads sent; full suite and build deferred (memory), host gate pending.
+**Autopilot run 2, TASK-029 slice 1 (2026-12-02):** store survey list, detail and status moves built; slices 2 to 6 (authoring, results and CSV, follow-ups, platform surveys and templates, benchmarks) remain.
