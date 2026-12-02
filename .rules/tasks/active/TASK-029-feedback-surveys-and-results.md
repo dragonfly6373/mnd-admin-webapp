@@ -1,6 +1,6 @@
 # TASK-029: Feedback surveys, results, exports and benchmarks
 
-- **Status:** Active. Approved for implementation (user decision 2026-12-02). **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. **Slice 1 host gate green** (see Host evidence).
+- **Status:** Active. Approved for implementation (user decision 2026-12-02). **Slices 2 to 4 (results, CSV exports, targeting and links) built in autopilot run 3; host gate pending for them.** **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. **Slice 1 host gate green** (see Host evidence).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-019 (completed), TASK-020 (completed)
