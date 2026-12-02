@@ -23,4 +23,4 @@ TASK-022 delivered the stall review queue and the stall profile. The backend has
 1. **Clusters** (ready to build: the read contract exists; see the status note below). 2. Stall operating calendar and fee ledger (store side). 3. Photo upload (multipart, the existing `FileDrop` widget) and the platform photo review queue. 4. Platform fee actions and intent rules.
 
 ## Status note
-Slice 1 was picked up by the autopilot run of 2026-12-02 as an unblocked follow-up of TASK-022 (see TASK-022's file). The rest needs the user's approval.
+Slice 1 (clusters) is **unblocked** (the read contract exists since backend E19-T13), but this autopilot run did not build it: it re-opens the completed TASK-022, and the host was out of memory. It is the natural next slice if the user approves this task. `/system/local-market/clusters` stays `unavailable` in `route-table.js` until then (its `CLUSTER_READS_REQUESTED` text is out of date: the request is answered).

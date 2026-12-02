@@ -20,7 +20,7 @@ Plans are sequenced to resolve foundational unknowns before feature work. Each p
 | TASK-007 catalog and inventory | E04-T08 and E04-T09 approved | Completed 2026-11-21 |
 | TASK-011 order and fulfillment | E08-T06-A order reads and E09-T06 fulfillment routes approved; writes wait for E08-T04, providers for `ADMIN-REQ-2026-11-27-fulfillment-provider-reads` | Read slice done 2026-11-21; fulfillment slice 2026-11-27; rest blocked |
 | TASK-012 payment operations | E07-T12 reads, E07-T11 capture/refund approved | **Completed** |
-| TASK-008 pricing and promotions | ID clarification answered by ADR-052 (2026-11-24): variant prices are E04-T13 (catalog route), price lists/promotions/campaigns/budgets are E05-T11; `pricing.manage` comes from E02-T22. E04-T12, E05-T10, E02-T22 and E04-T13 approved by 2026-11-26; E05-T11 has no brief | Slice 1 delivered 2026-11-26; slice 2 blocked |
+| TASK-008 pricing and promotions | ID clarification answered by ADR-052 (2026-11-24): variant prices are E04-T13 (catalog route), price lists/promotions/campaigns/budgets are E05-T11; `pricing.manage` comes from E02-T22. E04-T12, E05-T10, E02-T22 and E04-T13 approved by 2026-11-26; E05-T11 has no brief | Slice 1 delivered 2026-11-26; slice 2 built 2026-12-02 (E05-T11 approved 2026-12-01), host e2e pending |
 | TASK-023 store-owned products | Backend E04-T12 approved 2026-11-25 (`ownerStoreId`, `404` foreign owner, `403` stall writes); split from TASK-008 on 2026-11-26 | Done 2026-11-26. Follow-ups: `ADMIN-REQ-2026-11-26-store-kind-in-store-summary` (stall known up front), owned inventory item create (TASK-024, done 2026-11-27) |
 | TASK-024 owned inventory items | Backend E04-T12 Q1 (`variant` link on item create) and E04-T10 (links read), both approved | **Completed** 2026-11-27. Store `kind` answered by backend E03-T15 (2026-11-27); adoption is TASK-026 |
 | TASK-025 currency codes | Backend E03-T14 / ADR-065 approved 2026-11-27 (canonical upper-case codes, `400` for a malformed one) | **Completed** 2026-11-27 |
@@ -41,3 +41,5 @@ This is a proposed order, not a delivery commitment. Actual priorities and scope
 ## Static design track
 
 The user-requested [Static Admin Design Plans](../design/README.md) live in `.rules/design/`. They sequence shared SCSS, a static home page, and reusable component/domain HTML pages. This design-only track preserves the React application and does not require feature APIs or resolve outstanding role/product decisions.
+
+**Autopilot run 1 (2026-12-02, backend `main` `7aba1b2`):** E05-T11 is approved, so TASK-008 slice 2 was built. TASK-011 (E08-T04, E09-T05, E09-T09), TASK-013/014 (E13) stay blocked. Staff routes with no admin task are proposed as TASK-027 to TASK-032 in `tasks/backlog/` (booking, slot markdown pricing, feedback surveys, ideas, local market follow-ups, platform roles); all need user approval.

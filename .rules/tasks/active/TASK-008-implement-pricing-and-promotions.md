@@ -1,6 +1,6 @@
 # TASK-008: Implement pricing and promotions
 
-- **Status:** Active. **Slice 1 (variant prices) delivered 2026-11-26** against backend E04-T13 (`a5705e1`, checked at mnd-store-api `d03e7fa`); see "Slice 1: variant prices (2026-11-26)". Slice 2 (price lists, promotions, campaigns, budgets) is blocked: backend E05-T11 has been **active since 2026-12-01** (Q1–Q7 = A), but it is not implemented or approved yet (recheck 2026-12-01 below). The task stays active until slice 2 ships. History: slice 1 was unblocked 2026-11-26 when E04-T12, E05-T10, E02-T22 and E04-T13 were all approved; ADR-052 (2026-11-24) answered the task-ID clarification.
+- **Status:** Active, **built; waiting for the host e2e run**. Slice 1 (variant prices) delivered 2026-11-26 against backend E04-T13. **Slice 2 (price lists, promotions, campaigns, budgets) built 2026-12-02** (autopilot run 1) against backend E05-T11 (approved 2026-12-01): see "Slice 2a" and "Slice 2b" below. The task moves to `completed/` once `npx playwright test --workers=1` passes on the host (RULES §5 step 4); no live case was possible here.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
