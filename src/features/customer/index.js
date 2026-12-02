@@ -11,3 +11,4 @@ export { CustomerGroupPage } from './pages/CustomerGroupPage.jsx';
 export { CustomerFieldPolicyPage } from './pages/CustomerFieldPolicyPage.jsx';
 // Group queries live under these keys too, so customerKeys.all refreshes customers and groups together.
 export { customerKeys } from './hooks/useCustomers.js';
+export { useCustomerGroups } from './hooks/useCustomerGroups.js';

@@ -3,6 +3,8 @@ import { useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState, StatusBadge } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
+import { ChannelsCard } from '../components/ChannelsCard.jsx';
+import { TargetCard } from '../components/TargetCard.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { SurveyStatusDialog } from '../components/SurveyStatusDialog.jsx';
 import { useCanManageSurveys, useSurvey } from '../hooks/useSurveys.js';
@@ -102,6 +104,8 @@ function SurveyDetail({ storeId, survey }) {
           <p className="text-muted">The survey is a draft. A version with questions has to be published before buyers see it.</p>
         )}
       </Card>
+      {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <TargetCard storeId={storeId} survey={survey} />}
+      {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.trigger === 'always_on' && <ChannelsCard storeId={storeId} survey={survey} />}
       {survey.versions?.length > 0 && (
         <Card title="Version history">
           <DataTable

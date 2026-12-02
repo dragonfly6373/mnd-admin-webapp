@@ -72,3 +72,43 @@ export async function downloadSurveyExport(client, storeId, surveyId, kind, para
   const { data, headers } = await client.get(`${base(storeId)}/${segment(surveyId)}/exports/${kind}.csv`, { query, signal, binary: true });
   return { blob: data, fileName: fileNameFrom(headers, `survey-${surveyId}-${kind}.csv`) };
 }
+
+/**
+ * `GET /feedback/surveys/{id}/target` -> `{ version, customerGroupIds[], minOrderTotal: { amount, currencyCode } | null }`
+ * (backend E16-T17; store customer surveys only, else 400). No groups and no minimum mean everyone.
+ */
+export async function fetchSurveyTarget(client, storeId, surveyId, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/target`, { signal });
+  return data;
+}
+
+/**
+ * `PUT …/target` `{ version, customerGroupIds?, minOrderTotal? }` replaces the target (both absent clears it). `version` is
+ * the survey settings version (409 when stale or the survey is closed). Idempotent: the same body gives the same state.
+ * `minOrderTotal` (> 0, at most 4 decimals, upper-case ISO currency) is for post-delivery surveys only. Up to 50 groups.
+ */
+export async function putSurveyTarget(client, storeId, surveyId, body) {
+  const { data } = await client.put(`${base(storeId)}/${segment(surveyId)}/target`, body);
+  return data;
+}
+
+/**
+ * `GET …/channels` -> `{ data: [{ id, surveyId, code, label, slug, path, status, maxResponses, responses, version,
+ * createdAt }] }`, oldest first (backend E16-T15; always-on customer surveys only). `path` is `/s/<slug>`.
+ */
+export async function listSurveyChannels(client, storeId, surveyId, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/channels`, { signal });
+  return data?.data ?? [];
+}
+
+/** `POST …/channels` `{ code, label, maxResponses? }` -> 201 with the link. Codes are unique per survey (409/400). Not replay-safe. */
+export async function createSurveyChannel(client, storeId, surveyId, body) {
+  const { data } = await client.post(`${base(storeId)}/${segment(surveyId)}/channels`, body);
+  return data;
+}
+
+/** `PATCH …/channels/{id}` `{ version, label?, status? (active|disabled), maxResponses?, clearMaxResponses? }`; `version` is the link's. */
+export async function updateSurveyChannel(client, storeId, surveyId, channelId, body) {
+  const { data } = await client.patch(`${base(storeId)}/${segment(surveyId)}/channels/${segment(channelId)}`, body);
+  return data;
+}

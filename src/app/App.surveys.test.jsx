@@ -157,3 +157,38 @@ describe('survey exports (TASK-029 slice 3)', () => {
     expect(await screen.findByText(/more than 50000 responses/, {}, { timeout: 5000 })).toBeTruthy();
   });
 });
+
+describe('survey targeting and public links (TASK-029 slice 4)', () => {
+  const GROUPS = [{ id: 'g1', storeId: 's1', name: 'VIP buyers' }, { id: 'g2', storeId: 's1', name: 'Newsletter' }];
+
+  it('saves the target with the settings version and a minimum order total', async () => {
+    const { backend } = await at('/feedback/surveys/sv1');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/target', ok({ version: 5, customerGroupIds: ['g1'], minOrderTotal: null }));
+    backend.fallback('GET /customer-groups', ok(GROUPS));
+    const vip = await screen.findByRole('checkbox', { name: 'VIP buyers' }, { timeout: 5000 });
+    expect(vip.checked).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Newsletter' }));
+    fireEvent.change(screen.getByLabelText('Minimum order total'), { target: { value: '100000' } });
+    fireEvent.change(screen.getByLabelText('Currency'), { target: { value: 'vnd' } });
+    backend.on('PUT /stores/s1/feedback/surveys/sv1/target', ok({ version: 6, customerGroupIds: ['g1', 'g2'], minOrderTotal: { amount: 100000, currencyCode: 'VND' } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save target' }));
+    expect(await toast('Target saved')).toBeTruthy();
+    expect(backend.last('PUT /stores/s1/feedback/surveys/sv1/target').body).toEqual({ version: 5, customerGroupIds: ['g1', 'g2'], minOrderTotal: { amount: '100000', currencyCode: 'VND' } });
+  });
+
+  it('lists the public links of an always-on survey and disables one with its own version', async () => {
+    const { backend } = await at('/feedback/surveys/sv1');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok({ ...DETAIL, trigger: 'always_on' }));
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/target', ok({ version: 5, customerGroupIds: [], minOrderTotal: null }));
+    backend.fallback('GET /customer-groups', ok(GROUPS));
+    const channel = { id: 'c1', surveyId: 'sv1', code: 'table_1', label: 'Table card', slug: 'abc', path: '/s/abc', status: 'active', maxResponses: 50, responses: 7, version: 3, createdAt: '2026-11-22T10:00:00Z' };
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/channels', ok({ data: [channel] }));
+    expect(await screen.findByText('/s/abc', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText('7 / 50')).toBeTruthy();
+    backend.on('PATCH /stores/s1/feedback/surveys/sv1/channels/c1', ok({ ...channel, status: 'disabled', version: 4 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Disable' }));
+    await waitFor(() => expect(backend.last('PATCH /stores/s1/feedback/surveys/sv1/channels/c1')).toBeTruthy());
+    expect(backend.last('PATCH /stores/s1/feedback/surveys/sv1/channels/c1').body).toEqual({ version: 3, status: 'disabled' });
+  });
+});

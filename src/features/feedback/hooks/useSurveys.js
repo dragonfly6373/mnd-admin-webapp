@@ -75,3 +75,68 @@ export function useSurveyExport(storeId, surveyId) {
     },
   });
 }
+
+const targetKey = (storeId, surveyId) => feedbackKeys.detail({ kind: 'survey-target', id: surveyId, storeId });
+const channelsKey = (storeId, surveyId) => feedbackKeys.list({ kind: 'survey-channels', storeId, id: surveyId });
+
+export function useSurveyTarget(storeId, surveyId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: targetKey(storeId, surveyId),
+    queryFn: ({ signal }) => api.fetchSurveyTarget(client, storeId, surveyId, signal),
+    enabled,
+    retry: false,
+  });
+}
+
+/** Saving the target moves the survey's settings version, so the survey is refreshed too. */
+export function useSaveSurveyTarget(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: targetKey(storeId, surveyId) });
+    queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+  };
+  return useMutation({
+    mutationFn: (body) => api.putSurveyTarget(client, storeId, surveyId, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(targetKey(storeId, surveyId), saved);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+    },
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}
+
+export function useSurveyChannels(storeId, surveyId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: channelsKey(storeId, surveyId),
+    queryFn: ({ signal }) => api.listSurveyChannels(client, storeId, surveyId, signal),
+    enabled,
+    retry: false,
+  });
+}
+
+export function useCreateSurveyChannel(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.createSurveyChannel(client, storeId, surveyId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: channelsKey(storeId, surveyId) }),
+  });
+}
+
+export function useUpdateSurveyChannel(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: channelsKey(storeId, surveyId) });
+  return useMutation({
+    mutationFn: ({ channelId, body }) => api.updateSurveyChannel(client, storeId, surveyId, channelId, body),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}
