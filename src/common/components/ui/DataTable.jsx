@@ -21,7 +21,7 @@ const NEXT_DIRECTION = { ascending: 'descending', descending: 'ascending' };
  * @param {(sort) => void} [props.onSortChange]   sortable headers become buttons when provided
  * @param {Set<string>} [props.selected]          enables the selection column (with onSelectionChange)
  * @param {(next: Set<string>) => void} [props.onSelectionChange]
- * @param {(row) => Array} [props.rowActions]     MenuButton items per row
+ * @param {(row) => Array} [props.rowActions]     MenuButton items per row (a row with no items shows no menu)
  * @param {boolean} [props.loading]  first load (no rows) shows a loading row; with rows, marks the table busy
  * @param {Error|null} [props.error]  shows ErrorState in place of rows
  * @param {() => void} [props.onRetry]
@@ -46,6 +46,11 @@ export function DataTable({
 }) {
   const captionId = useId();
   const selectable = Boolean(selected && onSelectionChange);
+  // A row with no action available shows no menu (an empty menu would be a dead control).
+  const actionsOf = (row) => {
+    const items = rowActions(row);
+    return items.length ? <MenuButton label={`Actions for ${labelOf(row)}`} iconOnly items={items} /> : null;
+  };
   const labelOf = (row) => (getRowLabel ? getRowLabel(row) : getRowId(row));
   const ids = rows.map(getRowId);
   const selectedCount = selectable ? ids.filter((id) => selected.has(id)).length : 0;
@@ -102,7 +107,7 @@ export function DataTable({
           })}
           {rowActions && (
             <td className="cell--actions">
-              <MenuButton label={`Actions for ${labelOf(row)}`} iconOnly items={rowActions(row)} />
+              {actionsOf(row)}
             </td>
           )}
         </tr>

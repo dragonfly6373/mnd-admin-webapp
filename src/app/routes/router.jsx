@@ -32,8 +32,14 @@ const catalogPage = (name) => lazy(() => import('@features/catalog').then((m) =>
 const customerPage = (name) => lazy(() => import('@features/customer').then((m) => ({ default: m[name] })));
 const omsPage = (name) => lazy(() => import('@features/oms').then((m) => ({ default: m[name] })));
 const localmarketPage = (name) => lazy(() => import('@features/localmarket').then((m) => ({ default: m[name] })));
+const bookingPage = (name) => lazy(() => import('@features/booking').then((m) => ({ default: m[name] })));
 const pricingPage = (name) => lazy(() => import('@features/pricing').then((m) => ({ default: m[name] })));
 const pageComponents = {
+  '/booking/resources': bookingPage('ResourcesPage'),
+  '/booking/resources/new': bookingPage('ResourcePage'),
+  '/booking/resources/:id': bookingPage('ResourcePage'),
+  '/booking/slots': bookingPage('SlotsPage'),
+  '/booking/bookings': bookingPage('BookingsPage'),
   '/pricing/price-lists': pricingPage('PriceListsPage'),
   '/pricing/price-lists/new': pricingPage('PriceListPage'),
   '/pricing/price-lists/:id': pricingPage('PriceListPage'),

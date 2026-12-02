@@ -47,6 +47,12 @@ describe('DataTable', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it('shows no action menu for a row that has no action (booking transitions, TASK-027)', () => {
+    render(<Table rowActions={(r) => (r.id === 'o2' ? [] : [{ id: 'view', label: 'View', onSelect: () => {} }])} />);
+    expect(screen.getByRole('button', { name: 'Actions for SAMPLE-2041' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Actions for SAMPLE-2042' })).toBeNull();
+  });
+
   it('sortable headers are buttons with aria-sort that cycle ascending/descending', () => {
     render(<Table />);
     const order = screen.getByRole('columnheader', { name: /Order/ });

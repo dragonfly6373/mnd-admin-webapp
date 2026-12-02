@@ -53,6 +53,8 @@ const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platfor
 // market stall also needs the platform code; the pages explain that instead of hiding the entry (RULES §8).
 const PRICING_MANAGE = Access.any(Access.store('pricing.manage'), Access.platform('platform.pricing.manage'));
 const PROMOTION_MANAGE = Access.any(Access.store('promotion.manage'), Access.platform('platform.promotion.manage'));
+// Booking (TASK-027): booking.manage does not imply booking.read (backend D3), so the read code admits the caller.
+const BOOKING_READ = Access.store('booking.read');
 const CUSTOMER_FIELD_POLICY = Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
@@ -103,6 +105,13 @@ export const protectedRoutes = Object.freeze([
   op('/pricing/campaigns', 'Campaigns', PROMOTION_MANAGE, { icon: 'bullhorn-outline', nav: 'Pricing' }),
   op('/pricing/campaigns/new', 'New campaign', PROMOTION_MANAGE),
   op('/pricing/campaigns/:id', 'Campaign', PROMOTION_MANAGE),
+
+  // Booking (TASK-027, backend E17-T02/E17-T06): store staff with booking.read; the pages decide writes from booking.manage.
+  op('/booking/resources', 'Booking resources', BOOKING_READ, { icon: 'calendar-month-outline', nav: 'Booking' }),
+  op('/booking/resources/new', 'New booking resource', BOOKING_READ),
+  op('/booking/resources/:id', 'Booking resource', BOOKING_READ),
+  op('/booking/slots', 'Booking slots', BOOKING_READ, { icon: 'calendar-clock-outline', nav: 'Booking' }),
+  op('/booking/bookings', 'Bookings', BOOKING_READ, { icon: 'calendar-check-outline', nav: 'Booking' }),
 
   // Customers (TASK-010, backend E06-T12): read only, gated by the store permission customer.read. The store's
   // customer field policy decides further fields; contact fields also need customer.contact.read (masked otherwise).
