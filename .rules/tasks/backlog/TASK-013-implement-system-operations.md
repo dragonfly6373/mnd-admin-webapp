@@ -32,3 +32,4 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 
 - **Next action:** nothing to do until the backend activates E13-T01. Recheck when it has a brief in `tasks/active/` or is checked in `13-resilience-workflows.md`.
 - **Recheck 2026-12-02 (autopilot run 1; mnd-store-api `main` `7aba1b2`):** still blocked. E13-T01–T06 and E11-T03/E11-T05 are unchecked; the admin staff API plan still says "Waits for E13". No `/workflows`, notification or search-index staff route exists.
+- **Correction 2026-12-02:** the cluster reads this file waited for were built as backend E19-T13 (approved 2026-11-27, [ADR-059](../../backend-api/adr/059-platform-cluster-reads.md)); `ADMIN-REQ-2026-11-24-local-market-platform-cluster-reads` is answered. Cluster screens are tracked in the proposed [TASK-031](./TASK-031-local-market-follow-ups.md).
