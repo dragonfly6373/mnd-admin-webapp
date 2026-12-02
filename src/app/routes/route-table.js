@@ -49,6 +49,9 @@ const CLUSTER_READS_REQUESTED = Object.freeze({
 const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
 const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
 const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platform('platform.inventory.read'));
+// Shared pricing (TASK-008 slice 2, backend E05-T11): reads need the write code, so the code admits the caller. A
+// market stall also needs the platform code; the pages explain that instead of hiding the entry (RULES §8).
+const PRICING_MANAGE = Access.any(Access.store('pricing.manage'), Access.platform('platform.pricing.manage'));
 const CUSTOMER_FIELD_POLICY = Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
@@ -90,8 +93,9 @@ export const protectedRoutes = Object.freeze([
   op('/inventory/locations', 'Stock locations', INVENTORY_READ, { icon: 'map-marker-outline', nav: 'Inventory' }),
   op('/inventory/reservations', 'Reservations', INVENTORY_READ, { icon: 'timer-sand', nav: 'Inventory' }),
 
-  op('/pricing/price-lists', 'Price lists', Access.SESSION, { icon: 'tag-outline', nav: 'Pricing' }),
-  // Listing is open to sessions; creating (POST /promotions) is API-key-only. TASK-008 must not offer "create" yet.
+  op('/pricing/price-lists', 'Price lists', PRICING_MANAGE, { icon: 'tag-outline', nav: 'Pricing' }),
+  op('/pricing/price-lists/new', 'New price list', PRICING_MANAGE),
+  op('/pricing/price-lists/:id', 'Price list', PRICING_MANAGE),
   op('/pricing/promotions', 'Promotions', Access.SESSION, { icon: 'sale-outline', nav: 'Pricing' }),
   op('/pricing/campaigns', 'Campaigns', Access.SESSION, { icon: 'bullhorn-outline', nav: 'Pricing' }),
 

@@ -3,7 +3,8 @@
 // removes them all, and an unpriced variant is hidden from storefront listings (backend ADR-057). Amounts are exact
 // decimals at the currency's precision and quantity bounds are exact decimals: both are checked and sent as
 // strings, never through floating point (RULES §9). The backend checks everything again and is final.
-import { currencyDigits, DECIMAL, fromMinor, normalizeCurrencyCode, toMinor } from '@common/utils/money.js';
+import { compareDecimal, currencyDigits, DECIMAL, fromMinor, normalizeCurrencyCode, toMinor } from '@common/utils/money.js';
+export { compareDecimal };
 import { normalizeDecimal, quantityError } from './inventory-form.js';
 
 /** Backend `StaffVariantPricesRequest.MAX_PRICES` and `currencyCode` `@Size(max = 16)`. */
@@ -42,16 +43,6 @@ export function toPriceRows(prices, precisions = new Map()) {
 /** What the rows say, ignoring keys and spacing, so a draft can be compared with the saved prices. */
 export const priceSignature = (rows) => JSON.stringify(rows.map((row) => FIELDS.map((f) => (f === 'currencyCode' ? text(row[f]).toUpperCase() : text(row[f])))));
 
-/** Exact comparison of two non-negative decimal strings: -1, 0 or 1. */
-export function compareDecimal(a, b) {
-  const scale = Math.max((a.split('.')[1] ?? '').length, (b.split('.')[1] ?? '').length);
-  const scaled = (v) => {
-    const [whole, fraction = ''] = v.split('.');
-    return BigInt(whole + fraction.padEnd(scale, '0'));
-  };
-  const [x, y] = [scaled(a), scaled(b)];
-  return x === y ? 0 : x < y ? -1 : 1;
-}
 
 /** Inclusive ranges with open ends (null), as pricing compares them. */
 function overlaps(a, b) {

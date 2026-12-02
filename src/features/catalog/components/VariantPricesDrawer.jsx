@@ -154,6 +154,7 @@ function PricesForm({ storeId, product, variant, saved, currencies, defaultCurre
 
   return (
     <form className="stack" onSubmit={submit} noValidate aria-label="Variant prices">
+      {saved.priceSetId && <p className="text-small text-muted">Price set ID: <span className="text-mono">{saved.priceSetId}</span> (price lists refer to it).</p>}
       <Alert tone="info">
         Saving replaces every base price of this variant. Use minimum and maximum quantities for tiered prices; both are inclusive, and an empty bound is open.
       </Alert>

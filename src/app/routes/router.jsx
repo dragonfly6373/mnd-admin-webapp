@@ -32,7 +32,11 @@ const catalogPage = (name) => lazy(() => import('@features/catalog').then((m) =>
 const customerPage = (name) => lazy(() => import('@features/customer').then((m) => ({ default: m[name] })));
 const omsPage = (name) => lazy(() => import('@features/oms').then((m) => ({ default: m[name] })));
 const localmarketPage = (name) => lazy(() => import('@features/localmarket').then((m) => ({ default: m[name] })));
+const pricingPage = (name) => lazy(() => import('@features/pricing').then((m) => ({ default: m[name] })));
 const pageComponents = {
+  '/pricing/price-lists': pricingPage('PriceListsPage'),
+  '/pricing/price-lists/new': pricingPage('PriceListPage'),
+  '/pricing/price-lists/:id': pricingPage('PriceListPage'),
   '/catalog/products': catalogPage('ProductsPage'),
   '/catalog/products/new': catalogPage('ProductPage'),
   '/catalog/products/:id': catalogPage('ProductPage'),

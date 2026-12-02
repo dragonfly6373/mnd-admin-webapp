@@ -54,3 +54,14 @@ export function fromMinor(minor, digits) {
   const result = digits ? `${text.slice(0, -digits)}.${text.slice(-digits)}` : text;
   return negative ? `-${result}` : result;
 }
+
+/** Exact comparison of two non-negative decimal strings: -1, 0 or 1. */
+export function compareDecimal(a, b) {
+  const scale = Math.max((a.split('.')[1] ?? '').length, (b.split('.')[1] ?? '').length);
+  const scaled = (v) => {
+    const [whole, fraction = ''] = v.split('.');
+    return BigInt(whole + fraction.padEnd(scale, '0'));
+  };
+  const [x, y] = [scaled(a), scaled(b)];
+  return x === y ? 0 : x < y ? -1 : 1;
+}
