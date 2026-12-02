@@ -52,6 +52,7 @@ const INVENTORY_READ = Access.any(Access.store('inventory.read'), Access.platfor
 // Shared pricing (TASK-008 slice 2, backend E05-T11): reads need the write code, so the code admits the caller. A
 // market stall also needs the platform code; the pages explain that instead of hiding the entry (RULES §8).
 const PRICING_MANAGE = Access.any(Access.store('pricing.manage'), Access.platform('platform.pricing.manage'));
+const PROMOTION_MANAGE = Access.any(Access.store('promotion.manage'), Access.platform('platform.promotion.manage'));
 const CUSTOMER_FIELD_POLICY = Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
@@ -96,8 +97,12 @@ export const protectedRoutes = Object.freeze([
   op('/pricing/price-lists', 'Price lists', PRICING_MANAGE, { icon: 'tag-outline', nav: 'Pricing' }),
   op('/pricing/price-lists/new', 'New price list', PRICING_MANAGE),
   op('/pricing/price-lists/:id', 'Price list', PRICING_MANAGE),
-  op('/pricing/promotions', 'Promotions', Access.SESSION, { icon: 'sale-outline', nav: 'Pricing' }),
-  op('/pricing/campaigns', 'Campaigns', Access.SESSION, { icon: 'bullhorn-outline', nav: 'Pricing' }),
+  op('/pricing/promotions', 'Promotions', PROMOTION_MANAGE, { icon: 'sale-outline', nav: 'Pricing' }),
+  op('/pricing/promotions/new', 'New promotion', PROMOTION_MANAGE),
+  op('/pricing/promotions/:id', 'Promotion', PROMOTION_MANAGE),
+  op('/pricing/campaigns', 'Campaigns', PROMOTION_MANAGE, { icon: 'bullhorn-outline', nav: 'Pricing' }),
+  op('/pricing/campaigns/new', 'New campaign', PROMOTION_MANAGE),
+  op('/pricing/campaigns/:id', 'Campaign', PROMOTION_MANAGE),
 
   // Customers (TASK-010, backend E06-T12): read only, gated by the store permission customer.read. The store's
   // customer field policy decides further fields; contact fields also need customer.contact.read (masked otherwise).

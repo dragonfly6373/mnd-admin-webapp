@@ -56,3 +56,66 @@ export function useReplacePriceListPrices(storeId, priceListId) {
   const client = useApiClient();
   return usePricingWrite((body) => api.replacePriceListPrices(client, storeId, priceListId, body));
 }
+
+export function usePromotions(storeId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.list({ kind: 'promotions', storeId, ...params }),
+    queryFn: ({ signal }) => api.listPromotions(client, storeId, params, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function usePromotion(storeId, promotionId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.detail({ kind: 'promotion', id: promotionId, storeId }),
+    queryFn: ({ signal }) => api.fetchPromotion(client, storeId, promotionId, signal),
+    enabled: enabled && Boolean(promotionId),
+  });
+}
+
+export function useCreatePromotion(storeId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.createPromotion(client, storeId, body));
+}
+
+export function useUpdatePromotion(storeId, promotionId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.updatePromotion(client, storeId, promotionId, body));
+}
+
+export function useCampaigns(storeId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.list({ kind: 'campaigns', storeId, ...params }),
+    queryFn: ({ signal }) => api.listCampaigns(client, storeId, params, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useCampaign(storeId, campaignId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.detail({ kind: 'campaign', id: campaignId, storeId }),
+    queryFn: ({ signal }) => api.fetchCampaign(client, storeId, campaignId, signal),
+    enabled: enabled && Boolean(campaignId),
+  });
+}
+
+export function useCreateCampaign(storeId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.createCampaign(client, storeId, body));
+}
+
+export function useUpdateCampaign(storeId, campaignId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.updateCampaign(client, storeId, campaignId, body));
+}
+
+export function usePutCampaignBudget(storeId, campaignId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.putCampaignBudget(client, storeId, campaignId, body));
+}

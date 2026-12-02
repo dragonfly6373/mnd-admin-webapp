@@ -39,3 +39,53 @@ export async function replacePriceListPrices(client, storeId, priceListId, body)
   const { data } = await client.put(`${base(storeId)}/price-lists/${segment(priceListId)}/prices`, body);
   return data;
 }
+
+/** `GET /promotions?status=&campaignId=&code=&page=&limit=`: `{ id, code, type, status, automatic, taxInclusive, campaignId, usageLimit, used, … }`. `code` matches exactly. */
+export async function listPromotions(client, storeId, params = {}, signal) {
+  return toPage(await client.get(`${base(storeId)}/promotions`, { query: clean({ page: 0, limit: 20, ...params }), signal }));
+}
+
+/** `GET /promotions/{id}`: the summary plus `rules` and `applicationMethod` (`null` when none): `{ type, targetType, allocation, value, currencyCode, maxQuantity, applyToQuantity, buyRulesMinQuantity, targetRules, buyRules }`. */
+export async function fetchPromotion(client, storeId, promotionId, signal) {
+  const { data } = await client.get(`${base(storeId)}/promotions/${segment(promotionId)}`, { signal });
+  return data;
+}
+
+/** `POST /promotions` (staff, `standard` type only): answered with the detail (200). Not replay-safe: a replay is `409 codeInUse` or a second promotion. */
+export async function createPromotion(client, storeId, body) {
+  const { data } = await client.post(`${base(storeId)}/promotions`, body);
+  return data;
+}
+
+/** `PUT /promotions/{id}`: replaces the promotion, its rules and its single application method. */
+export async function updatePromotion(client, storeId, promotionId, body) {
+  const { data } = await client.put(`${base(storeId)}/promotions/${segment(promotionId)}`, body);
+  return data;
+}
+
+/** `GET /promotion-campaigns?page=&limit=`: `{ id, name, description, campaignIdentifier, campaignType, startsAt, endsAt, budget, … }`. */
+export async function listCampaigns(client, storeId, params = {}, signal) {
+  return toPage(await client.get(`${base(storeId)}/promotion-campaigns`, { query: clean({ page: 0, limit: 20, ...params }), signal }));
+}
+
+export async function fetchCampaign(client, storeId, campaignId, signal) {
+  const { data } = await client.get(`${base(storeId)}/promotion-campaigns/${segment(campaignId)}`, { signal });
+  return data;
+}
+
+/** `POST /promotion-campaigns` (`STANDARD` only): answered with the campaign (200). Not replay-safe (`409 identifierInUse`). */
+export async function createCampaign(client, storeId, body) {
+  const { data } = await client.post(`${base(storeId)}/promotion-campaigns`, body);
+  return data;
+}
+
+export async function updateCampaign(client, storeId, campaignId, body) {
+  const { data } = await client.put(`${base(storeId)}/promotion-campaigns/${segment(campaignId)}`, body);
+  return data;
+}
+
+/** `PUT /promotion-campaigns/{id}/budget`: creates the budget or changes its limit (type, currency and attribute only while it has no usage). Answered with the budget. */
+export async function putCampaignBudget(client, storeId, campaignId, body) {
+  const { data } = await client.put(`${base(storeId)}/promotion-campaigns/${segment(campaignId)}/budget`, body);
+  return data;
+}

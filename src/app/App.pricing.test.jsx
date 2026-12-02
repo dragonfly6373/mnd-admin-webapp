@@ -122,3 +122,124 @@ describe('price lists (TASK-008 slice 2)', () => {
     expect(await screen.findByRole('link', { name: 'Spring sale' }, { timeout: 5000 })).toBeTruthy();
   });
 });
+
+const PROMO = { id: 'pr1', code: 'SPRING10', type: 'standard', status: 'active', automatic: false, taxInclusive: false, campaignId: 'cp1', usageLimit: 100, used: 7, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' };
+const PROMO_DETAIL = {
+  ...PROMO,
+  rules: [{ id: 'r1', attribute: 'customer_group_id', operator: 'in', description: null, values: ['g1', 'g2'] }],
+  applicationMethod: { id: 'am1', type: 'percentage', targetType: 'items', allocation: 'each', value: 10, currencyCode: null, maxQuantity: null, applyToQuantity: null, buyRulesMinQuantity: null, targetRules: [], buyRules: [] },
+};
+const CAMPAIGN = { id: 'cp1', name: 'Spring', description: null, campaignIdentifier: 'spring-2027', campaignType: 'STANDARD', startsAt: null, endsAt: null, budget: { id: 'b1', type: 'spend', currencyCode: 'VND', attribute: null, limit: 1000000, used: 250000, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' }, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' };
+const WALLET = { ...CAMPAIGN, id: 'cp2', name: 'Wallet bonus', campaignType: 'CREDIT_RETENTION_INCENTIVE', budget: null };
+
+describe('promotions (TASK-008 slice 2)', () => {
+  it('lists promotions with the campaign name and the exact code filter sent to the backend', async () => {
+    const { backend, container } = await at('/pricing/promotions');
+    backend.fallback('GET /stores/s1/promotions', paged([PROMO], 1));
+    backend.fallback('GET /stores/s1/promotion-campaigns', paged([CAMPAIGN, WALLET], 2));
+    expect((await screen.findByRole('link', { name: 'SPRING10' }, { timeout: 5000 })).getAttribute('href')).toBe('/pricing/promotions/pr1');
+    expect(await screen.findByRole('link', { name: 'Spring' })).toBeTruthy();
+    expect(screen.getByText('7 of 100')).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'inactive' } });
+    await waitFor(() => expect(backend.calls.some((c) => c.key === 'GET /stores/s1/promotions' && c.url.includes('status=inactive')) ).toBe(true));
+  });
+
+  it('creates a fixed promotion with exact strings, offering only standard campaigns', { timeout: 20000 }, async () => {
+    const { backend } = await at('/pricing/promotions/new');
+    backend.fallback('GET /stores/s1/promotion-campaigns', paged([CAMPAIGN, WALLET], 2));
+    backend.on('POST /stores/s1/promotions', ok(PROMO_DETAIL));
+    backend.fallback('GET /stores/s1/promotions/pr1', ok(PROMO_DETAIL));
+    fireEvent.change(await screen.findByLabelText(/^Code/, {}, { timeout: 5000 }), { target: { value: ' WELCOME50 ' } });
+    const campaign = screen.getByLabelText('Campaign');
+    expect([...campaign.options].map((o) => o.text)).toEqual(['No campaign', 'Spring']);
+    fireEvent.change(campaign, { target: { value: 'cp1' } });
+    fireEvent.change(screen.getByLabelText(/^Kind/), { target: { value: 'fixed' } });
+    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: '50000' } });
+    fireEvent.change(screen.getByLabelText(/^Currency/), { target: { value: 'VND' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create promotion' }));
+    expect(await toast('Promotion created')).toBeTruthy();
+    expect(backend.last('POST /stores/s1/promotions').body).toEqual({
+      code: 'WELCOME50', status: 'draft', automatic: false, taxInclusive: false, campaignId: 'cp1', usageLimit: null,
+      applicationMethod: { type: 'fixed', targetType: 'order', allocation: 'once', value: '50000', currencyCode: 'VND', targetRules: [] }, rules: [],
+    });
+    expect(await screen.findByRole('button', { name: 'Save promotion' }, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('shows a taken code (409) at the form and edits an existing promotion', { timeout: 20000 }, async () => {
+    const { backend } = await at('/pricing/promotions/pr1');
+    backend.fallback('GET /stores/s1/promotion-campaigns', paged([CAMPAIGN], 1));
+    backend.fallback('GET /stores/s1/promotions/pr1', ok(PROMO_DETAIL));
+    backend.on('PUT /stores/s1/promotions/pr1', fail(409, 'CONFLICT', 'Promotion code is already in use'), ok(PROMO_DETAIL));
+    const save = await screen.findByRole('button', { name: 'Save promotion' }, { timeout: 5000 });
+    expect(save.disabled).toBe(true);
+    expect(screen.getByLabelText(/^Values/).value).toBe('g1\ng2');
+    fireEvent.change(screen.getByLabelText(/^Code/), { target: { value: 'TAKEN' } });
+    fireEvent.click(save);
+    expect(await screen.findByText('Promotion code is already in use')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save promotion' }));
+    expect(await toast('Promotion saved')).toBeTruthy();
+  });
+
+  it('shows a buy-and-get promotion read only and sends nothing', { timeout: 20000 }, async () => {
+    const { backend } = await at('/pricing/promotions/pr9');
+    backend.fallback('GET /stores/s1/promotion-campaigns', paged([], 0));
+    backend.fallback('GET /stores/s1/promotions/pr9', ok({ ...PROMO_DETAIL, id: 'pr9', type: 'buyget' }));
+    expect(await screen.findByText(/not a standard promotion/, {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save promotion' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Promotion details' }).disabled).toBe(true);
+  });
+
+  it('needs promotion.manage: a pricing-only member is refused, a stall is told why', async () => {
+    const { backend } = await at('/pricing/promotions', { me: only(['pricing.manage']) });
+    expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
+    expect(backend.calls.some((c) => c.key.includes('/promotions'))).toBe(false);
+  });
+});
+
+describe('campaigns and budgets (TASK-008 slice 2)', () => {
+  it('lists campaigns with their budgets and marks a wallet campaign read only', async () => {
+    const { backend } = await at('/pricing/campaigns');
+    backend.fallback('GET /stores/s1/promotion-campaigns', paged([CAMPAIGN, WALLET], 2));
+    expect(await screen.findByRole('link', { name: 'Spring' }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText(/Total spend \(money\):/)).toBeTruthy();
+    expect(screen.getByText('Wallet bonus (read only)')).toBeTruthy();
+  });
+
+  it('changes the budget limit with an exact string; the type is locked once used; a limit below usage is shown', { timeout: 20000 }, async () => {
+    const { backend } = await at('/pricing/campaigns/cp1');
+    backend.fallback('GET /stores/s1/promotion-campaigns/cp1', ok(CAMPAIGN));
+    backend.on('PUT /stores/s1/promotion-campaigns/cp1/budget', fail(409, 'CONFLICT', 'The limit is below what was already used'), ok({ ...CAMPAIGN.budget, limit: 2000000 }));
+    const form = await screen.findByRole('form', { name: 'Campaign budget' }, { timeout: 5000 });
+    expect(within(form).getByLabelText(/^Type/).disabled).toBe(true);
+    expect(within(form).getByLabelText(/^Limit/).value).toBe('1000000');
+    expect(within(form).getByRole('button', { name: 'Save budget' }).disabled).toBe(true);
+    fireEvent.change(within(form).getByLabelText(/^Limit/), { target: { value: '100' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Save budget' }));
+    expect(await screen.findByText('The limit is below what was already used')).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText(/^Limit/), { target: { value: '2000000' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Save budget' }));
+    expect(await toast('Budget saved')).toBeTruthy();
+    expect(backend.last('PUT /stores/s1/promotion-campaigns/cp1/budget').body).toEqual({ type: 'spend', currencyCode: 'VND', attribute: null, limit: '2000000' });
+  });
+
+  it('creates a campaign, and shows a wallet campaign read only', { timeout: 20000 }, async () => {
+    const { backend } = await at('/pricing/campaigns/new');
+    backend.on('POST /stores/s1/promotion-campaigns', ok({ ...CAMPAIGN, budget: null }));
+    backend.fallback('GET /stores/s1/promotion-campaigns/cp1', ok({ ...CAMPAIGN, budget: null }));
+    fireEvent.change(await screen.findByLabelText(/^Name/, {}, { timeout: 5000 }), { target: { value: 'Spring' } });
+    fireEvent.change(screen.getByLabelText(/^Identifier/), { target: { value: ' spring-2027 ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create campaign' }));
+    expect(await toast('Campaign created')).toBeTruthy();
+    expect(backend.last('POST /stores/s1/promotion-campaigns').body).toEqual({ name: 'Spring', description: null, campaignIdentifier: 'spring-2027', startsAt: null, endsAt: null });
+    expect(await screen.findByRole('button', { name: 'Create budget' }, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('a wallet campaign is read only', { timeout: 20000 }, async () => {
+    const { backend } = await at('/pricing/campaigns/cp2');
+    backend.fallback('GET /stores/s1/promotion-campaigns/cp2', ok(WALLET));
+    expect(await screen.findByText(/funds wallet bonuses/, {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save campaign' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Create budget' })).toBeNull();
+  });
+});

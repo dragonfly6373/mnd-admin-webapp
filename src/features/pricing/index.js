@@ -5,3 +5,7 @@
 export { PriceListsPage } from './pages/PriceListsPage.jsx';
 export { PriceListPage } from './pages/PriceListPage.jsx';
 export { pricingKeys } from './hooks/usePricing.js';
+export { PromotionsPage } from './pages/PromotionsPage.jsx';
+export { PromotionPage } from './pages/PromotionPage.jsx';
+export { CampaignsPage } from './pages/CampaignsPage.jsx';
+export { CampaignPage } from './pages/CampaignPage.jsx';

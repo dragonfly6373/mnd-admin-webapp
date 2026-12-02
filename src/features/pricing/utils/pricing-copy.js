@@ -34,3 +34,9 @@ export const REACH = Object.freeze({
 });
 export const reachOf = (error, reach = REACH) => (isApiRequestError(error) ? (reach[error.kind] ?? null) : null);
 
+
+export const PROMOTION_STATUS = {
+  active: { tone: 'success', label: 'Active' },
+  draft: { tone: 'neutral', label: 'Draft' },
+  inactive: { tone: 'warning', label: 'Inactive' },
+};

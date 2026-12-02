@@ -39,3 +39,34 @@ test('price lists: list, editor and price rows fit the screen and pass axe', asy
   await expect(page.getByRole('region', { name: 'Fix the following, then try again' })).toBeVisible();
   await checkScreen(page, testInfo, 'price-list-errors');
 });
+
+const PROMO = { id: 'pr1', code: 'SPRING10-LOYAL-CUSTOMERS', type: 'standard', status: 'active', automatic: true, taxInclusive: false, campaignId: 'cp1', usageLimit: 100, used: 7, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' };
+const PROMO_DETAIL = {
+  ...PROMO,
+  rules: [{ id: 'r1', attribute: 'customer_group_id', operator: 'in', description: null, values: ['group_loyal_gold', 'group_loyal_silver'] }],
+  applicationMethod: { id: 'am1', type: 'percentage', targetType: 'items', allocation: 'each', value: 10, currencyCode: null, maxQuantity: null, applyToQuantity: null, buyRulesMinQuantity: null, targetRules: [], buyRules: [] },
+};
+const CAMPAIGN = { id: 'cp1', name: 'Spring', description: null, campaignIdentifier: 'spring-2027', campaignType: 'STANDARD', startsAt: null, endsAt: null, budget: { id: 'b1', type: 'spend', currencyCode: 'VND', attribute: null, limit: 1000000, used: 250000, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' }, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' };
+
+test('promotions and campaigns: list, editor and budget fit the screen and pass axe', async ({ page, backend }, testInfo) => {
+  backend.signedInWith(['s1']);
+  backend.on('GET /stores/s1/promotions', paged([PROMO]));
+  backend.on('GET /stores/s1/promotion-campaigns', paged([CAMPAIGN]));
+  backend.on('GET /stores/s1/promotions/pr1', ok(PROMO_DETAIL));
+  backend.on('GET /stores/s1/promotion-campaigns/cp1', ok(CAMPAIGN));
+  backend.on('GET /stores/s1/settings', ok(SETTINGS));
+  await signIn(page);
+  await openNav(page, 'Promotions');
+  await expect(page.getByRole('rowheader', { name: /SPRING10/ })).toBeVisible();
+  await checkScreen(page, testInfo, 'promotions');
+
+  await page.getByRole('link', { name: /SPRING10/ }).click();
+  await expect(page.getByRole('button', { name: 'Save promotion' })).toBeVisible();
+  await checkScreen(page, testInfo, 'promotion-editor');
+
+  await openNav(page, 'Campaigns');
+  await page.getByRole('link', { name: 'Spring' }).click();
+  const budget = page.getByRole('form', { name: 'Campaign budget' });
+  await expect(budget.getByLabel(/^Limit/)).toHaveValue('1000000');
+  await checkScreen(page, testInfo, 'campaign-budget');
+});
