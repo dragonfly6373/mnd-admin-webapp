@@ -1,6 +1,6 @@
 # TASK-028: Slot markdown pricing rules and price overrides
 
-- **Status:** Proposed (autopilot 2026-12-02), needs user approval. Not started; do not activate without the user's choice.
+- **Status:** Approved for implementation (user decision 2026-12-02); backlog until activated in autopilot run 2. Re-read the backend briefs at activation.
 - **Priority:** P3
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Depends on:** TASK-008 (slice 2 delivered), TASK-027 (slots are booking slots)

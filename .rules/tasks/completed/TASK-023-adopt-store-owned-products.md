@@ -4,7 +4,7 @@
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Depends on:** [TASK-007](../completed/TASK-007-implement-catalog-and-inventory.md)
-- **Related:** [TASK-008](../active/TASK-008-implement-pricing-and-promotions.md) slice 1 already explains the `404`/`403` on the variant price routes (`VariantPricesDrawer.jsx`).
+- **Related:** [TASK-008](../completed/TASK-008-implement-pricing-and-promotions.md) slice 1 already explains the `404`/`403` on the variant price routes (`VariantPricesDrawer.jsx`).
 
 ## Scope
 

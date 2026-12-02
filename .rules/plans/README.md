@@ -43,3 +43,5 @@ This is a proposed order, not a delivery commitment. Actual priorities and scope
 The user-requested [Static Admin Design Plans](../design/README.md) live in `.rules/design/`. They sequence shared SCSS, a static home page, and reusable component/domain HTML pages. This design-only track preserves the React application and does not require feature APIs or resolve outstanding role/product decisions.
 
 **Autopilot run 1 (2026-12-02, backend `main` `7aba1b2`):** E05-T11 is approved, so TASK-008 slice 2 was built. TASK-011 (E08-T04, E09-T05, E09-T09), TASK-013/014 (E13) stay blocked. Staff routes with no admin task are proposed as TASK-027 to TASK-032 in `tasks/backlog/` (booking, slot markdown pricing, feedback surveys, ideas, local market follow-ups, platform roles); all need user approval.
+
+**Autopilot run 2 (2026-12-02):** host gate at `f1b80cd` recorded (lint, 630/630 vitest, build, 102/102 stubbed Playwright); TASK-008 completed (live case carried, host-only). User decision 2026-12-02: TASK-027, 028, 029, 030 and 031 approved (order: 027, 029, 031, 028, 030); TASK-032 NOT approved (platform roles move to mnd-iam-api, backend Epic 20).

@@ -1,6 +1,6 @@
 # TASK-027: Booking resources, slots and bookings
 
-- **Status:** Proposed (autopilot 2026-12-02), needs user approval. Not started; do not activate without the user's choice.
+- **Status:** Approved for implementation (user decision 2026-12-02); backlog until activated in autopilot run 2. Re-read the backend briefs at activation.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-005, TASK-006, TASK-020 (completed)

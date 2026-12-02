@@ -1,6 +1,6 @@
 # TASK-032: Platform roles and assignments
 
-- **Status:** Proposed (autopilot 2026-12-02), needs user approval. Not started; do not activate without the user's choice.
+- **Status:** Proposed. NOT approved (user decision 2026-12-02): do not start. Platform roles are moving to mnd-iam-api (backend Epic 20).
 - **Priority:** P3
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Depends on:** TASK-020 (completed)

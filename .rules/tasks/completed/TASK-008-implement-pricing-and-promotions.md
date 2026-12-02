@@ -1,6 +1,6 @@
 # TASK-008: Implement pricing and promotions
 
-- **Status:** Active, **built; waiting for the host e2e run**. Slice 1 (variant prices) delivered 2026-11-26 against backend E04-T13. **Slice 2 (price lists, promotions, campaigns, budgets) built 2026-12-02** (autopilot run 1) against backend E05-T11 (approved 2026-12-01): see "Slice 2a" and "Slice 2b" below. The task moves to `completed/` once `npx playwright test --workers=1` passes on the host (RULES §5 step 4); no live case was possible here.
+- **Status:** Completed 2026-12-02 (autopilot run 2). Slice 1 (variant prices) delivered 2026-11-26 against backend E04-T13; slice 2 (price lists, promotions, campaigns, budgets) against backend E05-T11. Host evidence at `f1b80cd` is under "Host evidence". The live pricing case is host-only and stays a carried item.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Specification:** [Commerce domains](../../specs/commerce-domains.md)
@@ -131,3 +131,11 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Verified 2026-12-02:** `npx eslint .` clean; `npx vitest run --maxWorkers=2`: 78 files / 630 tests (new: `App.pricing.test.jsx` now 17 tests, `promotion-form.test.js` 9). Two tests (`App.feedback`, `App.routes`) failed once in that full run under host load and passed when run alone (known load flake, see TASK-011 notes). **DEFERRED: full suite rerun (resource check: MemAvailable=750 MiB, load average 48; the rerun was killed). The scoped runs (`App.pricing`, `features/pricing`, the two flaky files) passed after the last code change.** `npm run build` clean. `npx playwright test --list`: 102 tests (`e2e/pricing.spec.js`, 2 cases). **Host e2e pending.** Live: SKIPPED: host-only (live suite).
 
 **Status after slice 2:** all three acceptance criteria are met by the delivered screens (verified schemas, field-mapped validation errors with refresh on success, exact money and budget precision). Remaining: the host e2e run, and a live pricing case on the host (dev stack and an owner account; these routes have no step-up, so no phone codes are spent). Completion is held until the host e2e run passes (RULES §5 step 4: a blocked check keeps the task active).
+
+## Host evidence (2026-12-02, orchestrator, `f1b80cd`; recorded in autopilot run 2)
+
+- `npm run lint` clean. Full `npx vitest run --maxWorkers=2`: 630/630 (one `App.orders` test failed once under host load in the first run and passed 18/18 three times alone; the full rerun was clean). `npm run build` clean.
+- Stubbed `npx playwright test --workers=1`: 102/102, including `e2e/pricing.spec.js` (price lists, promotions, campaigns at desktop and phone width).
+- This closes the "host e2e pending" and "DEFERRED: full suite rerun" items of slices 2a and 2b. All three acceptance criteria are met and verified.
+- **Carried item:** the live pricing case (dev stack and an owner account; no step-up) is SKIPPED: host-only (live suite).
+- The run-1 ASSUMPTION markers in slices 2a and 2b are **not confirmed** by the user (user decision 2026-12-02) and stay as they are.

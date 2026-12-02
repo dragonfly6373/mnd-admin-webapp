@@ -3,7 +3,7 @@
 - **Status:** Completed 2026-11-27 (created and activated the same day at the user's request, after TASK-024). Contract read at mnd-store-api `da8ca38`.
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
-- **Depends on:** [TASK-009](../completed/TASK-009-implement-store-configuration.md) (store settings, regions), [TASK-008](../active/TASK-008-implement-pricing-and-promotions.md) slice 1 (variant prices), [TASK-012](../completed/TASK-012-implement-payment-operations.md) (money helpers)
+- **Depends on:** [TASK-009](../completed/TASK-009-implement-store-configuration.md) (store settings, regions), [TASK-008](../completed/TASK-008-implement-pricing-and-promotions.md) slice 1 (variant prices), [TASK-012](../completed/TASK-012-implement-payment-operations.md) (money helpers)
 
 ## Scope
 
