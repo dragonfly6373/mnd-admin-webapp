@@ -44,5 +44,12 @@ At `6956852`: lint clean, build clean, stubbed Playwright 106/106 (incl. `e2e/su
 **ASSUMPTION (needs user confirmation):** the break-down list offers all five backend fields (channel, gender, age band, city, religion) and relies on the backend's 400 for a field the version does not collect (`utils/survey-results.js` `GROUP_BY_OPTIONS`).
 **ASSUMPTION (needs user confirmation):** question labels in results come from the survey's current version only; for another version the key is shown (`SurveyResultsPage.jsx`, `labelFor`).
 **ASSUMPTION (needs user confirmation):** no charts: tables and text only (a chart needs a product choice and a library decision, ADR-001).
-**Not built:** CSV exports (slice 3), response list and detail.
+**Not built:** the response list and detail.
 **Verified 2026-12-02:** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 674/674; `npm run build` clean; `npx playwright test --list` 106 tests (no new e2e case: the results screen is covered by `App.surveys.test.jsx`). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
+
+## Slice 3: audited CSV exports (2026-12-02, autopilot run 3)
+**Contract** (`StoreSurveyController.exportAggregate/exportResponses`, backend E16-T18d): `GET …/exports/aggregate.csv` and `…/responses.csv?version&from&to`; UTF-8 with a byte-order mark, `Content-Disposition: attachment`, no personal fields, at most 50,000 responses (400), each call audited on the backend.
+**Decision (download pattern, was an open question):** the bearer token cannot ride a plain link, so the file is fetched with the shared client (new `binary` option in `src/common/api/http-client.js`: a 2xx body returns as a `Blob` with the headers; failures still map to `ApiRequestError`) and saved from an object URL (`src/common/utils/save-file.js`). No new dependency.
+**Built:** `ExportCard` on the results page (two buttons, an audit notice, the version and date filters of the page; disabled while a download runs so one click is one audited export), `downloadSurveyExport`, `useSurveyExport`, `describeExportFailure`. A 400 shows the backend's reason with "narrow it with the dates or the version".
+**ASSUMPTION (needs user confirmation):** the download pattern above (fetch with the token, then save from an object URL) and that exports follow the page's version and date filters only, not group-by or trend (the backend ignores them) (`ExportCard.jsx`).
+**Verified 2026-12-02:** lint clean; full `npx vitest run --maxWorkers=2` 678/678; `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite).

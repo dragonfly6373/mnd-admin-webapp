@@ -56,7 +56,7 @@ export function createHttpClient({
    * @returns {Promise<{ data: any, meta: { total: number, page: number, limit: number, cursor?: string } | null }>}
    * @throws {ApiRequestError} for every non-2xx response and network failure; rethrows aborts unchanged.
    */
-  async function request(method, path, { query, body, headers, signal } = {}) {
+  async function request(method, path, { query, body, headers, signal, binary = false } = {}) {
     // Programming errors (bad path, secret credential) throw before the network `try`, so they are never
     // mislabelled as network failures (which the query layer would retry).
     const url = buildUrl(baseUrl, path, query);
@@ -71,7 +71,7 @@ export function createHttpClient({
       if (SECRET_BEARER.test(token)) throw new Error('Refusing to send a secret API key (sk_) from the browser');
       requestHeaders.set('Authorization', `Bearer ${token}`);
     }
-    requestHeaders.set('Accept', 'application/json');
+    requestHeaders.set('Accept', binary ? '*/*' : 'application/json');
     requestHeaders.set('X-Request-Id', createRequestId());
 
     const init = { method, headers: requestHeaders, signal };
@@ -90,6 +90,10 @@ export function createHttpClient({
 
     const requestId = response.headers.get('X-Request-Id');
     if (response.status === 204) return { data: null, meta: null };
+    // A file download (binary option): a 2xx body is the file itself; a failure still carries the JSON envelope.
+    if (binary && response.ok) {
+      return { data: await response.blob(), meta: null, headers: response.headers };
+    }
     const envelope = await readEnvelope(response);
 
     if (response.ok) {

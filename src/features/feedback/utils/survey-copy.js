@@ -58,3 +58,13 @@ export function describeSurveyFailure(error) {
 }
 
 export { isUnknownOutcome } from '@common/api/api-error.js';
+
+/** One sentence for a failed CSV export (a 400 is the date range or the 50,000-response limit; the backend says which). */
+export function describeExportFailure(error) {
+  if (isApiRequestError(error)) {
+    if (error.kind === ErrorKind.VALIDATION) return `${error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? 'The export was refused.'} Narrow it with the dates or the version.`;
+    if (error.kind === ErrorKind.FORBIDDEN) return 'Exporting needs the survey management permission in this store.';
+    if (error.kind === ErrorKind.NOT_FOUND) return `The export was not found. ${SURVEYS_OFF}`;
+  }
+  return describeError(error).body;
+}

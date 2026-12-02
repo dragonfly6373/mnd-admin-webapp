@@ -137,3 +137,23 @@ describe('survey results (TASK-029 slice 2)', () => {
     expect(await screen.findByText(/does not collect city/, {}, { timeout: 5000 })).toBeTruthy();
   });
 });
+
+describe('survey exports (TASK-029 slice 3)', () => {
+  it('downloads the CSV with the selected filters and reports a refusal in words', async () => {
+    URL.createObjectURL = () => 'blob:x';
+    URL.revokeObjectURL = () => {};
+    const { backend } = await at('/feedback/surveys/sv1/results?version=2&from=2026-11-01');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/results', ok(RESULTS));
+    const button = await screen.findByRole('button', { name: 'Download results (CSV)' }, { timeout: 5000 });
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/exports/aggregate.csv', () => new Response('﻿a,b\n', { status: 200, headers: { 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="agg.csv"' } }));
+    fireEvent.click(button);
+    expect(await toast('Export saved')).toBeTruthy();
+    const url = backend.last('GET /stores/s1/feedback/surveys/sv1/exports/aggregate.csv').url;
+    expect(url).toContain('version=2');
+    expect(url).toContain('from=2026-11-01');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/exports/responses.csv', fail(400, 'VALIDATION_FAILED', 'export: more than 50000 responses'));
+    fireEvent.click(screen.getByRole('button', { name: 'Download responses (CSV)' }));
+    expect(await screen.findByText(/more than 50000 responses/, {}, { timeout: 5000 })).toBeTruthy();
+  });
+});

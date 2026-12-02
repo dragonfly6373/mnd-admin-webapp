@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { useCurrentStore } from '@features/storeconfig';
+import { saveBlob } from '@common/utils/save-file.js';
 import * as api from '../api/survey-api.js';
 import { feedbackKeys } from './useModeration.js';
 
@@ -60,5 +61,17 @@ export function useSurveyResults(storeId, surveyId, params, { enabled = true } =
     enabled: enabled && Boolean(surveyId),
     placeholderData: keepPreviousData,
     retry: false,
+  });
+}
+
+/** Downloads an audited CSV export and saves it. A mutation, so the button stays disabled while it runs (each call is audited). */
+export function useSurveyExport(storeId, surveyId) {
+  const client = useApiClient();
+  return useMutation({
+    mutationFn: async ({ kind, params }) => {
+      const { blob, fileName } = await api.downloadSurveyExport(client, storeId, surveyId, kind, params);
+      saveBlob(blob, fileName);
+      return fileName;
+    },
   });
 }

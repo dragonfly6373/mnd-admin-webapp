@@ -216,3 +216,17 @@ describe('createHttpClient: failures', () => {
     await expect(client.get('/keys')).rejects.toBe(abort);
   });
 });
+
+describe('binary downloads', () => {
+  it('returns the file as a blob with the headers, and still maps failures to errors', async () => {
+    const ok = setup({ response: new Response('a,b\n1,2\n', { status: 200, headers: { 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="x.csv"' } }), token: 't' });
+    const { data, headers } = await ok.client.get('/files/x.csv', { binary: true });
+    expect(await data.text()).toBe('a,b\n1,2\n');
+    expect(headers.get('Content-Disposition')).toContain('x.csv');
+    expect(ok.lastCall().headers.get('Accept')).toBe('*/*');
+    expect(ok.lastCall().headers.get('Authorization')).toBe('Bearer t');
+
+    const bad = setup({ response: failure(400, [{ code: 'VALIDATION_FAILED', message: 'too many' }]) });
+    await expect(bad.client.get('/files/x.csv', { binary: true })).rejects.toBeInstanceOf(ApiRequestError);
+  });
+});

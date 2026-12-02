@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Card, Checkbox, DataTable, DateText, EmptyState, ErrorState, FilterBar, KeyValueList, LinkButton, LoadingState, Select, TextInput, useUrlFilters } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
+import { ExportCard } from '../components/ExportCard.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, useSurvey, useSurveyResults } from '../hooks/useSurveys.js';
 import { SURVEYS_OFF, describeSurveyFailure } from '../utils/survey-copy.js';
@@ -159,6 +160,7 @@ function ResultsView({ storeId, surveyId }) {
         <Checkbox label="Include answers flagged as too fast or repetitive" checked={filters.includeFlagged !== 'no'} onChange={(e) => setFilters({ includeFlagged: e.target.checked ? '' : 'no' })} />
       </FilterBar>
       <Results storeId={storeId} survey={survey.data} filters={filters} />
+      <ExportCard storeId={storeId} surveyId={surveyId} filters={filters} />
     </div>
   );
 }

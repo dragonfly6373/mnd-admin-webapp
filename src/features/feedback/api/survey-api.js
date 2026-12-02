@@ -3,6 +3,8 @@
 // `feedback.surveys.manage` in the path store and answers 404 while the survey engine is switched off. Settings
 // writes carry the survey's settings `version` (409 when stale). No Idempotency-Key.
 
+import { fileNameFrom } from '@common/utils/save-file.js';
+
 const segment = encodeURIComponent;
 const base = (storeId) => `/stores/${segment(storeId)}/feedback/surveys`;
 
@@ -56,4 +58,17 @@ export async function fetchSurveyResults(client, storeId, surveyId, params = {},
   }
   const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/results`, { query, signal });
   return data;
+}
+
+/**
+ * `GET /feedback/surveys/{id}/exports/aggregate.csv` or `…/responses.csv` (`kind` `aggregate` | `responses`), query
+ * `version`, `from`, `to`. The file arrives as bytes (UTF-8 with a byte-order mark; no name, contact, religion, customer,
+ * order or exact age; at most 50,000 responses, else 400). Every call is audited by the backend (`survey.exported`), so
+ * callers must not repeat it silently. Returns `{ blob, fileName }`.
+ */
+export async function downloadSurveyExport(client, storeId, surveyId, kind, params = {}, signal) {
+  const query = {};
+  for (const key of ['version', 'from', 'to']) if (params[key]) query[key] = params[key];
+  const { data, headers } = await client.get(`${base(storeId)}/${segment(surveyId)}/exports/${kind}.csv`, { query, signal, binary: true });
+  return { blob: data, fileName: fileNameFrom(headers, `survey-${surveyId}-${kind}.csv`) };
 }
