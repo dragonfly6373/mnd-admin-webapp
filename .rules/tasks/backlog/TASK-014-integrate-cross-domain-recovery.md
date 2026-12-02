@@ -15,3 +15,6 @@ Connect approved reservation-expiry, payment-to-order, and payment-to-fulfillmen
 - Each implemented recovery path is backed by a documented server operation and authorization rule.
 - A completed mutation refreshes every affected view without direct cross-feature state mutation.
 - Partial failures and retry outcomes are tested, including duplicate submission/idempotency behavior.
+
+## Recheck 2026-12-02 (autopilot run 1)
+Stays in backlog: it depends on TASK-013 (backend E13 unchecked) and the TASK-011 writes (E08-T04 unchecked). Nothing documented to integrate.

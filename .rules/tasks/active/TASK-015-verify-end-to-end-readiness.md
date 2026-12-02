@@ -326,3 +326,6 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 ## Carried over from TASK-009
 
 - **Live store-configuration check.** Against a running backend, as an owner and as a manager: read and save store settings with a real step-up (phone code and authenticator), including the default channel/location pair and clearing the reservation expiry. Create and edit a sales channel, including the `409` when disabling a store's default channel. Check the regions list. Verified only against stubs (Vitest and Playwright).
+
+## Recheck 2026-12-02 (autopilot run 1)
+- Live specs are host-only here: **SKIPPED: host-only (live suite)**. Non-live parts: nothing new is open. Orders, payments and moderation live cases still wait on an order in the dev seed (backend E01-T17 deferred criterion). TASK-008 slice 2 will need a stubbed e2e case only; a live pricing case is a later host step.
