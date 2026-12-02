@@ -144,6 +144,7 @@ export const protectedRoutes = Object.freeze([
   // Surveys (TASK-029, backend E16-T08): feedback.surveys.manage in the current store, for reads too.
   op('/feedback/surveys', 'Surveys', Access.store('feedback.surveys.manage'), { icon: 'clipboard-text-outline', nav: 'Feedback' }),
   op('/feedback/surveys/:id', 'Survey', Access.store('feedback.surveys.manage')),
+  op('/feedback/surveys/:id/results', 'Survey results', Access.store('feedback.surveys.manage')),
 
   op('/payments/collections', 'Payment collections', Access.store('payment.read'), { icon: 'credit-card-outline', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
   op('/payments/captures', 'Captures', Access.store('payment.read'), { icon: 'cash-check', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),

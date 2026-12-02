@@ -50,3 +50,15 @@ export function useChangeSurveyStatus(storeId, surveyId) {
     },
   });
 }
+
+/** One survey's results for a set of filters (TASK-029 slice 2). Reads only; no retry on a refusal (400/404). */
+export function useSurveyResults(storeId, surveyId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.detail({ kind: 'survey-results', id: surveyId, storeId, ...params }),
+    queryFn: ({ signal }) => api.fetchSurveyResults(client, storeId, surveyId, params, signal),
+    enabled: enabled && Boolean(surveyId),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}

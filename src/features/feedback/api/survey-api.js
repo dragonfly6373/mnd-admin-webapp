@@ -38,3 +38,22 @@ export async function changeSurveyStatus(client, storeId, surveyId, { version, s
   const { data } = await client.post(`${base(storeId)}/${segment(surveyId)}/status`, { version, status });
   return data;
 }
+
+/**
+ * `GET /feedback/surveys/{id}/results` (backend E16-T08, E16-T18a-c). Query: `version`, `from`/`to` (ISO dates),
+ * `includeFlagged` (default true; `false` leaves speeder and straightliner responses out), `groupBy` (`gender`, `ageBand`,
+ * `city`, `religion`, `channel`; a field the version does not collect is a 400), `interval` (`week`, `month`) and
+ * `compareVersion` (another version; equal to `version` is a 400, unknown a 404). Returns `{ surveyId, surveyVersion,
+ * respondentMode, from, to, suppressed, responseCount, unauthenticatedCount, questions[{ key, type, suppressed, answered,
+ * nps, csat, mean, distribution[{ value, count, suppressed }], textAnswers }], profile[{ field, buckets }], groups[{
+ * groupBy, value, suppressed, responseCount, questions }], trend[{ periodStart, suppressed, responseCount, questions }],
+ * comparison }`. Suppressed results carry no numbers (counts of 1 to 4 are hidden outside `identified` mode).
+ */
+export async function fetchSurveyResults(client, storeId, surveyId, params = {}, signal) {
+  const query = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== '' && value !== undefined && value !== null) query[key] = value;
+  }
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/results`, { query, signal });
+  return data;
+}

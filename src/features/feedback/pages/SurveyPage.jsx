@@ -47,6 +47,7 @@ function SurveyDetail({ storeId, survey }) {
     <div className="stack">
       <PageActions>
         <LinkButton to="/feedback/surveys" icon="arrow-left">All surveys</LinkButton>
+        <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/results`} icon="eye-outline">Results</LinkButton>
       </PageActions>
       {survey.scopeType === 'platform' && <Alert tone="info">This is a platform survey. Its status is managed by the platform team.</Alert>}
       <Card title="Status">

@@ -99,3 +99,41 @@ describe('store surveys (TASK-029 slice 1)', () => {
     expect(backend.calls.some((c) => c.key === 'GET /stores/s1/feedback/surveys')).toBe(false);
   });
 });
+
+const RESULTS = {
+  surveyId: 'sv1', surveyVersion: 2, respondentMode: 'confidential', from: null, to: null, suppressed: false, responseCount: 30, unauthenticatedCount: 0,
+  questions: [
+    { key: 'nps', type: 'nps', suppressed: false, answered: 30, nps: 42, csat: null, mean: null, distribution: [{ value: 'promoter', count: 20, suppressed: false }], textAnswers: null },
+    { key: 'why', type: 'single_choice', suppressed: true, answered: null, nps: null, csat: null, mean: null, distribution: [], textAnswers: null },
+  ],
+  profile: [{ field: 'gender', buckets: [{ value: 'female', count: 12, suppressed: false }, { value: 'male', count: null, suppressed: true }] }],
+  groups: [{ groupBy: 'channel', value: 'web', suppressed: false, responseCount: 20, questions: [{ key: 'nps', type: 'nps', suppressed: false, answered: 20, nps: 50, distribution: [] }] },
+    { groupBy: 'channel', value: 'pos', suppressed: true, responseCount: null, questions: [] }],
+  trend: [{ periodStart: '2026-11-23', suppressed: false, responseCount: 18, questions: [{ key: 'nps', type: 'nps', suppressed: false, answered: 18, nps: 30, distribution: [] }] },
+    { periodStart: '2026-11-30', suppressed: true, responseCount: null, questions: [] }],
+  comparison: { surveyId: 'sv1', surveyVersion: 1, respondentMode: 'confidential', suppressed: true, responseCount: null, unauthenticatedCount: 0, questions: [], profile: [] },
+};
+
+describe('survey results (TASK-029 slice 2)', () => {
+  it('shows the numbers, groups, trend and comparison and never a suppressed number', async () => {
+    const { backend, container } = await at('/feedback/surveys/sv1/results?groupBy=channel&interval=week&compareVersion=1&includeFlagged=no');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/results', ok(RESULTS));
+    expect(await screen.findByText('NPS 42', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getAllByText('Hidden: too few answers').length).toBeGreaterThan(2);
+    expect(screen.getByText('channel: web')).toBeTruthy();
+    expect(screen.getByText('NPS 50')).toBeTruthy();
+    expect(screen.getByText('Compared with version 1')).toBeTruthy();
+    const call = backend.last('GET /stores/s1/feedback/surveys/sv1/results');
+    const query = Object.fromEntries(new URL(call.url, 'http://x').searchParams);
+    expect(query).toMatchObject({ groupBy: 'channel', interval: 'week', compareVersion: '1', includeFlagged: 'false' });
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it('explains a refusal of the filters instead of a generic error', async () => {
+    const { backend } = await at('/feedback/surveys/sv1/results?groupBy=city');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(DETAIL));
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1/results', fail(400, 'VALIDATION_FAILED', 'groupBy: the version does not collect city'));
+    expect(await screen.findByText(/does not collect city/, {}, { timeout: 5000 })).toBeTruthy();
+  });
+});

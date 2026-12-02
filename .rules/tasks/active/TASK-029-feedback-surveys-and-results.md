@@ -37,3 +37,12 @@ Note: `App.shell` ("unknown paths and failing pages keep the shell", a lazy `/or
 
 ## Host evidence for slice 1 (2026-12-02, orchestrator, run 2 result)
 At `6956852`: lint clean, build clean, stubbed Playwright 106/106 (incl. `e2e/surveys.spec.js`), full vitest 667/668 (only the icons design-sync failure, fixed in `944dd0b`; 668/668 after). The slice-1 ASSUMPTION markers stay open (not confirmed).
+
+## Slice 2: results with group-by, trend and version comparison (2026-12-02, autopilot run 3)
+**Contract** (`StoreSurveyController.results`, `SurveyResultsResponse`, backend E16-T18a-c at `main` `7aba1b2`; read from `/mnd-store-api`): `GET /stores/{storeId}/feedback/surveys/{id}/results?version&from&to&includeFlagged&groupBy&interval&compareVersion`. Suppressed results carry no numbers.
+**Built:** `SurveyResultsPage` (`/feedback/surveys/:id/results`, linked from the survey page; same permission `feedback.surveys.manage`), filters in the URL (version, compare with, dates, break down by, trend interval, include flagged), summary, question table, profile cells, one card per group, trend table, comparison card; `fetchSurveyResults`, `useSurveyResults`, `utils/survey-results.js` (+ test). Suppressed numbers show "Hidden: too few answers"; a 400/404 (a field the version does not collect, an unknown compare version) shows the backend's reason in a warning, not a generic error.
+**ASSUMPTION (needs user confirmation):** the break-down list offers all five backend fields (channel, gender, age band, city, religion) and relies on the backend's 400 for a field the version does not collect (`utils/survey-results.js` `GROUP_BY_OPTIONS`).
+**ASSUMPTION (needs user confirmation):** question labels in results come from the survey's current version only; for another version the key is shown (`SurveyResultsPage.jsx`, `labelFor`).
+**ASSUMPTION (needs user confirmation):** no charts: tables and text only (a chart needs a product choice and a library decision, ADR-001).
+**Not built:** CSV exports (slice 3), response list and detail.
+**Verified 2026-12-02:** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 674/674; `npm run build` clean; `npx playwright test --list` 106 tests (no new e2e case: the results screen is covered by `App.surveys.test.jsx`). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
