@@ -1,6 +1,6 @@
 # TASK-029: Feedback surveys, results, exports and benchmarks
 
-- **Status:** Active. Approved for implementation (user decision 2026-12-02). **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. Host gate pending.
+- **Status:** Active. Approved for implementation (user decision 2026-12-02). **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. **Slice 1 host gate green** (see Host evidence).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-019 (completed), TASK-020 (completed)
@@ -34,3 +34,6 @@ TASK-019 delivered review moderation only ("store surveys and ideas later", its 
 
 **Verified 2026-12-02:** `npm run lint` clean; `App.surveys.test.jsx` 7 and `App.feedback.test.jsx` (existing moderation) passed; `npx playwright test --list`: 106 tests (new `e2e/surveys.spec.js`). **DEFERRED: full suite and build (resource check: MemAvailable about 1.5 GiB, below 2 GiB).** **Host e2e pending.** Live: SKIPPED: host-only (live suite). The survey engine's legal-review switch (`store.feedback.surveys.enabled`) means a live case may also depend on the backend setting.
 Note: `App.shell` ("unknown paths and failing pages keep the shell", a lazy `/orders` chunk under the default 1 s `findBy` timeout) and `App.routes` ("/settings opens the first available settings page") failed in a combined scoped run under host load (load average 5 to 7) and passed on a rerun of the two files alone (22/22): the known load flake, not related to the surveys code.
+
+## Host evidence for slice 1 (2026-12-02, orchestrator, run 2 result)
+At `6956852`: lint clean, build clean, stubbed Playwright 106/106 (incl. `e2e/surveys.spec.js`), full vitest 667/668 (only the icons design-sync failure, fixed in `944dd0b`; 668/668 after). The slice-1 ASSUMPTION markers stay open (not confirmed).

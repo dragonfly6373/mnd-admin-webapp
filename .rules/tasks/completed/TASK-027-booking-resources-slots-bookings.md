@@ -1,6 +1,6 @@
 # TASK-027: Booking resources, slots and bookings
 
-- **Status:** Active, **built (both slices, 2026-12-02, autopilot run 2); waiting for the host gate** (full suite, build, stubbed Playwright). Approved for implementation (user decision 2026-12-02).
+- **Status:** Completed 2026-12-02 (autopilot run 3; both slices built in run 2, host gate green; live suite SKIPPED: host-only). Approved for implementation (user decision 2026-12-02).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-005, TASK-006, TASK-020 (completed)
@@ -43,3 +43,6 @@ Backend re-read at activation: `BookingStaffController`, `BookingInstanceControl
 **Not built:** a calendar grid; slot price display (E17-T10 prices are storefront-side); slot markdown rules (TASK-028).
 
 **Verified 2026-12-02:** `npm run lint` clean; scoped Vitest (booking utils 14, `App.booking.test.jsx` 16, `table.test.jsx`, routes, shell, architecture): 91 passed. `npx playwright test --list`: 104 tests (new `e2e/booking.spec.js`). **DEFERRED: full suite and build (resource check: MemAvailable about 1.5 GiB, below 2 GiB).** **Host e2e pending** (`npx playwright test --workers=1`, new case at desktop and phone width). Live: SKIPPED: host-only (live suite).
+
+## Host evidence (2026-12-02, orchestrator, run 2 result)
+At `6956852`: `npm run lint` clean, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106 (incl. `e2e/booking.spec.js`). Full vitest 667/668: the one failure was `tests/styles/design-sync.test.js` (icons.scss), because the booking icons were not copied to `.rules/design/output/scss/icons.scss`. Fixed in `944dd0b` (copied the file, ran `npm run design:build`); full vitest at `944dd0b` 668/668. Live: SKIPPED: host-only (live suite). The ASSUMPTION markers above stay open (not confirmed by the user); the ADMIN-REQ for schedule reads stays open with the backend.
