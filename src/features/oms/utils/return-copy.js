@@ -66,8 +66,40 @@ export function newlyAccepted(items, lines) {
   }, 0);
 }
 
-/** Our wording for a 404 or 409 on a return write; a 409 carries the backend's reason. */
+/** Staff wording per stable backend refusal reason (store-api run 34; `errors[0].reason`, branch on it, never on the message). */
+export const RETURN_REASON_COPY = {
+  returnNotDelivered: 'The order has not been fulfilled yet, so it cannot be returned.',
+  returnWindowClosed: 'The 7-day return window for this order has closed.',
+  returnQuantityExceeded: 'More units were requested than were delivered and not yet returned.',
+  returnAlreadyInspected: 'Units of this return were already inspected, so it can no longer be canceled (or, if it is complete, inspected again).',
+  returnCanceled: 'This return was canceled, so it cannot be inspected.',
+  returnNotActionable: 'The return is in a state that does not allow this action.',
+  returnNotRefundableAutomatically:
+    'The refund cannot be made automatically (the order was paid with several payments, or its credit has no customer). Nothing was recorded; refund it outside this screen.',
+  returnRefundBalanceTooLow: 'The payment has less refundable balance than this refund needs. Nothing was recorded.',
+  returnNoLines: 'Enter at least one line.',
+  returnLineInvalid: 'A line is repeated or does not belong to this order.',
+  returnQuantityInvalid: 'Quantities must be whole numbers, zero or more.',
+  returnQuantityOutOfBounds:
+    'These totals are outside the allowed bounds: not below what is recorded, received not above requested, damaged not above received.',
+};
+
+/** The stable refusal code of a failed return call, or null (404, 401, 403 and network failures carry none). */
+export function returnReasonOf(error) {
+  const reason = (error?.errors ?? []).find((e) => typeof e?.reason === 'string')?.reason;
+  return reason ?? null;
+}
+
+/** Wording for a 400 or 409 on a return write; an unknown reason falls back to the backend's message. */
+export function describeReturnRefusal(error) {
+  const reason = returnReasonOf(error);
+  if (reason && RETURN_REASON_COPY[reason]) return RETURN_REASON_COPY[reason];
+  return error?.message || 'The return could not be changed.';
+}
+
+/** Our wording for a 404 or 409 on a return write; a 409 says why by its reason code. */
 export function describeReturnStale(error) {
   if (error?.kind === 'not-found') return 'This return is no longer in this store. The list has been refreshed.';
-  return `${error?.message || 'The return changed in the meantime.'} The return has been refreshed.`;
+  const text = returnReasonOf(error) ? describeReturnRefusal(error) : error?.message || 'The return changed in the meantime.';
+  return `${text} The return has been refreshed.`;
 }

@@ -1,6 +1,6 @@
 # TASK-038: Order returns inspection
 
-- **Status:** Active (autopilot run 18). Built; host e2e PASSED (see Host evidence); reason codes adopted in run 18. Closes TASK-011's returns part (claims and labels stay blocked there).
+- **Status:** Completed (autopilot run 18). Built, host e2e PASSED at 36afc34, reason codes adopted. The three ASSUMPTIONs below stay open (run 17, not yet confirmed by the user).
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Depends on:** TASK-011 (order reads), TASK-020
@@ -16,7 +16,7 @@
 
 ## ASSUMPTIONs (need user confirmation)
 - **ASSUMPTION (needs user confirmation):** the list shows `refundAmount` in VND (the note says whole dong); no currency field exists on the view (`ReturnsPage.jsx`, `ReturnPage.jsx`).
-- **ASSUMPTION (needs user confirmation):** 409 reasons are mapped by HTTP status only and show the backend message; store run 34 `reason` codes were not committed at `/mnd-store-api` when this was built (`ReturnInspectionForm.jsx` `ReturnFailure`, `return-copy.js` `describeReturnStale`). PROVISIONAL.
+- **Superseded in run 18:** the provisional status-only mapping is replaced by the stable `reason` codes of store-api run 34 (`main` `cd0bc301`): `return-copy.js` `RETURN_REASON_COPY` has staff wording for all 12 codes (409 and 400), `describeReturnRefusal` falls back to the backend message for an unknown or missing code, `describeReturnStale` adds "The return has been refreshed." 404 and 401/403 carry no reason and keep their wording.
 - **ASSUMPTION (needs user confirmation):** damaged units are entered as a total per line, defaulting to the stored value, and the form is rebuilt from each answer (`ReturnPage.jsx`).
 - The staff routes use `order.read` / `order.manage` (backend ASSUMPTION in the note). A mixed-tender (part wallet credit) refund is not routed yet (backend E07-T04): an inspection on such an order may answer 409; the message is shown.
 
@@ -26,3 +26,6 @@
 
 ## Host evidence (run 17, recorded run 18)
 PASSED on host e2e (scoped + full) at 36afc34 (orchestrator, 2026-12-04): vitest (changed) 432/432, `e2e/returns.spec.js` 4/4, and because the navigation changed the FULL e2e 152/152 (logs `logs/host-gate-admin-scoped-36afc34.log`, `logs/host-gate-admin-e2e-full-36afc34.log`). The first scoped gate at `f3b82fb` failed 2 Vitest tests (`App.orders.test.jsx`, `App.shell.test.jsx` still opened the removed `/orders/:id/returns` placeholder); the orchestrator's test-only fix `36afc34` moved them to `/orders/:id/claims`. LESSON: when a route is removed or renamed, run `grep -rn "<old path>" src e2e` and fix the tests in the same commit.
+
+## Reason codes (autopilot run 18)
+Gate: `npm run lint` clean; `npx vitest run src/features/oms src/app/App.returns.test.jsx src/app/App.orders.test.jsx --maxWorkers=2` 55/55 (new: `return-copy.test.js` reason block, `App.returns.test.jsx` 409 by reason; `fail()` in `render-app.jsx` takes an optional `reason`); `npm run build` clean. No route or nav change, so no e2e change. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).

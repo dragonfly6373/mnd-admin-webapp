@@ -101,16 +101,16 @@ describe('return detail and inspection', () => {
     expect(within(screen.getByRole('form', { name: 'Inspect return' })).getAllByRole('textbox', { name: 'Received' })[0].value).toBe('3');
   });
 
-  it('a 409 shows the backend’s reason, closes the confirmation and reloads the return', async () => {
+  it('a 409 shows our wording for its reason code, closes the confirmation and reloads the return', async () => {
     const { backend } = await detail();
     const form = screen.getByRole('form', { name: 'Inspect return' });
     fireEvent.change(within(form).getAllByRole('textbox', { name: 'Received' })[0], { target: { value: '1' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Review inspection' }));
     const dialog = await screen.findByRole('dialog', { name: 'Record this inspection?' });
-    backend.on('POST /stores/s1/returns/ret_1/inspect', fail(409, 'CONFLICT', 'The order’s payment cannot be refunded automatically'));
+    backend.on('POST /stores/s1/returns/ret_1/inspect', fail(409, 'DOMAIN_CONFLICT', 'The order’s payment cannot be refunded automatically', 'returnNotRefundableAutomatically'));
     backend.on('GET /stores/s1/returns/ret_1', ok(ret({ status: 'canceled' })));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Record inspection' }));
-    expect(await toast('The order’s payment cannot be refunded automatically The return has been refreshed.')).toBeTruthy();
+    expect(await toast("The refund cannot be made automatically (the order was paid with several payments, or its credit has no customer). Nothing was recorded; refund it outside this screen. The return has been refreshed.")).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Inspect return' })).toBeNull()); // canceled: nothing to inspect
     expect(gets(backend, 'GET /stores/s1/returns/ret_1')).toHaveLength(2);
   });

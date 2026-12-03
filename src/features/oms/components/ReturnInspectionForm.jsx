@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { isUnknownOutcome } from '@common/api/api-error.js';
 import { Alert, Button, ConfirmDialog, ErrorState, TextInput, useNotify } from '@common/components/ui';
 import { useReturnAction } from '../hooks/useReturns.js';
-import { checkInspection, describeReturnStale, initialInspection, INSPECT_CONSEQUENCE, newlyAccepted } from '../utils/return-copy.js';
+import { checkInspection, describeReturnRefusal, describeReturnStale, initialInspection, INSPECT_CONSEQUENCE, newlyAccepted } from '../utils/return-copy.js';
 
 const STALE = new Set(['conflict', 'not-found']);
 
@@ -23,7 +23,7 @@ export function ReturnFailure({ error }) {
       </Alert>
     );
   }
-  if (error.kind === 'validation') return <Alert tone="danger" live="assertive">{error.message}</Alert>;
+  if (error.kind === 'validation') return <Alert tone="danger" live="assertive">{describeReturnRefusal(error)}</Alert>;
   return <ErrorState error={error} />;
 }
 

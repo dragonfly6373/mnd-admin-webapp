@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkInspection, initialInspection, mayCancelReturn, mayInspectReturn, newlyAccepted } from './return-copy.js';
+import { checkInspection, describeReturnRefusal, describeReturnStale, initialInspection, mayCancelReturn, mayInspectReturn, newlyAccepted, RETURN_REASON_COPY, returnReasonOf } from './return-copy.js';
 
 const items = [
   { id: 'ri1', lineItemId: 'li1', quantity: 3, receivedQuantity: 1, damagedQuantity: 0 },
@@ -41,5 +41,28 @@ describe('return rules', () => {
       { returnItemId: 'ri2', receivedQuantity: 1, damagedQuantity: 1 },
     ];
     expect(newlyAccepted(items, lines)).toBe(1); // ri1: 2 accepted now vs 1 before; ri2: none
+  });
+});
+
+describe('refusal reasons (store-api run 34)', () => {
+  const refusal = (reason, message = 'backend text') => ({ kind: 'conflict', message, errors: [{ code: 'DOMAIN_CONFLICT', message, reason }] });
+  const CODES = ['returnNotDelivered', 'returnWindowClosed', 'returnQuantityExceeded', 'returnAlreadyInspected', 'returnCanceled', 'returnNotActionable', 'returnNotRefundableAutomatically', 'returnRefundBalanceTooLow', 'returnNoLines', 'returnLineInvalid', 'returnQuantityInvalid', 'returnQuantityOutOfBounds'];
+
+  it('has staff copy for every documented reason', () => {
+    expect(Object.keys(RETURN_REASON_COPY).sort()).toEqual([...CODES].sort());
+    for (const code of CODES) expect(describeReturnRefusal(refusal(code))).toBe(RETURN_REASON_COPY[code]);
+  });
+
+  it('reads the reason from the error list and falls back to the backend message for an unknown or missing one', () => {
+    expect(returnReasonOf(refusal('returnCanceled'))).toBe('returnCanceled');
+    expect(returnReasonOf({ errors: [{ code: 'X', message: 'm' }] })).toBeNull();
+    expect(describeReturnRefusal(refusal('somethingNew', 'Brand new text'))).toBe('Brand new text');
+    expect(describeReturnRefusal({ message: '' })).toBe('The return could not be changed.');
+  });
+
+  it('a stale 409 says why and that the return was refreshed; a 404 keeps its own wording', () => {
+    expect(describeReturnStale(refusal('returnCanceled'))).toBe(`${RETURN_REASON_COPY.returnCanceled} The return has been refreshed.`);
+    expect(describeReturnStale(refusal(undefined, 'Old text'))).toBe('Old text The return has been refreshed.');
+    expect(describeReturnStale({ kind: 'not-found' })).toMatch(/no longer in this store/);
   });
 });
