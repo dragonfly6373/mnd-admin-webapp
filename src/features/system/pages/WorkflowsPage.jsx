@@ -18,7 +18,7 @@ function RunTable() {
   return (
     <div className="stack">
       <p className="text-muted">
-        Workflow runs of the store platform, newest update first. Failed runs are listed first: open one to see where it stopped and to retry or cancel it.
+        Workflow runs of the store platform, newest update first. Failed runs are listed first: open one to see where it stopped and to resume or cancel it.
       </p>
       <FilterBar label="Workflow filters" active={active} onClearAll={isDefault ? undefined : reset}>
         <Select label="State" options={STATE_OPTIONS} value={filters.state} onChange={(e) => setFilters({ state: e.target.value })} />

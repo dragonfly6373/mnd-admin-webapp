@@ -88,3 +88,6 @@ PASSED on host e2e (scoped gate) at a9a083d (orchestrator, 2026-12-03): lint cle
 
 ## User decisions 2026-12-03 (D) recorded (run 15)
 Quoted from `/contracts/admin-notes/ASSUMPTIONS-CONFIRMED-2026-12-03-D.md`: workflow list "does not poll automatically; updates are fetched on user action or manual refresh"; dashboard "serves the Platform Dashboard to any authenticated user holding at least one of the three read permissions"; "Latest sync: Failed / Ok / Never ran" ratified. Open follow-ups with the user (not acted on): `platform.workflows.read` (does not exist; keep `platform.workflows.operate`), refetch on window focus (kept). Coming later: store renames `POST /system/workflows/.../retry` to `.../resume` (decision 26e); adopt it in the run after the store ships it.
+
+## Run 16: `/retry` is now `/resume` (store-api run 30, user decision 26e)
+Quoted from `/contracts/backend-notes/2026-12-03-workflow-resume-rename.md`: "`POST /system/workflows/{workflowId}/{transactionId}/{runId}/resume`. No alias: `/retry` now answers 404/405." The client call (`workflow-api.js` `resumeWorkflowRun`), the button and dialog copy ("Resume run"), the Vitest (`App.workflows.test.jsx`) and `e2e/workflows.spec.js` stubs use `/resume`. Path stays three segments (store ASSUMPTION, needs user confirmation; not ours to decide). Gate: lint, vitest workflows, build; e2e `--list` only.

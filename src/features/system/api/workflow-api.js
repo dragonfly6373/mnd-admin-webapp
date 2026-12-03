@@ -1,5 +1,5 @@
 // Workflow operations (TASK-013, backend E13-T06 slice B; `WorkflowOperationsController`, run 26). Every route needs the
-// platform permission `platform.workflows.operate` (empty without MFA) and answers 403 without it. Retry and resume are
+// platform permission `platform.workflows.operate` (empty without MFA) and answers 403 without it. Resume is
 // one operation (backend ASSUMPTION), and cancel only marks the run `failed` (no compensation).
 const segment = encodeURIComponent;
 const runPath = ({ workflowId, transactionId, runId }) => `/system/workflows/${segment(workflowId)}/${segment(transactionId)}/${segment(runId)}`;
@@ -28,12 +28,12 @@ export async function fetchWorkflowRun(client, ref, signal) {
 }
 
 /**
- * `POST …/{workflowId}/{transactionId}/{runId}/retry` (no body) -> the run, now `invoking`. Only a `failed` run: any other
+ * `POST …/{workflowId}/{transactionId}/{runId}/resume` (no body) -> the run, now `invoking`. Only a `failed` run: any other
  * state is a 409 (`workflowNotFailed`). A replay after it applied is a 409 as well, so an unknown outcome means "check the
  * status first". 404 for an unknown run.
  */
-export async function retryWorkflowRun(client, ref) {
-  const { data } = await client.post(`${runPath(ref)}/retry`);
+export async function resumeWorkflowRun(client, ref) {
+  const { data } = await client.post(`${runPath(ref)}/resume`);
   return data;
 }
 

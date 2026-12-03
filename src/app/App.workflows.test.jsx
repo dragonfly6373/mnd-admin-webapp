@@ -1,4 +1,4 @@
-// Workflow operations (TASK-013, backend E13-T06 slice B): the run list with its filters, the run detail, and Retry and
+// Workflow operations (TASK-013, backend E13-T06 slice B): the run list with its filters, the run detail, and Resume and
 // Cancel behind `platform.workflows.operate`, each confirmed and answered by the server before the screen changes.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ const RUN = {
 const PATH = '/system/workflows/order-payment-capture/t1/r1';
 const LIST = 'GET /system/workflows';
 const ONE = `GET ${PATH}`;
-const RETRY = `POST ${PATH}/retry`;
+const RESUME = `POST ${PATH}/resume`;
 const CANCEL = `POST ${PATH}/cancel`;
 const ME = meResponse({ stores: [], platformPermissions: ['platform.workflows.operate'], mfaEnabled: true });
 
@@ -57,17 +57,17 @@ describe('workflow run detail', () => {
   it('shows the run and retries it only after the server answers', { timeout: 20000 }, async () => {
     const { backend } = await at(PATH);
     backend.fallback(ONE, ok(RUN));
-    backend.on(RETRY, ok({ ...RUN, state: 'invoking' }));
+    backend.on(RESUME, ok({ ...RUN, state: 'invoking' }));
     expect(await screen.findByText('capture.charge', {}, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cancel run' })).toBeNull(); // a failed run cannot be canceled
-    fireEvent.click(screen.getByRole('button', { name: 'Retry run' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resume run' }));
     const dialog = await screen.findByRole('dialog');
-    expect(backend.last(RETRY)).toBeUndefined(); // nothing is sent before the confirmation
+    expect(backend.last(RESUME)).toBeUndefined(); // nothing is sent before the confirmation
     backend.fallback(ONE, ok({ ...RUN, state: 'invoking' })); // the reload after the answer
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Retry run' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Resume run' }));
     expect(await toast('Run reopened')).toBeTruthy();
-    expect(backend.last(RETRY)).toBeDefined();
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry run' })).toBeNull());
+    expect(backend.last(RESUME)).toBeDefined();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Resume run' })).toBeNull());
   });
 
   it('says that cancel does not undo completed steps, and cancels an unfinished run', { timeout: 20000 }, async () => {
@@ -86,18 +86,18 @@ describe('workflow run detail', () => {
   it('explains a 409 and reloads the run', { timeout: 20000 }, async () => {
     const { backend } = await at(PATH);
     backend.fallback(ONE, ok(RUN));
-    backend.on(RETRY, fail(409, 'CONFLICT', 'workflowNotFailed: only a failed run can be resumed'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry run' }, { timeout: 5000 }));
-    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Retry run' }));
+    backend.on(RESUME, fail(409, 'CONFLICT', 'workflowNotFailed: only a failed run can be resumed'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Resume run' }, { timeout: 5000 }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Resume run' }));
     expect(await toast('Run not changed')).toBeTruthy();
-    expect(await screen.findByText(/retry needs a failed run/)).toBeTruthy();
+    expect(await screen.findByText(/resume needs a failed run/)).toBeTruthy();
   });
 
   it('hides the actions of a finished run', async () => {
     const { backend } = await at(PATH);
     backend.fallback(ONE, ok({ ...RUN, state: 'done' }));
     await screen.findByText('capture.charge', {}, { timeout: 5000 });
-    expect(screen.queryByRole('button', { name: 'Retry run' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Resume run' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cancel run' })).toBeNull();
   });
 

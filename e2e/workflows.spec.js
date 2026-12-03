@@ -1,4 +1,4 @@
-// TASK-013 browser check: the workflow run list and detail with Retry and Cancel, at desktop and phone width (layout,
+// TASK-013 browser check: the workflow run list and detail with Resume and Cancel, at desktop and phone width (layout,
 // overflow, axe with colour contrast). Behaviour is in Vitest (App.workflows.test.jsx). Stubbed backend, strict.
 import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
 
@@ -18,7 +18,7 @@ async function checkScreen(page, testInfo, name) {
   expect(await axeViolations(page), `axe on ${name}`).toEqual([]);
 }
 
-test('workflows: the failed list, the run detail and a retry', async ({ page, backend }, testInfo) => {
+test('workflows: the failed list, the run detail and a resume', async ({ page, backend }, testInfo) => {
   backend.signedInWith([], { platformPermissions: ['platform.workflows.operate'], mfaEnabled: true });
   // Platform staff land on the dashboard ("/"), which reads the summary (strict stubs).
   backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', workflows: { failed: 1, running: 1, oldestFailedAt: '2026-12-02T10:00:00Z' } }));
@@ -28,15 +28,15 @@ test('workflows: the failed list, the run detail and a retry', async ({ page, ba
   await signIn(page);
   await openNav(page, 'Workflows');
   await page.getByRole('link', { name: 'order-payment-capture' }).click();
-  await expect(page.getByRole('button', { name: 'Retry run' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Resume run' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel run' })).toHaveCount(0);
   await checkScreen(page, testInfo, 'workflow-run');
 
-  backend.on(`POST ${PATH}/retry`, fail(409, 'CONFLICT', 'workflowNotFailed: only a failed run can be resumed'));
-  await page.getByRole('button', { name: 'Retry run' }).click();
+  backend.on(`POST ${PATH}/resume`, fail(409, 'CONFLICT', 'workflowNotFailed: only a failed run can be resumed'));
+  await page.getByRole('button', { name: 'Resume run' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText(/Steps that already finished/)).toBeVisible();
-  await dialog.getByRole('button', { name: 'Retry run' }).click();
+  await dialog.getByRole('button', { name: 'Resume run' }).click();
   const notifications = page.getByRole('region', { name: 'Notifications' });
   await expect(notifications.getByText('Run not changed')).toBeVisible();
   // At phone width the notice covers the lower list rows: dismiss it before opening the next run.

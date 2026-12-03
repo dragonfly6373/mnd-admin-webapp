@@ -33,7 +33,7 @@ export function useWorkflowRun(ref) {
 }
 
 /**
- * Retry or cancel. The server answer is awaited (no optimistic state). Every outcome that says the screen is out of date
+ * Resume or cancel. The server answer is awaited (no optimistic state). Every outcome that says the screen is out of date
  * (404, 409) refreshes the lists and the run too.
  */
 export function useWorkflowAction(kind, ref) {
@@ -41,7 +41,7 @@ export function useWorkflowAction(kind, ref) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: workflowKeys.all });
   return useMutation({
-    mutationFn: () => (kind === 'retry' ? api.retryWorkflowRun(client, ref) : api.cancelWorkflowRun(client, ref)),
+    mutationFn: () => (kind === 'resume' ? api.resumeWorkflowRun(client, ref) : api.cancelWorkflowRun(client, ref)),
     onSuccess: (run) => {
       queryClient.setQueryData(workflowKeys.detail(ref), run);
       refresh();

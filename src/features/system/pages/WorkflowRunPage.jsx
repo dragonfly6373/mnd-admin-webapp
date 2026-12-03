@@ -5,19 +5,19 @@ import { Alert, Button, Card, DateText, EmptyState, ErrorState, KeyValueList, Li
 import { WorkflowActionDialog } from '../components/WorkflowActionDialog.jsx';
 import { WorkflowsNotice } from '../components/WorkflowsNotice.jsx';
 import { useCanOperateWorkflows, useWorkflowRun } from '../hooks/useWorkflows.js';
-import { WORKFLOW_STATE, canCancel, canRetry, formatRetention } from '../utils/workflow-copy.js';
+import { WORKFLOW_STATE, canCancel, canResume, formatRetention } from '../utils/workflow-copy.js';
 
 const LIST = '/system/workflows';
 
 function RunDetail({ run }) {
   const [action, setAction] = useState(null);
-  const retry = canRetry(run);
+  const resume = canResume(run);
   const cancel = canCancel(run);
   return (
     <div className="stack">
       <PageActions>
         <LinkButton to={LIST}>Back to runs</LinkButton>
-        {retry && <Button variant="primary" onClick={() => setAction('retry')}>Retry run</Button>}
+        {resume && <Button variant="primary" onClick={() => setAction('resume')}>Resume run</Button>}
         {cancel && <Button variant="danger" onClick={() => setAction('cancel')}>Cancel run</Button>}
       </PageActions>
       <Card title="Run">
@@ -38,7 +38,7 @@ function RunDetail({ run }) {
         />
         <p className="text-muted text-small">The platform shows where a run stopped (its last step and how many checkpoints it saved), not its data or the list of earlier steps.</p>
       </Card>
-      {!retry && !cancel && <Alert tone="info" title="No action available.">A {WORKFLOW_STATE[run.state]?.label.toLowerCase() ?? run.state} run cannot be retried or canceled.</Alert>}
+      {!resume && !cancel && <Alert tone="info" title="No action available.">A {WORKFLOW_STATE[run.state]?.label.toLowerCase() ?? run.state} run cannot be resumed or canceled.</Alert>}
       {action && <WorkflowActionDialog key={action} kind={action} run={run} onClose={() => setAction(null)} />}
     </div>
   );
@@ -58,7 +58,7 @@ function Detail({ workflowId, transactionId, runId }) {
   return <RunDetail run={run.data} />;
 }
 
-/** /system/workflows/:workflowId/:transactionId/:runId: one run with Retry and Cancel (TASK-013, backend E13-T06 slice B). */
+/** /system/workflows/:workflowId/:transactionId/:runId: one run with Resume and Cancel (TASK-013, backend E13-T06 slice B). */
 export function WorkflowRunPage() {
   const { workflowId, transactionId, runId } = useParams();
   const canOperate = useCanOperateWorkflows();

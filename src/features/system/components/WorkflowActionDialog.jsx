@@ -3,8 +3,8 @@ import { useWorkflowAction } from '../hooks/useWorkflows.js';
 import { ACTIONS, describeWorkflowFailure, isUnknownOutcome } from '../utils/workflow-copy.js';
 
 /**
- * Confirms a retry or a cancel of one run (backend E13-T06 slice B) and waits for the server's answer. A replay of an
- * applied retry or cancel is a 409, so after an unknown outcome (network or 5xx) the person is told to check the run's
+ * Confirms a resume or a cancel of one run (backend E13-T06 slice B) and waits for the server's answer. A replay of an
+ * applied resume or cancel is a 409, so after an unknown outcome (network or 5xx) the person is told to check the run's
  * state before sending it again.
  */
 export function WorkflowActionDialog({ kind, run, onClose }) {
