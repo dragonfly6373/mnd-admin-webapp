@@ -184,3 +184,45 @@ export function useBenchmarks(storeId, params, { enabled = true } = {}) {
     retry: false,
   });
 }
+
+const followUpsKey = (storeId, surveyId) => feedbackKeys.list({ kind: 'survey-follow-ups', storeId, id: surveyId });
+
+export function useFollowUps(storeId, surveyId, params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: [...followUpsKey(storeId, surveyId), params],
+    queryFn: ({ signal }) => api.listFollowUps(client, storeId, surveyId, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+/** A follow-up write changes one item; after a 404 or 409 the item is stale, so the queue is read again too. */
+function useFollowUpWrite(storeId, surveyId, fn) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: followUpsKey(storeId, surveyId) });
+  return useMutation({
+    mutationFn: (args) => fn(client, args),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}
+
+export const useChangeFollowUpStatus = (storeId, surveyId) =>
+  useFollowUpWrite(storeId, surveyId, (client, { id, ...body }) => api.changeFollowUpStatus(client, storeId, surveyId, id, body));
+export const useAssignFollowUp = (storeId, surveyId) =>
+  useFollowUpWrite(storeId, surveyId, (client, { id, ...body }) => api.assignFollowUp(client, storeId, surveyId, id, body));
+export const useReplyToFollowUp = (storeId, surveyId) =>
+  useFollowUpWrite(storeId, surveyId, (client, { id, ...body }) => api.replyToFollowUp(client, storeId, surveyId, id, body));
+
+/**
+ * Reads the respondent's contact. A mutation, not a query: each read is audited, so nothing is cached or read again on a
+ * window focus, and the answer lives only in the dialog that asked (RULES §9, masked personal data).
+ */
+export function useRevealFollowUpContact(storeId, surveyId) {
+  const client = useApiClient();
+  return useMutation({ mutationFn: (followUpId) => api.revealFollowUpContact(client, storeId, surveyId, followUpId), gcTime: 0 });
+}

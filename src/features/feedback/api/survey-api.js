@@ -148,3 +148,44 @@ export async function fetchBenchmarks(client, storeId, params, signal) {
   const { data } = await client.get(`/stores/${segment(storeId)}/feedback/benchmarks`, { query, signal });
   return data;
 }
+
+// Follow-up queue (TASK-029, backend E16-T16, Feedback SAD §12.3): `/stores/{storeId}/feedback/surveys/{id}/follow-ups`.
+// `feedback.surveys.manage`; every write carries the item's own `version` (409 = stale). Items open on a matching rule or a
+// "please contact me" flag; the contact itself is only in the audited `contact` read.
+const followUps = (storeId, surveyId) => `${base(storeId)}/${segment(surveyId)}/follow-ups`;
+
+/**
+ * `GET …/follow-ups?status=&page=&limit=`: newest first, the page inside `data`: `{ data: [{ id, surveyId, responseId, reason,
+ * ruleKey, status (open | in_progress | resolved | no_action), assigneeAuthIdentityId, internalNote, reply, repliedAt,
+ * hasAccount, hasContact, version, createdAt, updatedAt }], total, page, limit }`; normalized to `{ rows, total, page, limit }`.
+ */
+export async function listFollowUps(client, storeId, surveyId, { status = '', page = 0, limit = 20 } = {}, signal) {
+  const query = { page, limit };
+  if (status) query.status = status;
+  const { data } = await client.get(followUps(storeId, surveyId), { query, signal });
+  return { rows: data?.data ?? [], total: data?.total ?? 0, page: data?.page ?? page, limit: data?.limit ?? limit };
+}
+
+/** `POST …/{id}/status` `{ version, status, internalNote? }`: an empty note clears it; an absent one keeps it. Replay: a stale version is a 409. */
+export async function changeFollowUpStatus(client, storeId, surveyId, followUpId, body) {
+  const { data } = await client.post(`${followUps(storeId, surveyId)}/${segment(followUpId)}/status`, body);
+  return data;
+}
+
+/** `POST …/{id}/assignment` `{ version, assigneeAuthIdentityId }`: `null` clears; the assignee must be able to manage the surveys of the scope. */
+export async function assignFollowUp(client, storeId, surveyId, followUpId, body) {
+  const { data } = await client.post(`${followUps(storeId, surveyId)}/${segment(followUpId)}/assignment`, body);
+  return data;
+}
+
+/** `PUT …/{id}/reply` `{ version, reply }` (1 to 2000 characters): shown to the signed-in respondent; a response without an account is a 422. */
+export async function replyToFollowUp(client, storeId, surveyId, followUpId, body) {
+  const { data } = await client.put(`${followUps(storeId, surveyId)}/${segment(followUpId)}/reply`, body);
+  return data;
+}
+
+/** `GET …/{id}/contact`: `{ followUpId, name, contactType, contactValue, inApp }`. Personal data; every read is audited by the backend. */
+export async function revealFollowUpContact(client, storeId, surveyId, followUpId) {
+  const { data } = await client.get(`${followUps(storeId, surveyId)}/${segment(followUpId)}/contact`);
+  return data;
+}
