@@ -102,6 +102,8 @@ const pageComponents = {
   '/feedback/ideas': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeasPage }))),
   '/feedback/ideas/categories': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeaCategoriesPage }))),
   '/system/feedback/ideas': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeasPage }))),
+  '/system/workflows': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowsPage }))),
+  '/system/workflows/:workflowId/:transactionId/:runId': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowRunPage }))),
   '/feedback/benchmarks': lazy(() => import('@features/feedback').then((m) => ({ default: m.BenchmarksPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   '/system/pricing/survey-rewards': pricingPage('SurveyRewardAssignmentsPage'),

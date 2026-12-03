@@ -72,7 +72,9 @@ export const publicRoutes = Object.freeze([
 /** Protected feature routes. `nav` = the navigation section; null = not listed (detail/sub pages). */
 export const protectedRoutes = Object.freeze([
   op('/', 'Dashboard', Access.SESSION, { icon: 'view-dashboard-outline', nav: 'Overview' }),
-  op('/system/workflows', 'Workflows', Access.SESSION, { icon: 'sitemap-outline', nav: 'System' }),
+  // Workflow operations (TASK-013, backend E13-T06 slice B): platform.workflows.operate, empty without MFA.
+  op('/system/workflows', 'Workflows', Access.platform('platform.workflows.operate'), { icon: 'sitemap-outline', nav: 'System' }),
+  op('/system/workflows/:workflowId/:transactionId/:runId', 'Workflow run', Access.platform('platform.workflows.operate')),
   op('/system/search-indexes', 'Search indexes', Access.SESSION, { icon: 'database-search-outline', nav: 'System' }),
   op('/system/notifications', 'Notifications', Access.SESSION, { icon: 'bell-ring-outline', nav: 'System' }),
   // Survey reward assignments (TASK-029, backend E05-T08): platform.promotion.manage, which is empty without MFA.

@@ -1,3 +1,6 @@
 // Public API of the `system` feature. Other features and src/app may import ONLY from this file
 // (as '@features/system'). Everything else in this folder is private. See .rules/RULES.md §8.
-export {};
+
+// Workflow operations (TASK-013). Pages are lazy-loaded by src/app/routes/router.jsx.
+export { WorkflowsPage } from './pages/WorkflowsPage.jsx';
+export { WorkflowRunPage } from './pages/WorkflowRunPage.jsx';
