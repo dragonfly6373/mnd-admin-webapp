@@ -1,0 +1,38 @@
+import { DataTable, DateText, EmptyState, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { usePlatformSurveys } from '../hooks/usePlatformSurveys.js';
+import { SURVEYS_OFF, SURVEY_STATUS, TRIGGER_LABEL } from '../utils/survey-copy.js';
+
+const LIMIT = 20;
+
+/** /system/feedback/surveys: the platform's own surveys, read only (TASK-029, backend E16-T10). */
+export function PlatformSurveysPage() {
+  const { filters, setFilters } = useUrlFilters({ page: '0' });
+  const page = Number(filters.page) || 0;
+  const surveys = usePlatformSurveys({ page, limit: LIMIT });
+  if (surveys.error?.kind === 'not-found') return <EmptyState title="Surveys are not available"><p className="text-muted">{SURVEYS_OFF}</p></EmptyState>;
+  return (
+    <div className="stack">
+      <p className="text-muted">Surveys the platform runs itself, for example with store staff. This list is read only for now: results, status and follow-ups of a platform survey are not in this app yet.</p>
+      <DataTable
+        caption="Platform surveys"
+        columns={[
+          { id: 'name', header: 'Survey', rowHeader: true, cell: (s) => s.name },
+          { id: 'audience', header: 'Audience', cell: (s) => s.audience ?? '—' },
+          { id: 'status', header: 'Status', cell: (s) => <StatusBadge status={s.status} map={SURVEY_STATUS} /> },
+          { id: 'trigger', header: 'Sent', cell: (s) => TRIGGER_LABEL[s.trigger] ?? s.trigger },
+          { id: 'version', header: 'Version', align: 'end', cell: (s) => s.currentVersion ?? '—' },
+          { id: 'closes', header: 'Due', cell: (s) => (s.closesAt ? <DateText value={s.closesAt} /> : <span className="text-muted">No due date</span>) },
+          { id: 'created', header: 'Created', cell: (s) => <DateText value={s.createdAt} /> },
+        ]}
+        rows={surveys.data?.rows ?? []}
+        getRowId={(s) => s.id}
+        getRowLabel={(s) => `platform survey ${s.name}`}
+        loading={surveys.isFetching}
+        error={surveys.error}
+        onRetry={() => surveys.refetch()}
+        empty={<EmptyState title="No platform surveys yet"><p className="text-muted">Surveys appear here once the platform creates them.</p></EmptyState>}
+      />
+      {surveys.data && surveys.data.total > 0 && <Pagination label="Platform survey pages" page={page} limit={LIMIT} total={surveys.data.total} onPageChange={(next) => setFilters({ page: String(next) })} />}
+    </div>
+  );
+}

@@ -57,7 +57,7 @@ function SurveyDetail({ storeId, survey }) {
         <LinkButton to="/feedback/surveys" icon="arrow-left">All surveys</LinkButton>
         <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/results`} icon="eye-outline">Results</LinkButton>
         {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/follow-ups`} icon="account-multiple-outline">Follow-ups</LinkButton>}
-        {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/responses`} icon="message">Responses</LinkButton>}
+        {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/responses`} icon="message-reply-text-outline">Responses</LinkButton>}
         {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/shares`} icon="link-variant">Results links</LinkButton>}
       </PageActions>
       {survey.scopeType === 'platform' && <Alert tone="info">This is a platform survey. Its status is managed by the platform team.</Alert>}
