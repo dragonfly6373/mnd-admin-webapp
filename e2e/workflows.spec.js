@@ -7,6 +7,10 @@ const RUN = {
   retentionTime: 86400, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z',
 };
 const PATH = '/system/workflows/order-payment-capture/t1/r1';
+// A second run that is still running, for the Cancel action (the detail query is cached, so a stub change on the same
+// run would not show without a refetch).
+const RUNNING = { ...RUN, workflowId: 'order-fulfillment', transactionId: 't2', runId: 'r2', state: 'invoking', lastStep: 'fulfillment.create' };
+const RUNNING_PATH = '/system/workflows/order-fulfillment/t2/r2';
 
 async function checkScreen(page, testInfo, name) {
   await noSidewaysScroll(page);
@@ -16,8 +20,9 @@ async function checkScreen(page, testInfo, name) {
 
 test('workflows: the failed list, the run detail and a retry', async ({ page, backend }, testInfo) => {
   backend.signedInWith([], { platformPermissions: ['platform.workflows.operate'], mfaEnabled: true });
-  backend.on('GET /system/workflows', paged([RUN]));
+  backend.on('GET /system/workflows', paged([RUN, RUNNING]));
   backend.on(`GET ${PATH}`, ok(RUN));
+  backend.on(`GET ${RUNNING_PATH}`, ok(RUNNING));
   await signIn(page);
   await openNav(page, 'Workflows');
   await page.getByRole('link', { name: 'order-payment-capture' }).click();
@@ -30,11 +35,16 @@ test('workflows: the failed list, the run detail and a retry', async ({ page, ba
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText(/Steps that already finished/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Retry run' }).click();
-  await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Run not changed')).toBeVisible();
+  const notifications = page.getByRole('region', { name: 'Notifications' });
+  await expect(notifications.getByText('Run not changed')).toBeVisible();
+  // At phone width the notice covers the lower list rows: dismiss it before opening the next run.
+  await notifications.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(notifications.getByText('Run not changed')).toHaveCount(0);
 
-  backend.on(`GET ${PATH}`, ok({ ...RUN, state: 'invoking' }));
-  backend.on(`POST ${PATH}/cancel`, ok({ ...RUN, state: 'failed', lastStep: 'operator.cancel' }));
-  await page.reload();
+  backend.on(`POST ${RUNNING_PATH}/cancel`, ok({ ...RUNNING, state: 'failed', lastStep: 'operator.cancel' }));
+  // The session is in memory only (a page reload signs out): open the running run through in-app navigation.
+  await openNav(page, 'Workflows');
+  await page.getByRole('link', { name: 'order-fulfillment' }).click();
   await page.getByRole('button', { name: 'Cancel run' }).click();
   await expect(page.getByRole('dialog').getByText(/does NOT undo the steps that already completed/)).toBeVisible();
 });
