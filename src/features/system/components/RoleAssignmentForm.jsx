@@ -5,7 +5,7 @@ import { useRoleAssignment } from '../hooks/usePlatformRoles.js';
 import { describeRoleFailure } from '../utils/role-copy.js';
 
 /**
- * Assigns a role to a staff user by typed user ID. ASSUMPTION (needs user confirmation): no HTTP user lookup exists in
+ * Assigns a role to a staff user by typed user ID. confirmed by user decision 2026-12-04 (G): no HTTP user lookup exists in
  * store-api or mnd-iam-api (the E02-T16 lookup is an internal contract, and the role list returns IDs only), so the ID is typed.
  * A grant replay changes nothing and uses no proof, so sending it again is safe.
  */

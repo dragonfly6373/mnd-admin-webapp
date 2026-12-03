@@ -1,6 +1,6 @@
 # TASK-038: Order returns inspection
 
-- **Status:** Active (autopilot run 17, 2026-12-03). Built; host e2e pending. Closes TASK-011's returns part (claims and labels stay blocked there).
+- **Status:** Active (autopilot run 18). Built; host e2e PASSED (see Host evidence); reason codes adopted in run 18. Closes TASK-011's returns part (claims and labels stay blocked there).
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Depends on:** TASK-011 (order reads), TASK-020
@@ -23,3 +23,6 @@
 ## Tests
 - `src/app/App.returns.test.jsx` (9), `src/features/oms/api/return-api.test.js`, `src/features/oms/utils/return-copy.test.js`, `src/app/routes/route-table.test.js`, `breadcrumbs.test.js`; `e2e/returns.spec.js` (2 tests, desktop + mobile; `--list` only here). Gate: lint clean, build clean. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
 - No new backend request.
+
+## Host evidence (run 17, recorded run 18)
+PASSED on host e2e (scoped + full) at 36afc34 (orchestrator, 2026-12-04): vitest (changed) 432/432, `e2e/returns.spec.js` 4/4, and because the navigation changed the FULL e2e 152/152 (logs `logs/host-gate-admin-scoped-36afc34.log`, `logs/host-gate-admin-e2e-full-36afc34.log`). The first scoped gate at `f3b82fb` failed 2 Vitest tests (`App.orders.test.jsx`, `App.shell.test.jsx` still opened the removed `/orders/:id/returns` placeholder); the orchestrator's test-only fix `36afc34` moved them to `/orders/:id/claims`. LESSON: when a route is removed or renamed, run `grep -rn "<old path>" src e2e` and fix the tests in the same commit.

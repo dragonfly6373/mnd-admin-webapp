@@ -13,4 +13,4 @@
 - Column visibility and order: `DataTable` has no column preference model yet; needs a design decision.
 - Layout zones (`/layouts/{zone}`): no zone exists in this app yet; product choice.
 - Named views (several per entity) and the system default (`platform.ui.defaults.manage`): product choice, not built.
-- ASSUMPTION (needs user confirmation): the view key is the unnamed `default` view per list screen, and the saved JSON shape `{ version: 1, filters }` is this app's choice.
+- confirmed by user decision 2026-12-04 (G): the view key is the unnamed `default` view per list screen, and the saved JSON shape `{ version: 1, filters }` is this app's choice.
