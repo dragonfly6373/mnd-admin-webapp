@@ -24,6 +24,8 @@ async function checkScreen(page, testInfo, name) {
 
 test('notifications: the delivery log', async ({ page, backend }, testInfo) => {
   backend.signedInWith([], { platformPermissions: ['platform.notifications.read'], mfaEnabled: true });
+  // Platform staff land on the dashboard ("/"), which reads the summary (strict stubs).
+  backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', notifications: { failedLast24h: 0, pendingOlderThan1h: 0 } }));
   backend.on('GET /system/notifications', paged([NOTE]));
   backend.on('GET /system/notifications/providers', ok([{ id: 'p1', handle: 'smtp-main', name: 'Main SMTP', isEnabled: true, channels: ['email'] }]));
   await signIn(page);
@@ -34,6 +36,8 @@ test('notifications: the delivery log', async ({ page, backend }, testInfo) => {
 
 test('search indexes: versions and their newest sync', async ({ page, backend }, testInfo) => {
   backend.signedInWith([], { platformPermissions: ['platform.search.read'], mfaEnabled: true });
+  // Platform staff land on the dashboard ("/"), which reads the summary (strict stubs).
+  backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', search: { activeVersionStatus: 'ready', lastSyncError: false, lastSyncAt: '2026-12-02T10:00:00Z' } }));
   backend.on('GET /system/search-indexes', ok([INDEX]));
   await signIn(page);
   await openNav(page, 'Search indexes');

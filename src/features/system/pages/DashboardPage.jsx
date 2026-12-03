@@ -1,15 +1,21 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { Card, DateText, ErrorState, LoadingState, MetricCard, StatusBadge } from '@common/components/ui';
 import { useDashboardSummary, useHasDashboardSections } from '../hooks/useDashboard.js';
 import { INDEX_STATUS } from '../utils/ops-copy.js';
 
-const Section = ({ title, to, linkLabel, children }) => (
-  <section className="stack" aria-label={title}>
-    <h2>{title}</h2>
-    <div className="content-grid">{children}</div>
-    <p><Link to={to}>{linkLabel}</Link></p>
-  </section>
-);
+// Each block is a region named by its heading. Names must stay unique among the page landmarks: the toast region is
+// already called "Notifications", so the notification block says "Notification delivery".
+function Section({ title, to, linkLabel, children }) {
+  const headingId = useId();
+  return (
+    <section className="stack" aria-labelledby={headingId}>
+      <h2 id={headingId}>{title}</h2>
+      <div className="content-grid">{children}</div>
+      <p><Link to={to}>{linkLabel}</Link></p>
+    </section>
+  );
+}
 
 function Summary() {
   const summary = useDashboardSummary();
@@ -25,7 +31,7 @@ function Summary() {
         </Section>
       )}
       {notifications && (
-        <Section title="Notifications" to="/system/notifications" linkLabel="Open the delivery log">
+        <Section title="Notification delivery" to="/system/notifications" linkLabel="Open the delivery log">
           <MetricCard label="Failed in the last 24 hours" value={notifications.failedLast24h} />
           <MetricCard label="Pending for over 1 hour" value={notifications.pendingOlderThan1h} />
         </Section>

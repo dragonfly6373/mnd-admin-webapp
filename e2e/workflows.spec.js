@@ -20,6 +20,8 @@ async function checkScreen(page, testInfo, name) {
 
 test('workflows: the failed list, the run detail and a retry', async ({ page, backend }, testInfo) => {
   backend.signedInWith([], { platformPermissions: ['platform.workflows.operate'], mfaEnabled: true });
+  // Platform staff land on the dashboard ("/"), which reads the summary (strict stubs).
+  backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', workflows: { failed: 1, running: 1, oldestFailedAt: '2026-12-02T10:00:00Z' } }));
   backend.on('GET /system/workflows', paged([RUN, RUNNING]));
   backend.on(`GET ${PATH}`, ok(RUN));
   backend.on(`GET ${RUNNING_PATH}`, ok(RUNNING));
