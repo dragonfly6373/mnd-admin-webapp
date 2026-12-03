@@ -3,11 +3,17 @@ import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { useAccess } from '@features/iam';
 import { createQueryKeys } from '@common/query/query-keys.js';
 import * as api from '../api/workflow-api.js';
-import { OPERATE } from '../utils/workflow-copy.js';
+import { OPERATE, READ_CODES } from '../utils/workflow-copy.js';
 
 export const workflowKeys = createQueryKeys('system-workflows');
 
-/** Whether the person holds `platform.workflows.operate` (a rendering hint; the backend answers 403 otherwise). */
+/** Whether the person may see workflow runs: `platform.workflows.read` or `operate` (a rendering hint; the backend answers 403 otherwise). */
+export function useCanReadWorkflows() {
+  const { grants } = useAccess();
+  return READ_CODES.some((code) => grants.platform.has(code));
+}
+
+/** Whether the person may resume or cancel a run: `platform.workflows.operate` only (a rendering hint). */
 export function useCanOperateWorkflows() {
   const { grants } = useAccess();
   return grants.platform.has(OPERATE);

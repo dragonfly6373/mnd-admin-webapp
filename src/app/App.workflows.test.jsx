@@ -1,5 +1,5 @@
 // Workflow operations (TASK-013, backend E13-T06 slice B): the run list with its filters, the run detail, and Resume and
-// Cancel behind `platform.workflows.operate`, each confirmed and answered by the server before the screen changes.
+// Cancel behind `platform.workflows.operate` (the list and the run also open with `platform.workflows.read`, user decision 2026-12-04, follow-up 5), each confirmed and answered by the server before the screen changes.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
@@ -15,6 +15,7 @@ const ONE = `GET ${PATH}`;
 const RESUME = `POST ${PATH}/resume`;
 const CANCEL = `POST ${PATH}/cancel`;
 const ME = meResponse({ stores: [], platformPermissions: ['platform.workflows.operate'], mfaEnabled: true });
+const READ_ONLY = meResponse({ stores: [], platformPermissions: ['platform.workflows.read'], mfaEnabled: true });
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -123,5 +124,30 @@ describe('workflow run detail', () => {
     const { backend } = await at(PATH);
     backend.fallback(ONE, fail(404, 'NOT_FOUND', 'Workflow run not found'));
     expect(await screen.findByText('Run not found', {}, { timeout: 5000 })).toBeTruthy();
+  });
+});
+
+describe('read-only access (platform.workflows.read)', () => {
+  it('opens the list with the read code alone', async () => {
+    const { backend } = await at('/system/workflows', { me: READ_ONLY });
+    backend.fallback(LIST, paged([RUN]));
+    expect(await screen.findByRole('link', { name: 'order-payment-capture' }, { timeout: 5000 })).toBeTruthy();
+    expect(backend.last(LIST)).toBeDefined();
+  });
+
+  it('shows the run without Resume or Cancel and says which permission they need', async () => {
+    const { backend } = await at(PATH, { me: READ_ONLY });
+    backend.fallback(ONE, ok(RUN));
+    expect(await screen.findByText('capture.charge', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Resume run' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel run' })).toBeNull();
+    expect(screen.getByText('Resuming and canceling need another permission.')).toBeTruthy();
+  });
+
+  it('keeps Resume for a holder of both codes', async () => {
+    const both = meResponse({ stores: [], platformPermissions: ['platform.workflows.read', 'platform.workflows.operate'], mfaEnabled: true });
+    const { backend } = await at(PATH, { me: both });
+    backend.fallback(ONE, ok(RUN));
+    expect(await screen.findByRole('button', { name: 'Resume run' }, { timeout: 5000 })).toBeTruthy();
   });
 });

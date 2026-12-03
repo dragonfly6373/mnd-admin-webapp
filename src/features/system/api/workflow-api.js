@@ -1,5 +1,6 @@
 // Workflow operations (TASK-013, backend E13-T06 slice B; `WorkflowOperationsController`, run 26). Every route needs the
-// platform permission `platform.workflows.operate` (empty without MFA) and answers 403 without it. Resume is
+// platform permission (empty without MFA) and answers 403 without it: the list and the run need `platform.workflows.read` or
+// `operate`, resume and cancel `operate` only (user decision 2026-12-04, follow-up 5). Resume is
 // one operation (backend ASSUMPTION), and cancel only marks the run `failed` (no compensation).
 const segment = encodeURIComponent;
 const runPath = ({ workflowId, transactionId, runId }) => `/system/workflows/${segment(workflowId)}/${segment(transactionId)}/${segment(runId)}`;

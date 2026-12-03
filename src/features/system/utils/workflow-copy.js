@@ -2,7 +2,11 @@
 import { ErrorKind, isApiRequestError } from '@common/api/api-error.js';
 import { describeError } from '@common/components/feedback/ErrorState.jsx';
 
+// Follow-up 5 (decided by user decision 2026-12-04 (follow-up 5)): `read` shows the list, the run and the dashboard section;
+// `operate` alone resumes or cancels. The screens admit a holder of either code.
+export const READ = 'platform.workflows.read';
 export const OPERATE = 'platform.workflows.operate';
+export const READ_CODES = [READ, OPERATE];
 
 /** Run states of the backend (`WorkflowExecution`). The list shows `failed` unless another state is picked. */
 export const WORKFLOW_STATE = {

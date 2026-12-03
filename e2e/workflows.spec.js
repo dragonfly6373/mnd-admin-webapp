@@ -64,3 +64,18 @@ test('workflows: not listed without the platform code', async ({ page, backend }
   await signIn(page);
   await expect(page.getByRole('link', { name: 'Workflows' })).toHaveCount(0);
 });
+
+test('workflows: a read-only holder sees the list and the run without Resume or Cancel', async ({ page, backend }) => {
+  backend.signedInWith([], { platformPermissions: ['platform.workflows.read'], mfaEnabled: true });
+  // Any dashboard read code lands on the dashboard, which reads the summary (strict stubs).
+  backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', workflows: { failed: 1, running: 0, oldestFailedAt: '2026-12-02T10:00:00Z' } }));
+  backend.on('GET /system/workflows', paged([RUN]));
+  backend.on('GET /system/ui/views/workflow-runs', ok({ key: 'workflow-runs', name: 'default', source: 'none', configuration: null, updatedAt: null }));
+  backend.on(`GET ${PATH}`, ok(RUN));
+  await signIn(page);
+  await openNav(page, 'Workflows');
+  await page.getByRole('link', { name: 'order-payment-capture' }).click();
+  await expect(page.getByText('Resuming and canceling need another permission.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Resume run' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Cancel run' })).toHaveCount(0);
+});

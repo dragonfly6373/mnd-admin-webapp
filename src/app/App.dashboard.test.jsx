@@ -42,6 +42,13 @@ describe('platform dashboard', () => {
     expect(screen.queryByText('Latest sync')).toBeNull();
   });
 
+  it('lands for a holder of platform.workflows.read alone and asks for the summary', SLOW, async () => {
+    const { backend } = await home(meWith('platform.workflows.read'));
+    backend.fallback(SUMMARY, ok({ generatedAt: '2026-12-03T10:00:00Z', workflows: WORKFLOWS }));
+    expect(await screen.findByText('Failed runs', {}, { timeout: 5000 })).toBeTruthy();
+    expect(backend.last(SUMMARY)).toBeDefined();
+  });
+
   it('sends no request without any read code', SLOW, async () => {
     const { backend } = await home(meWith());
     await screen.findByText(/planned and not built yet/, {}, { timeout: 5000 });

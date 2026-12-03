@@ -4,15 +4,15 @@ import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Button, Card, DateText, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState, StatusBadge } from '@common/components/ui';
 import { WorkflowActionDialog } from '../components/WorkflowActionDialog.jsx';
 import { WorkflowsNotice } from '../components/WorkflowsNotice.jsx';
-import { useCanOperateWorkflows, useWorkflowRun } from '../hooks/useWorkflows.js';
+import { useCanOperateWorkflows, useCanReadWorkflows, useWorkflowRun } from '../hooks/useWorkflows.js';
 import { WORKFLOW_STATE, canCancel, canResume, formatRetention } from '../utils/workflow-copy.js';
 
 const LIST = '/system/workflows';
 
-function RunDetail({ run }) {
+function RunDetail({ run, canOperate }) {
   const [action, setAction] = useState(null);
-  const resume = canResume(run);
-  const cancel = canCancel(run);
+  const resume = canOperate && canResume(run);
+  const cancel = canOperate && canCancel(run);
   return (
     <div className="stack">
       <PageActions>
@@ -38,13 +38,18 @@ function RunDetail({ run }) {
         />
         <p className="text-muted text-small">The platform shows where a run stopped (its last step and how many checkpoints it saved), not its data or the list of earlier steps.</p>
       </Card>
-      {!resume && !cancel && <Alert tone="info" title="No action available.">A {WORKFLOW_STATE[run.state]?.label.toLowerCase() ?? run.state} run cannot be resumed or canceled.</Alert>}
+      {!canOperate && (
+        <Alert tone="info" title="Resuming and canceling need another permission.">
+          You can see this run. Resuming or canceling it needs <code className="text-mono">platform.workflows.operate</code>.
+        </Alert>
+      )}
+      {canOperate && !resume && !cancel && <Alert tone="info" title="No action available.">A {WORKFLOW_STATE[run.state]?.label.toLowerCase() ?? run.state} run cannot be resumed or canceled.</Alert>}
       {action && <WorkflowActionDialog key={action} kind={action} run={run} onClose={() => setAction(null)} />}
     </div>
   );
 }
 
-function Detail({ workflowId, transactionId, runId }) {
+function Detail({ workflowId, transactionId, runId, canOperate }) {
   const run = useWorkflowRun({ workflowId, transactionId, runId });
   if (run.isPending) return <LoadingState label="Loading the run…" />;
   if (run.error?.kind === 'not-found') {
@@ -55,15 +60,16 @@ function Detail({ workflowId, transactionId, runId }) {
     );
   }
   if (run.error) return <ErrorState error={run.error} onRetry={() => run.refetch()} />;
-  return <RunDetail run={run.data} />;
+  return <RunDetail run={run.data} canOperate={canOperate} />;
 }
 
 /** /system/workflows/:workflowId/:transactionId/:runId: one run with Resume and Cancel (TASK-013, backend E13-T06 slice B). */
 export function WorkflowRunPage() {
   const { workflowId, transactionId, runId } = useParams();
+  const canRead = useCanReadWorkflows();
   const canOperate = useCanOperateWorkflows();
-  if (!canOperate) return <WorkflowsNotice />;
-  return <Detail key={`${workflowId}/${transactionId}/${runId}`} workflowId={workflowId} transactionId={transactionId} runId={runId} />;
+  if (!canRead) return <WorkflowsNotice />;
+  return <Detail key={`${workflowId}/${transactionId}/${runId}`} workflowId={workflowId} transactionId={transactionId} runId={runId} canOperate={canOperate} />;
 }
 
 export default WorkflowRunPage;

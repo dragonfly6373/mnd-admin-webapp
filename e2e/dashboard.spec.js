@@ -26,3 +26,10 @@ test('dashboard: a section that is omitted shows no block', async ({ page, backe
   await expect(page.getByText('None waiting')).toBeVisible();
   await expect(page.getByText('Latest sync')).toHaveCount(0);
 });
+
+test('dashboard: platform.workflows.read alone lands on the summary', async ({ page, backend }) => {
+  backend.signedInWith([], { platformPermissions: ['platform.workflows.read'], mfaEnabled: true });
+  backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', workflows: { failed: 2, running: 1, oldestFailedAt: '2026-12-01T10:00:00Z' } }));
+  await signIn(page);
+  await expect(page.getByText('Failed runs')).toBeVisible();
+});

@@ -72,9 +72,9 @@ export const publicRoutes = Object.freeze([
 /** Protected feature routes. `nav` = the navigation section; null = not listed (detail/sub pages). */
 export const protectedRoutes = Object.freeze([
   op('/', 'Dashboard', Access.SESSION, { icon: 'view-dashboard-outline', nav: 'Overview' }),
-  // Workflow operations (TASK-013, backend E13-T06 slice B): platform.workflows.operate, empty without MFA.
-  op('/system/workflows', 'Workflows', Access.platform('platform.workflows.operate'), { icon: 'sitemap-outline', nav: 'System' }),
-  op('/system/workflows/:workflowId/:transactionId/:runId', 'Workflow run', Access.platform('platform.workflows.operate')),
+  // Workflow runs (TASK-013, backend E13-T06 slice B): platform.workflows.read OR platform.workflows.operate (user decision 2026-12-04, follow-up 5), empty without MFA. Resume and Cancel need operate (the page decides).
+  op('/system/workflows', 'Workflows', Access.platform('platform.workflows.read', 'platform.workflows.operate'), { icon: 'sitemap-outline', nav: 'System' }),
+  op('/system/workflows/:workflowId/:transactionId/:runId', 'Workflow run', Access.platform('platform.workflows.read', 'platform.workflows.operate')),
   // Chat moderation queue (TASK-039, backend E21-T03, ADR-084 A7): platform.chat.moderate, empty without MFA.
   op('/system/chat-reports', 'Chat reports', Access.platform('platform.chat.moderate'), { icon: 'flag-outline', nav: 'System' }),
   op('/system/chat-reports/:reportId', 'Chat report', Access.platform('platform.chat.moderate')),

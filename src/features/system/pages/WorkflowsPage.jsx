@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { DataTable, DateText, EmptyState, FilterBar, Pagination, SavedViewControls, Select, StatusBadge, TextInput, useUrlFilters } from '@common/components/ui';
 import { WorkflowsNotice } from '../components/WorkflowsNotice.jsx';
-import { useCanOperateWorkflows, useWorkflowRuns } from '../hooks/useWorkflows.js';
+import { useCanReadWorkflows, useWorkflowRuns } from '../hooks/useWorkflows.js';
 import { DEFAULT_STATE, STATE_OPTIONS, WORKFLOW_STATE, runPath } from '../utils/workflow-copy.js';
 
 const LIMIT = 20;
@@ -26,7 +26,7 @@ function RunTable() {
   return (
     <div className="stack">
       <p className="text-muted">
-        Workflow runs of the store platform, newest update first. Failed runs are listed first: open one to see where it stopped and to resume or cancel it.
+        Workflow runs of the store platform, newest update first. Failed runs are listed first: open one to see where it stopped.
       </p>
       <SavedViewControls entity="workflow-runs" current={current} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Workflow filters" active={active} onClearAll={isDefault ? undefined : reset}>
@@ -64,8 +64,8 @@ function RunTable() {
 
 /** /system/workflows: the platform list of workflow runs (TASK-013, backend E13-T06 slice B). */
 export function WorkflowsPage() {
-  const canOperate = useCanOperateWorkflows();
-  return canOperate ? <RunTable /> : <WorkflowsNotice />;
+  const canRead = useCanReadWorkflows();
+  return canRead ? <RunTable /> : <WorkflowsNotice />;
 }
 
 export default WorkflowsPage;
