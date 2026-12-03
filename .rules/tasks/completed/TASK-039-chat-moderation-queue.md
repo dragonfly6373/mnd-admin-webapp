@@ -31,3 +31,6 @@
 
 ## Host evidence
 PASSED on host e2e (scoped + full) at 50920f7 (orchestrator, 2026-12-04): lint clean, vitest (changed) 448/448, build clean, changed specs 16/16; because the navigation changed, the FULL e2e also passed 160/160 (logs `logs/host-gate-admin-scoped-50920f7.log`, `logs/host-gate-admin-e2e-full-50920f7.log`). `main` = `sandbox/main` = `50920f7`.
+
+## Host evidence (run 19, recorded run 20)
+PASSED on host e2e (scoped + full, 1 load flake re-run green) at 9aa06a1 (orchestrator, 2026-12-03): lint clean, vitest (changed) 452/452, build clean, changed specs 54/54; FULL e2e 159/160, the one failure `catalog.spec.js` (phone width timeout while the store gate and a worker ran) passed 10/10 when re-run alone: a load flake (logs `logs/host-gate-admin-scoped-9aa06a1.log`, `logs/host-gate-admin-e2e-full-9aa06a1.log`). `main` = `sandbox/main` = `9aa06a1`.
