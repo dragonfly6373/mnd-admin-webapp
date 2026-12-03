@@ -62,3 +62,7 @@ At `6956852`: lint clean, build clean, stubbed Playwright 106/106 (incl. `e2e/su
 **ASSUMPTION (needs user confirmation):** a person without `customer.groups.manage` sees the saved group count and cannot change groups (the group list needs that permission), but can still set the minimum total; saving then resends the saved group IDs (`TargetCard.jsx`).
 **ASSUMPTION (needs user confirmation):** the target card is hidden for closed surveys (the backend answers 409), channels only for `always_on` (`SurveyPage.jsx`).
 **Verified 2026-12-02:** lint clean; full `npx vitest run --maxWorkers=2` 683/683; `npm run build` clean; `npx playwright test --list`: 106 tests (covered in `App.surveys.test.jsx`). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
+
+## Host evidence for slices 2 to 4 (2026-12-02, orchestrator, run 3 result)
+At `8751258`: `npm run lint` clean, full vitest 683/683, `npm run build` clean; stubbed `npx playwright test --workers=1` 104/106. Both failures were `e2e/surveys.spec.js` (desktop, mobile): the strict stub did not answer the slice-4 target card reads `GET /stores/s1/feedback/surveys/sv1/target` and `GET /customer-groups`. The orchestrator added both stubs in `fde8773`; the spec then passed 2/2. `main` = `sandbox/main` = `fde8773`. Live: SKIPPED: host-only (live suite). The slice 1 to 4 ASSUMPTION markers stay open (not confirmed).
+**Lesson:** when a slice adds a read to an existing screen, add its stub to every e2e spec that opens that screen.
