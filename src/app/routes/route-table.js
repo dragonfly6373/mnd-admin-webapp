@@ -79,6 +79,7 @@ export const protectedRoutes = Object.freeze([
   op('/system/pricing/survey-rewards', 'Survey rewards', Access.platform('platform.promotion.manage'), { icon: 'sale-outline', nav: 'System' }),
   // Platform surveys and templates (TASK-029, backend E16-T10/E16-T15): platform.feedback.surveys.manage, empty without MFA.
   op('/system/feedback/surveys', 'Platform surveys', Access.platform('platform.feedback.surveys.manage'), { icon: 'clipboard-text-outline', nav: 'System' }),
+  op('/system/feedback/surveys/new', 'New platform survey', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/surveys/:id', 'Platform survey', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/surveys/:id/results', 'Platform survey results', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/surveys/:id/follow-ups', 'Platform survey follow-ups', Access.platform('platform.feedback.surveys.manage')),
@@ -160,6 +161,7 @@ export const protectedRoutes = Object.freeze([
   op('/feedback/reports', 'Review reports', Access.store('feedback.moderate'), { icon: 'flag-outline', nav: 'Feedback' }),
   // Surveys (TASK-029, backend E16-T08): feedback.surveys.manage in the current store, for reads too.
   op('/feedback/surveys', 'Surveys', Access.store('feedback.surveys.manage'), { icon: 'clipboard-text-outline', nav: 'Feedback' }),
+  op('/feedback/surveys/new', 'New survey', Access.store('feedback.surveys.manage')),
   op('/feedback/surveys/:id', 'Survey', Access.store('feedback.surveys.manage')),
   op('/feedback/surveys/:id/results', 'Survey results', Access.store('feedback.surveys.manage')),
   op('/feedback/surveys/:id/follow-ups', 'Survey follow-ups', Access.store('feedback.surveys.manage')),

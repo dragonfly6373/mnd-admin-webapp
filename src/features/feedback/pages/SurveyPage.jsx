@@ -8,6 +8,7 @@ import { RewardCard } from '../components/RewardCard.jsx';
 import { ChannelsCard } from '../components/ChannelsCard.jsx';
 import { TargetCard } from '../components/TargetCard.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
+import { SurveySettingsDrawer } from '../components/SurveySettingsDrawer.jsx';
 import { SurveyStatusDialog } from '../components/SurveyStatusDialog.jsx';
 import { useCanManageSurveys, useSurvey } from '../hooks/useSurveys.js';
 import { CLOSED_REASON, MODE_LABEL, QUESTION_TYPE, STATUS_MOVES, SURVEY_STATUS, SURVEYS_OFF, TRIGGER_LABEL } from '../utils/survey-copy.js';
@@ -50,6 +51,7 @@ function QuestionsTable({ version }) {
 function SurveyDetail({ storeId, survey }) {
   usePageTitle(survey.name);
   const [move, setMove] = useState(null);
+  const [editing, setEditing] = useState(false);
   const moves = STATUS_MOVES[survey.status] ?? [];
   const current = survey.current;
   // A platform survey is changed from the platform screens; a store only reads it.
@@ -82,7 +84,7 @@ function SurveyDetail({ storeId, survey }) {
           )}
         </div>
       </Card>
-      <Card title="Settings">
+      <Card title="Settings" actions={managed && survey.status !== 'closed' ? <Button icon="pencil-outline" onClick={() => setEditing(true)}>Edit settings</Button> : undefined}>
         <KeyValueList
           items={[
             { term: 'Sent', value: TRIGGER_LABEL[survey.trigger] ?? survey.trigger },
@@ -135,6 +137,7 @@ function SurveyDetail({ storeId, survey }) {
           />
         </Card>
       )}
+      {editing && <SurveySettingsDrawer storeId={storeId} survey={survey} onClose={() => setEditing(false)} />}
       {move && <SurveyStatusDialog storeId={storeId} survey={survey} move={move} onClose={() => setMove(null)} />}
     </div>
   );

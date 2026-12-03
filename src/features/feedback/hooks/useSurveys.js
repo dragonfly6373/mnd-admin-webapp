@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { useCurrentStore } from '@features/storeconfig';
+import { isUnknownOutcome } from '@common/api/api-error.js';
 import { saveBlob } from '@common/utils/save-file.js';
 import * as api from '../api/survey-api.js';
 import { useLocation } from 'react-router';
@@ -362,5 +363,79 @@ export function useFeaturedAnswers(storeId, surveyId) {
     queryKey: feedbackKeys.list({ kind: 'survey-featured', storeId, id: surveyId }),
     queryFn: ({ signal }) => api.listFeaturedAnswers(client, storeId, surveyId, signal),
     retry: false,
+  });
+}
+
+const refreshSurvey = (queryClient, storeId, surveyId) => {
+  queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+  queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+};
+
+/** Templates a store can start from (store scope only). 404 = the engine is off. */
+export function useStoreSurveyTemplates(storeId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.list({ kind: 'store-survey-templates', storeId }),
+    queryFn: ({ signal }) => api.listStoreSurveyTemplates(client, storeId, signal),
+    enabled,
+    retry: false,
+  });
+}
+
+/** Creates a draft survey from scratch. Not replay-safe: the form locks after an unknown outcome. */
+export function useCreateSurvey(storeId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.createSurvey(client, storeId, body),
+    onSuccess: (survey) => {
+      queryClient.setQueryData(feedbackKeys.detail({ kind: 'survey', id: survey.id, storeId }), survey);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+    },
+  });
+}
+
+/** Copies a template into a draft survey. Not replay-safe. */
+export function useCopySurveyTemplate(storeId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.copySurveyTemplate(client, storeId, body),
+    onSuccess: ({ survey }) => {
+      queryClient.setQueryData(feedbackKeys.detail({ kind: 'survey', id: survey.id, storeId }), survey);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+    },
+  });
+}
+
+/** Saves settings. A 404, 409 (stale or closed) or 400 refreshes the survey: the screen is out of date. */
+export function useUpdateSurvey(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.updateSurvey(client, storeId, surveyId, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }), saved);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+    },
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found' || isUnknownOutcome(error)) refreshSurvey(queryClient, storeId, surveyId);
+    },
+  });
+}
+
+/** Publishes the next version. The survey comes back inside the answer; a 404 or 409 refreshes it. */
+export function usePublishSurveyVersion(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.publishSurveyVersion(client, storeId, surveyId, body),
+    onSuccess: (published) => {
+      queryClient.setQueryData(feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }), published.survey);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+    },
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found' || isUnknownOutcome(error)) refreshSurvey(queryClient, storeId, surveyId);
+    },
   });
 }

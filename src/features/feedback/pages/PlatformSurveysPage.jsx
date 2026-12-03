@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { DataTable, DateText, EmptyState, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { PageActions } from '@common/components/layout/PageChrome.jsx';
+import { DataTable, DateText, EmptyState, LinkButton, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
 import { usePlatformSurveys } from '../hooks/usePlatformSurveys.js';
 import { SURVEYS_OFF, SURVEY_STATUS, TRIGGER_LABEL } from '../utils/survey-copy.js';
 
@@ -13,6 +14,7 @@ export function PlatformSurveysPage() {
   if (surveys.error?.kind === 'not-found') return <EmptyState title="Surveys are not available"><p className="text-muted">{SURVEYS_OFF}</p></EmptyState>;
   return (
     <div className="stack">
+      <PageActions><LinkButton to="/system/feedback/surveys/new" icon="plus" variant="primary">New survey</LinkButton></PageActions>
       <p className="text-muted">Surveys the platform runs itself, for example with store staff. Open one for its status, results, responses, follow-ups and links.</p>
       <DataTable
         caption="Platform surveys"

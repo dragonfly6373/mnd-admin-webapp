@@ -26,3 +26,22 @@ export async function retireSurveyTemplate(client, code, version) {
   const { data } = await client.post(`/system/feedback/survey-templates/${segment(code)}/retirement`, undefined, { query: version == null ? undefined : { version } });
   return data?.data ?? [];
 }
+
+/**
+ * `POST /system/feedback/survey-templates` `{ code, name, description?, respondentMode, defaultLocale, questions[],
+ * profileFields[], profilePlacement }` -> 201 the new template version (`SurveyTemplateResponse`). `409` when the code exists.
+ */
+export async function createSurveyTemplate(client, body) {
+  const { data } = await client.post('/system/feedback/survey-templates', body);
+  return data;
+}
+
+/**
+ * `POST /system/feedback/survey-templates/{code}/versions` (the same body without `code`; `name`, `description` and
+ * `respondentMode` default to the latest version's) -> 201 the new version. Not replay-safe: a replay publishes the next
+ * version again, so an unknown outcome is checked against the template list. `409` when the template is retired.
+ */
+export async function publishSurveyTemplateVersion(client, code, body) {
+  const { data } = await client.post(`/system/feedback/survey-templates/${segment(code)}/versions`, body);
+  return data;
+}

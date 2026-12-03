@@ -35,3 +35,17 @@ export function useRetireSurveyTemplate() {
     },
   });
 }
+
+/** Creates a template (`code === null`) or publishes a new version of one. The list changes either way. */
+export function usePublishSurveyTemplate() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() });
+  return useMutation({
+    mutationFn: ({ code, body }) => (code ? api.publishSurveyTemplateVersion(client, code, body) : api.createSurveyTemplate(client, body)),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}

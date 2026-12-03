@@ -37,3 +37,13 @@ Given the chosen option: a survey can be created and a new version published fro
 2. Question list editor without skip logic or pages (publishes a new version).
 3. Pages and "show only if" rows.
 4. Platform template create and version publish (same editor with `benchmarkKey`).
+
+## Slice 1: create from template and settings edit (2026-12-03, autopilot run 9)
+**Contract** (read at `/mnd-store-api`, `StoreSurveyController`, `PlatformSurveyController`, `StoreSurveyTemplateController`, `SurveyDefinitionService`, `SurveyTemplateService.copy`): `POST …/surveys` (201 draft; store trigger `post_delivery | always_on`, platform also `periodic` with `periodDays` and audience `store_staff`; a staff survey cannot be post-delivery), `PATCH …/surveys/{id}` (settings `version`, only changed fields, `clear` for `opensAt | closesAt | maxResponses`; 409 stale or closed; 400 when nothing changes), `GET /stores/{id}/feedback/survey-templates`, `POST …/surveys/from-template` (`templateCode`, `templateVersion`, `name`, `trigger`; an open template needs `always_on`).
+**Built:**
+- `NewSurveyPage` at `/feedback/surveys/new` and `/system/feedback/surveys/new` (a "New survey" button on both lists). A store chooses "from a template" (newest non-retired version of each code) or "from scratch"; the platform creates from scratch. Create and copy are not replay-safe: an unknown outcome locks the form and says to check the survey list.
+- `SurveySettingsDrawer` ("Edit settings" on the survey page, not for a closed survey or a platform survey seen from a store): sends the settings `version` and only changed fields; a 409 or 404 closes the drawer, says so and the survey reloads; an unknown outcome locks the form and asks to close and look (a replay would be refused as stale).
+- `utils/survey-settings.js` mirrors the backend ranges (name 1-150, sampling above 0 up to 1 with 4 decimals, fatigue 0-365, invitation 1-90, period 1-365, limit 1 or more, due date in the future and after the opening time; an unchanged past due date is kept on edit). The backend stays the judge.
+- Tests: `survey-settings.test.js` (7), `App.survey-authoring.test.jsx` (7).
+**ASSUMPTION (needs user confirmation):** after a create the author lands on the survey page (slice 2 sends them to the question editor); a copy from a template does not offer the sampling, schedule or limit at creation (the backend copy takes only name and trigger): they are edited afterwards with "Edit settings" (`NewSurveyPage.jsx`).
+**ASSUMPTION (needs user confirmation):** trigger, audience and period are fixed at creation (the backend `PATCH` has no field for them), so the settings drawer does not show them (`SurveySettingsFields.jsx`).

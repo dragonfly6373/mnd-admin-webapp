@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { DataTable, DateText, EmptyState, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { PageActions } from '@common/components/layout/PageChrome.jsx';
+import { DataTable, DateText, EmptyState, LinkButton, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
 import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { SURVEYS_OFF, SURVEY_STATUS, TRIGGER_LABEL } from '../utils/survey-copy.js';
 import { useCanManageSurveys, useSurveys } from '../hooks/useSurveys.js';
@@ -14,7 +15,8 @@ function SurveyTable({ storeId }) {
   const off = surveys.error?.kind === 'not-found';
   return (
     <div className="stack">
-      <p className="text-muted">Surveys ask your buyers questions after an order or at any time. This list shows each survey's status; open one to pause, resume or close it.</p>
+      <PageActions><LinkButton to="/feedback/surveys/new" icon="plus" variant="primary">New survey</LinkButton></PageActions>
+      <p className="text-muted">Surveys ask your buyers questions after an order or at any time. This list shows each survey's status; open one to edit it, pause, resume or close it.</p>
       {off ? (
         <EmptyState title="Surveys are not available">
           <p className="text-muted">{SURVEYS_OFF}</p>

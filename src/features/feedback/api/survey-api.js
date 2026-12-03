@@ -292,3 +292,52 @@ export async function listFeaturedAnswers(client, storeId, surveyId, signal) {
   const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/featured-answers`, { signal });
   return data?.data ?? [];
 }
+
+// Authoring (TASK-034, backend E16-T08/E16-T10/E16-T15). Same shapes in both scopes.
+
+/**
+ * `POST /feedback/surveys` `{ name, trigger, samplingRate?, fatigueDays?, invitationTtlDays?, opensAt?, closesAt?,
+ * maxResponses?, audience?, periodDays? }` -> 201 with the draft survey (`SurveyDetailResponse`). Not replay-safe: a replay
+ * makes a second draft (and a 409 `duplicateActive` when an active post-delivery survey exists is unrelated to a draft).
+ */
+export async function createSurvey(client, storeId, body) {
+  const { data } = await client.post(base(storeId), body);
+  return data;
+}
+
+/**
+ * `PATCH /feedback/surveys/{id}` `{ version, name?, samplingRate?, fatigueDays?, invitationTtlDays?, opensAt?, closesAt?,
+ * maxResponses?, clear?: ['opensAt'|'closesAt'|'maxResponses'] }` -> the survey. `version` is the settings version on screen
+ * (409 when stale or closed); a request that changes nothing is a 400. A replay after it applied is a 409.
+ */
+export async function updateSurvey(client, storeId, surveyId, body) {
+  const { data } = await client.patch(`${base(storeId)}/${segment(surveyId)}`, body);
+  return data;
+}
+
+/**
+ * `POST /feedback/surveys/{id}/versions` `{ version, respondentMode, defaultLocale, questions[], profileFields[],
+ * profilePlacement }` -> 201 `{ survey, notice, warnings[] }`. Publishes the next immutable version (N+1) as a full
+ * replacement of the questions; older versions and their answers are untouched. `version` is the settings version on
+ * screen (409 when stale or closed). NOT replay-safe in effect: a replay after an unknown outcome is a 409 at best.
+ */
+export async function publishSurveyVersion(client, storeId, surveyId, body) {
+  const { data } = await client.post(`${base(storeId)}/${segment(surveyId)}/versions`, body);
+  return data;
+}
+
+/** `GET /stores/{storeId}/feedback/survey-templates` -> `{ data: [template versions] }`, by code then newest first (store only). */
+export async function listStoreSurveyTemplates(client, storeId, signal) {
+  const { data } = await client.get(`/stores/${segment(storeId)}/feedback/survey-templates`, { signal });
+  return data?.data ?? [];
+}
+
+/**
+ * `POST /stores/{storeId}/feedback/surveys/from-template` `{ templateCode, templateVersion?, name?, trigger }` -> 201
+ * `{ survey, template }`: a draft survey, plus the template version whose wording the author edits and publishes as the
+ * first version. Not replay-safe (a replay makes a second draft).
+ */
+export async function copySurveyTemplate(client, storeId, body) {
+  const { data } = await client.post(`/stores/${segment(storeId)}/feedback/surveys/from-template`, body);
+  return data;
+}
