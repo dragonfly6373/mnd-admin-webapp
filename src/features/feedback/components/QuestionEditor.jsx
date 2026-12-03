@@ -88,7 +88,7 @@ function QuestionCard({ row, index, count, draft, errors, update, remove, move, 
       {row.type === 'text' && <TextInput label={`Question ${n} longest answer (characters)`} inputMode="numeric" value={row.maxLength} error={errors.maxLength} onChange={(e) => update({ maxLength: e.target.value })} help={`Leave empty for the longest allowed, ${TEXT_MAX}.`} />}
       {template && isScale(row.type) && <TextInput label={`Question ${n} benchmark key`} value={row.benchmarkKey} error={errors.benchmarkKey} onChange={(e) => update({ benchmarkKey: e.target.value })} help="Stores' answers to this question are compared by this key. Leave empty for none." />}
       {!template && row.benchmarkKey && <p className="text-small text-muted">Compared with other stores as <code className="text-mono">{row.benchmarkKey}</code>. It comes from the template and cannot be changed.</p>}
-      {extras}
+      {extras?.({ row, index, draft, errors, update })}
       <div className="inline">
         <Button disabled={index === 0} onClick={() => move(-1)}>Move question {n} up</Button>
         <Button disabled={index === count - 1} onClick={() => move(1)}>Move question {n} down</Button>
@@ -100,7 +100,7 @@ function QuestionCard({ row, index, count, draft, errors, update, remove, move, 
 
 /**
  * The whole question list in one view (TASK-034, option A): add, remove, move up or down and configure every field of every
- * question. `extras(row, index)` adds the page and "show only if" controls (slice 3). `template` allows benchmark keys.
+ * question. `extras({ row, index, draft, errors, update })` renders the page and "show only if" controls (slice 3). `template` allows benchmark keys.
  */
 export function QuestionList({ draft, setDraft, check, template = false, disabled = false, extras }) {
   const [addType, setAddType] = useState('nps');
@@ -117,7 +117,7 @@ export function QuestionList({ draft, setDraft, check, template = false, disable
             update={(patch) => setRows((all) => all.map((r) => (r.id === row.id ? { ...r, ...patch } : r)))}
             remove={() => setRows((all) => all.filter((r) => r.id !== row.id))}
             move={(by) => setRows((all) => moveRow(all, index, by))}
-            extras={extras?.(row, index)}
+            extras={extras}
           />
         ))}
       </ol>

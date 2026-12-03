@@ -271,3 +271,39 @@ export function moveRow(rows, index, by) {
   [next[index], next[target]] = [next[target], next[index]];
   return next;
 }
+
+// ---- the "show only if" editor model ---------------------------------------------------------------------------------
+
+const isLeaf = (c) => c && c.questionKey !== undefined && !c.all && !c.any;
+
+/**
+ * A condition as the editor shows it: `{ mode: 'all' | 'any', tests: leaf[] }`, or `null` for no condition, or
+ * `'complex'` for a condition with nested groups, which is kept as it is and can only be removed.
+ */
+export function showIfToTests(cond) {
+  if (!cond) return null;
+  if (isLeaf(cond)) return { mode: 'all', tests: [cond] };
+  const mode = cond.all ? 'all' : 'any';
+  const members = cond.all ?? cond.any ?? [];
+  return members.every(isLeaf) ? { mode, tests: members } : 'complex';
+}
+
+/** The condition for a list of tests: none, one test, or a group. */
+export function testsToShowIf(mode, tests) {
+  if (tests.length === 0) return null;
+  if (tests.length === 1) return tests[0];
+  return { [mode]: tests };
+}
+
+/** What a test on a question of this type can compare with. */
+export function opsFor(type) {
+  if (isScale(type)) return ['eq', 'lte', 'gte', 'in', 'answered'];
+  if (isChoice(type)) return ['eq', 'in', 'answered'];
+  return ['eq', 'answered'];
+}
+
+/** A blank test on a question. */
+export const blankTest = (question) => ({ questionKey: question?.key ?? '', op: 'eq', value: isChoice(question?.type) ? (question.options[0]?.key ?? '') : '' });
+
+/** Text typed in a scale value box as a number when it is a whole number, otherwise as typed (the check says why not). */
+export const scaleValue = (text) => (/^-?\d+$/.test(text.trim()) ? Number(text.trim()) : text);

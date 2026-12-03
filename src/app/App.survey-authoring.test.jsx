@@ -239,3 +239,66 @@ describe('survey authoring, slice 2: the question list editor', () => {
     expect(await screen.findByText('This survey is closed', {}, { timeout: 5000 })).toBeTruthy();
   });
 });
+
+describe('survey authoring, slice 3: pages and "show only if"', () => {
+  it('puts a question on the next page and shows it only after an earlier answer matches', { timeout: 30000 }, async () => {
+    const { backend, container } = await openEditor();
+    const page1 = screen.getByLabelText('Question 1 page');
+    expect([...page1.options].map((o) => o.text)).toEqual(['Page 1']);
+    expect([...screen.getByLabelText('Question 2 page').options].map((o) => o.text)).toEqual(['Page 1', 'Page 2']);
+    fireEvent.change(screen.getByLabelText('Question 2 page'), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show question 2 only if…' }));
+    fireEvent.change(screen.getByLabelText('Test 2.1 comparison'), { target: { value: 'lte' } });
+    fireEvent.change(screen.getByLabelText('Test 2.1 value'), { target: { value: '6' } });
+    expect(await axeViolations(container)).toEqual([]);
+    backend.on(PUBLISH, ok({ survey: { ...LIVE, currentVersion: 3, version: 6 }, notice: {}, warnings: [] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await toast('Version 3 published')).toBeTruthy();
+    expect(backend.last(PUBLISH).body.questions[1]).toMatchObject({ page: 2, showIf: { questionKey: 'nps', op: 'lte', value: 6 } });
+  });
+
+  it('combines two tests with any and picks an option of a choice question', { timeout: 30000 }, async () => {
+    const withThree = { ...LIVE, current: { ...LIVE.current, questions: [...LIVE.current.questions, { key: 'more', type: 'text', label: { vi: 'Thêm?' }, required: false, page: 1 }] } };
+    const { backend } = await openEditor(withThree);
+    fireEvent.click(screen.getByRole('button', { name: 'Show question 3 only if…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a test to question 3' }));
+    fireEvent.change(screen.getByLabelText('Test 3.1 question'), { target: { value: 'why' } });
+    fireEvent.change(screen.getByLabelText('Test 3.1 option'), { target: { value: 'b' } });
+    fireEvent.change(screen.getByLabelText('Test 3.2 question'), { target: { value: 'nps' } });
+    fireEvent.change(screen.getByLabelText('Test 3.2 comparison'), { target: { value: 'gte' } });
+    fireEvent.change(screen.getByLabelText('Test 3.2 value'), { target: { value: '9' } });
+    fireEvent.change(screen.getByLabelText('Question 3 is shown when'), { target: { value: 'any' } });
+    backend.on(PUBLISH, ok({ survey: { ...LIVE, currentVersion: 3, version: 6 }, notice: {}, warnings: [] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await toast('Version 3 published')).toBeTruthy();
+    expect(backend.last(PUBLISH).body.questions[2].showIf).toEqual({ any: [{ questionKey: 'why', op: 'eq', value: 'b' }, { questionKey: 'nps', op: 'gte', value: 9 }] });
+  });
+
+  it('flags a test whose question was moved after it, and a value out of the scale range', { timeout: 30000 }, async () => {
+    const guarded = { ...LIVE, current: { ...LIVE.current, questions: [LIVE.current.questions[0], { ...LIVE.current.questions[1], showIf: { questionKey: 'nps', op: 'lte', value: 6 } }] } };
+    const { backend } = await openEditor(guarded);
+    fireEvent.change(screen.getByLabelText('Test 2.1 value'), { target: { value: '11' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    expect(await screen.findByText('Use a whole number from 0 to 10.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Test 2.1 value'), { target: { value: '6' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Move question 2 up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    expect(await screen.findByText('Pick an earlier question.')).toBeTruthy();
+    expect(backend.last(PUBLISH)).toBeUndefined();
+  });
+
+  it('keeps a nested condition as it is and lets the author remove it', { timeout: 30000 }, async () => {
+    const nested = { all: [{ any: [{ questionKey: 'nps', op: 'lte', value: 6 }] }] };
+    const withNested = { ...LIVE, current: { ...LIVE.current, questions: [LIVE.current.questions[0], { ...LIVE.current.questions[1], showIf: nested }] } };
+    const { backend } = await openEditor(withNested);
+    expect(screen.getByText(/groups inside groups/)).toBeTruthy();
+    backend.on(PUBLISH, ok({ survey: { ...LIVE, currentVersion: 3, version: 6 }, notice: {}, warnings: [] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the condition from question 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await toast('Version 3 published')).toBeTruthy();
+    expect(backend.last(PUBLISH).body.questions[1].showIf).toBeUndefined();
+  });
+});

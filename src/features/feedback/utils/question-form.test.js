@@ -90,3 +90,23 @@ describe('question draft', () => {
     expect(moveRow(draft.questions, 0, -1)).toBe(draft.questions);
   });
 });
+
+describe('show-if editor model', () => {
+  const leaf = { questionKey: 'nps', op: 'lte', value: 6 };
+  it('reads none, one test and a flat group; nested groups are complex', async () => {
+    const { showIfToTests, testsToShowIf, opsFor, blankTest, scaleValue } = await import('./question-form.js');
+    expect(showIfToTests(null)).toBeNull();
+    expect(showIfToTests(leaf)).toEqual({ mode: 'all', tests: [leaf] });
+    expect(showIfToTests({ any: [leaf, leaf] })).toEqual({ mode: 'any', tests: [leaf, leaf] });
+    expect(showIfToTests({ all: [{ any: [leaf] }] })).toBe('complex');
+    expect(testsToShowIf('all', [])).toBeNull();
+    expect(testsToShowIf('any', [leaf])).toBe(leaf);
+    expect(testsToShowIf('any', [leaf, leaf])).toEqual({ any: [leaf, leaf] });
+    expect(opsFor('nps')).toContain('lte');
+    expect(opsFor('single_choice')).not.toContain('gte');
+    expect(opsFor('text')).toEqual(['eq', 'answered']);
+    expect(blankTest({ key: 'why', type: 'single_choice', options: [{ key: 'a' }] })).toEqual({ questionKey: 'why', op: 'eq', value: 'a' });
+    expect(scaleValue(' 7 ')).toBe(7);
+    expect(scaleValue('x')).toBe('x');
+  });
+});

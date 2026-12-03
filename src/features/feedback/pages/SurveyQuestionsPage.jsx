@@ -4,6 +4,7 @@ import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.
 import { Alert, Button, Card, EmptyState, ErrorState, LinkButton, LoadingState, UnsavedChangesPrompt, useNotify, useUnsavedChanges } from '@common/components/ui';
 import { PublishVersionDialog } from '../components/PublishVersionDialog.jsx';
 import { QuestionList, VersionFields } from '../components/QuestionEditor.jsx';
+import { QuestionLogic } from '../components/QuestionLogic.jsx';
 import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, usePublishSurveyVersion, useSurvey } from '../hooks/useSurveys.js';
@@ -102,7 +103,7 @@ function Editor({ scope, survey, template, refetch, onReload }) {
         <VersionFields draft={draft} setDraft={setDraft} check={shown ? check : { rows: {}, general: [] }} openAllowed={openAllowed} localeLocked={Boolean(survey.current || template)} disabled={publish.isPending || unknown} />
       </Card>
       <Card title={`Questions (${draft.questions.length})`}>
-        <QuestionList draft={draft} setDraft={setDraft} check={shown ? check : { rows: {}, general: [] }} disabled={publish.isPending || unknown} />
+        <QuestionList draft={draft} setDraft={setDraft} check={shown ? check : { rows: {}, general: [] }} disabled={publish.isPending || unknown} extras={(ctx) => <QuestionLogic {...ctx} />} />
       </Card>
       <div className="inline">
         <Button type="submit" variant="primary" disabled={publish.isPending || unknown || (!dirty && Boolean(survey.current))}>{base.currentVersion ? `Review and publish version ${nextVersion}` : 'Review and publish version 1'}</Button>
