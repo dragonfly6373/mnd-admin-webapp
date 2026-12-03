@@ -329,3 +329,6 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 
 ## Recheck 2026-12-02 (autopilot run 1)
 - Live specs are host-only here: **SKIPPED: host-only (live suite)**. Non-live parts: nothing new is open. Orders, payments and moderation live cases still wait on an order in the dev seed (backend E01-T17 deferred criterion). TASK-008 slice 2 will need a stubbed e2e case only; a live pricing case is a later host step.
+
+## Run 8 note (2026-12-03)
+Nothing new is runnable without the host (live suite: SKIPPED: host-only). The stubbed suites grew (vitest 813, Playwright list 106); the new screens (idea box, stall photos, intent rules) have app-level tests but no stubbed Playwright spec yet. Proposed for a host run: add e2e specs for `/feedback/ideas`, `/settings/stall/photos` and `/system/local-market/intent-rules`.

@@ -249,3 +249,6 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - **Recheck 2026-12-01, third pass (mnd-store-api `31fd436`):** unchanged, still blocked. No brief exists for E08-T04, E09-T05 or E09-T09 in `tasks/active/` or `tasks/completed/`; E09-T09 is still only reserved in the E09-T10 line. Backend `input/` holds only three `MARKET-REQ` files, none ours.
 
 - **Recheck 2026-12-02 (autopilot run 1; mnd-store-api `main` `7aba1b2`, read at `/mnd-store-api`):** unchanged, still blocked. E08-T04 (`08-orders.md`) and E09-T05 are unchecked with no brief in `tasks/active/` or `completed/` (`active/` holds only E18-T08). E09-T09 is still not added. No new staff order or fulfillment route is described in the backend ledgers since E08-T15. Nothing to build.
+
+## Recheck 2026-12-03 (autopilot run 8, backend `main` 6524080c)
+The staff OMS controllers are `OrderStaffController`, `FulfillmentStaffController`, `OrderCancellationStaffController` (cancel-uncollected, already built), `ShippingOptionStaffController` (reads, already used), `StockLocationStaffController`, `OrderPaymentController`: no returns or claims route (E08-T04) and no label or tracking route (E09-T05) exist yet. The task stays active and blocked on those; no admin work was possible.
