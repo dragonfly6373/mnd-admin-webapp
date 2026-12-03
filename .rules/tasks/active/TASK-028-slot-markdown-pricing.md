@@ -38,3 +38,6 @@ At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (the `App.pri
 **ASSUMPTION (needs user confirmation):** the overrides sit under a separate route `/pricing/slot-overrides`, linked from the rules page, not in the nav; resource IDs are typed and an empty kinds/resources selection means "all" (`SlotPriceOverrideForm.jsx`).
 **ASSUMPTION (needs user confirmation):** "Delete" removes an override after a confirmation that names draft as the way to pause it.
 **Gate slice 2 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 753/753 (101 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (`tag-outline` already declared). Slice 2 done: TASK-028 is complete pending the user's confirmation of its ASSUMPTIONs.
+
+## Host evidence for run 7 (2026-12-03, orchestrator, run 7 result)
+At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 767/767, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of this task stay open (not yet confirmed by the user).

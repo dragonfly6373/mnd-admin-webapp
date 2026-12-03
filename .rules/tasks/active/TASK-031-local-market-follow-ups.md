@@ -51,3 +51,6 @@ Fee amounts show as whole VND: the backend documents every fee amount as whole V
 **ASSUMPTION (needs user confirmation):** the fee actions are row actions on the stall review queue, offered for verified and suspended stalls, and there is no platform view of a stall's ledger (a ledger read exists only per store) (`StallReviewPage.jsx`).
 **ASSUMPTION (needs user confirmation):** a daily fee of 0 is accepted as "waive the fee" (the backend allows 0 and documents it for the cluster default); there is no confirmation step on any of the three actions (`StallFeeDialog.jsx`).
 **Gate slice 4 part (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 767/767 (104 files); `npm run build` clean; `npx playwright test --list`: 106 tests (the e2e stall queue spec picks menu items by name, so the new items do not affect it). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (reused `plus`, `receipt-text-outline`, `pencil-outline`).
+
+## Host evidence for run 7 (2026-12-03, orchestrator, run 7 result)
+At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 767/767, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of this task stay open (not yet confirmed by the user).
