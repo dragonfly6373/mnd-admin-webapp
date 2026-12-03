@@ -4,4 +4,6 @@
 // Local market administration (TASK-022, backend epic 19). Pages are lazy-loaded by src/app/routes/router.jsx.
 export { StallReviewPage } from './pages/StallReviewPage.jsx';
 export { StallProfilePage } from './pages/StallProfilePage.jsx';
+export { ClustersPage } from './pages/ClustersPage.jsx';
+export { ClusterFormPage } from './pages/ClusterFormPage.jsx';
 export { localmarketKeys } from './hooks/useLocalMarket.js';

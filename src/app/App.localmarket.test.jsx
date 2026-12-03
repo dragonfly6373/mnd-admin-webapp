@@ -157,13 +157,6 @@ describe('stall review queue', () => {
     expect(await screen.findByText('Local market is not available', {}, { timeout: 5000 })).toBeTruthy();
   });
 
-  it('clusters are planned: the page names the request that tracks them', async () => {
-    await signedInAt('/system/local-market/clusters', platformAdmin());
-    expect(await screen.findByText(/cannot list or read them yet/, {}, { timeout: 5000 })).toBeTruthy();
-    expect(screen.getByText(/ADMIN-REQ-2026-11-24-local-market-platform-cluster-reads/)).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Market clusters' })).toBeNull();
-  });
-
   it('without the platform code (or without MFA): access denied and no navigation entry', async () => {
     await signedInAt('/system/local-market/stalls', meResponse());
     expect(await screen.findByRole('heading', { name: /access/i }, { timeout: 5000 })).toBeTruthy();

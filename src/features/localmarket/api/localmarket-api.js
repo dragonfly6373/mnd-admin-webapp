@@ -62,3 +62,44 @@ export async function updateStallProfile(client, storeId, changes) {
   const { data } = await client.patch(profilePath(storeId), changes);
   return data;
 }
+
+// Platform clusters (TASK-031 slice 1; backend E19-T02 writes, E19-T13 reads; `ClusterAdminController`,
+// `platform.localmarket.manage`, 404 while the module is off).
+const clusterPath = (clusterId) => `/system/local-market/clusters/${segment(clusterId)}`;
+
+/** Cluster statuses, as the backend names them. */
+export const ClusterStatus = Object.freeze({ ACTIVE: 'ACTIVE', SUSPENDED: 'SUSPENDED' });
+
+/**
+ * `GET /system/local-market/clusters?status=&q=&page=&limit=`: by code. Pagination is in the envelope `meta`. A row is
+ * a `PlatformCluster`: `{ id, code, name, province, district, ward, addressLine, latitude, longitude, coverageRadiusM,
+ * residentialUnits, salesChannelId, regionId, status, version, createdAt, updatedAt }`. `q` is at most 100 characters.
+ */
+export async function listClusters(client, { status = '', q = '', page = 0, limit = 20 } = {}, signal) {
+  const query = { page, limit };
+  if (status) query.status = status;
+  if (q) query.q = q;
+  const { data, meta } = await client.get('/system/local-market/clusters', { query, signal });
+  return { rows: data ?? [], total: meta?.total ?? 0, page: meta?.page ?? page, limit: meta?.limit ?? limit };
+}
+
+/** `GET …/clusters/{id}`: one `PlatformCluster`. */
+export async function fetchCluster(client, clusterId, signal) {
+  const { data } = await client.get(clusterPath(clusterId), { signal });
+  return data;
+}
+
+/**
+ * `POST …/clusters`: the code is stored upper case; a live duplicate code is a 409, so a replay after an unknown outcome
+ * is refused rather than doubled. The daily fee is not set here (a later fee action).
+ */
+export async function createCluster(client, body) {
+  const { data } = await client.post('/system/local-market/clusters', body);
+  return data;
+}
+
+/** `PATCH …/clusters/{id}` with only the changed fields (at least one); `status` is `SUSPENDED` or `ACTIVE`. Safe to repeat. */
+export async function updateCluster(client, clusterId, body) {
+  const { data } = await client.patch(clusterPath(clusterId), body);
+  return data;
+}

@@ -38,13 +38,8 @@ const BLOCKCHAIN_PLANNED = Object.freeze({
   request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §5',
 });
 
-// Local market (TASK-022, backend E19-T02/E19-T03). Platform staff review stalls; clusters have only create and
-// edit routes on the backend, with no list or read, so the cluster screens wait for a read contract.
+// Local market (TASK-022, backend E19-T02/E19-T03). Platform staff review stalls (TASK-022) and manage clusters (TASK-031, E19-T13 reads).
 const LOCALMARKET_PLATFORM = Access.platform('platform.localmarket.manage');
-const CLUSTER_READS_REQUESTED = Object.freeze({
-  reason: 'The backend can create and edit market clusters but cannot list or read them yet, so there is nothing to show or edit here.',
-  request: 'ADMIN-REQ-2026-11-24-local-market-platform-cluster-reads',
-});
 
 const CATALOG_READ = Access.any(Access.store('catalog.read'), Access.platform('platform.catalog.read'));
 const CATALOG_MANAGE = Access.any(Access.store('catalog.manage'), Access.platform('platform.catalog.manage'));
@@ -91,7 +86,9 @@ export const protectedRoutes = Object.freeze([
   op('/system/feedback/surveys/:id/responses', 'Platform survey responses', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/survey-templates', 'Survey templates', Access.platform('platform.feedback.surveys.manage'), { icon: 'receipt-text-outline', nav: 'System' }),
   op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
-  op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market', unavailable: CLUSTER_READS_REQUESTED }),
+  op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market' }),
+  op('/system/local-market/clusters/new', 'New market cluster', LOCALMARKET_PLATFORM),
+  op('/system/local-market/clusters/:id', 'Market cluster', LOCALMARKET_PLATFORM),
 
   // Catalog and inventory (TASK-007, backend E04-T08/E04-T09): shared by every store, so the store code or its
   // platform equivalent admits the caller (ADR-038 D6). The pages check write codes in the current store.

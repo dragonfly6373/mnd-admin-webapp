@@ -77,3 +77,49 @@ export function useCanManageStall() {
   const { permissions } = useCurrentStore();
   return permissions.includes(MANAGE);
 }
+
+/** One page of platform clusters. */
+export function useClusters(params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'clusters', ...params }),
+    queryFn: ({ signal }) => api.listClusters(client, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function useCluster(clusterId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.detail({ kind: 'cluster', id: clusterId }),
+    queryFn: ({ signal }) => api.fetchCluster(client, clusterId, signal),
+    enabled: Boolean(clusterId),
+    retry: false,
+  });
+}
+
+export function useCreateCluster() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.createCluster(client, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: localmarketKeys.all }),
+  });
+}
+
+/** A saved cluster replaces its cached detail and refreshes the lists; a 404 refreshes too. */
+export function useUpdateCluster(clusterId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api.updateCluster(client, clusterId, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(localmarketKeys.detail({ kind: 'cluster', id: clusterId }), saved);
+      queryClient.invalidateQueries({ queryKey: localmarketKeys.lists() });
+    },
+    onError: (error) => {
+      if (error?.kind === 'not-found') queryClient.invalidateQueries({ queryKey: localmarketKeys.all });
+    },
+  });
+}

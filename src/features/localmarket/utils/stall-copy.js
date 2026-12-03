@@ -37,3 +37,15 @@ export function describeStallFailure(error, scope = 'review') {
 
 /** Network and server failures leave the outcome unknown; the same request can be sent again. */
 export { isUnknownOutcome } from '@common/api/api-error.js';
+
+/** One sentence for a failed cluster read or save (a duplicate code is a 409). */
+export function describeClusterFailure(error) {
+  if (!isApiRequestError(error)) return describeError(error).body;
+  if (error.kind === ErrorKind.FORBIDDEN) return 'You need the platform local market permission, which also needs two-step verification on your account.';
+  if (error.kind === ErrorKind.NOT_FOUND) return 'This cluster was not found: it was removed, or local market was switched off.';
+  if (error.kind === ErrorKind.CONFLICT) return error.formErrors[0] ?? 'A live cluster already uses this code.';
+  if (error.kind === ErrorKind.VALIDATION || error.kind === ErrorKind.UNPROCESSABLE) {
+    return error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? 'Check the details and try again.';
+  }
+  return describeError(error).body;
+}

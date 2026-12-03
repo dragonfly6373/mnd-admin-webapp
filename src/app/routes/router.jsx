@@ -91,6 +91,9 @@ const pageComponents = {
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   '/system/pricing/survey-rewards': pricingPage('SurveyRewardAssignmentsPage'),
   '/system/local-market/stalls': localmarketPage('StallReviewPage'),
+  '/system/local-market/clusters': localmarketPage('ClustersPage'),
+  '/system/local-market/clusters/new': localmarketPage('ClusterFormPage'),
+  '/system/local-market/clusters/:id': localmarketPage('ClusterFormPage'),
   '/settings/stall': localmarketPage('StallProfilePage'),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
   '/settings/store': StoreSettingsPage,
