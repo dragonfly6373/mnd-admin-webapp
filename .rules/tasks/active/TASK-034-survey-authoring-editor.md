@@ -73,3 +73,5 @@ Given the chosen option: a survey can be created and a new version published fro
 
 ## Status after run 9
 All four slices are built and committed. Open: the ASSUMPTIONs above and in TASK-034 slices 1 to 4 need the user's confirmation; host e2e (stubbed Playwright) has no spec for the editor yet (proposed: `e2e/survey-authoring.spec.js` for create, the editor at desktop and phone width with axe). The task stays **active** until the host gate passes and the ASSUMPTIONs are answered.
+
+**Host evidence (run 9, orchestrator, at `96a0636`, slices 1-4):** `npm run lint` clean; `npx vitest run --maxWorkers=1` 857/857; `npm run build` clean; stubbed `npx playwright test --workers=1` 106/106. No spec yet covers the editor screens (run 10 step 2).
