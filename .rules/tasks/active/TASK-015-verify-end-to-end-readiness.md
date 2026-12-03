@@ -332,3 +332,6 @@ Run the agreed focused/unit, route/access, contract, accessibility, responsive, 
 
 ## Run 8 note (2026-12-03)
 Nothing new is runnable without the host (live suite: SKIPPED: host-only). The stubbed suites grew (vitest 813, Playwright list 106); the new screens (idea box, stall photos, intent rules) have app-level tests but no stubbed Playwright spec yet. Proposed for a host run: add e2e specs for `/feedback/ideas`, `/settings/stall/photos` and `/system/local-market/intent-rules`.
+
+## Host recheck evidence for run 8 (2026-12-03, orchestrator)
+At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). The run 8 rechecks stand: nothing new is buildable.

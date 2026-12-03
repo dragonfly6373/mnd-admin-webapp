@@ -252,3 +252,6 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 
 ## Recheck 2026-12-03 (autopilot run 8, backend `main` 6524080c)
 The staff OMS controllers are `OrderStaffController`, `FulfillmentStaffController`, `OrderCancellationStaffController` (cancel-uncollected, already built), `ShippingOptionStaffController` (reads, already used), `StockLocationStaffController`, `OrderPaymentController`: no returns or claims route (E08-T04) and no label or tracking route (E09-T05) exist yet. The task stays active and blocked on those; no admin work was possible.
+
+## Host recheck evidence for run 8 (2026-12-03, orchestrator)
+At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). The run 8 rechecks stand: nothing new is buildable.

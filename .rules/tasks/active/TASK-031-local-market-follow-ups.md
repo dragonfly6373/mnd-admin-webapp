@@ -77,3 +77,6 @@ At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --
 **Cluster default daily fee:** still open. `ADMIN-REQ-2026-12-03-readable-fee-settings` has no answer in `/contracts/backend-requests/processed/` at the end of run 8, so `PATCH …/clusters/{id}/fee-settings` is not built (the current value is unreadable).
 
 **Gate slice 4 rest (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 813/813 (112 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (`plus`, `pencil-outline`, `delete-outline` declared).
+
+## Host evidence for run 8 (2026-12-03, orchestrator, run 8 result)
+At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). Covers slice 3 (photo upload, platform review queue) and slice 4 intent rules.

@@ -28,3 +28,6 @@ Built against backend `IdeaTriageService` / `IdeaCategoryService` (backend `main
 **ASSUMPTION (needs user confirmation):** the platform queue and the store queue share one page and one wording ("customers and store staff" / "your customers") and a category filter typed as a code (`IdeasPage.jsx`).
 
 **Gate slice 1 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 786/786; `npm run build` clean; `npx playwright test --list`: 106 tests (no existing screen gained a read). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change. Not yet covered by a stubbed e2e spec (unit and app-level tests only).
+
+## Host evidence for run 8 (2026-12-03, orchestrator, run 8 result)
+At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). Covers slice 1 (queues, triage, categories).
