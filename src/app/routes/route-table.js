@@ -178,6 +178,8 @@ export const protectedRoutes = Object.freeze([
   // Stall profile (TASK-022): localmarket.read in the current store; the page edits with localmarket.manage. The
   // default roles grant both in every store, so the entry is listed only in a market stall (store kind, TASK-026).
   settings('/settings/stall', 'Stall profile', Access.store('localmarket.read'), { icon: 'store-marker-outline', nav: 'Settings', storeKind: StoreKind.MARKET_STALL }),
+  settings('/settings/stall/calendar', 'Operating calendar', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
+  settings('/settings/stall/fees', 'Fee balance and ledger', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 

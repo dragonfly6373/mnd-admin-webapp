@@ -123,3 +123,42 @@ export function useUpdateCluster(clusterId) {
     },
   });
 }
+
+/** The stall's operating days in a date range (default: today and 30 days ahead). */
+export function useOperatingDays(storeId, range, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'operating-days', storeId, ...range }),
+    queryFn: ({ signal }) => api.listOperatingDays(client, storeId, range, signal),
+    retry: false,
+    enabled,
+  });
+}
+
+function useOperatingDayWrite(storeId, mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: localmarketKeys.lists() });
+  return useMutation({ mutationFn, onSuccess: refresh, onError: (error) => { if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh(); } });
+}
+
+export function usePutOperatingDay(storeId) {
+  const client = useApiClient();
+  return useOperatingDayWrite(storeId, ({ date, ...body }) => api.putOperatingDay(client, storeId, date, body));
+}
+
+export function useDeleteOperatingDay(storeId) {
+  const client = useApiClient();
+  return useOperatingDayWrite(storeId, (date) => api.deleteOperatingDay(client, storeId, date));
+}
+
+/** The stall's fee balance and one ledger page. */
+export function useStallFees(storeId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'stall-fees', storeId, ...params }),
+    queryFn: ({ signal }) => api.fetchStallFees(client, storeId, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+    enabled,
+  });
+}

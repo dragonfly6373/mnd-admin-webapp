@@ -103,3 +103,37 @@ export async function updateCluster(client, clusterId, body) {
   const { data } = await client.patch(clusterPath(clusterId), body);
   return data;
 }
+
+// Stall operating calendar and fee ledger (TASK-031 slice 2; backend E19-T06, E19-T07; `StallOperatingDayController`,
+// `StallFeeController`). Read needs `localmarket.read`, writes `localmarket.manage`, in the path store; 404 when the store
+// is not a stall or the module is off. Times are local (Asia/Ho_Chi_Minh).
+
+/**
+ * `GET …/operating-days?from=&to=` (dates `yyyy-mm-dd`; default today to 30 days ahead; at most 62 days): `{ data: [{ date,
+ * opening, closing, feeStatus (SCHEDULED | PAID | UNPAID | WAIVED), version }] }`, oldest first.
+ */
+export async function listOperatingDays(client, storeId, { from, to } = {}, signal) {
+  const { data } = await client.get(`/stores/${segment(storeId)}/local-market/operating-days`, { query: { from: from || undefined, to: to || undefined }, signal });
+  return data ?? [];
+}
+
+/** `PUT …/operating-days/{date}` `{ opening, closing }`: creates the day or changes a SCHEDULED one (409 otherwise). Replay-safe. */
+export async function putOperatingDay(client, storeId, date, body) {
+  const { data } = await client.put(`/stores/${segment(storeId)}/local-market/operating-days/${segment(date)}`, body);
+  return data;
+}
+
+/** `DELETE …/operating-days/{date}`: only a SCHEDULED day (409 otherwise); a second delete is a 404. */
+export async function deleteOperatingDay(client, storeId, date) {
+  await client.delete(`/stores/${segment(storeId)}/local-market/operating-days/${segment(date)}`);
+}
+
+/**
+ * `GET …/fees?page=&limit=` (limit up to 100): `{ balance, dailyFee, entries: [{ id, entryType (TOP_UP | DAILY_FEE | …),
+ * amount, balanceAfter, operatingDate, bankReference, transferredOn, reason, createdAt }], entriesTotal, page, limit }`,
+ * newest first. The acting staff identity is not shown.
+ */
+export async function fetchStallFees(client, storeId, { page = 0, limit = 20 } = {}, signal) {
+  const { data } = await client.get(`/stores/${segment(storeId)}/local-market/fees`, { query: { page, limit }, signal });
+  return data;
+}

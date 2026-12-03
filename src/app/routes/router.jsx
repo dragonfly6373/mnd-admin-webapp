@@ -101,6 +101,8 @@ const pageComponents = {
   '/system/local-market/clusters/new': localmarketPage('ClusterFormPage'),
   '/system/local-market/clusters/:id': localmarketPage('ClusterFormPage'),
   '/settings/stall': localmarketPage('StallProfilePage'),
+  '/settings/stall/calendar': localmarketPage('OperatingCalendarPage'),
+  '/settings/stall/fees': localmarketPage('StallFeesPage'),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
   '/settings/store': StoreSettingsPage,
   '/settings/regions': RegionsPage,

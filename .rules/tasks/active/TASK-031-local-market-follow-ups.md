@@ -1,6 +1,6 @@
 # TASK-031: Local market follow-ups (clusters, fees, calendar, photos, intent rules)
 
-- **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). Approved for implementation (user decision 2026-12-02). **Slice 1 (clusters) built in run 6; slices 2 to 4 remain.** Re-read the backend briefs at activation.
+- **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). Approved for implementation (user decision 2026-12-02). **Slice 1 (clusters) built in run 6, slice 2 (operating calendar, fee ledger) in run 7; slices 3 and 4 remain.** Re-read the backend briefs at activation.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-022 (completed), TASK-026 (completed)
@@ -35,3 +35,11 @@ Slice 1 (clusters) is **unblocked** (the read contract exists since backend E19-
 
 ## Host evidence for slice 1 (2026-12-03, orchestrator, run 6 result)
 At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745, build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The slice 1 ASSUMPTIONs stay open (not yet confirmed).
+
+## Slice 2: stall operating calendar and fee ledger (2026-12-03, autopilot run 7)
+**Contract** (`StallOperatingDayController`, `StallOperatingDayService`, `OperatingDayRequest`, `OperatingDayView`, `StallFeeController`, `StallFeeAccountView`, `FeeLedgerEntryView`; backend E19-T06, E19-T07; read at `/mnd-store-api`): `GET …/local-market/operating-days?from=&to=` (default today to 30 days ahead, at most 62 days; `localmarket.read`), `PUT …/operating-days/{date}` `{ opening, closing }` (create, or change a SCHEDULED day; 409 for a settled day; date from today to 30 days ahead; closing after opening; `localmarket.manage`), `DELETE …/{date}` (SCHEDULED only; second delete 404); `GET …/local-market/fees?page&limit` (`{ balance, dailyFee, entries, entriesTotal, page, limit }`, newest first, no acting staff).
+**Built** (`src/features/localmarket/`): `OperatingCalendarPage` (`/settings/stall/calendar`: day table with fee status, add or change form, edit and remove only for scheduled days and only with the manage permission, remove after a confirmation, view-only note otherwise), `StallFeesPage` (`/settings/stall/fees`: balance, daily fee, ledger with pagination, read only), `StallOnlyGate` (an ordinary store sends no request; a 404 says local market may be off), `utils/operating-day.js` (+ test), API, hooks, routes (`router.jsx`, `route-table.js`, `localmarket.read`, market stall only, no nav entry) and two link buttons on the stall profile page. `App.stall-calendar.test.jsx` (6), `operating-day.test.js` (2). No existing screen gained a read (the profile page only gained links), so no e2e stub changes.
+**ASSUMPTION (needs user confirmation):** fee amounts have no currency in the view, so they show in the store's default currency (`StallFeesPage.jsx`).
+**ASSUMPTION (needs user confirmation):** the two screens are reached by links on the stall profile page and are not separate navigation entries; the calendar shows only the default window (today and 30 days ahead), without a date range picker (`OperatingCalendarPage.jsx`).
+**ASSUMPTION (needs user confirmation):** removing a day asks one confirmation and says the day falls back to the profile's default hours (`OperatingCalendarPage.jsx`).
+**Gate slice 2 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 760/760 (103 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (`pencil-outline`, `calendar-month-outline`, `receipt-text-outline` already declared).

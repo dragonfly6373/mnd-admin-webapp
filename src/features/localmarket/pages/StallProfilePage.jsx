@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { isApiRequestError } from '@common/api/api-error.js';
 import {
   Alert,
@@ -11,6 +12,7 @@ import {
   FormActions,
   FormErrorSummary,
   KeyValueList,
+  LinkButton,
   LoadingState,
   StatusBadge,
   TextInput,
@@ -171,7 +173,15 @@ function StallProfile({ storeId }) {
     );
   }
   if (profile.error) return <ErrorState error={profile.error} onRetry={() => profile.refetch()} />;
-  return <ProfileForm storeId={storeId} stall={profile.data} canEdit={canEdit} />;
+  return (
+    <div className="stack">
+      <PageActions>
+        <LinkButton to="/settings/stall/calendar" icon="calendar-month-outline">Operating calendar</LinkButton>
+        <LinkButton to="/settings/stall/fees" icon="receipt-text-outline">Fee balance</LinkButton>
+      </PageActions>
+      <ProfileForm storeId={storeId} stall={profile.data} canEdit={canEdit} />
+    </div>
+  );
 }
 
 /** /settings/stall: the current store's market stall profile (TASK-022, backend E19-T03). */
