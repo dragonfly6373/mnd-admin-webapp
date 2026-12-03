@@ -49,7 +49,7 @@ export function NotificationProvider({ children, autoDismissMs = AUTO_DISMISS_MS
       <section className="toast-region" aria-label="Notifications" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className={`alert alert--${toast.tone} toast`} role={toast.tone === 'danger' ? 'alert' : undefined}>
-            <div>
+            <div className="toast__message">
               <p><strong>{toast.title}</strong></p>
               {toast.body && <p>{toast.body}</p>}
             </div>

@@ -1,4 +1,4 @@
-@use "variables";
+@use "variable";
 @use "fonts";
 @use "layout";
 @use "icons";
@@ -696,6 +696,18 @@ progress {
   max-inline-size: var(--toast-width);
   box-shadow: var(--shadow-lg);
   pointer-events: auto;
+}
+
+/* The message column takes the remaining width; the action keeps its label on one line. */
+.toast__message {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* Tabs: a row of links; the current one carries aria-current="page". */

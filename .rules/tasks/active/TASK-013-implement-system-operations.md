@@ -51,3 +51,6 @@ PASSED on host e2e (scoped gate) at af8086b (orchestrator, 2026-12-03): lint cle
 1. Never `page.reload()` in a spec: the session is in memory only, so a reload signs out. Reopen a run through in-app navigation.
 2. A cached query does not see a stub change: the detail query keeps its default `staleTime`. Use a different record (the spec lists a second run `order-fulfillment/t2/r2` in state `invoking` for Cancel).
 3. Notices can cover content at phone width ("Run not changed" covers the lower list rows): dismiss it first.
+
+## Toast Dismiss squeeze fixed (autopilot run 13)
+At phone width the toast's Dismiss button shrank and its label wrapped. `.toast` is the only flex alert (`Alert` stacks its actions), so only it was affected. Fix in `src/styles/style.scss`: `.toast__message` takes the remaining width (`flex: 1 1 auto; min-inline-size: 0`), `.toast .button` is `flex: 0 0 auto; white-space: nowrap`. Design copy synced. Check added to `e2e/workflows.spec.js` (Dismiss wider than tall, under 64 px high). Browser run: `--list` only here (no Playwright browsers); the host gate runs it.

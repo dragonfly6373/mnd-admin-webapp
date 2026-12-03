@@ -38,7 +38,12 @@ test('workflows: the failed list, the run detail and a retry', async ({ page, ba
   const notifications = page.getByRole('region', { name: 'Notifications' });
   await expect(notifications.getByText('Run not changed')).toBeVisible();
   // At phone width the notice covers the lower list rows: dismiss it before opening the next run.
-  await notifications.getByRole('button', { name: 'Dismiss' }).click();
+  const dismiss = notifications.getByRole('button', { name: 'Dismiss' });
+  // The label stays on one line (it once wrapped a letter or two per line at phone width).
+  const box = await dismiss.boundingBox();
+  expect(box.width, 'Dismiss is wider than tall').toBeGreaterThan(box.height);
+  expect(box.height, 'Dismiss is about one line').toBeLessThan(64);
+  await dismiss.click();
   await expect(notifications.getByText('Run not changed')).toHaveCount(0);
 
   backend.on(`POST ${RUNNING_PATH}/cancel`, ok({ ...RUNNING, state: 'failed', lastStep: 'operator.cancel' }));
