@@ -1,0 +1,25 @@
+# TASK-033: Platform survey management
+
+- **Status:** Active. Split out of TASK-029 in autopilot run 6 (2026-12-03), as proposed in TASK-029 "Slice 11". Autopilot run 6 pre-approved activation.
+- **Priority:** P2
+- **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
+- **Depends on:** TASK-029 (store survey screens, reused here), TASK-019, TASK-020
+- **Backend source checked:** `/mnd-store-api` `sandbox/main` (`PlatformSurveyController`, `PlatformSurveyShareController`, `PlatformSurveyFollowUpController`, `PlatformSurveyChannelController`, `SurveyTemplateController`; backend E16-T10, E16-T15), read 2026-12-03.
+
+## Why
+The platform runs its own surveys (for example with store staff) under `/system/feedback/surveys`, with the same engine as store surveys. TASK-029 built the store screens and the two read-only platform lists. This task adds the platform detail, status, results, responses, follow-ups, links and template writes, so TASK-029 can close on its store-side slices.
+
+## Design: one scope value, no second set of screens
+The store survey API functions, hooks and pages already take `storeId` as their first argument. A second value, `PLATFORM_SCOPE` (`utils/scope.js`), makes `base()` in `survey-api.js` return `/system/feedback/surveys`, so the platform routes (same shapes as the store ones) reuse every function, hook, card and dialog. `SurveyScopeGate` gives a page its scope from the route (`/system/…` is the platform, no store needed; the route table gates it with `platform.feedback.surveys.manage`, which is empty without MFA). `surveyPath(scope, id, sub)` builds client links. Store-only cards (target, reward) and benchmarks are not shown on the platform: the backend has no platform routes for them.
+
+## Slices
+1. **Done (run 6):** platform routes `/system/feedback/surveys/:id` (+ `/results`, `/follow-ups`, `/shares`, `/responses`); detail, status moves (pause, resume, close with the settings `version`), results and CSV exports, follow-up queue and rules, result links and grants, responses and featured answers, channels for an always-on survey; the platform list links to the detail. A store still shows a platform survey read only.
+2. Template publish and retire (`POST /system/feedback/survey-templates`, `…/{code}/versions`, `…/{code}/retirement`).
+3. Platform survey creation, settings edit and publishing a version (authoring: questions, skip logic, pages). Shared with store authoring (a decision on the editor is needed).
+4. Featured-answers review list (`GET …/featured-answers`, both scopes).
+
+## Verified (slice 1, 2026-12-03)
+`App.platform-survey-detail.test.jsx` 4 and `App.platform-surveys.test.jsx` 4 pass; `npx eslint src` clean. Full gates: see the run 6 record in TASK-029 and the end of this file.
+**ASSUMPTION (needs user confirmation):** the platform screens are the store screens with the scope taken from the URL, so wording such as "store survey" stays generic and the follow-up and response screens show the same masked-contact rules (`SurveyScopeGate.jsx`, `utils/scope.js`).
+**ASSUMPTION (needs user confirmation):** channels (public links) show for every always-on platform survey whatever its audience (`SurveyPage.jsx`).
+**Gate (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 730/730 (96 files); `npm run build` clean; `npx playwright test --list`: 106 tests (no existing screen gained a read: the platform pages are separate routes). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.

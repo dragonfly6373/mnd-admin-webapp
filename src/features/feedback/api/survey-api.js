@@ -4,9 +4,11 @@
 // writes carry the survey's settings `version` (409 when stale). No Idempotency-Key.
 
 import { fileNameFrom } from '@common/utils/save-file.js';
+import { isPlatformScope } from '../utils/scope.js';
 
 const segment = encodeURIComponent;
-const base = (storeId) => `/stores/${segment(storeId)}/feedback/surveys`;
+// `storeId` is a scope (utils/scope.js): a store ID, or the platform, whose routes mirror the store ones under /system.
+const base = (storeId) => (isPlatformScope(storeId) ? '/system/feedback/surveys' : `/stores/${segment(storeId)}/feedback/surveys`);
 
 /** Survey statuses, as the backend names them. */
 export const SurveyStatus = Object.freeze({ DRAFT: 'draft', ACTIVE: 'active', PAUSED: 'paused', CLOSED: 'closed' });

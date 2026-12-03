@@ -3,6 +3,8 @@ import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { useCurrentStore } from '@features/storeconfig';
 import { saveBlob } from '@common/utils/save-file.js';
 import * as api from '../api/survey-api.js';
+import { useLocation } from 'react-router';
+import { isPlatformPath } from '../utils/scope.js';
 import { feedbackKeys } from './useModeration.js';
 
 const MANAGE = 'feedback.surveys.manage';
@@ -10,7 +12,9 @@ const MANAGE = 'feedback.surveys.manage';
 /** Whether the current store grants survey management (a rendering hint; the backend decides). */
 export function useCanManageSurveys() {
   const { permissions } = useCurrentStore();
-  return permissions.includes(MANAGE);
+  const { pathname } = useLocation();
+  // Platform routes are gated by their own platform code in the route table.
+  return isPlatformPath(pathname) || permissions.includes(MANAGE);
 }
 
 export function useSurveys(storeId, params) {

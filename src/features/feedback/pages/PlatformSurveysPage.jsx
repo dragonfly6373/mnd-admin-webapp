@@ -1,10 +1,11 @@
+import { Link } from 'react-router';
 import { DataTable, DateText, EmptyState, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
 import { usePlatformSurveys } from '../hooks/usePlatformSurveys.js';
 import { SURVEYS_OFF, SURVEY_STATUS, TRIGGER_LABEL } from '../utils/survey-copy.js';
 
 const LIMIT = 20;
 
-/** /system/feedback/surveys: the platform's own surveys, read only (TASK-029, backend E16-T10). */
+/** /system/feedback/surveys: the platform's own surveys (TASK-029, backend E16-T10). */
 export function PlatformSurveysPage() {
   const { filters, setFilters } = useUrlFilters({ page: '0' });
   const page = Number(filters.page) || 0;
@@ -12,11 +13,11 @@ export function PlatformSurveysPage() {
   if (surveys.error?.kind === 'not-found') return <EmptyState title="Surveys are not available"><p className="text-muted">{SURVEYS_OFF}</p></EmptyState>;
   return (
     <div className="stack">
-      <p className="text-muted">Surveys the platform runs itself, for example with store staff. This list is read only for now: results, status and follow-ups of a platform survey are not in this app yet.</p>
+      <p className="text-muted">Surveys the platform runs itself, for example with store staff. Open one for its status, results, responses, follow-ups and links.</p>
       <DataTable
         caption="Platform surveys"
         columns={[
-          { id: 'name', header: 'Survey', rowHeader: true, cell: (s) => s.name },
+          { id: 'name', header: 'Survey', rowHeader: true, cell: (s) => <Link to={`/system/feedback/surveys/${encodeURIComponent(s.id)}`}>{s.name}</Link> },
           { id: 'audience', header: 'Audience', cell: (s) => s.audience ?? '—' },
           { id: 'status', header: 'Status', cell: (s) => <StatusBadge status={s.status} map={SURVEY_STATUS} /> },
           { id: 'trigger', header: 'Sent', cell: (s) => TRIGGER_LABEL[s.trigger] ?? s.trigger },

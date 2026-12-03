@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, LinkButton, LoadingState, Pagination, useUrlFilters } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { surveyPath } from '../utils/scope.js';
+import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { ResponseDialog } from '../components/ResponseDialog.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, useSurvey, useSurveyResponses } from '../hooks/useSurveys.js';
@@ -44,7 +45,7 @@ function Responses({ storeId, surveyId }) {
   }
   return (
     <div className="stack">
-      <PageActions><LinkButton to={`/feedback/surveys/${encodeURIComponent(surveyId)}`} icon="arrow-left">Back to the survey</LinkButton></PageActions>
+      <PageActions><LinkButton to={surveyPath(storeId, surveyId)} icon="arrow-left">Back to the survey</LinkButton></PageActions>
       <Card title="Responses">
         <div className="stack">
           <p className="text-muted">The contact is masked here. Opening a response shows the name and contact, and is recorded in the audit log.</p>
@@ -62,5 +63,5 @@ export function ResponsesPage() {
   const { id } = useParams();
   const canManage = useCanManageSurveys();
   if (!canManage) return <SurveysNotice />;
-  return <RequireStore>{(storeId) => <Responses key={`${storeId}:${id}`} storeId={storeId} surveyId={id} />}</RequireStore>;
+  return <SurveyScopeGate>{(storeId) => <Responses key={`${storeId}:${id}`} storeId={storeId} surveyId={id} />}</SurveyScopeGate>;
 }

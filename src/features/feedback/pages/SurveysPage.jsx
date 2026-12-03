@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { DataTable, DateText, EmptyState, Pagination, StatusBadge, useUrlFilters } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { SURVEYS_OFF, SURVEY_STATUS, TRIGGER_LABEL } from '../utils/survey-copy.js';
 import { useCanManageSurveys, useSurveys } from '../hooks/useSurveys.js';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
@@ -54,7 +54,7 @@ function Gate({ storeId }) {
 
 /** /feedback/surveys: the store's surveys (TASK-029 slice 1, backend E16-T08). Needs feedback.surveys.manage. */
 export function SurveysPage() {
-  return <RequireStore>{(storeId) => <Gate key={storeId} storeId={storeId} />}</RequireStore>;
+  return <SurveyScopeGate>{(storeId) => <Gate key={storeId} storeId={storeId} />}</SurveyScopeGate>;
 }
 
 export default SurveysPage;

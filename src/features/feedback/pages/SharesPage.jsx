@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, LinkButton, LoadingState } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { surveyPath } from '../utils/scope.js';
+import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { GrantsDialog, NewShareDialog, RevokeShareDialog, TokenDialog } from '../components/ShareDialogs.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, useSurvey, useSurveyShares } from '../hooks/useSurveys.js';
@@ -48,7 +49,7 @@ function Shares({ storeId, surveyId }) {
   }
   return (
     <div className="stack">
-      <PageActions><LinkButton to={`/feedback/surveys/${encodeURIComponent(surveyId)}`} icon="arrow-left">Back to the survey</LinkButton></PageActions>
+      <PageActions><LinkButton to={surveyPath(storeId, surveyId)} icon="arrow-left">Back to the survey</LinkButton></PageActions>
       <Card title="Results links" actions={survey.data && <Button variant="primary" onClick={() => setDialog({ kind: 'new' })}>New link</Button>}>
         <div className="stack">
           <p className="text-muted">A link shares the current version's results without names, contacts or religion. Small groups stay hidden. The token of a new link is shown once.</p>
@@ -68,5 +69,5 @@ export function SharesPage() {
   const { id } = useParams();
   const canManage = useCanManageSurveys();
   if (!canManage) return <SurveysNotice />;
-  return <RequireStore>{(storeId) => <Shares key={`${storeId}:${id}`} storeId={storeId} surveyId={id} />}</RequireStore>;
+  return <SurveyScopeGate>{(storeId) => <Shares key={`${storeId}:${id}`} storeId={storeId} surveyId={id} />}</SurveyScopeGate>;
 }

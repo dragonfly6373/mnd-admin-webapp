@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Card, Checkbox, DataTable, DateText, EmptyState, ErrorState, FilterBar, KeyValueList, LinkButton, LoadingState, Select, TextInput, useUrlFilters } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { surveyPath, surveysPath } from '../utils/scope.js';
+import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { ExportCard } from '../components/ExportCard.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, useSurvey, useSurveyResults } from '../hooks/useSurveys.js';
@@ -137,7 +138,7 @@ function ResultsView({ storeId, surveyId }) {
   if (survey.isPending) return <LoadingState label="Loading the survey…" />;
   if (survey.error?.kind === 'not-found') {
     return (
-      <EmptyState title="Survey not found" actions={<LinkButton to="/feedback/surveys">Back to surveys</LinkButton>}>
+      <EmptyState title="Survey not found" actions={<LinkButton to={surveysPath(storeId)}>Back to surveys</LinkButton>}>
         <p className="text-muted">It does not exist in this store. {SURVEYS_OFF}</p>
       </EmptyState>
     );
@@ -147,9 +148,9 @@ function ResultsView({ storeId, surveyId }) {
   return (
     <div className="stack">
       <PageActions>
-        <LinkButton to={`/feedback/surveys/${encodeURIComponent(surveyId)}`} icon="arrow-left">Back to the survey</LinkButton>
+        <LinkButton to={surveyPath(storeId, surveyId)} icon="arrow-left">Back to the survey</LinkButton>
       </PageActions>
-      <p className="text-muted">Numbers follow the survey's privacy rules: small groups are hidden. <Link to="/feedback/surveys">All surveys</Link></p>
+      <p className="text-muted">Numbers follow the survey's privacy rules: small groups are hidden. <Link to={surveysPath(storeId)}>All surveys</Link></p>
       <FilterBar label="Result filters">
         <Select label="Version" value={filters.version} onChange={(e) => setFilters({ version: e.target.value })} options={[{ value: '', label: 'Current version' }, ...versions]} />
         <Select label="Compare with" value={filters.compareVersion} onChange={(e) => setFilters({ compareVersion: e.target.value })} options={[{ value: '', label: 'No comparison' }, ...versions]} />
@@ -172,7 +173,7 @@ function ResultsRoute({ storeId }) {
 
 /** /feedback/surveys/:id/results: aggregated results with breakdown, trend and version comparison (TASK-029 slice 2). */
 export function SurveyResultsPage() {
-  return <RequireStore>{(storeId) => <ResultsRoute storeId={storeId} />}</RequireStore>;
+  return <SurveyScopeGate>{(storeId) => <ResultsRoute storeId={storeId} />}</SurveyScopeGate>;
 }
 
 export default SurveyResultsPage;

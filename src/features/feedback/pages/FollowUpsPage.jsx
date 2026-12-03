@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, FilterBar, LinkButton, LoadingState, Pagination, Select, useUrlFilters } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { isPlatformScope, surveyPath } from '../utils/scope.js';
+import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { FollowUpRulesCard } from '../components/FollowUpRulesCard.jsx';
 import { AssignDialog, ContactDialog, ReplyDialog, StatusDialog } from '../components/FollowUpDialogs.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
@@ -12,6 +13,9 @@ import { SURVEYS_OFF } from '../utils/survey-copy.js';
 
 const LIMIT = 20;
 const DIALOGS = { status: StatusDialog, assign: AssignDialog, reply: ReplyDialog, contact: ContactDialog };
+
+/** Platform surveys are changed from the platform screens only. */
+const managed = (scope, survey) => isPlatformScope(scope) || survey.scopeType !== 'platform';
 
 function Queue({ storeId, surveyId }) {
   const { filters, setFilters } = useUrlFilters({ status: '', page: '0' });
@@ -57,8 +61,8 @@ function Queue({ storeId, surveyId }) {
   }
   return (
     <div className="stack">
-      <PageActions><LinkButton to={`/feedback/surveys/${encodeURIComponent(surveyId)}`} icon="arrow-left">Back to the survey</LinkButton></PageActions>
-      {survey.data && survey.data.scopeType !== 'platform' && survey.data.status !== 'closed' && <FollowUpRulesCard storeId={storeId} survey={survey.data} />}
+      <PageActions><LinkButton to={surveyPath(storeId, surveyId)} icon="arrow-left">Back to the survey</LinkButton></PageActions>
+      {survey.data && managed(storeId, survey.data) && survey.data.status !== 'closed' && <FollowUpRulesCard storeId={storeId} survey={survey.data} />}
       <Card title="Queue">
         <div className="stack">
           <FilterBar>
@@ -78,5 +82,5 @@ export function FollowUpsPage() {
   const { id } = useParams();
   const canManage = useCanManageSurveys();
   if (!canManage) return <SurveysNotice />;
-  return <RequireStore>{(storeId) => <Queue key={`${storeId}:${id}`} storeId={storeId} surveyId={id} />}</RequireStore>;
+  return <SurveyScopeGate>{(storeId) => <Queue key={`${storeId}:${id}`} storeId={storeId} surveyId={id} />}</SurveyScopeGate>;
 }

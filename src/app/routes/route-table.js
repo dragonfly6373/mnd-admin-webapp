@@ -84,6 +84,11 @@ export const protectedRoutes = Object.freeze([
   op('/system/pricing/survey-rewards', 'Survey rewards', Access.platform('platform.promotion.manage'), { icon: 'sale-outline', nav: 'System' }),
   // Platform surveys and templates (TASK-029, backend E16-T10/E16-T15): platform.feedback.surveys.manage, empty without MFA.
   op('/system/feedback/surveys', 'Platform surveys', Access.platform('platform.feedback.surveys.manage'), { icon: 'clipboard-text-outline', nav: 'System' }),
+  op('/system/feedback/surveys/:id', 'Platform survey', Access.platform('platform.feedback.surveys.manage')),
+  op('/system/feedback/surveys/:id/results', 'Platform survey results', Access.platform('platform.feedback.surveys.manage')),
+  op('/system/feedback/surveys/:id/follow-ups', 'Platform survey follow-ups', Access.platform('platform.feedback.surveys.manage')),
+  op('/system/feedback/surveys/:id/shares', 'Platform survey results links', Access.platform('platform.feedback.surveys.manage')),
+  op('/system/feedback/surveys/:id/responses', 'Platform survey responses', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/survey-templates', 'Survey templates', Access.platform('platform.feedback.surveys.manage'), { icon: 'receipt-text-outline', nav: 'System' }),
   op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
   op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market', unavailable: CLUSTER_READS_REQUESTED }),

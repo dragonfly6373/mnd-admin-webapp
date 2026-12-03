@@ -1,6 +1,6 @@
 # TASK-029: Feedback surveys, results, exports and benchmarks
 
-- **Status:** Active. Approved for implementation (user decision 2026-12-02). **Run 5 (2026-12-03): reward picker, result links and responses, follow-up rules editor, platform survey and template lists built; host gate pending; platform detail/writes, survey authoring and platform shares remain.** **Slices 2 to 4 (results, CSV exports, targeting and links) built in autopilot run 3; host gate pending for them.** **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. **Slice 1 host gate green** (see Host evidence).
+- **Status:** Active. **Run 6: platform survey management split out to [TASK-033](TASK-033-platform-survey-management.md); this task closes on its store-side slices once their host evidence is in.** Approved for implementation (user decision 2026-12-02). **Run 5 (2026-12-03): reward picker, result links and responses, follow-up rules editor, platform survey and template lists built; host gate pending; platform detail/writes, survey authoring and platform shares remain.** **Slices 2 to 4 (results, CSV exports, targeting and links) built in autopilot run 3; host gate pending for them.** **Slice 1 (survey list, detail, status moves) built 2026-12-02** (autopilot run 2); slices 2 to 6 remain. **Slice 1 host gate green** (see Host evidence).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-019 (completed), TASK-020 (completed)

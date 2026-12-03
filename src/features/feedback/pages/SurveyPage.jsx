@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState, StatusBadge } from '@common/components/ui';
-import { RequireStore } from '@features/storeconfig';
+import { isPlatformScope, surveyPath, surveysPath } from '../utils/scope.js';
+import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { RewardCard } from '../components/RewardCard.jsx';
 import { ChannelsCard } from '../components/ChannelsCard.jsx';
 import { TargetCard } from '../components/TargetCard.jsx';
@@ -51,16 +52,19 @@ function SurveyDetail({ storeId, survey }) {
   const [move, setMove] = useState(null);
   const moves = STATUS_MOVES[survey.status] ?? [];
   const current = survey.current;
+  // A platform survey is changed from the platform screens; a store only reads it.
+  const platform = isPlatformScope(storeId);
+  const managed = platform || survey.scopeType !== 'platform';
   return (
     <div className="stack">
       <PageActions>
-        <LinkButton to="/feedback/surveys" icon="arrow-left">All surveys</LinkButton>
-        <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/results`} icon="eye-outline">Results</LinkButton>
-        {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/follow-ups`} icon="account-multiple-outline">Follow-ups</LinkButton>}
-        {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/responses`} icon="message-reply-text-outline">Responses</LinkButton>}
-        {survey.scopeType !== 'platform' && <LinkButton to={`/feedback/surveys/${encodeURIComponent(survey.id)}/shares`} icon="link-variant">Results links</LinkButton>}
+        <LinkButton to={surveysPath(storeId)} icon="arrow-left">All surveys</LinkButton>
+        <LinkButton to={surveyPath(storeId, survey.id, 'results')} icon="eye-outline">Results</LinkButton>
+        {managed && <LinkButton to={surveyPath(storeId, survey.id, 'follow-ups')} icon="account-multiple-outline">Follow-ups</LinkButton>}
+        {managed && <LinkButton to={surveyPath(storeId, survey.id, 'responses')} icon="message-reply-text-outline">Responses</LinkButton>}
+        {managed && <LinkButton to={surveyPath(storeId, survey.id, 'shares')} icon="link-variant">Results links</LinkButton>}
       </PageActions>
-      {survey.scopeType === 'platform' && <Alert tone="info">This is a platform survey. Its status is managed by the platform team.</Alert>}
+      {!managed && <Alert tone="info">This is a platform survey. Its status is managed by the platform team.</Alert>}
       <Card title="Status">
         <div className="stack">
           <p>
@@ -68,7 +72,7 @@ function SurveyDetail({ storeId, survey }) {
             {survey.open ? <Badge tone="success">Taking answers</Badge> : <Badge tone="neutral">Not taking answers</Badge>}
           </p>
           {!survey.open && survey.closedReason && <p className="text-muted">{CLOSED_REASON[survey.closedReason] ?? survey.closedReason}</p>}
-          {survey.scopeType !== 'platform' && (
+          {managed && (
             <div className="form-actions">
               {moves.map((m) => (
                 <Button key={m.to} variant={m.tone === 'danger' ? 'danger' : 'default'} onClick={() => setMove(m)}>{m.label}</Button>
@@ -113,9 +117,9 @@ function SurveyDetail({ storeId, survey }) {
           <p className="text-muted">The survey is a draft. A version with questions has to be published before buyers see it.</p>
         )}
       </Card>
-      {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <TargetCard storeId={storeId} survey={survey} />}
-      {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <RewardCard storeId={storeId} survey={survey} />}
-      {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.trigger === 'always_on' && <ChannelsCard storeId={storeId} survey={survey} />}
+      {!platform && survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <TargetCard storeId={storeId} survey={survey} />}
+      {!platform && survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <RewardCard storeId={storeId} survey={survey} />}
+      {(platform || (survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer')) && survey.trigger === 'always_on' && <ChannelsCard storeId={storeId} survey={survey} />}
       {survey.versions?.length > 0 && (
         <Card title="Version history">
           <DataTable
@@ -143,7 +147,7 @@ function Detail({ storeId, surveyId }) {
   if (survey.isPending) return <LoadingState label="Loading the survey…" />;
   if (survey.error?.kind === 'not-found') {
     return (
-      <EmptyState title="Survey not found" actions={<LinkButton to="/feedback/surveys">Back to surveys</LinkButton>}>
+      <EmptyState title="Survey not found" actions={<LinkButton to={surveysPath(storeId)}>Back to surveys</LinkButton>}>
         <p className="text-muted">It does not exist in this store. {SURVEYS_OFF}</p>
       </EmptyState>
     );
@@ -159,7 +163,7 @@ function SurveyRoute({ storeId }) {
 
 /** /feedback/surveys/:id: one survey, its settings, current version and status moves (TASK-029 slice 1). */
 export function SurveyPage() {
-  return <RequireStore>{(storeId) => <SurveyRoute storeId={storeId} />}</RequireStore>;
+  return <SurveyScopeGate>{(storeId) => <SurveyRoute storeId={storeId} />}</SurveyScopeGate>;
 }
 
 export default SurveyPage;
