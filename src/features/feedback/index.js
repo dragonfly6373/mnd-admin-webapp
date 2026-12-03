@@ -8,4 +8,5 @@ export { ReportsPage } from './pages/ReportsPage.jsx';
 export { SurveysPage } from './pages/SurveysPage.jsx';
 export { SurveyPage } from './pages/SurveyPage.jsx';
 export { SurveyResultsPage } from './pages/SurveyResultsPage.jsx';
+export { BenchmarksPage } from './pages/BenchmarksPage.jsx';
 export { feedbackKeys } from './hooks/useModeration.js';

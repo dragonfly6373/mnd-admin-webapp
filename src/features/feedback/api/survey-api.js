@@ -131,3 +131,20 @@ export async function putSurveyReward(client, storeId, surveyId, body) {
   const { data } = await client.put(`${base(storeId)}/${segment(surveyId)}/reward`, body);
   return data;
 }
+
+/**
+ * `GET /stores/{storeId}/feedback/benchmarks?benchmarkKey=&from=&to=` (backend E16-T19, ADR-037 D6): the store's own
+ * score next to the platform percentiles, one entry per published month and metric, oldest first. `from`/`to` are days
+ * (default: the last 12 months; at most 24, else 400). Only months the platform published (at least 5 stores with at
+ * least 20 responses each) appear; `storeScore` is `null` below 20 of the store's own responses. Another store's score is
+ * never returned. Answers `{ benchmarkKey, months: [{ periodMonth, metric, storeResponses, storeScore, percentiles: {
+ * storeCount, p25, p50, p75 } }] }`.
+ */
+export async function fetchBenchmarks(client, storeId, params, signal) {
+  const query = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== '' && value !== undefined && value !== null) query[key] = value;
+  }
+  const { data } = await client.get(`/stores/${segment(storeId)}/feedback/benchmarks`, { query, signal });
+  return data;
+}

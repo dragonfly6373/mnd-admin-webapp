@@ -77,6 +77,7 @@ const pageComponents = {
   '/feedback/surveys': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveysPage }))),
   '/feedback/surveys/:id': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyPage }))),
   '/feedback/surveys/:id/results': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyResultsPage }))),
+  '/feedback/benchmarks': lazy(() => import('@features/feedback').then((m) => ({ default: m.BenchmarksPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   '/system/pricing/survey-rewards': pricingPage('SurveyRewardAssignmentsPage'),
   '/system/local-market/stalls': localmarketPage('StallReviewPage'),

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState, StatusBadge } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
@@ -31,7 +31,12 @@ function QuestionsTable({ version }) {
         ) },
         { id: 'type', header: 'Type', cell: (q) => QUESTION_TYPE[q.type] ?? q.type },
         { id: 'required', header: 'Required', cell: (q) => (q.required ? 'Yes' : 'No') },
-        { id: 'key', header: 'Key', cell: (q) => <code className="text-mono">{q.key}</code> },
+        { id: 'key', header: 'Key', cell: (q) => (
+          <>
+            <code className="text-mono">{q.key}</code>
+            {q.benchmarkKey && <p className="text-small"><Link to={`/feedback/benchmarks?benchmarkKey=${encodeURIComponent(q.benchmarkKey)}`}>Compare with other stores</Link></p>}
+          </>
+        ) },
       ]}
       rows={rows}
       getRowId={(q) => q.key}

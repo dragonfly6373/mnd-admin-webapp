@@ -109,3 +109,40 @@ describe('platform survey reward assignments', () => {
     expect(backend.last(LIST)).toBeUndefined();
   });
 });
+
+describe('benchmarks', () => {
+  const BENCH = 'GET /stores/s1/feedback/benchmarks';
+  const MONTHS = { benchmarkKey: 'nps.overall', months: [
+    { periodMonth: '2026-10-01', metric: 'nps', storeResponses: 31, storeScore: '42.50', percentiles: { storeCount: 8, p25: '30.00', p50: '40.00', p75: '55.00' } },
+    { periodMonth: '2026-11-01', metric: 'nps', storeResponses: 12, storeScore: null, percentiles: { storeCount: 9, p25: '31.00', p50: '41.00', p75: '56.00' } },
+  ] };
+
+  it('links a benchmark question from the survey and shows the store score against the percentiles', async () => {
+    const { backend, container } = await at('/feedback/surveys/sv1');
+    const withKey = { ...SURVEY, current: { ...SURVEY.current, questions: [{ key: 'nps', type: 'nps', label: { vi: 'Giới thiệu?' }, required: true, options: null, page: 1, benchmarkKey: 'nps.overall' }] } };
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(withKey));
+    backend.fallback(REWARD, ok({ version: 5, promotionId: null }));
+    const link = await screen.findByRole('link', { name: 'Compare with other stores' }, { timeout: 5000 });
+    expect(link.getAttribute('href')).toBe('/feedback/benchmarks?benchmarkKey=nps.overall');
+    cleanup();
+
+    const view = await at('/feedback/benchmarks?benchmarkKey=nps.overall');
+    view.backend.fallback(BENCH, ok(MONTHS));
+    expect(await screen.findByText('2026-10', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText('42.5')).toBeTruthy();
+    expect(screen.getByText('In the middle half, at or above the median')).toBeTruthy();
+    expect(screen.getByText('Needs 20 answers')).toBeTruthy();
+    expect(view.backend.last(BENCH).url).toContain('benchmarkKey=nps.overall');
+    expect(await axeViolations(view.container)).toEqual([]);
+    void container;
+  });
+
+  it('says when nothing is published and shows the backend reason for a bad range', async () => {
+    const { backend } = await at('/feedback/benchmarks?benchmarkKey=csat.x');
+    backend.fallback(BENCH, ok({ benchmarkKey: 'csat.x', months: [] }));
+    expect(await screen.findByText('No benchmark for this key yet', {}, { timeout: 5000 })).toBeTruthy();
+    backend.fallback(BENCH, fail(400, 'VALIDATION_FAILED', 'from, to: a range of 1 to 24 months'));
+    fireEvent.change(screen.getByLabelText('From day'), { target: { value: '2020-01-01' } });
+    expect(await screen.findByText(/range of 1 to 24 months/)).toBeTruthy();
+  });
+});

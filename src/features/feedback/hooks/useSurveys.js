@@ -172,3 +172,15 @@ export function useSaveSurveyReward(storeId, surveyId) {
     },
   });
 }
+
+/** Benchmarks of one key (TASK-029, backend E16-T19). Reads only; a 400 (bad range, blank key) is not retried. */
+export function useBenchmarks(storeId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.detail({ kind: 'benchmarks', id: params.benchmarkKey, storeId, from: params.from, to: params.to }),
+    queryFn: ({ signal }) => api.fetchBenchmarks(client, storeId, params, signal),
+    enabled: enabled && Boolean(params.benchmarkKey),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
