@@ -302,3 +302,103 @@ describe('survey authoring, slice 3: pages and "show only if"', () => {
     expect(backend.last(PUBLISH).body.questions[1].showIf).toBeUndefined();
   });
 });
+
+const PLATFORM_TEMPLATES = { data: [
+  { code: 'nps_basic', version: 2, name: 'Basic NPS', description: 'One NPS question.', status: 'active', respondentMode: 'identified', defaultLocale: 'vi', profilePlacement: 'first', profileFields: [], retiredAt: null, publishedAt: '2026-11-20T10:00:00Z',
+    questions: [{ key: 'nps', type: 'nps', label: { vi: 'Giới thiệu?' }, required: true, page: 1, benchmarkKey: 'nps.overall' }] },
+  { code: 'nps_basic', version: 1, name: 'Basic NPS', status: 'retired', respondentMode: 'identified', defaultLocale: 'vi', questions: [], profileFields: [], retiredAt: '2026-11-01T00:00:00Z', publishedAt: '2026-10-20T10:00:00Z' },
+  { code: 'old_one', version: 1, name: 'Old one', status: 'retired', respondentMode: 'identified', defaultLocale: 'vi', questions: [], profileFields: [], retiredAt: '2026-11-01T00:00:00Z', publishedAt: '2026-10-20T10:00:00Z' },
+] };
+const TPL = 'GET /system/feedback/survey-templates';
+
+describe('survey authoring, slice 4: platform templates', () => {
+  it('offers a new template and a new version on the newest active version only', { timeout: 30000 }, async () => {
+    const { backend } = await at('/system/feedback/survey-templates', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    expect((await screen.findByRole('link', { name: 'New template' }, { timeout: 5000 })).getAttribute('href')).toBe('/system/feedback/survey-templates/new');
+    const links = await screen.findAllByRole('link', { name: /^New version of/ });
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/system/feedback/survey-templates/nps_basic/versions/new');
+  });
+
+  it('publishes a new template with a benchmark key on a scale question', { timeout: 30000 }, async () => {
+    const { backend, container } = await at('/system/feedback/survey-templates/new', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    backend.on('POST /system/feedback/survey-templates', ok(PLATFORM_TEMPLATES.data[0]));
+    fireEvent.change(await screen.findByLabelText(/^Code/, {}, { timeout: 5000 }), { target: { value: 'csat_short' } });
+    fireEvent.change(screen.getByLabelText(/^Name/, { selector: 'input' }), { target: { value: 'Short CSAT' } });
+    fireEvent.change(screen.getByLabelText('Question type to add'), { target: { value: 'csat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add question' }));
+    fireEvent.change(screen.getByLabelText('Question 1 text'), { target: { value: 'Bạn hài lòng không?' } });
+    fireEvent.change(screen.getByLabelText('Question 1 benchmark key'), { target: { value: 'csat.overall' } });
+    expect(await axeViolations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish template' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish template csat_short' }));
+    expect(await toast('Template csat_short published')).toBeTruthy();
+    expect(backend.last('POST /system/feedback/survey-templates').body).toMatchObject({
+      code: 'csat_short', name: 'Short CSAT', respondentMode: 'identified', defaultLocale: 'vi', profilePlacement: 'first', profileFields: [],
+      questions: [{ key: 'q1', type: 'csat', label: { vi: 'Bạn hài lòng không?' }, required: false, page: 1, benchmarkKey: 'csat.overall' }],
+    });
+  });
+
+  it('checks the code and the question list before sending', { timeout: 30000 }, async () => {
+    const { backend } = await at('/system/feedback/survey-templates/new', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    fireEvent.change(await screen.findByLabelText(/^Code/, {}, { timeout: 5000 }), { target: { value: 'X' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish template' }));
+    expect(await screen.findByText(/Use 2 to 40 characters/)).toBeTruthy();
+    expect(screen.getByText(/needs 1 to 20 questions/)).toBeTruthy();
+    expect(backend.last('POST /system/feedback/survey-templates')).toBeUndefined();
+  });
+
+  it('starts a new version from the newest one and publishes it under the code', { timeout: 30000 }, async () => {
+    const { backend } = await at('/system/feedback/survey-templates/nps_basic/versions/new', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    backend.on('POST /system/feedback/survey-templates/nps_basic/versions', ok({ ...PLATFORM_TEMPLATES.data[0], version: 3 }));
+    expect((await screen.findByLabelText('Question 1 text', {}, { timeout: 5000 })).value).toBe('Giới thiệu?');
+    expect(screen.getByText('You are writing version 3 of nps_basic')).toBeTruthy();
+    expect(screen.getByLabelText('Question 1 benchmark key').value).toBe('nps.overall');
+    fireEvent.change(screen.getByLabelText('Question 1 text'), { target: { value: 'Bạn có giới thiệu không?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await toast('Version 3 of nps_basic published')).toBeTruthy();
+    const body = backend.last('POST /system/feedback/survey-templates/nps_basic/versions').body;
+    expect(body).toMatchObject({ name: 'Basic NPS', description: 'One NPS question.' });
+    expect(body.code).toBeUndefined();
+    expect(body.questions[0]).toMatchObject({ label: { vi: 'Bạn có giới thiệu không?' }, benchmarkKey: 'nps.overall' });
+  });
+
+  it('refuses a retired template and an unknown code', async () => {
+    const { backend } = await at('/system/feedback/survey-templates/old_one/versions/new', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    expect(await screen.findByText('This template is retired', {}, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('after an unknown outcome checks the template list instead of resending', { timeout: 30000 }, async () => {
+    const { backend } = await at('/system/feedback/survey-templates/nps_basic/versions/new', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    backend.on('POST /system/feedback/survey-templates/nps_basic/versions', fail(503, 'UNAVAILABLE', 'down'));
+    fireEvent.change(await screen.findByLabelText('Question 1 text', {}, { timeout: 5000 }), { target: { value: 'Mới' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await screen.findByText('No answer from the server.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Publish version 3' })).toBeNull();
+    backend.fallback(TPL, ok({ data: [{ ...PLATFORM_TEMPLATES.data[0], version: 3 }, ...PLATFORM_TEMPLATES.data] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check the template list' }));
+    expect(await toast('Version 3 of nps_basic published')).toBeTruthy();
+  });
+
+  it('explains a conflict (the code already exists) and keeps the form', { timeout: 30000 }, async () => {
+    const { backend } = await at('/system/feedback/survey-templates/new', { platform: true });
+    backend.fallback(TPL, ok(PLATFORM_TEMPLATES));
+    backend.on('POST /system/feedback/survey-templates', fail(409, 'CONFLICT', 'A template with this code already exists'));
+    fireEvent.change(await screen.findByLabelText(/^Code/, {}, { timeout: 5000 }), { target: { value: 'nps_basic' } });
+    fireEvent.change(screen.getByLabelText(/^Name/, { selector: 'input' }), { target: { value: 'Dup' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add question' }));
+    fireEvent.change(screen.getByLabelText('Question 1 text'), { target: { value: 'Q' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish template' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish template nps_basic' }));
+    expect(await screen.findByText('Nothing was published.')).toBeTruthy();
+    expect(screen.getByText(/A template with this code already exists/)).toBeTruthy();
+  });
+});

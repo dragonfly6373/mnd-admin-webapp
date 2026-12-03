@@ -14,6 +14,7 @@ export { FollowUpsPage } from './pages/FollowUpsPage.jsx';
 export { SharesPage } from './pages/SharesPage.jsx';
 export { ResponsesPage } from './pages/ResponsesPage.jsx';
 export { PlatformSurveysPage } from './pages/PlatformSurveysPage.jsx';
+export { SurveyTemplateEditorPage } from './pages/SurveyTemplateEditorPage.jsx';
 export { SurveyTemplatesPage } from './pages/SurveyTemplatesPage.jsx';
 export { BenchmarksPage } from './pages/BenchmarksPage.jsx';
 export { feedbackKeys } from './hooks/useModeration.js';

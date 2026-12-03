@@ -86,6 +86,8 @@ export const protectedRoutes = Object.freeze([
   op('/system/feedback/surveys/:id/follow-ups', 'Platform survey follow-ups', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/surveys/:id/shares', 'Platform survey results links', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/surveys/:id/responses', 'Platform survey responses', Access.platform('platform.feedback.surveys.manage')),
+  op('/system/feedback/survey-templates/new', 'New survey template', Access.platform('platform.feedback.surveys.manage')),
+  op('/system/feedback/survey-templates/:code/versions/new', 'New template version', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/survey-templates', 'Survey templates', Access.platform('platform.feedback.surveys.manage'), { icon: 'receipt-text-outline', nav: 'System' }),
   // Idea box (TASK-030, backend E16-T11): store queue and categories need feedback.ideas.manage; the platform queue needs platform.feedback.ideas.manage (empty without MFA).
   op('/system/feedback/ideas', 'Platform ideas', Access.platform('platform.feedback.ideas.manage'), { icon: 'message-reply-text-outline', nav: 'System' }),

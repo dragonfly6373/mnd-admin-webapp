@@ -37,3 +37,6 @@ At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorker
 
 ## Host evidence for run 7 (2026-12-03, orchestrator, run 7 result)
 At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 767/767, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of this task stay open (not yet confirmed by the user).
+
+## Slice 3 and template publishing: built in TASK-034 (2026-12-03, autopilot run 9)
+Platform survey creation, settings edit, publishing a version (questions, skip logic, pages) and template create or new version are built under TASK-034 (user decision 2026-12-03: option A). See that task for contract, gates and ASSUMPTIONs. Nothing remains open in this task except the host evidence and the earlier ASSUMPTIONs.

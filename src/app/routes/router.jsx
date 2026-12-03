@@ -96,6 +96,8 @@ const pageComponents = {
   '/system/feedback/surveys/:id/follow-ups': lazy(() => import('@features/feedback').then((m) => ({ default: m.FollowUpsPage }))),
   '/system/feedback/surveys/:id/shares': lazy(() => import('@features/feedback').then((m) => ({ default: m.SharesPage }))),
   '/system/feedback/surveys/:id/responses': lazy(() => import('@features/feedback').then((m) => ({ default: m.ResponsesPage }))),
+  '/system/feedback/survey-templates/new': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyTemplateEditorPage }))),
+  '/system/feedback/survey-templates/:code/versions/new': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyTemplateEditorPage }))),
   '/system/feedback/survey-templates': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyTemplatesPage }))),
   '/feedback/ideas': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeasPage }))),
   '/feedback/ideas/categories': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeaCategoriesPage }))),
