@@ -1,9 +1,9 @@
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { Card, DataTable, DateText, EmptyState, KeyValueList, LinkButton, MoneyText, Pagination, useUrlFilters } from '@common/components/ui';
-import { RequireStore, useStoreSettings } from '@features/storeconfig';
+import { RequireStore } from '@features/storeconfig';
 import { StallOnlyGate, useStallReadsEnabled } from '../components/StallOnlyGate.jsx';
 import { useStallFees } from '../hooks/useLocalMarket.js';
-import { entryTypeLabel } from '../utils/operating-day.js';
+import { entryTypeLabel, FEE_CURRENCY } from '../utils/operating-day.js';
 
 const LIMIT = 20;
 
@@ -11,9 +11,8 @@ function Fees({ storeId }) {
   const { filters, setFilters } = useUrlFilters({ page: '0' });
   const page = Number(filters.page) || 0;
   const fees = useStallFees(storeId, { page, limit: LIMIT }, { enabled: useStallReadsEnabled() });
-  const settings = useStoreSettings(storeId);
-  const currency = settings.data?.defaultCurrencyCode ?? '';
-  const digits = settings.data?.supportedCurrencies?.find((c) => c.code === currency)?.precision;
+  const currency = FEE_CURRENCY;
+  const digits = 0;
   const money = (value) => (value == null ? '—' : <MoneyText amount={value} currency={currency} digits={digits} />);
   const data = fees.data;
   return (

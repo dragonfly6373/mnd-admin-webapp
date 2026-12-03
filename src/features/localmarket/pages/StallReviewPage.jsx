@@ -2,11 +2,20 @@ import { useState } from 'react';
 import { DataTable, DateText, EmptyState, FilterBar, Pagination, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
 import { StallStatus } from '../api/localmarket-api.js';
 import { StallReviewDialog } from '../components/StallReviewDialog.jsx';
+import { StallFeeDialog } from '../components/StallFeeDialog.jsx';
 import { useStallQueue } from '../hooks/useLocalMarket.js';
 import { MODULE_OFF, STALL_STATUS } from '../utils/stall-copy.js';
 import { fulfillmentLabel, hoursLabel, locationLabel } from '../utils/stall-form.js';
 
 const LIMIT = 20;
+
+// Fee actions (backend E19-T07) work on a stall that has an account, whatever its review status.
+const FEE_ACTIONS = [
+  { id: 'fee-topup', label: 'Record fee top-up', icon: 'plus' },
+  { id: 'fee-adjust', label: 'Adjust fee balance', icon: 'receipt-text-outline' },
+  { id: 'fee-setting', label: 'Set daily fee', icon: 'pencil-outline' },
+];
+const FEE_MODE = { 'fee-topup': 'topup', 'fee-adjust': 'adjust', 'fee-setting': 'setting' };
 
 // The actions the backend accepts from each status (StallReviewService); anything else is a 409.
 const ACTIONS = {
@@ -14,8 +23,8 @@ const ACTIONS = {
     { id: 'approve', label: 'Approve', icon: 'check' },
     { id: 'reject', label: 'Reject', icon: 'close' },
   ],
-  [StallStatus.VERIFIED]: [{ id: 'suspend', label: 'Suspend', icon: 'pause-circle-outline' }],
-  [StallStatus.SUSPENDED]: [{ id: 'reinstate', label: 'Reinstate', icon: 'play-circle-outline' }],
+  [StallStatus.VERIFIED]: [{ id: 'suspend', label: 'Suspend', icon: 'pause-circle-outline' }, ...FEE_ACTIONS],
+  [StallStatus.SUSPENDED]: [{ id: 'reinstate', label: 'Reinstate', icon: 'play-circle-outline' }, ...FEE_ACTIONS],
   [StallStatus.REJECTED]: [],
 };
 
@@ -110,7 +119,8 @@ export function StallReviewPage() {
       <p className="text-small text-muted">
         Before approving, link the stall’s stock location to its cluster’s sales channel. Approval creates the stall’s store and gives the applicant the owner role.
       </p>
-      {open && <StallReviewDialog stall={open.stall} action={open.action} onClose={() => setOpen(null)} />}
+      {open && FEE_MODE[open.action] && <StallFeeDialog stall={open.stall} mode={FEE_MODE[open.action]} onClose={() => setOpen(null)} />}
+      {open && !FEE_MODE[open.action] && <StallReviewDialog stall={open.stall} action={open.action} onClose={() => setOpen(null)} />}
     </div>
   );
 }

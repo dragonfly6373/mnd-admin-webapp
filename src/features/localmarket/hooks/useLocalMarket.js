@@ -162,3 +162,24 @@ export function useStallFees(storeId, params, { enabled = true } = {}) {
     enabled,
   });
 }
+
+/** Platform fee actions on one stall; none changes a platform list, so only the stall's own fee reads refresh. */
+function useFeeWrite(mutationFn) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: localmarketKeys.lists() }) });
+}
+
+export function useTopUpStallFee() {
+  const client = useApiClient();
+  return useFeeWrite(({ stallId, ...body }) => api.topUpStallFee(client, stallId, body));
+}
+
+export function useAdjustStallFee() {
+  const client = useApiClient();
+  return useFeeWrite(({ stallId, ...body }) => api.adjustStallFee(client, stallId, body));
+}
+
+export function useSetStallDailyFee() {
+  const client = useApiClient();
+  return useFeeWrite(({ stallId, dailyFeeOverride }) => api.setStallDailyFee(client, stallId, dailyFeeOverride));
+}

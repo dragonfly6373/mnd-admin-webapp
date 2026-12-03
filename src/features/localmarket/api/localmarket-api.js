@@ -137,3 +137,24 @@ export async function fetchStallFees(client, storeId, { page = 0, limit = 20 } =
   const { data } = await client.get(`/stores/${segment(storeId)}/local-market/fees`, { query: { page, limit }, signal });
   return data;
 }
+
+// Platform fee actions (TASK-031 slice 4; backend E19-T07; `PlatformFeeController`, `platform.localmarket.manage`). Amounts
+// are whole VND. Each answers the stall's account (`StallFeeAccountView`) except the settings call (`StallFeeSettings`).
+
+/** `POST …/stalls/{id}/fee-top-ups` `{ amount (> 0), bankReference (1 to 100), transferredOn }` -> 201. A bank reference credits once (a replay is a 409). */
+export async function topUpStallFee(client, stallId, body) {
+  const { data } = await client.post(`${stallPath(stallId)}/fee-top-ups`, body);
+  return data;
+}
+
+/** `POST …/stalls/{id}/fee-adjustments` `{ amount (signed, not 0), reason (1 to 500) }` -> 201. Not replay-safe; the balance cannot go below zero (409). */
+export async function adjustStallFee(client, stallId, body) {
+  const { data } = await client.post(`${stallPath(stallId)}/fee-adjustments`, body);
+  return data;
+}
+
+/** `PATCH …/stalls/{id}/fee-settings` `{ dailyFeeOverride }` (whole VND, or null for the cluster default). Replay-safe. */
+export async function setStallDailyFee(client, stallId, dailyFeeOverride) {
+  const { data } = await client.patch(`${stallPath(stallId)}/fee-settings`, { dailyFeeOverride });
+  return data;
+}

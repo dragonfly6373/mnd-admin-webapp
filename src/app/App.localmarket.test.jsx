@@ -71,7 +71,7 @@ describe('stall review queue', () => {
     expect(router.state.location.search).toContain('status=VERIFIED');
     expect(screen.getByText('store_st2')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Actions for stall Cơm tấm 7' }));
-    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Suspend']);
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Suspend', 'Record fee top-up', 'Adjust fee balance', 'Set daily fee']);
   });
 
   it('approve: checks the input first, then posts it, confirms and refreshes the queue', async () => {

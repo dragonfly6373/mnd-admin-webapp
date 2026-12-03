@@ -27,3 +27,41 @@ export function checkOperatingDay(f) {
 
 /** Only a scheduled day can be changed or removed (the fee job settles the rest). */
 export const canChangeDay = (day) => day.feeStatus === 'SCHEDULED';
+
+/** Stall fees are whole VND (backend E19-T07: `FeeTopUpRequest`, `FeeAdjustmentRequest`, `StallFeeSettingsRequest`). */
+export const FEE_CURRENCY = 'VND';
+
+const WHOLE = /^\d{1,12}$/;
+const SIGNED_WHOLE = /^-?\d{1,12}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Checks a top-up (`{ amount, bankReference, transferredOn }` as typed) and builds the body. */
+export function checkTopUp(f) {
+  const errors = {};
+  const amount = f.amount.trim();
+  if (!WHOLE.test(amount) || Number(amount) < 1) errors.amount = 'Enter a whole amount in VND, above 0.';
+  const reference = f.bankReference.trim();
+  if (!reference) errors.bankReference = 'Enter the bank reference.';
+  else if (reference.length > 100) errors.bankReference = 'Use at most 100 characters.';
+  if (!DAY.test(f.transferredOn)) errors.transferredOn = 'Enter the date of the transfer.';
+  return Object.keys(errors).length ? { errors } : { body: { amount: Number(amount), bankReference: reference, transferredOn: f.transferredOn } };
+}
+
+/** Checks an adjustment: a signed whole VND amount that is not 0, with a reason. */
+export function checkAdjustment(f) {
+  const errors = {};
+  const amount = f.amount.trim();
+  if (!SIGNED_WHOLE.test(amount) || Number(amount) === 0) errors.amount = 'Enter a whole amount in VND, not 0 (negative takes money off).';
+  const reason = f.reason.trim();
+  if (!reason) errors.reason = 'Enter the reason.';
+  else if (reason.length > 500) errors.reason = 'Use at most 500 characters.';
+  return Object.keys(errors).length ? { errors } : { body: { amount: Number(amount), reason } };
+}
+
+/** Checks the daily fee override: whole VND, 0 or more; empty clears it (the cluster default applies again). */
+export function checkDailyFee(text) {
+  const value = text.trim();
+  if (!value) return { dailyFeeOverride: null };
+  if (!WHOLE.test(value)) return { errors: { dailyFeeOverride: 'Enter a whole amount in VND, 0 or more, or leave empty.' } };
+  return { dailyFeeOverride: Number(value) };
+}
