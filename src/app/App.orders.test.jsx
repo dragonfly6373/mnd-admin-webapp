@@ -109,8 +109,9 @@ describe('order access', () => {
     expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
   });
 
-  it('returns and claims are not offered: they explain why, with the tracking request', async () => {
-    await at('/orders/ord_1/returns');
+  // Returns are built since TASK-038 (/returns); claims are still not offered.
+  it('claims are not offered: they explain why, with the tracking request', async () => {
+    await at('/orders/ord_1/claims');
     expect(await screen.findByRole('heading', { name: 'Not available yet' })).toBeTruthy();
     expect(screen.getByText('ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04')).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Main' });

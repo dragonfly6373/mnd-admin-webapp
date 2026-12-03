@@ -56,13 +56,14 @@ describe('responsive navigation', () => {
 
 describe('page header', () => {
   it('shows the route title, breadcrumbs with links, and keeps document.title in sync', async () => {
-    await signedIn({ path: '/orders/o_7/returns' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Returns' })).toBeTruthy();
+    // An order sub-page with a static title (the order returns placeholder moved to /returns in TASK-038).
+    await signedIn({ path: '/orders/o_7/claims' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Claims' })).toBeTruthy();
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(within(crumbs).getByRole('link', { name: 'Orders' }).getAttribute('href')).toBe('/orders');
     expect(within(crumbs).getByRole('link', { name: 'Order' }).getAttribute('href')).toBe('/orders/o_7');
-    expect(within(crumbs).getByText('Returns').getAttribute('aria-current')).toBe('page');
-    expect(document.title).toBe('Returns · MND Admin');
+    expect(within(crumbs).getByText('Claims').getAttribute('aria-current')).toBe('page');
+    expect(document.title).toBe('Claims · MND Admin');
   });
 
   it('moves focus to the new page heading after in-app navigation, but not on first render', async () => {
