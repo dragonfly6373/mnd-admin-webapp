@@ -188,7 +188,8 @@ test('cluster default daily fee card: validation, save, and send again after an 
   backend.on('GET /system/local-market/clusters/clu_1', ok(CLUSTER));
   await signIn(page);
   await openNav(page, 'Market clusters');
-  await page.getByRole('link', { name: /Chợ Tân Phú/ }).first().click();
+  // The list links each cluster on its code (row header), not its name.
+  await page.getByRole('rowheader', { name: 'TAN-PHU' }).getByRole('link').click();
   const fee = page.getByLabel('Default daily fee (VND)');
   await expect(fee).toHaveValue('20000');
   await expect(page.getByRole('button', { name: 'Save default fee' })).toBeDisabled();

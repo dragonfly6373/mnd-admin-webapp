@@ -64,6 +64,8 @@ function storeStubs(backend) {
   backend.on('GET /stores/s1/feedback/surveys/sv1/reward', ok({ version: LIVE.version, promotionId: null }));
   backend.on('GET /stores/s1/feedback/survey-reward-promotions', ok({ data: [] }));
   backend.on('GET /customer-groups', ok([]));
+  // An always-on survey shows its link channels (ChannelsCard).
+  backend.on('GET /stores/s1/feedback/surveys/sv1/channels', ok({ data: [] }));
 }
 
 async function openEditor(page) {
@@ -136,12 +138,12 @@ test('survey editor: an unknown outcome is never resent; the version list decide
   await page.getByRole('button', { name: 'Review and publish version 3' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Publish version 3' }).click();
   await expect(page.getByText('No answer from the server.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Publish version 3' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Publish version 3', exact: true })).toHaveCount(0);
   await checkScreen(page, testInfo, 'survey-editor-unknown');
   // Nothing new in the version list: it says so and allows publishing again.
   await page.getByRole('button', { name: 'Check the version list' }).click();
   await expect(page.getByText(/is not in the version list, so nothing was published/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Publish version 3' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publish version 3', exact: true })).toBeVisible();
   expect(backend.calls.filter((c) => c === PUBLISH)).toHaveLength(1);
 });
 
