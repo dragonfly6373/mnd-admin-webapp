@@ -43,3 +43,6 @@ Answer quoted from `/contracts/iam-requests/processed/IAM-REQ-2026-12-03-admin-p
 - **ASSUMPTION (needs user confirmation):** the audit route is gated by `platform.roles.grant` (not manage), matching the list; IAM allows either.
 - **Tests:** `src/app/App.platform-role-permissions.test.jsx` (switch off and on), `e2e/platform-roles.spec.js` (new test, switch on; `--list` only here). Gate: lint, vitest 14/14 (this and the run-15 file), build. Live: SKIPPED: host-only (live suite). Host e2e pending.
 - **Status:** all three slices built; open: host e2e of slice c, the cutover switch, the user confirmations.
+
+## Host evidence (run 16, recorded run 17)
+PASSED on host e2e (scoped + full) at ba633fb (orchestrator, 2026-12-04): lint clean, vitest (changed) 566/566, build clean, platform-roles + workflows specs 10/10; because `playwright.config.js` changed, the FULL e2e also passed 148/148 (logs `logs/host-gate-admin-scoped-ba633fb.log`, `logs/host-gate-admin-e2e-full-ba633fb.log`). `main` = `sandbox/main` = `ba633fb`.

@@ -95,3 +95,6 @@ Quoted from `/contracts/backend-notes/2026-12-03-workflow-resume-rename.md`: "`P
 ## Run 16: saved view on the run list and envelope codes
 - The run list offers Save view / Reset view (first slice of [TASK-037](../backlog/TASK-037-saved-list-views.md)); a failed read hides the controls.
 - Envelope codes (user decision 26a): the app branches on the HTTP status for 401/403 everywhere (`kindForStatus`, `isStepUpRequired`); no code keys on `VALIDATION_ERROR`. `ApiErrorCode` now lists `UNAUTHORIZED` and `FORBIDDEN` so both old and new codes are accepted.
+
+## Host evidence (run 16, recorded run 17)
+PASSED on host e2e (scoped + full) at ba633fb (orchestrator, 2026-12-04): lint clean, vitest (changed) 566/566, build clean, platform-roles + workflows specs 10/10; because `playwright.config.js` changed, the FULL e2e also passed 148/148 (logs `logs/host-gate-admin-scoped-ba633fb.log`, `logs/host-gate-admin-e2e-full-ba633fb.log`). `main` = `sandbox/main` = `ba633fb`.
