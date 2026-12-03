@@ -60,3 +60,5 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 **Autopilot run 18 (2026-12-04):** run 17 host evidence recorded (`36afc34`, full e2e 152/152); user confirmation G and follow-ups 1, 6, 7 replace their markers; TASK-038 closed (stable return `reason` codes); TASK-039 chat moderation queue built (follow-up 8); `platform.workflows.read` gating built (follow-up 5). Host e2e passed at 50920f7 (scoped + full 160/160); TASK-039 completed in run 19.
 
 **Autopilot run 19 (2026-12-04):** run 18 host evidence recorded (`50920f7`, full e2e 160/160); TASK-039 completed; TASK-037 saved views rolled out to orders, returns, products, customers and chat reports (host e2e pending).
+
+**Autopilot run 20 (2026-12-03):** run 19 host gate recorded (`9aa06a1`, full e2e 159/160, one load flake green on re-run). User decisions 2026-12-03 (H) confirm TASK-037, TASK-038 and TASK-039 choices; ADR-002 = B: TASK-035 and TASK-036 moved to mnd-system-webapp (not built here); scope rule recorded in RULES.md §1 and CONTEXT.md.

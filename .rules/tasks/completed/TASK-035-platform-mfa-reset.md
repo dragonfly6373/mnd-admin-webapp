@@ -1,6 +1,6 @@
 # TASK-035: Platform MFA reset action (administrative fallback)
 
-- **Status:** Proposed, BLOCKED until the gateway route `/api/system/iam/**` -> mnd-iam-api is live (user decision 2026-12-03, decision 25 = Option A). Not started; no code written.
+- **Status:** Moved to mnd-system-webapp by user decision 2026-12-03 (ADR-002 B); not built here. Not started; no code written; no longer blocked here (kept for provenance: the contract notes below are the input for the mnd-system-webapp task).
 - **Priority:** P3
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Depends on:** the live gateway route (decision 25); TASK-020 (completed)

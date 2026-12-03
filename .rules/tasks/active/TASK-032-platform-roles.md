@@ -15,8 +15,8 @@
 - Path to mnd-iam-api: user decision 2026-12-03 (decision 25, Option A): after the cutover the gateway routes `/api/system/iam/**` to mnd-iam-api; the app keeps one base URL (`/api`) and one token. The paths of this task are the same under both backends, so the screens are built once against the shared contract.
 
 ## User decisions 2026-12-03 that touch this task (documented in run 11)
-- **Q18:** administrative MFA reset by platform support staff with permission `platform.iam.mfa.reset` (self-service by phone OTP lives on IAM's pages). Proposed as [TASK-035](./TASK-035-platform-mfa-reset.md).
-- **Q20:** service, POS and Mini App client credentials through a restricted platform route with step-up (`platform.iam.clients.manage`, secret shown once). Proposed as [TASK-036](./TASK-036-platform-client-provisioning.md).
+- **Q18:** administrative MFA reset by platform support staff with permission `platform.iam.mfa.reset` (self-service by phone OTP lives on IAM's pages). Moved to mnd-system-webapp (ADR-002 B, user decision 2026-12-03): [TASK-035](../completed/TASK-035-platform-mfa-reset.md).
+- **Q20:** service, POS and Mini App client credentials through a restricted platform route with step-up (`platform.iam.clients.manage`, secret shown once). Moved to mnd-system-webapp (ADR-002 B, user decision 2026-12-03): [TASK-036](../completed/TASK-036-platform-client-provisioning.md).
 - **Q21:** `platform.workflows.operate` governs retry, resume and cancel of stalled store workflows ([TASK-013](./TASK-013-implement-system-operations.md)).
 - These add platform permission codes a platform role editor would list. Platform roles are served by mnd-iam-api after Epic 20 (ADR-076); the path question is settled by decision 25 (see above).
 

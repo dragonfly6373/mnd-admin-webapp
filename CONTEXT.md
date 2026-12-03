@@ -6,6 +6,8 @@
 
 ### Context & Strategic Importance
 
+**Scope rule (user decision 2026-12-03, ADR-002 B):** new platform operations (security/IAM administration, audit, platform configuration, health, outbox operations, recovery) are built in mnd-system-webapp; the platform screens that already exist here stay here unchanged. New platform screens go to mnd-system-webapp unless the user decides otherwise.
+
 The admin-webapp enterprise application functions as the primary administrative, merchant, and operational control plane for the com.mnd.store commerce platform. As e-commerce platforms expand in functional scope, client-side codebases often suffer from architectural decay, tight component coupling, state corruption, and cascading regression risks. To eliminate these vulnerabilities, the admin-webapp frontend architecture is deliberately designed as a client-side modular monolith that directly mirrors the bounded contexts and package layout (com.mnd.store.modules.*) of the backend Java system architecture.
 
 By strictly mirroring backend domain boundaries within the React SPA, the system ensures that changes in one business domain—such as price set calculation rules or promotion campaign budgets—remain completely isolated from unrelated operational surfaces like fulfillment pick lists or identity access management. This structural alignment reduces the blast radius of client-side code modifications, limits testing scope, simplifies developer onboarding, and guarantees strict parity between client user interface components and the underlying domain entities, DTO contracts, and transactional boundaries of the core backend system.

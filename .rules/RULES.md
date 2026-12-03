@@ -9,6 +9,7 @@
     - `.rules/backend-api/` is read-only API documentation. The only writable location is `.rules/backend-api/input/`, which is for new request files only (see §7).
   * **Non-Goals:**
     - adding more description
+    - **Scope rule (user decision 2026-12-03, ADR-002 B):** NEW platform operations (security/IAM administration, audit, platform configuration, health, outbox operations, cross-domain recovery) are built in mnd-system-webapp, not here, unless the user decides otherwise. The platform screens that already exist in this app stay here unchanged. TASK-035 (platform MFA reset) and TASK-036 (client provisioning) moved there.
 * **Ultimate Success Criteria:**
   - adding more description
 

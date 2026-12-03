@@ -1,6 +1,6 @@
 # TASK-038: Order returns inspection
 
-- **Status:** Completed (autopilot run 18). Built, host e2e PASSED at 36afc34, reason codes adopted. The three ASSUMPTIONs below stay open (run 17, not yet confirmed by the user).
+- **Status:** Completed (autopilot run 18). Built, host e2e PASSED at 36afc34, reason codes adopted. The two remaining assumptions (VND amounts, damaged total) are confirmed by user decision 2026-12-03 (H).
 - **Priority:** P2
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Depends on:** TASK-011 (order reads), TASK-020
@@ -14,10 +14,10 @@
 - Server-confirmed: no optimistic state; the screen takes the backend's answer (`setQueryData`) and refreshes the lists and the order. 404/409 refresh and toast the backend's message.
 - Removed the placeholder route `/orders/:id/returns` (unavailable); `/orders/:id/claims` stays unavailable (E08-T04 claims).
 
-## ASSUMPTIONs (need user confirmation)
-- **ASSUMPTION (needs user confirmation):** the list shows `refundAmount` in VND (the note says whole dong); no currency field exists on the view (`ReturnsPage.jsx`, `ReturnPage.jsx`).
+## Choices (confirmed 2026-12-03 (H), except the backend note below)
+- **confirmed by user decision 2026-12-03 (H):** the list shows `refundAmount` in VND (the note says whole dong); no currency field exists on the view (`ReturnsPage.jsx`, `ReturnPage.jsx`).
 - **Superseded in run 18:** the provisional status-only mapping is replaced by the stable `reason` codes of store-api run 34 (`main` `cd0bc301`): `return-copy.js` `RETURN_REASON_COPY` has staff wording for all 12 codes (409 and 400), `describeReturnRefusal` falls back to the backend message for an unknown or missing code, `describeReturnStale` adds "The return has been refreshed." 404 and 401/403 carry no reason and keep their wording.
-- **ASSUMPTION (needs user confirmation):** damaged units are entered as a total per line, defaulting to the stored value, and the form is rebuilt from each answer (`ReturnPage.jsx`).
+- **confirmed by user decision 2026-12-03 (H):** damaged units are entered as a total per line, defaulting to the stored value, and the form is rebuilt from each answer (`ReturnPage.jsx`).
 - The staff routes use `order.read` / `order.manage` (backend ASSUMPTION in the note). A mixed-tender (part wallet credit) refund is not routed yet (backend E07-T04): an inspection on such an order may answer 409; the message is shown.
 
 ## Tests

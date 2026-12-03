@@ -1,6 +1,6 @@
 # TASK-039: Chat moderation queue
 
-- **Status:** Completed (autopilot run 19). Built and passed the host e2e at 50920f7; the four ASSUMPTIONs below stay with the user.
+- **Status:** Completed (autopilot run 19). Built and passed the host e2e at 50920f7; the four choices below are confirmed by user decision 2026-12-03 (H).
 - **Priority:** P3
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-013 (platform permission gating), TASK-020
@@ -19,11 +19,11 @@
 - Resolve is server-confirmed: "Dismiss report" and "Hide message" each open a confirmation that states the consequence and takes an optional note (max 500); nothing is sent before it; the answer is awaited, then the detail and lists are refetched (the answer has no transcript). 404/409 refresh and toast our wording (`alreadyResolved`: "already resolved by someone else"). An unknown outcome (network/5xx) keeps the dialog open with "Send again" and says to check the report first (a replay after it applied is a 409).
 - A holder of only `platform.chat.moderate` lands on the home stand-in, not on the dashboard summary (the chat code is not a dashboard read code; no summary request).
 
-## ASSUMPTIONs (need user confirmation)
-- **ASSUMPTION (needs user confirmation):** the queue shows the first 80 characters of the reported message as the link text and the full text only on the report page (`chat-copy.js` `excerpt`, `ChatReportsPage.jsx`).
-- **ASSUMPTION (needs user confirmation):** both outcomes ask a confirmation (hiding is irreversible, dismissing closes the report for good) and the note is optional for both (`ChatResolveDialog.jsx`).
-- **ASSUMPTION (needs user confirmation):** message text is shown on one flow without preserving line breaks (no new style); a link to the store's order is not offered (the order may belong to a store the person has no access to) (`ChatReportPage.jsx`).
-- **ASSUMPTION (needs user confirmation):** the queue offers a status filter only; no filter by reason, store or order, because the route supports none.
+## Choices (confirmed)
+- **confirmed by user decision 2026-12-03 (H):** the queue shows the first 80 characters of the reported message as the link text and the full text only on the report page (`chat-copy.js` `excerpt`, `ChatReportsPage.jsx`).
+- **confirmed by user decision 2026-12-03 (H):** both outcomes ask a confirmation (hiding is irreversible, dismissing closes the report for good) and the note is optional for both (`ChatResolveDialog.jsx`).
+- **confirmed by user decision 2026-12-03 (H):** message text is shown on one flow without preserving line breaks (no new style); a link to the store's order is not offered (the order may belong to a store the person has no access to) (`ChatReportPage.jsx`).
+- **confirmed by user decision 2026-12-03 (H):** the queue offers a status filter only; no filter by reason, store or order, because the route supports none.
 
 ## Tests
 - `src/app/App.chat-reports.test.jsx` (11), `e2e/chat-reports.spec.js` (2 tests, desktop + mobile; `--list` only here). Gate: lint clean, build clean, Vitest of this file plus `src/app/routes`, `App.shell`, `App.workflows`, `App.dashboard` 47/47. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).

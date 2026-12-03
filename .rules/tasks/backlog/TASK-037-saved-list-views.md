@@ -1,6 +1,6 @@
 # TASK-037: Saved list views and layouts (client part of backend E11-T04..T06)
 
-- **Status:** Backlog (proposed in autopilot run 16; first slice built under it, see below).
+- **Status:** Backlog (proposed in autopilot run 16; first slice and rollout built; the saved-filter rule is confirmed by user decision 2026-12-03 (H)).
 - **Priority:** P4
 - **Depends on:** store-api E11-T01/T02 (`/system/ui/layouts/{zone}`, `/system/ui/views/{entity}`, store-api run 30, user decision 26b).
 - **Contract** (quoted from `/contracts/backend-notes/2026-12-03-ui-layout-view-preferences.md`): "`GET /views/{entity}?name=` return `{key, name, source, configuration, updatedAt}`: `source` is `user`, `system` or `none`"; "`PUT` … with `{"configuration": {...}}` save the caller's own row. `DELETE` resets it"; "at most 64 KB (`413`)"; "ids `[A-Za-z0-9][A-Za-z0-9._:-]{0,99}`; unnamed view = name `default`".
@@ -18,7 +18,7 @@
 ## Rollout slice (autopilot run 19)
 Entity keys and the filters each list saves (shape `{ version: 1, filters }`, all values strings; `pickFilters` and `useApplySavedFilters` in `src/common/hooks/useSavedFilterKeys.js`, each page keeps a constant `SAVED_KEYS`):
 - `orders` (`/orders`): status, fulfillmentStatus. `returns`: status. `products` (`/catalog/products`): status, categoryId, collectionId. `customers`: relation, hasAccount. `chat-reports` (`/system/chat-reports`): status.
-- **ASSUMPTION (needs user confirmation):** free-text search, date ranges, paging and store-scoped or deep-link ids (`salesChannelId`, `customerId`, `groupId`) are NOT saved: a saved search or date range surprises the next visit, and ids of one store are wrong in another (the saved view is per person, not per store). Source: `SAVED_KEYS` in the five pages.
+- **confirmed by user decision 2026-12-03 (H):** free-text search, date ranges, paging and store-scoped or deep-link ids (`salesChannelId`, `customerId`, `groupId`) are NOT saved: a saved search or date range surprises the next visit, and ids of one store are wrong in another (the saved view is per person, not per store). Source: `SAVED_KEYS` in the five pages.
 Tests: `App.saved-views.test.jsx` (+15: restore, shared link wins, save body and reset toast for each list); the e2e specs of the lists (orders, payments, access, returns, customers, catalog, store-kind, chat-reports) stub `GET /system/ui/views/<entity>` through `noSavedView` (`e2e/support/backend.js`); `--list` only here, host gate pending. Also ran: App.orders, returns, customers, catalog, chat-reports, shell, routes, payments (98/98 with the new ones), lint, build.
 
 ## Host evidence (run 19, recorded run 20)
