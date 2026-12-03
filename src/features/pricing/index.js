@@ -11,3 +11,6 @@ export { CampaignsPage } from './pages/CampaignsPage.jsx';
 export { CampaignPage } from './pages/CampaignPage.jsx';
 // Survey reward assignments (TASK-029, backend E05-T08): platform screen.
 export { SurveyRewardAssignmentsPage } from './pages/SurveyRewardAssignmentsPage.jsx';
+// Slot markdown rules (TASK-028, backend E05-T09).
+export { SlotMarkdownRulesPage } from './pages/SlotMarkdownRulesPage.jsx';
+export { SlotMarkdownRulePage } from './pages/SlotMarkdownRulePage.jsx';

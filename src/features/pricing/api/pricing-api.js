@@ -114,3 +114,46 @@ export async function assignSurveyRewardPromotion(client, storeId, promotionId) 
 export async function unassignSurveyRewardPromotion(client, storeId, promotionId) {
   await client.delete(`${rewardBase(storeId)}/${segment(promotionId)}`);
 }
+
+// Slot markdown rules (TASK-028 slice 1; backend E05-T09, ADR-046; `SlotMarkdownController`, `pricing.manage` in the path
+// store or `platform.pricing.manage`). A rule changes through a full replace (`PATCH`) that carries its `version` (409 when
+// stale). Resource kinds are `FACILITY` and `SESSION` only; weekdays 1 (Monday) to 7 (Sunday); discounts, occupancy and
+// multipliers are in basis points (1/100 of a percent). Lists answer `{ data, meta }`.
+
+/** `GET /slot-markdown-rules?page=&limit=`: rules with their tiers (`SlotMarkdownRuleView`). */
+export async function listSlotMarkdownRules(client, storeId, params = {}, signal) {
+  return toPage(await client.get(`${base(storeId)}/pricing/slot-markdown-rules`, { query: clean({ page: 0, limit: 20, ...params }), signal }));
+}
+
+/** `GET /slot-markdown-rules/{id}`. */
+export async function fetchSlotMarkdownRule(client, storeId, ruleId, signal) {
+  const { data } = await client.get(`${base(storeId)}/pricing/slot-markdown-rules/${segment(ruleId)}`, { signal });
+  return data;
+}
+
+/** `POST /slot-markdown-rules`: not replay-safe (a replay is a second rule; overlapping tiers of one rule are refused, two rules are not). */
+export async function createSlotMarkdownRule(client, storeId, body) {
+  const { data } = await client.post(`${base(storeId)}/pricing/slot-markdown-rules`, body);
+  return data;
+}
+
+/** `PATCH /slot-markdown-rules/{id}`: replaces every field; `version` is required. */
+export async function updateSlotMarkdownRule(client, storeId, ruleId, body) {
+  const { data } = await client.patch(`${base(storeId)}/pricing/slot-markdown-rules/${segment(ruleId)}`, body);
+  return data;
+}
+
+/** `DELETE /slot-markdown-rules/{id}`. */
+export async function deleteSlotMarkdownRule(client, storeId, ruleId) {
+  await client.delete(`${base(storeId)}/pricing/slot-markdown-rules/${segment(ruleId)}`);
+}
+
+/**
+ * `POST /slot-markdown-rules/preview`: the price of one slot for the given facts; nothing is saved. Answers `{ amount,
+ * currencyCode, source (BASE | OVERRIDE | MARKDOWN), ruleId, tierId, overrideId, discountBp, multiplierBp, occupancyBp,
+ * excludesPromotions, evaluatedAt, nextChangeAt }`.
+ */
+export async function previewSlotPrice(client, storeId, body) {
+  const { data } = await client.post(`${base(storeId)}/pricing/slot-markdown-rules/preview`, body);
+  return data;
+}

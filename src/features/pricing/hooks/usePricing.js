@@ -154,3 +154,43 @@ export function useUnassignSurveyReward(storeId) {
   const client = useApiClient();
   return useRewardWrite(storeId, (promotionId) => api.unassignSurveyRewardPromotion(client, storeId, promotionId));
 }
+
+export function useSlotMarkdownRules(storeId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.list({ kind: 'slot-markdown-rules', storeId, ...params }),
+    queryFn: ({ signal }) => api.listSlotMarkdownRules(client, storeId, params, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useSlotMarkdownRule(storeId, ruleId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.detail({ kind: 'slot-markdown-rule', id: ruleId, storeId }),
+    queryFn: ({ signal }) => api.fetchSlotMarkdownRule(client, storeId, ruleId, signal),
+    enabled: enabled && Boolean(ruleId),
+  });
+}
+
+export function useCreateSlotMarkdownRule(storeId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.createSlotMarkdownRule(client, storeId, body));
+}
+
+export function useUpdateSlotMarkdownRule(storeId, ruleId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.updateSlotMarkdownRule(client, storeId, ruleId, body));
+}
+
+export function useDeleteSlotMarkdownRule(storeId) {
+  const client = useApiClient();
+  return usePricingWrite((ruleId) => api.deleteSlotMarkdownRule(client, storeId, ruleId));
+}
+
+/** A preview reads nothing stored and writes nothing: a mutation, so it runs only when asked. */
+export function usePreviewSlotPrice(storeId) {
+  const client = useApiClient();
+  return useMutation({ mutationFn: (body) => api.previewSlotPrice(client, storeId, body) });
+}
