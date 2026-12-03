@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, FilterBar, LinkButton, LoadingState, Pagination, Select, useUrlFilters } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
+import { FollowUpRulesCard } from '../components/FollowUpRulesCard.jsx';
 import { AssignDialog, ContactDialog, ReplyDialog, StatusDialog } from '../components/FollowUpDialogs.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, useFollowUps, useSurvey } from '../hooks/useSurveys.js';
@@ -57,6 +58,7 @@ function Queue({ storeId, surveyId }) {
   return (
     <div className="stack">
       <PageActions><LinkButton to={`/feedback/surveys/${encodeURIComponent(surveyId)}`} icon="arrow-left">Back to the survey</LinkButton></PageActions>
+      {survey.data && survey.data.scopeType !== 'platform' && survey.data.status !== 'closed' && <FollowUpRulesCard storeId={storeId} survey={survey.data} />}
       <Card title="Queue">
         <div className="stack">
           <FilterBar>

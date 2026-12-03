@@ -315,3 +315,34 @@ export function useSetAnswerFeatured(storeId, surveyId) {
   const client = useApiClient();
   return useMutation({ mutationFn: ({ responseId, questionKey, featured }) => api.setAnswerFeatured(client, storeId, surveyId, responseId, questionKey, featured) });
 }
+
+const rulesKey = (storeId, surveyId) => feedbackKeys.detail({ kind: 'survey-follow-up-rules', id: surveyId, storeId });
+
+export function useFollowUpRules(storeId, surveyId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: rulesKey(storeId, surveyId),
+    queryFn: ({ signal }) => api.fetchFollowUpRules(client, storeId, surveyId, signal),
+    retry: false,
+  });
+}
+
+/** Saving the rules moves the survey's settings version, so the survey is refreshed too. */
+export function useSaveFollowUpRules(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: rulesKey(storeId, surveyId) });
+    queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+  };
+  return useMutation({
+    mutationFn: (body) => api.putFollowUpRules(client, storeId, surveyId, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(rulesKey(storeId, surveyId), saved);
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+    },
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}

@@ -266,3 +266,18 @@ export async function setAnswerFeatured(client, storeId, surveyId, responseId, q
   await client.delete(url);
   return null;
 }
+
+/**
+ * `GET …/follow-up-rules` (backend E16-T16): `{ version, rules: [{ key, questionKey, op, value }] }`; `version` is the survey's
+ * settings version. `PUT` replaces every rule with `{ version, rules }` and answers the same shape with the new version
+ * (400 for an invalid rule or when nothing would change, 409 stale or closed).
+ */
+export async function fetchFollowUpRules(client, storeId, surveyId, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/follow-up-rules`, { signal });
+  return { version: data?.version, rules: data?.rules ?? [] };
+}
+
+export async function putFollowUpRules(client, storeId, surveyId, body) {
+  const { data } = await client.put(`${base(storeId)}/${segment(surveyId)}/follow-up-rules`, body);
+  return { version: data?.version, rules: data?.rules ?? [] };
+}

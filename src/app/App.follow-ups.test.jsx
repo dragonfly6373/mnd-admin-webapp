@@ -11,6 +11,9 @@ const ITEM = {
   id: 'f1', surveyId: 'sv1', responseId: 'r1', reason: 'rule', ruleKey: 'low_nps', status: 'open', assigneeAuthIdentityId: null, internalNote: null,
   reply: null, repliedAt: null, hasAccount: true, hasContact: true, version: 2, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z',
 };
+const RULES = 'GET /stores/s1/feedback/surveys/sv1/follow-up-rules';
+const PUT_RULES = 'PUT /stores/s1/feedback/surveys/sv1/follow-up-rules';
+const WITH_NPS = { ...SURVEY, current: { version: 1, defaultLocale: 'vi', respondentMode: 'identified', questions: [{ key: 'nps', type: 'nps', label: { vi: 'Giới thiệu?' } }, { key: 'why', type: 'text', label: { vi: 'Vì sao?' } }], profileFields: [] } };
 const LIST = 'GET /stores/s1/feedback/surveys/sv1/follow-ups';
 const ROUTE = (suffix) => `/stores/s1/feedback/surveys/sv1/follow-ups/f1/${suffix}`;
 
@@ -24,6 +27,7 @@ async function at(path, me = meResponse()) {
   view.backend.on('POST /auth/login', sessionLogin());
   view.backend.fallback('GET /stores/s1/settings', ok(SETTINGS));
   view.backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(SURVEY));
+  view.backend.fallback(RULES, ok({ version: 5, rules: [] }));
   await pasteIdToken();
   return view;
 }
@@ -97,5 +101,36 @@ describe('survey follow-ups', () => {
     const { backend } = await at('/feedback/surveys/sv1/follow-ups', meResponse({ stores: [{ storeId: 's1', permissions: ['catalog.read'] }] }));
     await screen.findByText(/access/i, {}, { timeout: 5000 });
     expect(backend.last(LIST)).toBeUndefined();
+  });
+
+  it('edits the follow-up rules: only scale questions, the survey version, replace-all', async () => {
+    const { backend, container } = await at('/feedback/surveys/sv1/follow-ups');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(WITH_NPS));
+    backend.fallback(LIST, page([]));
+    backend.fallback(RULES, ok({ version: 7, rules: [{ key: 'low_nps', questionKey: 'nps', op: 'lte', value: 6 }] }));
+    expect(await screen.findByDisplayValue('low_nps', {}, { timeout: 5000 })).toBeTruthy();
+    const question = screen.getByLabelText('When the answer to');
+    expect(within(question).queryByRole('option', { name: 'Vì sao?' })).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+    backend.on(PUT_RULES, ok({ version: 8, rules: [{ key: 'low_nps', questionKey: 'nps', op: 'lte', value: 5 }] }));
+    fireEvent.change(screen.getByLabelText('Score'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save rules' }));
+    expect(await toast('Rules saved')).toBeTruthy();
+    expect(backend.last(PUT_RULES).body).toEqual({ version: 7, rules: [{ key: 'low_nps', questionKey: 'nps', op: 'lte', value: 5 }] });
+  });
+
+  it('refuses an out-of-range score without a request and shows the backend reason otherwise', async () => {
+    const { backend } = await at('/feedback/surveys/sv1/follow-ups');
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(WITH_NPS));
+    backend.fallback(LIST, page([]));
+    backend.fallback(RULES, ok({ version: 7, rules: [{ key: 'low_nps', questionKey: 'nps', op: 'lte', value: 6 }] }));
+    fireEvent.change(await screen.findByLabelText('Score', {}, { timeout: 5000 }), { target: { value: '11' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save rules' }));
+    expect(await screen.findByText(/Use 0 to 10/)).toBeTruthy();
+    expect(backend.calls.filter((c) => c.method === 'PUT')).toHaveLength(0);
+    backend.on(PUT_RULES, fail(409, 'CONFLICT', 'The survey was changed'));
+    fireEvent.change(screen.getByLabelText('Score'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save rules' }));
+    expect(await screen.findByText(/reloaded/)).toBeTruthy();
   });
 });
