@@ -36,10 +36,10 @@ Backend re-read at activation: `BookingStaffController`, `BookingInstanceControl
 
 **Request sent:** `/contracts/backend-requests/ADMIN-REQ-2026-12-02-booking-schedule-reads.md`: no route reads a resource's saved weekly rules or closures, so the editor starts empty and lists only closures added in the current visit (provisional).
 
-**ASSUMPTION (needs user confirmation):** without a schedule read, the schedule editor starts empty, says that saving replaces the whole schedule and asks for a confirmation before sending (`ScheduleCard.jsx`).
-**ASSUMPTION (needs user confirmation):** closed-period times are entered in the browser's local time and sent as UTC instants, not in the resource's zone (`BlackoutsCard.jsx`; same convention as pricing windows).
-**ASSUMPTION (needs user confirmation):** the cancel reason is a typed code (1-64 of letters, digits, `_`, `.`, `-`) with no fixed list, because the backend defines none (`TransitionDialog.jsx`).
-**ASSUMPTION (needs user confirmation):** the variant and venue are typed IDs; there is no picker (the backend checks that the variant is bookable and unlinked).
+**Confirmed by user decision 2026-12-03:** without a schedule read, the schedule editor starts empty, says that saving replaces the whole schedule and asks for a confirmation before sending (`ScheduleCard.jsx`). (confirmed by user decision 2026-12-03)
+**Confirmed by user decision 2026-12-03:** closed-period times are entered in the browser's local time and sent as UTC instants, not in the resource's zone (`BlackoutsCard.jsx`; same convention as pricing windows). (confirmed by user decision 2026-12-03)
+**Confirmed by user decision 2026-12-03:** the cancel reason is a typed code (1-64 of letters, digits, `_`, `.`, `-`) with no fixed list, because the backend defines none (`TransitionDialog.jsx`). (confirmed by user decision 2026-12-03)
+**Confirmed by user decision 2026-12-03:** the variant and venue are typed IDs; there is no picker (the backend checks that the variant is bookable and unlinked). (confirmed by user decision 2026-12-03)
 **Not built:** a calendar grid; slot price display (E17-T10 prices are storefront-side); slot markdown rules (TASK-028).
 
 **Verified 2026-12-02:** `npm run lint` clean; scoped Vitest (booking utils 14, `App.booking.test.jsx` 16, `table.test.jsx`, routes, shell, architecture): 91 passed. `npx playwright test --list`: 104 tests (new `e2e/booking.spec.js`). **DEFERRED: full suite and build (resource check: MemAvailable about 1.5 GiB, below 2 GiB).** **Host e2e pending** (`npx playwright test --workers=1`, new case at desktop and phone width). Live: SKIPPED: host-only (live suite).
@@ -49,7 +49,7 @@ At `6956852`: `npm run lint` clean, `npm run build` clean, stubbed `npx playwrig
 
 ## Alignment with the schedule read (2026-12-03, autopilot run 4)
 Backend E17-T15 (ADR-078) answered `ADMIN-REQ-2026-12-02-booking-schedule-reads` (reply in `/contracts/backend-requests/processed/`): `GET /stores/{storeId}/booking/resources/{resourceId}/schedule` (`booking.read`) returns `{ resourceId, rules, blackouts }` (every live rule; closures that end after now, soonest first; a past closure is not listed; another store's or unknown resource 404). **Built:** `fetchSchedule`, `useSchedule`; `ScheduleCard` starts from the saved rules (loading and error states) and keeps the confirmation before the replace-all `PUT`; `BlackoutsCard` lists the future closures from the read (add and remove refresh it) and no longer keeps a local "added in this visit" list. The provisional wording ("starts empty", "no read") is removed. e2e `booking.spec.js` has the schedule stub. The two schedule/closure ASSUMPTIONs above about the missing read are superseded; the others stay open (closure times in browser local time, typed cancel reason code, typed variant and venue IDs).
-**ASSUMPTION (needs user confirmation):** the confirmation before a schedule replace is kept although the saved rules are now shown (the `PUT` still removes every rule not on screen) (`ScheduleCard.jsx`).
+**Confirmed by user decision 2026-12-03:** the confirmation before a schedule replace is kept although the saved rules are now shown (the `PUT` still removes every rule not on screen) (`ScheduleCard.jsx`). (confirmed by user decision 2026-12-03)
 **Verified 2026-12-03:** see TASK-029 slice 7 verification line (same gate run).
 
 ## Host evidence for the schedule alignment (2026-12-03, orchestrator, run 4 result)

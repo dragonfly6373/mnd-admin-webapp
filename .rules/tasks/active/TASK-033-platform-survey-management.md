@@ -25,3 +25,6 @@ The store survey API functions, hooks and pages already take `storeId` as their 
 **Gate (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 730/730 (96 files); `npm run build` clean; `npx playwright test --list`: 106 tests (no existing screen gained a read: the platform pages are separate routes). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
 **Gate slice 2 (2026-12-03):** `npx eslint .` clean; `App.platform-surveys` 5/5 (new retire case); full vitest, build and list rerun below.
 Full gate for slice 2: lint clean; vitest 731/731; build clean; `playwright test --list` 106. Host e2e pending. Live: SKIPPED: host-only (live suite). No `src/styles/` change.
+
+## Host evidence for run 6 (2026-12-03, orchestrator, run 6 result)
+At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorkers=1`), build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The two ASSUMPTIONs above are NOT confirmed yet and stay open.

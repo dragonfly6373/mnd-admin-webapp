@@ -112,8 +112,8 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - Writes: a `PUT` that gets no answer locks the form and offers "Send again" with the same body. A `POST` (create) is not replay-safe, so an unknown outcome locks the form and tells the person to check the list before creating again.
 - Deactivation is a status change to `draft` (the backend has no delete, Q5).
 
-**ASSUMPTION (needs user confirmation):** there is no route to look up price sets, so the price set ID is a typed field (the ID is shown in the variant prices drawer). A picker would need a backend read; propose it only if staff find the typed ID hard to use.
-**ASSUMPTION (needs user confirmation):** date-times are entered in the browser's local time and sent as UTC instants (same convention as the order list filters).
+**Confirmed by user decision 2026-12-03:** there is no route to look up price sets, so the price set ID is a typed field (the ID is shown in the variant prices drawer). A picker would need a backend read; propose it only if staff find the typed ID hard to use. (confirmed by user decision 2026-12-03)
+**Confirmed by user decision 2026-12-03:** date-times are entered in the browser's local time and sent as UTC instants (same convention as the order list filters). (confirmed by user decision 2026-12-03)
 
 **Verified 2026-12-02:** `npx eslint` (changed folders) clean; `npx vitest run --maxWorkers=2`: 77 files / 612 tests passed (new: `App.pricing.test.jsx` 8, `price-list-form.test.js` 10); `npm run build` clean; `npx playwright test --list`: 100 tests (new `e2e/pricing.spec.js`). **Host e2e pending** (`npx playwright test --workers=1`, new case at desktop and phone width; screenshots and axe unreviewed). Live: SKIPPED: host-only (live suite).
 
@@ -125,8 +125,8 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 - Read-only cases are decided from the shape the backend returns, never from a message: a promotion whose `type` is not `standard`, or whose method has `maxQuantity`, `applyToQuantity`, `buyRulesMinQuantity` or buy rules (backend policy (b)); a campaign whose `campaignType` is not `STANDARD` (policy (a)). The form is disabled and the reason is shown; nothing is sent.
 - The campaign picker offers only standard campaigns (plus the promotion's own, so a saved link is not lost). Budget `limit` empty = no cap (policy (d)). Creates return `200` (policy (e)).
 
-**ASSUMPTION (needs user confirmation):** the campaign picker and filter read the first 100 campaigns (`MAX_PAGE`); with more, the rest are not offered (there is no search route).
-**ASSUMPTION (needs user confirmation):** promotion codes are sent as typed (trimmed). The backend brief says nothing about case folding, so the admin does not upper-case them.
+**Confirmed by user decision 2026-12-03:** the campaign picker and filter read the first 100 campaigns (`MAX_PAGE`); with more, the rest are not offered (there is no search route). (confirmed by user decision 2026-12-03)
+**Confirmed by user decision 2026-12-03:** promotion codes are sent as typed (trimmed). The backend brief says nothing about case folding, so the admin does not upper-case them. (confirmed by user decision 2026-12-03)
 
 **Verified 2026-12-02:** `npx eslint .` clean; `npx vitest run --maxWorkers=2`: 78 files / 630 tests (new: `App.pricing.test.jsx` now 17 tests, `promotion-form.test.js` 9). Two tests (`App.feedback`, `App.routes`) failed once in that full run under host load and passed when run alone (known load flake, see TASK-011 notes). **DEFERRED: full suite rerun (resource check: MemAvailable=750 MiB, load average 48; the rerun was killed). The scoped runs (`App.pricing`, `features/pricing`, the two flaky files) passed after the last code change.** `npm run build` clean. `npx playwright test --list`: 102 tests (`e2e/pricing.spec.js`, 2 cases). **Host e2e pending.** Live: SKIPPED: host-only (live suite).
 

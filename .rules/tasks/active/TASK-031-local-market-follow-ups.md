@@ -32,3 +32,6 @@ Slice 1 (clusters) is **unblocked** (the read contract exists since backend E19-
 **ASSUMPTION (needs user confirmation):** suspending a cluster asks no confirmation dialog (it is one click, reversible by Reactivate) (`ClusterFormPage.jsx`).
 **ASSUMPTION (needs user confirmation):** no delete: the backend has no delete route.
 **Gate (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 735/735 (97 files) after removing the cluster entry from the unavailable-routes test in `route-table.test.js`; `npm run build` clean; `npx playwright test --list`: 106 tests (no existing screen gained a read). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (icon `plus` and `arrow-left` already declared; `map-marker-radius-outline` was in the nav).
+
+## Host evidence for slice 1 (2026-12-03, orchestrator, run 6 result)
+At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745, build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The slice 1 ASSUMPTIONs stay open (not yet confirmed).

@@ -27,3 +27,6 @@
 **ASSUMPTION (needs user confirmation):** "Delete" removes a rule (the backend has a delete route); the confirmation also mentions draft as the way to pause one.
 **Not built:** slot price overrides (`/slot-price-overrides`), slice 2.
 **Gate (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 744/745 (99 files): the one failure, `App.pricing` "explains in a market stall…", passed on a rerun alone (17/17), the known load flake; `npm run build` clean; `npx playwright test --list`: 106 tests (new routes only). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (reused `clock-outline`, `delete-outline`, `plus`).
+
+## Host evidence for slice 1 (2026-12-03, orchestrator, run 6 result)
+At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (the `App.pricing` market-stall flake did not recur), build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The slice 1 ASSUMPTIONs stay open (not yet confirmed).
