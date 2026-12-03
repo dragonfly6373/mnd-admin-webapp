@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { Button, Card, DataTable, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState } from '@common/components/ui';
+import { RolePermissionEditor } from '../components/RolePermissionEditor.jsx';
 import { RoleAssignmentForm } from '../components/RoleAssignmentForm.jsx';
 import { RoleRevokeDialog } from '../components/RoleRevokeDialog.jsx';
 import { RolesNotice } from '../components/RolesNotice.jsx';
-import { useCanGrantRoles, usePlatformRoles } from '../hooks/usePlatformRoles.js';
+import { useCanGrantRoles, useCanManageRoles, useIamRoutesLive, usePlatformRoles } from '../hooks/usePlatformRoles.js';
 import { ROLES_LIST } from '../utils/role-copy.js';
 
 function RoleDetail({ role }) {
   const [removing, setRemoving] = useState(null);
+  const live = useIamRoutesLive();
+  const canManage = useCanManageRoles();
+  const editable = live && canManage;
   return (
     <div className="stack">
       <PageActions>
@@ -35,6 +39,7 @@ function RoleDetail({ role }) {
           </ul>
         )}
       </Card>
+      {editable && <RolePermissionEditor role={role} />}
       <Card title="Holders">
         <DataTable
           caption={`Holders of ${role.name}`}

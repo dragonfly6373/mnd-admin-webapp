@@ -30,3 +30,13 @@ export function readOidcConfig(env = import.meta.env, origin = globalThis.locati
     devMode: Boolean(env.DEV),
   };
 }
+
+/**
+ * Whether the mnd-iam-api only routes are reachable (TASK-032 slice c: permission catalog, add/remove a permission on a
+ * platform role, role audit). They exist only after the IAM cutover (user decision 25), before it store-api answers 404.
+ * `VITE_IAM_ROUTES_LIVE=true` turns the controls on; anything else (default) hides them. Read at call time.
+ * @param {Record<string, string|undefined>} [env]
+ */
+export function iamRoutesLive(env = import.meta.env) {
+  return String(env.VITE_IAM_ROUTES_LIVE ?? '').trim().toLowerCase() === 'true';
+}

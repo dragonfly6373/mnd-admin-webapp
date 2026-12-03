@@ -22,3 +22,30 @@ export function describeRoleFailure(error) {
   if (!isApiRequestError(error)) return describeError(error).body;
   return BY_KIND[error.kind] ?? describeError(error).body;
 }
+
+// Slice c (TASK-032): mnd-iam-api only, behind VITE_IAM_ROUTES_LIVE.
+export const AUDIT_PATH = '/system/roles/audit';
+
+/** Failure wording for adding or removing a permission. The 409 reason (`templatePermission`, `lastManager`) is read from the message. */
+export function describePermissionFailure(error) {
+  if (!isApiRequestError(error)) return describeError(error).body;
+  const text = error.errors.map((e) => e.message).join(' ');
+  if (error.kind === ErrorKind.CONFLICT) {
+    if (/templatePermission/i.test(text)) return 'This permission belongs to the role template and is restored by the platform, so it cannot be removed.';
+    if (/lastManager/i.test(text)) return 'The platform must keep at least one staff user holding the role management permission, so this change was refused.';
+    return 'The role changed in the meantime, or the platform refused this change. It was reloaded.';
+  }
+  if (error.kind === ErrorKind.FORBIDDEN) return 'You cannot change this role: it needs the role management permission, a sign-in with two-step verification, and the permission you are changing.';
+  if (error.kind === ErrorKind.NOT_FOUND) return 'The role, or the permission on it, was not found. It may already have been removed.';
+  if (error.kind === ErrorKind.VALIDATION) return 'The permission code was refused. Pick one from the catalog.';
+  return describeError(error).body;
+}
+
+export const isTemplateRefusal = (error) => isApiRequestError(error) && error.kind === ErrorKind.CONFLICT && /templatePermission/i.test(error.errors.map((e) => e.message).join(' '));
+
+export const AUDIT_ACTION = {
+  granted: 'Role assigned',
+  revoked: 'Role removed',
+  permissionAdded: 'Permission added',
+  permissionRemoved: 'Permission removed',
+};

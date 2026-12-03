@@ -3,7 +3,8 @@ import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { createQueryKeys } from '@common/query/query-keys.js';
 import { StepUpAction, useAccess, useStepUp } from '@features/iam';
 import * as api from '../api/platform-role-api.js';
-import { ROLES_GRANT } from '../utils/role-copy.js';
+import { iamRoutesLive } from '@common/config/env.js';
+import { ROLES_GRANT, ROLES_MANAGE } from '../utils/role-copy.js';
 
 export const roleKeys = createQueryKeys('system-platform-roles');
 
@@ -40,5 +41,52 @@ export function useRoleAssignment(kind, roleId) {
     onError: (error) => {
       if (['conflict', 'not-found'].includes(error?.kind)) refresh();
     },
+  });
+}
+
+/** Slice c (TASK-032): true when the IAM-only routes are live (VITE_IAM_ROUTES_LIVE). Off hides the editor and the audit link. */
+export const useIamRoutesLive = () => iamRoutesLive();
+
+/** Whether the person holds `platform.roles.manage` (the editor is shown only to them; the backend answers 403 otherwise). */
+export const useCanManageRoles = () => useAccess().grants.platform.has(ROLES_MANAGE);
+
+/** The permission catalog `[{ code, description }]`. Only requested when `enabled`. */
+export function usePermissionCatalog(enabled) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: roleKeys.list({ catalog: true }),
+    queryFn: ({ signal }) => api.listPlatformPermissions(client, signal),
+    enabled,
+    retry: false,
+  });
+}
+
+/** Add (`'add'`) or remove a permission code on a role, with a PLATFORM_ROLE_CHANGE proof bound to `<roleId>:<code>`. */
+export function useRolePermissionChange(kind, roleId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const { withStepUp } = useStepUp();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: roleKeys.all });
+  return useMutation({
+    mutationFn: (code) =>
+      withStepUp(
+        (headers) => (kind === 'add' ? api.addPlatformRolePermission(client, roleId, code, { headers }) : api.removePlatformRolePermission(client, roleId, code, { headers })),
+        { action: StepUpAction.PLATFORM_ROLE_CHANGE, targetRef: `${roleId}:${code}` },
+      ),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (['conflict', 'not-found'].includes(error?.kind)) refresh();
+    },
+  });
+}
+
+/** One page of the permission and assignment audit, newest first. */
+export function useRoleAudit(params, enabled) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: roleKeys.list({ audit: params }),
+    queryFn: ({ signal }) => api.listPlatformRoleAudit(client, params, signal),
+    enabled,
+    retry: false,
   });
 }

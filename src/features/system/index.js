@@ -11,3 +11,4 @@ export { DashboardPage } from './pages/DashboardPage.jsx';
 // Platform roles (TASK-032).
 export { PlatformRolesPage } from './pages/PlatformRolesPage.jsx';
 export { PlatformRolePage } from './pages/PlatformRolePage.jsx';
+export { PlatformRoleAuditPage } from './pages/PlatformRoleAuditPage.jsx';

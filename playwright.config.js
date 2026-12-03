@@ -26,6 +26,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     // Real env vars win over .env files in Vite: force the dev "paste an ID token" sign-in and the default API path.
-    env: { VITE_OIDC_ISSUER: '', VITE_OIDC_CLIENT_ID: '', VITE_API_BASE_URL: '/api' },
+    env: { VITE_OIDC_ISSUER: '', VITE_OIDC_CLIENT_ID: '', VITE_API_BASE_URL: '/api', VITE_IAM_ROUTES_LIVE: 'true' },
   },
 });

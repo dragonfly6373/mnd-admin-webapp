@@ -32,3 +32,14 @@
 
 ## Host evidence (run 15, recorded run 16)
 PASSED on host e2e (scoped gate) at 8e9fb70 (orchestrator, 2026-12-04): lint clean, vitest (changed) 407/407, build clean, `e2e/platform-roles.spec.js` 4/4 (desktop + mobile); log `logs/host-gate-admin-scoped-8e9fb70.log`. `main` = `sandbox/main` = `8e9fb70`.
+
+## Slice c built (autopilot run 16, 2026-12-03)
+Answer quoted from `/contracts/iam-requests/processed/IAM-REQ-2026-12-03-admin-platform-role-permissions-and-audit.ANSWER.md` (mnd-iam-api run 14, `main` e36b3e3): "`GET /system/iam/platform-permissions`", "`POST …/{roleId}/permissions` body {permission}, X-Step-Up-Token (PLATFORM_ROLE_CHANGE bound to <roleId>:<permissionCode>) -> 201", "`DELETE …/permissions/{permissionCode}` -> 204", "`GET …/audit?roleId=&userId=&page=&limit=` … page counts from 0, limit 1..200, default 50", "`409` `templatePermission`", "Read gate: platform.roles.manage OR platform.roles.grant … The screen should show the editor only to platform.roles.manage holders."
+- **Switch:** `VITE_IAM_ROUTES_LIVE=true` (default off; documented in README and `.env.example`; read by `iamRoutesLive()`). These routes exist only in mnd-iam-api: reachable at `/api/system/iam/**` after the cutover (decision 25); before it store-api answers 404. Off: no editor, no "Permission audit" link, no request; `/system/roles/audit` shows "Audit is not available yet". The operator sets it to true at the cutover.
+- **Editor** (`RolePermissionEditor.jsx`, only with the switch on and `platform.roles.manage`): add from the catalog (codes the role lacks) with step-up; remove with confirmation then step-up. The role view cannot tell template permissions, so every code has Remove; a 409 `templatePermission` shows its reason and hides that control for the visit. `lastManager` 409 has its own copy.
+- **Audit** (`PlatformRoleAuditPage.jsx`, `platform.roles.grant`, the code the list needs): table, role ID and user ID filters, paging 50.
+- **ASSUMPTION (needs user confirmation):** the 409 reason (`templatePermission`, `lastManager`) is read from the error message text; the answer lists the reasons but not the field that carries them (`role-copy.js` `describePermissionFailure`).
+- **ASSUMPTION (needs user confirmation):** removing a permission asks one confirmation then step-up (same as removing a holder); adding asks step-up only (`RolePermissionEditor.jsx`).
+- **ASSUMPTION (needs user confirmation):** the audit route is gated by `platform.roles.grant` (not manage), matching the list; IAM allows either.
+- **Tests:** `src/app/App.platform-role-permissions.test.jsx` (switch off and on), `e2e/platform-roles.spec.js` (new test, switch on; `--list` only here). Gate: lint, vitest 14/14 (this and the run-15 file), build. Live: SKIPPED: host-only (live suite). Host e2e pending.
+- **Status:** all three slices built; open: host e2e of slice c, the cutover switch, the user confirmations.

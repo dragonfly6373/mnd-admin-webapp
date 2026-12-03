@@ -31,3 +31,40 @@ export async function grantPlatformRole(client, roleId, userId, { headers } = {}
 export async function revokePlatformRole(client, roleId, userId, { headers } = {}) {
   await client.delete(`${BASE}/${segment(roleId)}/assignments/${segment(userId)}`, { headers });
 }
+
+// Slice c (TASK-032), mnd-iam-api ONLY (IAM run 14, E02-T07): reachable at `/api/system/iam/**` after the cutover; before it
+// store-api answers 404. The screens call these only when `iamRoutesLive()` (VITE_IAM_ROUTES_LIVE) is on.
+
+/** `GET /system/iam/platform-permissions` -> `[{ code, description }]`, the whole catalog (22 codes). */
+export async function listPlatformPermissions(client, signal) {
+  const { data } = await client.get('/system/iam/platform-permissions', { signal });
+  return data ?? [];
+}
+
+/**
+ * `POST …/{roleId}/permissions` body `{ permission }` + step-up (PLATFORM_ROLE_CHANGE, target `<roleId>:<code>`) -> 201 with the
+ * role. Replay: 201, nothing changes. 400 not in the catalog, 404 role, 403 caller lacks `platform.roles.manage` or the
+ * permission itself, 409 `lastManager`.
+ */
+export async function addPlatformRolePermission(client, roleId, permission, { headers } = {}) {
+  const { data } = await client.post(`${BASE}/${segment(roleId)}/permissions`, { permission }, { headers });
+  return data;
+}
+
+/** `DELETE …/{roleId}/permissions/{code}` -> 204. 404 `permissionNotOnRole`, 409 `templatePermission` or `lastManager`. */
+export async function removePlatformRolePermission(client, roleId, permission, { headers } = {}) {
+  await client.delete(`${BASE}/${segment(roleId)}/permissions/${segment(permission)}`, { headers });
+}
+
+/**
+ * `GET …/audit?roleId=&userId=&page=&limit=` -> `{ data: [{ at, action, roleId, roleCode, userId?, permission?, actorUserId }],
+ * meta: { total, page, limit } }`, newest first, page from 0, limit 1..200 (default 50). Normalized to `{ rows, total, page, limit }`.
+ */
+export async function listPlatformRoleAudit(client, { page = 0, limit = 50, roleId, userId } = {}, signal) {
+  const query = { page, limit };
+  if (roleId) query.roleId = roleId;
+  if (userId) query.userId = userId;
+  const { data, meta } = await client.get(`${BASE}/audit`, { query, signal });
+  const rows = data ?? [];
+  return { rows, total: meta?.total ?? rows.length, page: meta?.page ?? page, limit: meta?.limit ?? limit };
+}

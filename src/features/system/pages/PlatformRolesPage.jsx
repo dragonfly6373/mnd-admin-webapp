@@ -1,13 +1,20 @@
 import { Link } from 'react-router';
-import { Alert, DataTable, EmptyState } from '@common/components/ui';
+import { Alert, DataTable, EmptyState, LinkButton } from '@common/components/ui';
 import { RolesNotice } from '../components/RolesNotice.jsx';
-import { useCanGrantRoles, usePlatformRoles } from '../hooks/usePlatformRoles.js';
-import { rolePath } from '../utils/role-copy.js';
+import { PageActions } from '@common/components/layout/PageChrome.jsx';
+import { useCanGrantRoles, useIamRoutesLive, usePlatformRoles } from '../hooks/usePlatformRoles.js';
+import { AUDIT_PATH, rolePath } from '../utils/role-copy.js';
 
 function RoleTable() {
   const roles = usePlatformRoles();
+  const live = useIamRoutesLive();
   return (
     <div className="stack">
+      {live && (
+        <PageActions>
+          <LinkButton to={AUDIT_PATH}>Permission audit</LinkButton>
+        </PageActions>
+      )}
       <p className="text-muted">
         Platform roles bundle platform permissions. Open a role to see its permissions and who holds it, and to assign or remove it.
         Creating or editing a role is not offered here: the backend only lets you assign the roles that exist.
