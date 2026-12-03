@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
-import { Card, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState } from '@common/components/ui';
+import { Button, Card, DataTable, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState } from '@common/components/ui';
+import { RoleAssignmentForm } from '../components/RoleAssignmentForm.jsx';
+import { RoleRevokeDialog } from '../components/RoleRevokeDialog.jsx';
 import { RolesNotice } from '../components/RolesNotice.jsx';
 import { useCanGrantRoles, usePlatformRoles } from '../hooks/usePlatformRoles.js';
 import { ROLES_LIST } from '../utils/role-copy.js';
 
 function RoleDetail({ role }) {
+  const [removing, setRemoving] = useState(null);
   return (
     <div className="stack">
       <PageActions>
@@ -31,6 +35,21 @@ function RoleDetail({ role }) {
           </ul>
         )}
       </Card>
+      <Card title="Holders">
+        <DataTable
+          caption={`Holders of ${role.name}`}
+          columns={[
+            { id: 'user', header: 'User ID', rowHeader: true, cell: (id) => <code className="text-mono">{id}</code> },
+            { id: 'actions', header: 'Actions', align: 'end', cell: (id) => <Button onClick={() => setRemoving(id)} aria-label={`Remove ${role.name} from ${id}`}>Remove</Button> },
+          ]}
+          rows={role.holderUserIds}
+          getRowId={(id) => id}
+          getRowLabel={(id) => `holder ${id}`}
+          empty={<EmptyState title="No holders"><p className="text-muted">Nobody holds this role yet.</p></EmptyState>}
+        />
+      </Card>
+      <RoleAssignmentForm role={role} />
+      {removing && <RoleRevokeDialog key={removing} role={role} userId={removing} onClose={() => setRemoving(null)} />}
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
-import { meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
+import { LATER, fail, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
 
 const ADMIN = {
   id: 'r-admin', code: 'platform-admin', name: 'Platform admin', description: 'Every platform permission',
@@ -52,5 +52,74 @@ describe('platform roles: list and detail', () => {
     const { backend } = await at('/system/roles', meWith('platform.roles.manage'));
     expect((await screen.findAllByText(/access/i, {}, { timeout: 5000 })).length).toBeGreaterThan(0);
     await waitFor(() => expect(backend.last(ROLES)).toBeUndefined());
+  });
+});
+
+const toast = (text) => within(screen.getByRole('region', { name: 'Notifications' })).findByText(text);
+
+async function verifyWithTotp(backend, target) {
+  expect(await screen.findByRole('heading', { name: "Confirm it's you" }, { timeout: 5000 })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Use authenticator app' }));
+  fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '123456' } });
+  backend.on('POST /auth/step-up/totp', ok({ stepUpToken: 'proof-1', action: 'PLATFORM_ROLE_CHANGE', targetRef: target, method: 'TOTP', expiresAt: LATER }));
+  fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+}
+
+describe('platform roles: assign and remove', () => {
+  it('assigns a role to a typed user ID after step-up, then refreshes the holders', SLOW, async () => {
+    const { backend } = await at('/system/roles/r-admin', meWith('platform.roles.grant'));
+    backend.fallback(ROLES, ok([ADMIN]));
+    await screen.findByRole('form', { name: 'Assign role' }, { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText('Staff user ID'), { target: { value: ' u-9 ' } });
+    backend.on('POST /system/iam/platform-roles/r-admin/assignments', fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required'));
+    fireEvent.click(screen.getByRole('button', { name: 'Assign role' }));
+    backend.fallback(ROLES, ok([{ ...ADMIN, holderUserIds: [...ADMIN.holderUserIds, 'u-9'] }]));
+    await verifyWithTotp(backend, 'r-admin:u-9');
+    backend.on('POST /system/iam/platform-roles/r-admin/assignments', ok({ roleId: 'r-admin', roleCode: 'platform-admin', userId: 'u-9' }));
+    expect(await toast('Role assigned')).toBeTruthy();
+    const post = backend.last('POST /system/iam/platform-roles/r-admin/assignments');
+    expect(post.body).toEqual({ userId: 'u-9' });
+    expect(post.headers.get('X-Step-Up-Token')).toBe('proof-1');
+    expect(await screen.findByText('u-9', {}, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('asks for a user ID and explains a refusal', SLOW, async () => {
+    const { backend } = await at('/system/roles/r-admin', meWith('platform.roles.grant'));
+    backend.fallback(ROLES, ok([ADMIN]));
+    await screen.findByRole('form', { name: 'Assign role' }, { timeout: 5000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Assign role' }));
+    expect(await screen.findByText('Enter the staff user ID.')).toBeTruthy();
+    expect(backend.last('POST /system/iam/platform-roles/r-admin/assignments')).toBeUndefined();
+    fireEvent.change(screen.getByLabelText('Staff user ID'), { target: { value: 'ghost' } });
+    backend.on('POST /system/iam/platform-roles/r-admin/assignments', fail(404, 'NOT_FOUND', 'Staff user was not found'));
+    fireEvent.click(screen.getByRole('button', { name: 'Assign role' }));
+    expect(await toast('Role not assigned')).toBeTruthy();
+    expect(screen.getByText(/must be an active staff user/)).toBeTruthy();
+  });
+
+  it('removes a holder after a confirmation and step-up', SLOW, async () => {
+    const { backend } = await at('/system/roles/r-admin', meWith('platform.roles.grant'));
+    backend.fallback(ROLES, ok([ADMIN]));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Platform admin from u-2' }, { timeout: 5000 }));
+    expect(await screen.findByRole('heading', { name: 'Remove this role?' })).toBeTruthy();
+    expect(backend.last('DELETE /system/iam/platform-roles/r-admin/assignments/u-2')).toBeUndefined(); // nothing sent before confirming
+    backend.on('DELETE /system/iam/platform-roles/r-admin/assignments/u-2', fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove role' }));
+    backend.fallback(ROLES, ok([{ ...ADMIN, holderUserIds: ['u-1'] }]));
+    await verifyWithTotp(backend, 'r-admin:u-2');
+    backend.on('DELETE /system/iam/platform-roles/r-admin/assignments/u-2', () => new Response(null, { status: 204 }));
+    expect(await toast('Role removed')).toBeTruthy();
+    expect(backend.last('DELETE /system/iam/platform-roles/r-admin/assignments/u-2').headers.get('X-Step-Up-Token')).toBe('proof-1');
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Remove Platform admin from u-2' })).toBeNull());
+  });
+
+  it('explains the last-manager refusal and keeps the holder', SLOW, async () => {
+    const { backend } = await at('/system/roles/r-admin', meWith('platform.roles.grant'));
+    backend.fallback(ROLES, ok([ADMIN]));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Platform admin from u-1' }, { timeout: 5000 }));
+    backend.on('DELETE /system/iam/platform-roles/r-admin/assignments/u-1', fail(409, 'CONFLICT', 'The platform must keep at least one staff user'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove role' }));
+    expect(await toast('Role not removed')).toBeTruthy();
+    expect(screen.getByText(/must keep at least one staff user holding the role management permission/)).toBeTruthy();
   });
 });
