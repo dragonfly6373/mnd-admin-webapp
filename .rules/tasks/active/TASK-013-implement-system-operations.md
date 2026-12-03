@@ -54,3 +54,11 @@ PASSED on host e2e (scoped gate) at af8086b (orchestrator, 2026-12-03): lint cle
 
 ## Toast Dismiss squeeze fixed (autopilot run 13)
 At phone width the toast's Dismiss button shrank and its label wrapped. `.toast` is the only flex alert (`Alert` stacks its actions), so only it was affected. Fix in `src/styles/style.scss`: `.toast__message` takes the remaining width (`flex: 1 1 auto; min-inline-size: 0`), `.toast .button` is `flex: 0 0 auto; white-space: nowrap`. Design copy synced. Check added to `e2e/workflows.spec.js` (Dismiss wider than tall, under 64 px high). Browser run: `--list` only here (no Playwright browsers); the host gate runs it.
+
+## Missing routes: requests sent (autopilot run 13, 2026-12-03)
+Checked `/mnd-store-api` `src/main/java`: the only `system` controllers are `WorkflowOperationsController` (built) and `WebPushController` (customer `/me/...` routes only). No staff route exists for notifications, search-index status or dashboard summaries, and no earlier request asked for them (`MARKET-REQ-…-notification-inbox-and-events` is the buyer inbox). Requests in `/contracts/backend-requests/`:
+- `ADMIN-REQ-2026-12-03-notification-delivery-log.md` (blocks the notifications screen)
+- `ADMIN-REQ-2026-12-03-search-index-status.md` (blocks the search-index screen)
+- `ADMIN-REQ-2026-12-03-dashboard-summaries.md` (blocks the dashboards; section list is a proposal and a product choice for the user)
+- `ADMIN-REQ-2026-12-03-workflow-routes-documentation.md` (document `/system/workflows`, the unit of `retentionTime`, retry = resume, cancel without compensation)
+No screen is built for these three. **Status: Active, blocked on the first three requests; the workflow part is done and provisional.**
