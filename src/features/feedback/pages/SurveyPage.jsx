@@ -62,6 +62,7 @@ function SurveyDetail({ storeId, survey }) {
       <PageActions>
         <LinkButton to={surveysPath(storeId)} icon="arrow-left">All surveys</LinkButton>
         <LinkButton to={surveyPath(storeId, survey.id, 'results')} icon="eye-outline">Results</LinkButton>
+        {managed && survey.status !== 'closed' && <LinkButton to={surveyPath(storeId, survey.id, 'questions')} icon="pencil-outline" variant="primary">{current ? 'Edit questions' : 'Add questions'}</LinkButton>}
         {managed && <LinkButton to={surveyPath(storeId, survey.id, 'follow-ups')} icon="account-multiple-outline">Follow-ups</LinkButton>}
         {managed && <LinkButton to={surveyPath(storeId, survey.id, 'responses')} icon="message-reply-text-outline">Responses</LinkButton>}
         {managed && <LinkButton to={surveyPath(storeId, survey.id, 'shares')} icon="link-variant">Results links</LinkButton>}

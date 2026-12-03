@@ -10,8 +10,8 @@ import { EMPTY_SETTINGS, NAME_MAX, toCopyBody, toCreateBody, validateSettings } 
 import { copyableTemplates } from '../utils/template-pick.js';
 import { describeSurveyFailure, isUnknownOutcome, MODE_LABEL, SURVEYS_OFF } from '../utils/survey-copy.js';
 
-/** After a create the author lands on the survey page. */
-const afterCreate = (scope, id) => surveyPath(scope, id);
+/** After a create the author lands on the question editor: a copy carries the template's wording there. */
+const afterCreate = (scope, id) => surveyPath(scope, id, 'questions');
 
 function Scratch({ scope }) {
   const platform = isPlatformScope(scope);

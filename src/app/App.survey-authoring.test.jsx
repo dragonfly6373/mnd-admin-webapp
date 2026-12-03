@@ -115,3 +115,127 @@ describe('survey authoring, slice 1', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+const LIVE = {
+  ...DRAFT, id: 'sv1', name: 'After delivery', status: 'active', open: true, closedReason: null, responseCount: 12, currentVersion: 2, version: 5, trigger: 'always_on',
+  current: {
+    version: 2, respondentMode: 'identified', defaultLocale: 'vi',
+    questions: [
+      { key: 'nps', type: 'nps', label: { vi: 'Bạn có giới thiệu không?', en: 'Would you recommend us?' }, required: true, options: null, page: 1 },
+      { key: 'why', type: 'single_choice', label: { vi: 'Lý do chính' }, required: false, options: [{ key: 'a', label: { vi: 'Giá' } }, { key: 'b', label: { vi: 'Giao hàng' } }], page: 1 },
+    ],
+    profileFields: [{ field: 'age', requirement: 'optional' }], publishedAt: '2026-11-21T10:00:00Z', profilePlacement: 'first',
+  },
+  versions: [{ version: 2, respondentMode: 'identified', publishedAt: '2026-11-21T10:00:00Z' }, { version: 1, respondentMode: 'identified', publishedAt: '2026-11-20T11:00:00Z' }],
+};
+const PUBLISH = 'POST /stores/s1/feedback/surveys/sv1/versions';
+
+async function openEditor(extra) {
+  const view = await at('/feedback/surveys/sv1/questions');
+  view.backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(extra ?? LIVE));
+  await screen.findByLabelText('Question 1 text', {}, { timeout: 5000 });
+  return view;
+}
+
+describe('survey authoring, slice 2: the question list editor', () => {
+  it('opens on the current version and publishes the next one with the whole list', { timeout: 30000 }, async () => {
+    const { backend, container } = await openEditor();
+    expect(screen.getByLabelText('Question 1 text').value).toBe('Bạn có giới thiệu không?');
+    expect(screen.getByLabelText('Option 2.2 text').value).toBe('Giao hàng');
+    expect(screen.getByText('You are writing version 3')).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+    fireEvent.change(screen.getByLabelText('Question 2 text'), { target: { value: 'Lý do chính nhất' } });
+    fireEvent.change(screen.getByLabelText('Question type to add'), { target: { value: 'text' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add question' }));
+    fireEvent.change(screen.getByLabelText('Question 3 text'), { target: { value: 'Ý kiến khác?' } });
+    fireEvent.change(screen.getByLabelText('Question 3 longest answer (characters)'), { target: { value: '300' } });
+    backend.on(PUBLISH, ok({ survey: { ...LIVE, currentVersion: 3, version: 6 }, notice: {}, warnings: [] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Version 2 stays as it is, with its answers \(12 responses/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish version 3' }));
+    expect(await toast('Version 3 published')).toBeTruthy();
+    const body = backend.last(PUBLISH).body;
+    expect(body).toMatchObject({ version: 5, respondentMode: 'identified', defaultLocale: 'vi', profilePlacement: 'first', profileFields: [{ field: 'age', requirement: 'optional' }] });
+    expect(body.questions).toEqual([
+      { key: 'nps', type: 'nps', label: { vi: 'Bạn có giới thiệu không?', en: 'Would you recommend us?' }, required: true, page: 1 },
+      { key: 'why', type: 'single_choice', label: { vi: 'Lý do chính nhất' }, required: false, page: 1, options: [{ key: 'a', label: { vi: 'Giá' } }, { key: 'b', label: { vi: 'Giao hàng' } }] },
+      { key: 'q3', type: 'text', label: { vi: 'Ý kiến khác?' }, required: false, page: 1, maxLength: 300 },
+    ]);
+  });
+
+  it('moves and removes questions, and refuses an empty list before sending', { timeout: 30000 }, async () => {
+    const { backend } = await openEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'Move question 2 up' }));
+    expect(screen.getByLabelText('Question 1 text').value).toBe('Lý do chính');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove question 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove question 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    expect((await screen.findAllByText(/needs 1 to 20 questions/)).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(backend.last(PUBLISH)).toBeUndefined();
+  });
+
+  it('marks a choice question with too few options and a duplicate key', { timeout: 30000 }, async () => {
+    const { backend } = await openEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove option 2.2' }));
+    fireEvent.change(screen.getByLabelText('Question 2 key'), { target: { value: 'nps' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    expect(await screen.findByText(/needs 2 to 20 options/)).toBeTruthy();
+    expect(screen.getByText('Another question already uses this key.')).toBeTruthy();
+    expect(backend.last(PUBLISH)).toBeUndefined();
+  });
+
+  it('explains a stale settings version (409) and offers to reload', { timeout: 30000 }, async () => {
+    const { backend } = await openEditor();
+    fireEvent.change(screen.getByLabelText('Question 1 text'), { target: { value: 'Mới' } });
+    backend.on(PUBLISH, fail(409, 'CONFLICT', 'The survey was changed; reload it and try again'));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await screen.findByText('The survey changed since you opened this screen.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload the survey' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('after an unknown outcome never resends: it checks the version list, and a new version means it worked', { timeout: 30000 }, async () => {
+    const { backend } = await openEditor();
+    fireEvent.change(screen.getByLabelText('Question 1 text'), { target: { value: 'Mới' } });
+    backend.on(PUBLISH, fail(503, 'UNAVAILABLE', 'down'));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    expect(await screen.findByText('No answer from the server.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Publish version 3' })).toBeNull();
+    backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok({ ...LIVE, currentVersion: 3, version: 6 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check the version list' }));
+    expect(await toast('Version 3 published')).toBeTruthy();
+    expect(backend.calls?.filter?.((c) => c.key === PUBLISH).length ?? 1).toBe(1);
+  });
+
+  it('after an unknown outcome with no new version, says nothing was published and allows publishing again', { timeout: 30000 }, async () => {
+    const { backend } = await openEditor();
+    fireEvent.change(screen.getByLabelText('Question 1 text'), { target: { value: 'Mới' } });
+    backend.on(PUBLISH, fail(503, 'UNAVAILABLE', 'down'));
+    fireEvent.click(screen.getByRole('button', { name: 'Review and publish version 3' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Publish version 3' }));
+    await screen.findByText('No answer from the server.');
+    fireEvent.click(screen.getByRole('button', { name: 'Check the version list' }));
+    expect(await screen.findByText(/is not in the version list, so nothing was published/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Publish version 3' })).toBeTruthy();
+  });
+
+  it('starts a new draft from the copied template wording', { timeout: 30000 }, async () => {
+    const { backend } = await at('/feedback/surveys/new');
+    backend.fallback('GET /stores/s1/feedback/survey-templates', ok(TEMPLATES));
+    backend.on('POST /stores/s1/feedback/surveys/from-template', ok({ survey: DRAFT, template: TEMPLATES.data[0] }));
+    backend.fallback('GET /stores/s1/feedback/surveys/sv9', ok(DRAFT));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create draft from template' }, { timeout: 5000 }));
+    expect((await screen.findByLabelText('Question 1 text', {}, { timeout: 5000 })).value).toBe('Giới thiệu?');
+    expect(screen.getByText('You are writing the first version')).toBeTruthy();
+    expect(screen.getByLabelText('Default language').disabled).toBe(true);
+  });
+
+  it('refuses a closed survey', async () => {
+    await at('/feedback/surveys/sv1/questions').then(({ backend }) => backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok({ ...LIVE, status: 'closed' })));
+    expect(await screen.findByText('This survey is closed', {}, { timeout: 5000 })).toBeTruthy();
+  });
+});

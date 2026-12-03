@@ -7,6 +7,7 @@ export { ReportsPage } from './pages/ReportsPage.jsx';
 // Store surveys (TASK-029).
 export { SurveysPage } from './pages/SurveysPage.jsx';
 export { NewSurveyPage } from './pages/NewSurveyPage.jsx';
+export { SurveyQuestionsPage } from './pages/SurveyQuestionsPage.jsx';
 export { SurveyPage } from './pages/SurveyPage.jsx';
 export { SurveyResultsPage } from './pages/SurveyResultsPage.jsx';
 export { FollowUpsPage } from './pages/FollowUpsPage.jsx';
