@@ -1,6 +1,6 @@
 # TASK-036: Platform client provisioning screens (service, POS, Mini App, secret rotation)
 
-- **Status:** Proposed, **OPEN (needs user decision)**: the same IAM access question as [TASK-035](./TASK-035-platform-mfa-reset.md). Not started; no code written.
+- **Status:** Proposed, BLOCKED until the gateway route `/api/system/iam/**` -> mnd-iam-api is live (user decision 2026-12-03, decision 25 = Option A; see TASK-035). Not started; no code written.
 - **Priority:** P3
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Depends on:** the answer to the open question in TASK-035; TASK-020 (completed)
@@ -18,7 +18,7 @@ Person tokens only; permission `platform.iam.clients.manage`; header `X-Step-Up-
 - Step-up: a `PLATFORM_ROLE_CHANGE` proof bound to target `client:<clientId>` (`403 STEP_UP_REQUIRED` without it), consumed in the same transaction as the change. Proof flow as in TASK-035 (`/auth/step-up`, `/auth/step-up/completion` or `/auth/step-up/totp`). `clientId` format `[a-z0-9][a-z0-9._-]{2,63}` (also the token audience; `E07-T04_CLIENT_ONBOARDING.md`). No list route exists, so the screen can create and rotate but not browse clients.
 
 ## Open question
-How the admin app reaches mnd-iam-api: **OPEN (needs user decision)**, options and the recommendation (C, after the cutover through the gateway) are in TASK-035.
+How the admin app reaches mnd-iam-api: **Decided: user decision 2026-12-03 (decision 25), Option A.** After the IAM cutover (store E20-T02) the gateway routes `/api/system/iam/**` to mnd-iam-api; the app keeps one base URL (`/api`) and one token audience. B (direct client + CORS) and C (store-api proxy) are rejected. This task stays blocked until that gateway route is live; it calls `/api/system/iam/...` with the existing client (no second base URL, no new audience).
 
 ## Scope when unblocked (provisional)
 One "Client credentials" page under platform: a form per kind (service with scopes, POS with store id, Mini App), a rotate form by client id, a step-up prompt, then a **secret-once panel**: the secret in a read-only field with a copy button, a warning that it cannot be shown again, and a "I stored it" confirmation that is required before the panel closes. The secret lives only in local component state of the panel, is cleared on close or unmount, and is never put in the query cache, URL, storage, logs or error text (the mutation must not cache the result: `gcTime: 0`). Duplicate-id and scope errors mapped. Gated by `platform.iam.clients.manage`. Stubbed e2e spec asserting the secret is gone after confirmation.

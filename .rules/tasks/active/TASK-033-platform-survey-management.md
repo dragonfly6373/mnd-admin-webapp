@@ -20,8 +20,8 @@ The store survey API functions, hooks and pages already take `storeId` as their 
 
 ## Verified (slice 1, 2026-12-03)
 `App.platform-survey-detail.test.jsx` 4 and `App.platform-surveys.test.jsx` 4 pass; `npx eslint src` clean. Full gates: see the run 6 record in TASK-029 and the end of this file.
-**ASSUMPTION (needs user confirmation):** the platform screens are the store screens with the scope taken from the URL, so wording such as "store survey" stays generic and the follow-up and response screens show the same masked-contact rules (`SurveyScopeGate.jsx`, `utils/scope.js`).
-**ASSUMPTION (needs user confirmation):** channels (public links) show for every always-on platform survey whatever its audience (`SurveyPage.jsx`).
+**confirmed by user decision 2026-12-03 (E):** the platform screens are the store screens with the scope taken from the URL, so wording such as "store survey" stays generic and the follow-up and response screens show the same masked-contact rules (`SurveyScopeGate.jsx`, `utils/scope.js`).
+**confirmed by user decision 2026-12-03 (E):** channels (public links) show for every always-on platform survey whatever its audience (`SurveyPage.jsx`).
 **Gate (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 730/730 (96 files); `npm run build` clean; `npx playwright test --list`: 106 tests (no existing screen gained a read: the platform pages are separate routes). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
 **Gate slice 2 (2026-12-03):** `npx eslint .` clean; `App.platform-surveys` 5/5 (new retire case); full vitest, build and list rerun below.
 Full gate for slice 2: lint clean; vitest 731/731; build clean; `playwright test --list` 106. Host e2e pending. Live: SKIPPED: host-only (live suite). No `src/styles/` change.
@@ -32,7 +32,7 @@ At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorker
 ## Slice 4: featured-answers review list (2026-12-03, autopilot run 7)
 **Contract** (backend E16-T29, notice `ADMIN-NOTICE-2026-12-03-featured-answer-flag`; backend `main` `6524080c`): `GET /stores/{storeId}/feedback/surveys/{id}/featured-answers` and the `/system/feedback/surveys/{id}/featured-answers` twin, `feedback.surveys.manage` / platform code; `{ data: [{ responseId, questionKey, text, featuredAt }] }`, newest first, no author, withdrawn responses left out, all versions of the survey.
 **Built:** `FeaturedAnswersCard` on the responses page of both scopes (`ResponsesPage.jsx`): answer text, question label in the default locale (key if unknown), featured date, empty state, own error state with retry. Featuring or removing in the response dialog refreshes it (`useSetAnswerFeatured`). `listFeaturedAnswers`, `useFeaturedAnswers`. Strict-stub rule: the responses page is only opened by `App.survey-shares` and `App.platform-survey-detail` (no e2e spec opens it), both stubbed; one new case in `App.survey-shares`, the platform case extended.
-**ASSUMPTION (needs user confirmation):** the list shows all versions of a survey in one list, as the backend does (backend's own assumption), and shows no response link (opening a response is audited, so it stays behind the Open button in the table) (`FeaturedAnswersCard.jsx`).
+**confirmed by user decision 2026-12-03 (E):** the list shows all versions of a survey in one list, as the backend does (backend's own assumption), and shows no response link (opening a response is audited, so it stays behind the Open button in the table) (`FeaturedAnswersCard.jsx`).
 **Gate slice 4 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 746/746 (99 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
 
 ## Host evidence for run 7 (2026-12-03, orchestrator, run 7 result)
