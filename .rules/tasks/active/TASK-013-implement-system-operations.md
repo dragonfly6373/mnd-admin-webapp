@@ -45,3 +45,9 @@ Source read: `WorkflowOperationsController`, `WorkflowExecutionView`, `WorkflowO
 - **Tests:** `src/app/App.workflows.test.jsx` (8, pass), `e2e/workflows.spec.js` (stubbed; `--list` only here: Playwright browsers are not installed in this container).
 - **ASSUMPTION (needs user confirmation):** retry and resume are one operation and cancel does not compensate (store ASSUMPTIONs, shown in the UI copy: `utils/workflow-copy.js` `RETRY_TEXT`, `CANCEL_TEXT`). `retentionTime` is shown as the raw number (its unit is not documented). No polling: the list reloads on focus/refresh and after each action (freshness stays explicit, no load on the backend).
 - **Remaining:** dashboard summaries, search-index status, notifications (no routes). Live spec: SKIPPED: host-only (live suite). No ADMIN-REQ needed: the contract is documented in the store source; ask the backend to document these routes in `.rules/specs` / the staff API plan (they are only in SAD §13.1).
+
+## Host gate (orchestrator, run 12)
+PASSED on host e2e (scoped gate) at af8086b (orchestrator, 2026-12-03): lint clean, vitest (changed since main) 388/388, build clean, `e2e/workflows.spec.js` 4/4 (desktop + mobile); log `logs/host-gate-admin-scoped-af8086b.log`. The first gate at `002bbf5` failed; the orchestrator's test-only fix `af8086b` taught three lessons for specs:
+1. Never `page.reload()` in a spec: the session is in memory only, so a reload signs out. Reopen a run through in-app navigation.
+2. A cached query does not see a stub change: the detail query keeps its default `staleTime`. Use a different record (the spec lists a second run `order-fulfillment/t2/r2` in state `invoking` for Cancel).
+3. Notices can cover content at phone width ("Run not changed" covers the lower list rows): dismiss it first.
