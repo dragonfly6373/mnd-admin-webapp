@@ -6,7 +6,7 @@ import { fail, meResponse, ok, paged, pasteIdToken, renderApp, sessionLogin } fr
 
 const CLUSTER = {
   id: 'clu_1', code: 'TAN-PHU', name: 'Chợ Tân Phú', province: 'TP.HCM', district: 'Tân Phú', ward: 'Phú Thọ Hòa', addressLine: '1 Lũy Bán Bích',
-  latitude: 10.7769, longitude: 106.6309, coverageRadiusM: 2000, residentialUnits: 500, salesChannelId: 'sc_1', regionId: 'rg_1', status: 'ACTIVE', version: 1,
+  latitude: 10.7769, longitude: 106.6309, coverageRadiusM: 2000, residentialUnits: 500, salesChannelId: 'sc_1', regionId: 'rg_1', defaultDailyFee: 20000, status: 'ACTIVE', version: 1,
   createdAt: '2026-11-23T08:00:00Z', updatedAt: '2026-11-23T08:00:00Z',
 };
 const LIST = 'GET /system/local-market/clusters';
@@ -51,6 +51,35 @@ describe('market clusters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await toast('Cluster saved')).toBeTruthy();
     expect(backend.last(PATCH).body).toEqual({ name: 'Chợ Mới' });
+  });
+
+  it('shows the default daily fee and saves a new one (whole VND, 0 waives it)', { timeout: 20000 }, async () => {
+    const { backend, container } = await at('/system/local-market/clusters/clu_1');
+    backend.fallback(ONE, ok(CLUSTER));
+    backend.on('PATCH /system/local-market/clusters/clu_1/fee-settings', ok({ id: 'clu_1', dailyFee: 0, version: 2 }));
+    const fee = await screen.findByLabelText('Default daily fee (VND)', {}, { timeout: 5000 });
+    expect(fee.value).toBe('20000');
+    expect(await axeViolations(container)).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Save default fee' }).disabled).toBe(true);
+    fireEvent.change(fee, { target: { value: '1.5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save default fee' }));
+    expect(await screen.findByText('Enter a whole amount in VND, 0 or more (0 waives the fee).')).toBeTruthy();
+    expect(backend.last('PATCH /system/local-market/clusters/clu_1/fee-settings')).toBeUndefined();
+    fireEvent.change(fee, { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save default fee' }));
+    expect(await toast('Default daily fee saved')).toBeTruthy();
+    expect(backend.last('PATCH /system/local-market/clusters/clu_1/fee-settings').body).toEqual({ defaultDailyFee: 0 });
+  });
+
+  it('offers Send again with the same value after an unknown outcome', { timeout: 20000 }, async () => {
+    const { backend } = await at('/system/local-market/clusters/clu_1');
+    backend.fallback(ONE, ok(CLUSTER));
+    backend.on('PATCH /system/local-market/clusters/clu_1/fee-settings', fail(503, 'UNAVAILABLE', 'down'), ok({ id: 'clu_1', dailyFee: 30000, version: 2 }));
+    fireEvent.change(await screen.findByLabelText('Default daily fee (VND)', {}, { timeout: 5000 }), { target: { value: '30000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save default fee' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send again' }));
+    expect(await toast('Default daily fee saved')).toBeTruthy();
+    expect(backend.calls.filter((x) => x.key === 'PATCH /system/local-market/clusters/clu_1/fee-settings').map((x) => x.body)).toEqual([{ defaultDailyFee: 30000 }, { defaultDailyFee: 30000 }]);
   });
 
   it('suspends an active cluster with only the status', async () => {

@@ -184,6 +184,20 @@ export function useSetStallDailyFee() {
   return useFeeWrite(({ stallId, dailyFeeOverride }) => api.setStallDailyFee(client, stallId, dailyFeeOverride));
 }
 
+/** The cluster's default daily fee. The cluster record carries it, so its detail and the lists refresh (also after a 404). */
+export function useSetClusterDefaultFee(clusterId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: localmarketKeys.all });
+  return useMutation({
+    mutationFn: (defaultDailyFee) => api.setClusterDefaultFee(client, clusterId, defaultDailyFee),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'not-found') refresh();
+    },
+  });
+}
+
 /** The store stall's photos, in every status. A 404 means no stall or the module is off. */
 export function useStallPhotos(storeId, { enabled = true } = {}) {
   const client = useApiClient();

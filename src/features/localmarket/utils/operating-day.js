@@ -58,6 +58,13 @@ export function checkAdjustment(f) {
   return Object.keys(errors).length ? { errors } : { body: { amount: Number(amount), reason } };
 }
 
+/** The cluster default daily fee: whole VND, 0 or more, at most 12 digits (backend `@Digits(12, 0)`); never empty. */
+export function checkClusterFee(text) {
+  const value = text.trim();
+  if (!/^\d{1,12}$/.test(value)) return { errors: { defaultDailyFee: 'Enter a whole amount in VND, 0 or more (0 waives the fee).' } };
+  return { defaultDailyFee: Number(value) };
+}
+
 /** Checks the daily fee override: whole VND, 0 or more; empty clears it (the cluster default applies again). */
 export function checkDailyFee(text) {
   const value = text.trim();

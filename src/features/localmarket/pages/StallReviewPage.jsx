@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataTable, DateText, EmptyState, FilterBar, Pagination, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { DataTable, DateText, EmptyState, FilterBar, MoneyText, Pagination, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
 import { StallStatus } from '../api/localmarket-api.js';
 import { StallReviewDialog } from '../components/StallReviewDialog.jsx';
 import { StallFeeDialog } from '../components/StallFeeDialog.jsx';
@@ -45,6 +45,13 @@ function StallCell({ stall }) {
   );
 }
 
+/** The stall's own daily fee, or the cluster's default when it has none (backend E19-T17: `null` = the cluster default). */
+function DailyFeeCell({ stall }) {
+  if (stall.dailyFeeOverride === undefined) return '—';
+  if (stall.dailyFeeOverride === null) return <span className="text-muted">Cluster default</span>;
+  return <MoneyText amount={stall.dailyFeeOverride} currency="VND" />;
+}
+
 function ReviewedCell({ stall }) {
   if (!stall.reviewedAt) return '—';
   return (
@@ -72,6 +79,7 @@ export function StallReviewPage() {
     { id: 'hours', header: 'Default hours', cell: hoursLabel },
     { id: 'cluster', header: 'Cluster', cell: (s) => <code className="text-mono">{s.clusterId}</code> },
     { id: 'status', header: 'Status', cell: (s) => <StatusBadge status={s.verificationStatus} map={STALL_STATUS} /> },
+    { id: 'fee', header: 'Daily fee', cell: (s) => <DailyFeeCell stall={s} /> },
     { id: 'applied', header: 'Applied', cell: (s) => <DateText value={s.createdAt} /> },
     status === StallStatus.PENDING
       ? { id: 'applicant', header: 'Applicant', cell: (s) => <code className="text-mono">{s.applicantAuthIdentityId}</code> }

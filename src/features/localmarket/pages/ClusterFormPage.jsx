@@ -7,6 +7,7 @@ import {
 } from '@common/components/ui';
 import { useCluster, useCreateCluster, useUpdateCluster } from '../hooks/useLocalMarket.js';
 import { CLUSTER_STATUS, EMPTY_CLUSTER, diffCluster, toClusterDraft, toCreateBody, validateCluster } from '../utils/cluster-form.js';
+import { ClusterFeeCard } from '../components/ClusterFeeCard.jsx';
 import { describeClusterFailure, isUnknownOutcome } from '../utils/stall-copy.js';
 
 const FIELDS = {
@@ -123,6 +124,7 @@ function EditCluster({ id }) {
       <PageActions><LinkButton to="/system/local-market/clusters" icon="arrow-left">All clusters</LinkButton></PageActions>
       <KeyValueList items={[{ term: 'Version', value: String(c.version) }, { term: 'ID', value: <code className="text-mono">{c.id}</code> }]} />
       <ClusterForm key={`${c.id}:${c.version}`} cluster={c} />
+      <ClusterFeeCard key={`${c.id}:${c.defaultDailyFee}`} cluster={c} />
     </div>
   );
 }

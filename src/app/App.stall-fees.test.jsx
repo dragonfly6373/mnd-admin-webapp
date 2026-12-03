@@ -6,7 +6,7 @@ import { fail, meResponse, ok, paged, pasteIdToken, renderApp, sessionLogin } fr
 
 const STALL = {
   id: 'st2', clusterId: 'clu_1', applicantAuthIdentityId: 'auth_x', displayName: 'Cơm tấm 7', buildingBlock: null, unitLabel: null, offersSelfDelivery: true, offersPickup: false,
-  defaultOpening: '06:00:00', defaultClosing: '21:00:00', verificationStatus: 'VERIFIED', reviewReason: null, reviewedAt: '2026-11-24T01:00:00Z', storeId: 'store_st2', stockLocationId: 'sloc_2', version: 2, createdAt: '2026-11-23T08:00:00Z', updatedAt: '2026-11-24T01:00:00Z',
+  defaultOpening: '06:00:00', defaultClosing: '21:00:00', verificationStatus: 'VERIFIED', dailyFeeOverride: 15000, reviewReason: null, reviewedAt: '2026-11-24T01:00:00Z', storeId: 'store_st2', stockLocationId: 'sloc_2', version: 2, createdAt: '2026-11-23T08:00:00Z', updatedAt: '2026-11-24T01:00:00Z',
 };
 const QUEUE = 'GET /system/local-market/stall-applications';
 const BASE = '/system/local-market/stalls/st2';
@@ -66,6 +66,19 @@ describe('platform stall fee actions', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Adjust balance' }));
     expect(await toast('Balance adjusted')).toBeTruthy();
     expect(backend.last(`POST ${BASE}/fee-adjustments`).body).toEqual({ amount: -5000, reason: 'Duplicate charge' });
+  });
+
+  it('shows the stall fee in the queue and starts the dialog from it; empty goes back to the cluster default', { timeout: 20000 }, async () => {
+    const { backend } = await at();
+    expect(await screen.findByText(/15\.000/, {}, { timeout: 5000 })).toBeTruthy();
+    backend.on(`PATCH ${BASE}/fee-settings`, ok({ id: 'st2', dailyFee: 20000, version: 3 }));
+    const dialog = await open('Set daily fee');
+    const input = within(dialog).getByLabelText(/^Daily fee/);
+    expect(input.value).toBe('15000');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save daily fee' }));
+    expect(await toast('Daily fee saved')).toBeTruthy();
+    expect(backend.last(`PATCH ${BASE}/fee-settings`).body).toEqual({ dailyFeeOverride: null });
   });
 
   it('sets the daily fee and clears it with an empty value', { timeout: 20000 }, async () => {

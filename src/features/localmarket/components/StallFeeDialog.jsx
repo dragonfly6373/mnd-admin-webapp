@@ -25,7 +25,7 @@ function Failure({ error, replaySafe }) {
 
 /** Platform fee actions on one stall: `mode` is `topup`, `adjust` or `setting` (TASK-031 slice 4, backend E19-T07). */
 export function StallFeeDialog({ stall, mode, onClose }) {
-  const [values, setValues] = useState({ amount: '', bankReference: '', transferredOn: '', reason: '', dailyFee: '' });
+  const [values, setValues] = useState({ amount: '', bankReference: '', transferredOn: '', reason: '', dailyFee: stall.dailyFeeOverride === null || stall.dailyFeeOverride === undefined ? '' : String(stall.dailyFeeOverride) });
   const [errors, setErrors] = useState({});
   const topUp = useTopUpStallFee();
   const adjust = useAdjustStallFee();
@@ -69,7 +69,7 @@ export function StallFeeDialog({ stall, mode, onClose }) {
           </>
         )}
         {mode === 'setting' && (
-          <TextInput label="Daily fee (VND)" inputMode="numeric" autoComplete="off" value={values.dailyFee} onChange={set('dailyFee')} error={fieldError('dailyFeeOverride')} readOnly={locked} help="The current value is not shown (the backend does not return it yet). 0 waives the fee." data-autofocus />
+          <TextInput label="Daily fee (VND)" inputMode="numeric" autoComplete="off" value={values.dailyFee} onChange={set('dailyFee')} error={fieldError('dailyFeeOverride')} readOnly={locked} help={stall.dailyFeeOverride === null ? "This stall uses its cluster's default now. 0 waives the fee." : '0 waives the fee. Leave empty to use the cluster default again.'} data-autofocus />
         )}
         <div className="inline">
           <Button type="submit" variant="primary" pending={write.isPending} pendingLabel={copy.pending}>{isUnknownOutcome(write.error) && mode !== 'adjust' ? 'Send again' : copy.submit}</Button>

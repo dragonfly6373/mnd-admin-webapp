@@ -159,6 +159,16 @@ export async function setStallDailyFee(client, stallId, dailyFeeOverride) {
   return data;
 }
 
+/**
+ * `PATCH /system/local-market/clusters/{id}/fee-settings` `{ defaultDailyFee }` (whole VND, 0 waives the fee for every stall without
+ * an override; backend E19-T07, current value readable since E19-T17 as `PlatformCluster.defaultDailyFee`). No version; replay-safe.
+ * Answers `{ id, dailyFee, version }`.
+ */
+export async function setClusterDefaultFee(client, clusterId, defaultDailyFee) {
+  const { data } = await client.patch(`/system/local-market/clusters/${segment(clusterId)}/fee-settings`, { defaultDailyFee });
+  return data;
+}
+
 // ---- Stall photos (TASK-031 slice 3, backend E19-T15 and E19-T16; `StallPhotoController`, `StallPhotoReviewController`) ----
 
 export const PhotoStatus = Object.freeze({ PENDING: 'PENDING', APPROVED: 'APPROVED', REJECTED: 'REJECTED' });

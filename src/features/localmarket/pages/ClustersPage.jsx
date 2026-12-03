@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
-import { DataTable, DateText, EmptyState, FilterBar, LinkButton, Pagination, SearchInput, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { DataTable, DateText, EmptyState, MoneyText, FilterBar, LinkButton, Pagination, SearchInput, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
 import { useClusters } from '../hooks/useLocalMarket.js';
 import { MODULE_OFF } from '../utils/stall-copy.js';
 import { CLUSTER_STATUS } from '../utils/cluster-form.js';
@@ -30,6 +30,7 @@ export function ClustersPage() {
           { id: 'name', header: 'Name', cell: (c) => c.name },
           { id: 'where', header: 'Where', cell: (c) => [c.ward, c.district, c.province].filter(Boolean).join(', ') },
           { id: 'radius', header: 'Coverage', align: 'end', cell: (c) => `${c.coverageRadiusM} m` },
+          { id: 'fee', header: 'Daily fee', align: 'end', cell: (c) => (c.defaultDailyFee === null || c.defaultDailyFee === undefined ? '—' : <MoneyText amount={c.defaultDailyFee} currency="VND" />) },
           { id: 'status', header: 'Status', cell: (c) => <StatusBadge status={c.status} map={CLUSTER_STATUS} /> },
           { id: 'updated', header: 'Changed', cell: (c) => <DateText value={c.updatedAt} /> },
         ]}
