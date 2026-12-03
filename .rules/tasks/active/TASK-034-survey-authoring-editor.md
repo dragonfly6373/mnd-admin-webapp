@@ -1,6 +1,6 @@
 # TASK-034: Survey authoring (versions, skip logic, pages), store and platform
 
-- **Status:** **Proposed** (autopilot run 7, 2026-12-03). Needs an editor decision from the user; nothing is built. Not approved for implementation.
+- **Status:** Active (autopilot run 9, 2026-12-03). **Approved by user decision 2026-12-03 (decision 17): Option A.** Built in four slices, see "Slices" below.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-029 (completed; store survey screens), TASK-033 (platform scope; the `PLATFORM_SCOPE` value lets one editor serve both)
@@ -23,11 +23,17 @@ TASK-029 and TASK-033 let staff run, read and close surveys, but none can be cre
 ## Recommendation
 Option A, built in four slices: (1) create from template and settings edit (no question editor; store and platform), (2) the question list editor without skip logic or pages (new version), (3) pages and "show only if" rows, (4) platform template create and publish a version (same editor with `benchmarkKey`). Slices 1 and 4 reuse the same form parts; each slice is host-testable with stubs.
 
-## Open questions for the user
-- Option A, B, C or D? Should stores author free questions (A to C) or only copy templates (D)?
-- Locales: one default locale per survey (the store's), or several labels per question from the start?
-- May a store edit the questions of a survey that already has answers (it creates a new version; old answers are kept)?
-- Should skip logic ("show only if") be in the first release, or later?
+## Decision (user decision 2026-12-03, decision 17)
+- **Option A approved:** one unified, responsive question editor that replaces the whole question list (add, remove, reorder with move up/down, configure every field in one view). Built in the four slices of the recommendation. No drag-and-drop library, no new dependency.
+- **Language:** one default language per survey, chosen at creation. A question `label` stays a map by locale that must include the version's default locale (backend `SurveyQuestionDto.label`, `SurveyDefinitionValidator`): phase 1 writes one entry (the default locale) and keeps the map shape end to end, so more locales can be added later. The user's `labels_i18n` is the backend's `label`; no new field and no backend change.
+- **Editing a survey with responses: yes.** Saving publishes a new version (N+1). The earlier version and its responses stay frozen for analysis; new respondents get the new version. The screen says so before saving.
+- **Skip logic ("show only if") is in scope** (slice 3).
 
 ## Acceptance (once approved)
 Given the chosen option: a survey can be created and a new version published from the admin in both scopes; client checks mirror the backend rules; every write handles `409` (stale settings `version`) and an unknown outcome (a version publish is not replay-safe: a replay creates the next version, so an unknown outcome says to check the version list); lint, tests and build clean.
+
+## Slices (run 9)
+1. Create from template and settings edit (store and platform).
+2. Question list editor without skip logic or pages (publishes a new version).
+3. Pages and "show only if" rows.
+4. Platform template create and version publish (same editor with `benchmarkKey`).
