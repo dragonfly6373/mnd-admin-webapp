@@ -94,12 +94,14 @@ describe('responses and featured answers', () => {
     expect(backend.calls.filter((c) => c.url.endsWith('/responses/r1'))).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Open' }));
     const dialog = await screen.findByRole('dialog');
-    backend.on(RESPONSE, ok({ ...SUMMARY, name: 'An', contactType: 'email', contactValue: 'an@example.com', answers: SUMMARY.answers }));
+    backend.on(RESPONSE, ok({ ...SUMMARY, name: 'An', contactType: 'email', contactValue: 'an@example.com', answers: [{ questionKey: 'why', text: 'Giao nhanh', featured: false, featuredAt: null }] }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Open response' }));
     expect(await within(dialog).findByText('an@example.com')).toBeTruthy();
     backend.on(`PUT ${FEATURE}`, ok({ responseId: 'r1', questionKey: 'why', featuredAt: '2026-12-03T10:00:00Z' }));
+    expect(within(dialog).queryByRole('button', { name: 'Remove from featured' })).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Feature this answer' }));
     expect(await toast('Answer featured')).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: 'Feature this answer' })).toBeNull();
     backend.on(`DELETE ${FEATURE}`, ok(null));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remove from featured' }));
     expect(await toast('Answer removed from featured')).toBeTruthy();

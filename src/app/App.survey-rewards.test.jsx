@@ -42,7 +42,7 @@ describe('survey reward on a store survey', () => {
     const input = await screen.findByLabelText('Reward promotion', {}, { timeout: 5000 });
     expect(within(input).getByRole('option', { name: 'THANKS10 (4 of 100 used)' })).toBeTruthy();
     expect(screen.getByText('No reward is set for this survey.')).toBeTruthy();
-    expect(screen.getByText(/not guaranteed to work only once/)).toBeTruthy();
+    expect(screen.getByText(/A cancelled order gives the use back; a refund does not/)).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
     backend.on(PUT_REWARD, ok({ version: 6, promotionId: 'promo_1' }));
     fireEvent.change(input, { target: { value: 'promo_1' } });

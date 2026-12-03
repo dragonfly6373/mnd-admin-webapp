@@ -34,7 +34,7 @@ function RewardForm({ storeId, survey, reward, assigned }) {
       </p>
       <p className="text-muted">
         Name a promotion the platform has assigned to your store for survey rewards. A signed-in respondent gets a code when they submit, whatever they answered, and the survey notice says so; changing the reward makes notices already shown to respondents out of date.
-        Redemptions are not counted at checkout yet, so a code is not guaranteed to work only once.
+        A reward code works once: it is counted when an order is placed with it. A cancelled order gives the use back; a refund does not. The code is not tied to a customer, so a code that is passed on works for whoever uses it first.
       </p>
       {assigned
         ? <Select label="Reward promotion" value={draft} onChange={(e) => setDraft(e.target.value)} options={rewardOptions(assigned, reward.promotionId)} error={serverError} help={assigned.length === 0 ? 'The platform has not assigned any promotion to your store for survey rewards yet.' : undefined} />
