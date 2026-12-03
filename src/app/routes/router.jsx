@@ -103,6 +103,7 @@ const pageComponents = {
   '/feedback/ideas/categories': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeaCategoriesPage }))),
   '/system/feedback/ideas': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeasPage }))),
   '/system/workflows': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowsPage }))),
+  '/': lazy(() => import('@features/system').then((m) => ({ default: m.DashboardPage }))),
   '/system/search-indexes': lazy(() => import('@features/system').then((m) => ({ default: m.SearchIndexesPage }))),
   '/system/notifications': lazy(() => import('@features/system').then((m) => ({ default: m.NotificationsPage }))),
   '/system/workflows/:workflowId/:transactionId/:runId': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowRunPage }))),

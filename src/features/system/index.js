@@ -6,3 +6,4 @@ export { WorkflowsPage } from './pages/WorkflowsPage.jsx';
 export { WorkflowRunPage } from './pages/WorkflowRunPage.jsx';
 export { NotificationsPage } from './pages/NotificationsPage.jsx';
 export { SearchIndexesPage } from './pages/SearchIndexesPage.jsx';
+export { DashboardPage } from './pages/DashboardPage.jsx';
