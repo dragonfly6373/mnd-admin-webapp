@@ -23,10 +23,13 @@ test('workflows: the failed list, the run detail and a resume', async ({ page, b
   // Platform staff land on the dashboard ("/"), which reads the summary (strict stubs).
   backend.on('GET /system/dashboard/summary', ok({ generatedAt: '2026-12-03T10:00:00Z', workflows: { failed: 1, running: 1, oldestFailedAt: '2026-12-02T10:00:00Z' } }));
   backend.on('GET /system/workflows', paged([RUN, RUNNING]));
+  // The list offers a saved view (E11-T04 first slice); nothing is saved yet.
+  backend.on('GET /system/ui/views/workflow-runs', ok({ key: 'workflow-runs', name: 'default', source: 'none', configuration: null, updatedAt: null }));
   backend.on(`GET ${PATH}`, ok(RUN));
   backend.on(`GET ${RUNNING_PATH}`, ok(RUNNING));
   await signIn(page);
   await openNav(page, 'Workflows');
+  await expect(page.getByRole('button', { name: 'Save view' })).toBeVisible();
   await page.getByRole('link', { name: 'order-payment-capture' }).click();
   await expect(page.getByRole('button', { name: 'Resume run' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel run' })).toHaveCount(0);

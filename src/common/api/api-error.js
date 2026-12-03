@@ -6,6 +6,8 @@
 /** Backend `ApiErrorCode` values. */
 export const ApiErrorCode = Object.freeze({
   VALIDATION_ERROR: 'VALIDATION_ERROR',
+  UNAUTHORIZED: 'UNAUTHORIZED', // 401 after the IAM cutover (store-api run 30); until then 401 carries VALIDATION_ERROR
+  FORBIDDEN: 'FORBIDDEN', // 403, same switch. The app branches on the HTTP status, so both codes are accepted.
   DOMAIN_CONFLICT: 'DOMAIN_CONFLICT',
   STEP_UP_REQUIRED: 'STEP_UP_REQUIRED',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',

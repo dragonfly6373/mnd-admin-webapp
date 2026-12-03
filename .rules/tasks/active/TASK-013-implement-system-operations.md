@@ -91,3 +91,7 @@ Quoted from `/contracts/admin-notes/ASSUMPTIONS-CONFIRMED-2026-12-03-D.md`: work
 
 ## Run 16: `/retry` is now `/resume` (store-api run 30, user decision 26e)
 Quoted from `/contracts/backend-notes/2026-12-03-workflow-resume-rename.md`: "`POST /system/workflows/{workflowId}/{transactionId}/{runId}/resume`. No alias: `/retry` now answers 404/405." The client call (`workflow-api.js` `resumeWorkflowRun`), the button and dialog copy ("Resume run"), the Vitest (`App.workflows.test.jsx`) and `e2e/workflows.spec.js` stubs use `/resume`. Path stays three segments (store ASSUMPTION, needs user confirmation; not ours to decide). Gate: lint, vitest workflows, build; e2e `--list` only.
+
+## Run 16: saved view on the run list and envelope codes
+- The run list offers Save view / Reset view (first slice of [TASK-037](../backlog/TASK-037-saved-list-views.md)); a failed read hides the controls.
+- Envelope codes (user decision 26a): the app branches on the HTTP status for 401/403 everywhere (`kindForStatus`, `isStepUpRequired`); no code keys on `VALIDATION_ERROR`. `ApiErrorCode` now lists `UNAUTHORIZED` and `FORBIDDEN` so both old and new codes are accepted.

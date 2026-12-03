@@ -24,6 +24,7 @@ export { DataTable } from './DataTable.jsx';
 export { Pagination } from './Pagination.jsx';
 export { SearchInput } from './SearchInput.jsx';
 export { DateRangeField } from './DateRangeField.jsx';
+export { SavedViewControls } from './SavedViewControls.jsx';
 export { FilterBar } from './FilterBar.jsx';
 export { Combobox } from './Combobox.jsx';
 export { ChipList } from './ChipList.jsx';
