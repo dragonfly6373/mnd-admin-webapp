@@ -75,8 +75,9 @@ export const protectedRoutes = Object.freeze([
   // Workflow operations (TASK-013, backend E13-T06 slice B): platform.workflows.operate, empty without MFA.
   op('/system/workflows', 'Workflows', Access.platform('platform.workflows.operate'), { icon: 'sitemap-outline', nav: 'System' }),
   op('/system/workflows/:workflowId/:transactionId/:runId', 'Workflow run', Access.platform('platform.workflows.operate')),
-  op('/system/search-indexes', 'Search indexes', Access.SESSION, { icon: 'database-search-outline', nav: 'System' }),
-  op('/system/notifications', 'Notifications', Access.SESSION, { icon: 'bell-ring-outline', nav: 'System' }),
+  // Read-only operations views (TASK-013, store E11-T07/T08): platform codes are store ASSUMPTIONs (ADR-086 D2), empty without MFA.
+  op('/system/search-indexes', 'Search indexes', Access.platform('platform.search.read'), { icon: 'database-search-outline', nav: 'System' }),
+  op('/system/notifications', 'Notifications', Access.platform('platform.notifications.read'), { icon: 'bell-ring-outline', nav: 'System' }),
   // Survey reward assignments (TASK-029, backend E05-T08): platform.promotion.manage, which is empty without MFA.
   op('/system/pricing/survey-rewards', 'Survey rewards', Access.platform('platform.promotion.manage'), { icon: 'sale-outline', nav: 'System' }),
   // Platform surveys and templates (TASK-029, backend E16-T10/E16-T15): platform.feedback.surveys.manage, empty without MFA.

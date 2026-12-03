@@ -68,3 +68,11 @@ PASSED on host e2e (scoped gate) at 1f38687 (orchestrator, 2026-12-03) for the t
 
 ## Workflow views adopt lastStepStatus and purgeAfter (autopilot run 14)
 Store answered the documentation request (SAD §13.2): `retentionTime` is SECONDS (null = kept), `purgeAfter` = `updatedAt + retentionTime` for finished runs, else null; view gained `lastStepStatus`. Run detail shows "Last step status", the retention as units (`formatRetention` in `utils/workflow-copy.js`, whole days/hours/minutes else seconds) and "Purge after"; the list has "Step status" and "Purge after" columns. Tests: `App.workflows.test.jsx` (10), `e2e/workflows.spec.js` stubs updated (`--list` only here). The documentation request is answered; retry = resume and cancel without compensation remain store ASSUMPTIONS (user confirmation).
+
+## Notification log and search index screens (autopilot run 14)
+Store answered (run 28, ADR-086 PROPOSED, SAD §13.3). Built read-only, each behind its own platform code, with no request without it:
+- `/system/notifications` (`NotificationsPage`, `platform.notifications.read`): filters status (incl. `skipped`), channel, provider (from `/system/notifications/providers`), resource type/id, from/to (date inputs sent as ISO instants: start and end of the local day), paging 20; a 400 shows "Filter refused". No retry control (not built in the store).
+- `/system/search-indexes` (`SearchIndexesPage`, `platform.search.read`): one card per index, versions with the newest `sync` nested, never-run versions, masked one-line errors. No reindex control. No polling: reload to refresh.
+- Both nav links were `Access.SESSION` placeholders; they now use the platform codes (hidden without them).
+- **ASSUMPTION (needs user confirmation):** the two codes `platform.notifications.read` and `platform.search.read` are store ASSUMPTIONs (ADR-086 D2); marked in `utils/ops-copy.js` and `route-table.js`. Date-to-instant conversion uses the browser's local day (`dayBound`).
+- Files: `src/features/system/{api/notification-api.js,api/search-index-api.js,hooks/useOpsReads.js,utils/ops-copy.js,components/OpsNotice.jsx,pages/NotificationsPage.jsx,pages/SearchIndexesPage.jsx}`. Tests: `src/app/App.ops-reads.test.jsx` (6 pass), `e2e/ops-reads.spec.js` (3 tests; `--list` only here).

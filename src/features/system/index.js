@@ -4,3 +4,5 @@
 // Workflow operations (TASK-013). Pages are lazy-loaded by src/app/routes/router.jsx.
 export { WorkflowsPage } from './pages/WorkflowsPage.jsx';
 export { WorkflowRunPage } from './pages/WorkflowRunPage.jsx';
+export { NotificationsPage } from './pages/NotificationsPage.jsx';
+export { SearchIndexesPage } from './pages/SearchIndexesPage.jsx';
