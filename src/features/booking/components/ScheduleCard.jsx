@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { isApiRequestError } from '@common/api/api-error.js';
-import { Alert, Button, Card, ConfirmDialog, FormErrorSummary, Select, TextInput, useNotify } from '@common/components/ui';
-import { useReplaceSchedule } from '../hooks/useBooking.js';
+import { Alert, Button, Card, ConfirmDialog, ErrorState, FormErrorSummary, LoadingState, Select, TextInput, useNotify } from '@common/components/ui';
+import { useReplaceSchedule, useSchedule } from '../hooks/useBooking.js';
 import { describeBookingFailure, isUnknownOutcome, WEEKDAYS } from '../utils/booking-copy.js';
 import { newRule, pathKey, RULE_MAX, toRuleRows, toScheduleBody, validateRules } from '../utils/schedule-form.js';
 
 const WEEKDAY_OPTIONS = WEEKDAYS.map((label, i) => ({ value: String(i + 1), label }));
 
 /**
- * The weekly opening hours of one resource (TASK-027, backend E17-T02). The backend can only replace the whole set and
- * has no read for it (ADMIN-REQ-2026-12-02-booking-schedule-reads), so the editor starts empty or from what this page
- * saved, and replacing needs a confirmation. A replace-all `PUT` is retry-safe: an unknown outcome offers the same body again.
+ * The weekly opening hours of one resource (TASK-027, backend E17-T02 and E17-T15). The editor starts from the saved rules
+ * (`GET …/schedule`); the backend can only replace the whole set, so replacing still needs a confirmation. A replace-all
+ * `PUT` is retry-safe: an unknown outcome offers the same body again.
  */
-export function ScheduleCard({ storeId, resource, canEdit }) {
-  const [rows, setRows] = useState([]);
+function ScheduleForm({ storeId, resource, canEdit, saved }) {
+  const [rows, setRows] = useState(() => toRuleRows(saved));
   const [errors, setErrors] = useState({});
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState(null);
@@ -54,7 +54,7 @@ export function ScheduleCard({ storeId, resource, canEdit }) {
     <Card title="Weekly schedule">
       <div className="stack">
         <p className="text-muted">
-          Opening windows in {resource.timeZone}, one or more per weekday. Slots are generated from them for the next weeks. Saving replaces the whole schedule: the server does not show the saved hours, so start from every window you want to keep.
+          Opening windows in {resource.timeZone}, one or more per weekday. Slots are generated from them for the next weeks. Saving replaces the whole schedule: windows you remove here are removed from the resource.
         </p>
         {serverError && serverError.kind !== 'validation' && (
           <Alert tone={unknown ? 'warning' : 'danger'} live="assertive" title={unknown ? 'No answer from the server.' : undefined}>
@@ -92,8 +92,15 @@ export function ScheduleCard({ storeId, resource, canEdit }) {
         )}
       </div>
       <ConfirmDialog open={confirming} title="Replace the whole weekly schedule?" tone="primary" confirmLabel="Replace schedule" pendingLabel="Saving…" pending={busy} onConfirm={send} onCancel={() => setConfirming(false)}>
-        <p>{`The ${rows.length} window${rows.length === 1 ? '' : 's'} on screen become the only opening hours of ${resource.name}. Windows saved earlier that are not listed here are removed. Slots without bookings that no longer fit are deleted; slots with holds or bookings are closed, not deleted.`}</p>
+        <p>{`The ${rows.length} window${rows.length === 1 ? '' : 's'} on screen become the only opening hours of ${resource.name}. Saved windows that are not listed here are removed. Slots without bookings that no longer fit are deleted; slots with holds or bookings are closed, not deleted.`}</p>
       </ConfirmDialog>
     </Card>
   );
+}
+
+export function ScheduleCard({ storeId, resource, canEdit }) {
+  const schedule = useSchedule(storeId, resource.id);
+  if (schedule.isPending) return <Card title="Weekly schedule"><LoadingState label="Loading the schedule…" /></Card>;
+  if (schedule.error) return <Card title="Weekly schedule"><ErrorState error={schedule.error} onRetry={() => schedule.refetch()} /></Card>;
+  return <ScheduleForm storeId={storeId} resource={resource} canEdit={canEdit} saved={schedule.data.rules} />;
 }

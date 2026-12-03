@@ -77,6 +77,16 @@ export function useUpdateResource(storeId, resourceId) {
   return useBookingWrite((body) => api.updateResource(client, storeId, resourceId, body));
 }
 
+/** The saved weekly rules and the closures still ahead of now (backend E17-T15). Every booking write refreshes it (`bookingKeys.all`). */
+export function useSchedule(storeId, resourceId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: bookingKeys.detail({ kind: 'schedule', id: resourceId, storeId }),
+    queryFn: ({ signal }) => api.fetchSchedule(client, storeId, resourceId, signal),
+    enabled: enabled && Boolean(resourceId),
+  });
+}
+
 export function useReplaceSchedule(storeId, resourceId) {
   const client = useApiClient();
   return useBookingWrite((body) => api.replaceSchedule(client, storeId, resourceId, body));

@@ -39,6 +39,17 @@ export async function updateResource(client, storeId, resourceId, body) {
   return data;
 }
 
+/**
+ * `GET …/schedule` (backend E17-T15, ADR-078; answers ADMIN-REQ-2026-12-02-booking-schedule-reads; `booking.read`): `{ resourceId, rules: [{ id, weekday,
+ * opensAt, closesAt, validFrom, validTo }], blackouts: [{ id, resourceId, startsAt, endsAt, reason, slotsClosed: 0, slotsRemoved: 0 }] }`.
+ * Rules: every live rule, weekday then opening time (including ones whose `validTo` has passed). Blackouts: only those that end
+ * after now, soonest first (past ones are not listed). Another store's or an unknown resource is a 404.
+ */
+export async function fetchSchedule(client, storeId, resourceId, signal) {
+  const { data } = await client.get(`${base(storeId)}/booking/resources/${segment(resourceId)}/schedule`, { signal });
+  return data;
+}
+
 /** `PUT …/schedule` `{ rules: [{ weekday, opensAt, closesAt, validFrom, validTo }] }`: replaces every weekly rule. Replay-safe. Answers `{ resourceId, rules, slotsCreated, slotsClosed, slotsRemoved }`. */
 export async function replaceSchedule(client, storeId, resourceId, body) {
   const { data } = await client.put(`${base(storeId)}/booking/resources/${segment(resourceId)}/schedule`, body);

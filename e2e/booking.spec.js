@@ -18,6 +18,7 @@ test('booking: resources, resource editor, slots and bookings fit the screen and
   backend.on('GET /stores/s1/settings', ok(SETTINGS));
   backend.on('GET /stores/s1/booking/resources', ok([RESOURCE]));
   backend.on('GET /stores/s1/booking/resources/res1', ok(RESOURCE));
+  backend.on('GET /stores/s1/booking/resources/res1/schedule', ok({ resourceId: 'res1', rules: [{ id: 'r1', weekday: 1, opensAt: '09:00:00', closesAt: '17:00:00', validFrom: null, validTo: null }], blackouts: [] }));
   backend.on('GET /stores/s1/booking/slots', ok([SLOT]));
   backend.on('GET /stores/s1/bookings', paged([BOOKING], 1));
   await signIn(page);

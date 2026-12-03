@@ -10,6 +10,9 @@ const RESOURCE = { id: 'res1', storeId: 's1', name: 'Court 1', kind: 'FACILITY',
 const SLOT = { id: 'sl1', resourceId: 'res1', startsAt: '2026-12-14T02:00:00Z', endsAt: '2026-12-14T03:00:00Z', capacity: 4, heldQuantity: 1, bookedQuantity: 2, minParticipants: null, status: 'OPEN' };
 const BOOKING = { instanceId: 'bi1', orderId: 'o1', orderLineItemId: 'li1', slotId: 'sl1', resourceId: 'res1', startsAt: '2026-12-14T02:00:00Z', endsAt: '2026-12-14T03:00:00Z', quantity: 2, customerId: 'cus_1', status: 'CONFIRMED', checkedInAt: null, completedAt: null, canceledAt: null, cancelReasonCode: null };
 
+const SCHEDULE_URL = 'GET /stores/s1/booking/resources/res1/schedule';
+const NO_SCHEDULE = { resourceId: 'res1', rules: [], blackouts: [] };
+
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
@@ -20,6 +23,7 @@ async function at(path, { me = meResponse() } = {}) {
   view.backend.on('POST /auth/login', sessionLogin());
   view.backend.fallback('GET /stores/s1/settings', ok(SETTINGS));
   view.backend.fallback('GET /stores/s1/booking/resources', ok([RESOURCE]));
+  view.backend.fallback(SCHEDULE_URL, ok(NO_SCHEDULE));
   await pasteIdToken();
   return view;
 }
@@ -76,11 +80,35 @@ describe('booking resources (TASK-027 slice 1)', () => {
     expect(backend.last('PUT /stores/s1/booking/resources/res1/schedule').body).toEqual({ rules: [{ weekday: 1, opensAt: '09:00:00', closesAt: '17:00:00' }] });
   });
 
+  it('starts from the saved hours and lists the closures still ahead (backend E17-T15)', { timeout: 20000 }, async () => {
+    const { backend, container } = await at('/booking/resources/res1');
+    backend.fallback('GET /stores/s1/booking/resources/res1', ok(RESOURCE));
+    backend.fallback(SCHEDULE_URL, ok({
+      resourceId: 'res1',
+      rules: [{ id: 'r1', weekday: 2, opensAt: '08:00:00', closesAt: '12:00:00', validFrom: '2026-12-01', validTo: null }],
+      blackouts: [{ id: 'b9', resourceId: 'res1', startsAt: '2026-12-24T00:00:00Z', endsAt: '2026-12-26T00:00:00Z', reason: 'holiday', slotsClosed: 0, slotsRemoved: 0 }],
+    }));
+    const group = await screen.findByRole('group', { name: 'Window 1' }, { timeout: 5000 });
+    expect(within(group).getByLabelText(/^Opens/).value).toBe('08:00');
+    expect(within(group).getByLabelText(/^Weekday/).value).toBe('2');
+    expect(await screen.findByRole('list', { name: 'Closed periods ahead' })).toBeTruthy();
+    expect(screen.getByText(/holiday/)).toBeTruthy();
+    expect(screen.queryByText(/server has no read/)).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+    backend.on('DELETE /stores/s1/booking/resources/res1/blackouts/b9', ok(null));
+    backend.on(SCHEDULE_URL, ok({ ...NO_SCHEDULE, rules: [] }));
+    fireEvent.click(screen.getByRole('button', { name: /^Remove closure starting/ }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remove closure' }));
+    expect(await toast('Closure removed')).toBeTruthy();
+    expect(await screen.findByText('No closed periods ahead.')).toBeTruthy();
+  });
+
   it('adds a closure and removes it', { timeout: 20000 }, async () => {
     const { backend } = await at('/booking/resources/res1');
     backend.fallback('GET /stores/s1/booking/resources/res1', ok(RESOURCE));
     backend.on('POST /stores/s1/booking/resources/res1/blackouts', ok({ id: 'b1', resourceId: 'res1', startsAt: '2026-12-24T00:00:00Z', endsAt: '2026-12-26T00:00:00Z', reason: 'holiday', slotsClosed: 2, slotsRemoved: 1 }));
     backend.on('DELETE /stores/s1/booking/resources/res1/blackouts/b1', ok(null));
+    backend.fallback(SCHEDULE_URL, ok({ ...NO_SCHEDULE, blackouts: [{ id: 'b1', resourceId: 'res1', startsAt: '2026-12-24T00:00:00Z', endsAt: '2026-12-26T00:00:00Z', reason: 'holiday', slotsClosed: 0, slotsRemoved: 0 }] }));
     fireEvent.change(await screen.findByLabelText(/^From/, {}, { timeout: 5000 }), { target: { value: '2026-12-24T00:00' } });
     fireEvent.change(screen.getByLabelText(/^Until/), { target: { value: '2026-12-26T00:00' } });
     fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'holiday' } });
