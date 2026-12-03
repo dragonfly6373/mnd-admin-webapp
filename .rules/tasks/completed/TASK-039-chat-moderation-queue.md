@@ -1,6 +1,6 @@
 # TASK-039: Chat moderation queue
 
-- **Status:** Active (autopilot run 18). Built; host e2e pending.
+- **Status:** Completed (autopilot run 19). Built and passed the host e2e at 50920f7; the four ASSUMPTIONs below stay with the user.
 - **Priority:** P3
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-013 (platform permission gating), TASK-020
@@ -28,3 +28,6 @@
 ## Tests
 - `src/app/App.chat-reports.test.jsx` (11), `e2e/chat-reports.spec.js` (2 tests, desktop + mobile; `--list` only here). Gate: lint clean, build clean, Vitest of this file plus `src/app/routes`, `App.shell`, `App.workflows`, `App.dashboard` 47/47. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
 - No new backend request.
+
+## Host evidence
+PASSED on host e2e (scoped + full) at 50920f7 (orchestrator, 2026-12-04): lint clean, vitest (changed) 448/448, build clean, changed specs 16/16; because the navigation changed, the FULL e2e also passed 160/160 (logs `logs/host-gate-admin-scoped-50920f7.log`, `logs/host-gate-admin-e2e-full-50920f7.log`). `main` = `sandbox/main` = `50920f7`.
