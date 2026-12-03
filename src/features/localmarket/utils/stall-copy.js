@@ -59,3 +59,13 @@ export function describePhotoReviewFailure(error) {
   if (error.kind === ErrorKind.VALIDATION || error.kind === ErrorKind.UNPROCESSABLE) return error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? 'Check the details and try again.';
   return describeError(error).body;
 }
+
+/** One sentence for a failed intent rule write (a 409 means the dictionary holds 500 rules). */
+export function describeIntentFailure(error) {
+  if (!isApiRequestError(error)) return describeError(error).body;
+  if (error.kind === ErrorKind.FORBIDDEN) return 'You need the platform local market permission, which also needs two-step verification on your account.';
+  if (error.kind === ErrorKind.NOT_FOUND) return `This rule was not found: someone deleted it, or local market was switched off. The list was refreshed. ${MODULE_OFF}`;
+  if (error.kind === ErrorKind.CONFLICT) return error.formErrors[0] ?? 'The dictionary already holds 500 rules. Delete one first.';
+  if (error.kind === ErrorKind.VALIDATION || error.kind === ErrorKind.UNPROCESSABLE) return error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? 'Check the details and try again.';
+  return describeError(error).body;
+}

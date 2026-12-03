@@ -1,6 +1,6 @@
 # TASK-031: Local market follow-ups (clusters, fees, calendar, photos, intent rules)
 
-- **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). Approved for implementation (user decision 2026-12-02). **Slice 1 (clusters) built in run 6, slice 2 (operating calendar, fee ledger) in run 7; slice 4 part (platform stall fee actions) built in run 7; photos (slice 3) built in run 8; intent rules and the cluster fee remain.** Re-read the backend briefs at activation.
+- **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). Approved for implementation (user decision 2026-12-02). **Slice 1 (clusters) built in run 6, slice 2 (operating calendar, fee ledger) in run 7; slice 4 part (platform stall fee actions) built in run 7; photos (slice 3) built in run 8; intent rules built in run 8; only the cluster default fee remains (blocked on the backend answer to `ADMIN-REQ-2026-12-03-readable-fee-settings`).** Re-read the backend briefs at activation.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-022 (completed), TASK-026 (completed)
@@ -68,3 +68,12 @@ At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --
 **ASSUMPTION (needs user confirmation):** the review queue shows the stall ID, not the stall's name (the photo review view carries only `stallId`); no link to the stall row (`StallPhotoReviewPage.jsx`).
 
 **Gate slice 3 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 803/803 (110 files); `npm run build` clean; `npx playwright test --list`: 106 tests (the stall profile page only gained a link, no read). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (`file-upload-outline`, `storefront-check-outline`, `arrow-left` already declared). Remaining in this task: intent rules (slice 4 rest) and the cluster default fee (blocked on `ADMIN-REQ-2026-12-03-readable-fee-settings`, no answer yet in `processed/`).
+
+## Slice 4 (rest): intent rules (2026-12-03, autopilot run 8)
+**Contract** (`PlatformIntentRuleController`, `IntentRuleService`, `IntentRuleRequest`, `IntentRulePatch`, `IntentRuleView`; backend E19-T09; `platform.localmarket.manage`): `GET /system/local-market/intent-rules?page&limit` (highest priority first, pagination in `meta`, limit at most 100), `POST` (`intentCode` stored upper case, phrases 1 to 20 folded and de-duplicated, up to 50 category IDs, a window `HH:mm` both or neither and different, `priority` 0 to 1000; 409 at 500 rules), `PATCH …/{id}` (only changed fields; `clearWindow: true` removes the window), `DELETE …/{id}` (204, soft; a replay is a 404).
+**Built:** `IntentRulesPage` (`/system/local-market/intent-rules`, nav "Intent rules"): list, `IntentRuleDrawer` for new and edit (the edit is a PATCH of only the changed fields), delete after a confirmation; checks in `utils/intent-rule-form.js` (+ test); API, hooks, `describeIntentFailure`. A create is not replay-safe: an unknown outcome locks the form and says to check the list. `App.intent-rules.test.jsx` (5, with axe).
+**ASSUMPTION (needs user confirmation):** category IDs are typed, one per line: no platform category read exists to pick from, and the backend does not check them (`IntentRuleDrawer.jsx`).
+**ASSUMPTION (needs user confirmation):** create and edit share one drawer instead of separate form pages; deleting asks one confirmation; there is no test-a-phrase preview (`IntentRulesPage.jsx`).
+**Cluster default daily fee:** still open. `ADMIN-REQ-2026-12-03-readable-fee-settings` has no answer in `/contracts/backend-requests/processed/` at the end of run 8, so `PATCH …/clusters/{id}/fee-settings` is not built (the current value is unreadable).
+
+**Gate slice 4 rest (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 813/813 (112 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (`plus`, `pencil-outline`, `delete-outline` declared).

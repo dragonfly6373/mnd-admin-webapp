@@ -238,3 +238,38 @@ export async function reviewStallPhoto(client, photoId, action, reason) {
   const { data } = await (action === 'reject' ? client.post(path, { reason }) : client.post(path));
   return data;
 }
+
+// ---- Intent dictionary (TASK-031 slice 4, backend E19-T09; `PlatformIntentRuleController`, `platform.localmarket.manage`) ----
+
+/** At most 500 rules; a page holds at most 100. */
+export const INTENT_LIMITS = Object.freeze({ phrases: 20, phraseLength: 100, categories: 50, priorityMax: 1000 });
+
+/**
+ * `GET /system/local-market/intent-rules?page=&limit=`: highest priority first, pagination in `meta`. Rows: `{ id, intentCode,
+ * phrases[] (folded: lower case, no diacritics), categoryIds[], windowStart, windowEnd ("HH:mm" or null), priority }`.
+ */
+export async function listIntentRules(client, { page = 0, limit = 20 } = {}, signal) {
+  const { data, meta } = await client.get('/system/local-market/intent-rules', { query: { page, limit }, signal });
+  return { rows: data ?? [], total: meta?.total ?? 0, page: meta?.page ?? page, limit: meta?.limit ?? limit };
+}
+
+/**
+ * `POST …/intent-rules` `{ intentCode (stored upper case, A-Z 0-9 _ up to 100), phrases (1 to 20, each up to 100 after folding),
+ * categoryIds (up to 50), windowStart, windowEnd ("HH:mm", both or neither, different; an end before the start crosses midnight),
+ * priority (0 to 1000, default 0) }`. 409 once 500 rules exist. Not replay-safe: a second send makes a second rule.
+ */
+export async function createIntentRule(client, body) {
+  const { data } = await client.post('/system/local-market/intent-rules', body);
+  return data;
+}
+
+/** `PATCH …/intent-rules/{id}` with only the changed fields; a window changes with both ends and is removed with `clearWindow: true`. Replay-safe. */
+export async function updateIntentRule(client, id, body) {
+  const { data } = await client.patch(`/system/local-market/intent-rules/${encodeURIComponent(id)}`, body);
+  return data;
+}
+
+/** `DELETE …/intent-rules/{id}` (204): a soft delete; a replay is a 404. */
+export async function deleteIntentRule(client, id) {
+  await client.delete(`/system/local-market/intent-rules/${encodeURIComponent(id)}`);
+}

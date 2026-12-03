@@ -89,6 +89,7 @@ export const protectedRoutes = Object.freeze([
   op('/system/feedback/ideas', 'Platform ideas', Access.platform('platform.feedback.ideas.manage'), { icon: 'message-reply-text-outline', nav: 'System' }),
   op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
   op('/system/local-market/stall-photos', 'Stall photos', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
+  op('/system/local-market/intent-rules', 'Intent rules', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
   op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market' }),
   op('/system/local-market/clusters/new', 'New market cluster', LOCALMARKET_PLATFORM),
   op('/system/local-market/clusters/:id', 'Market cluster', LOCALMARKET_PLATFORM),

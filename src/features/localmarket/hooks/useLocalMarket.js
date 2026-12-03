@@ -246,3 +246,42 @@ export function useReviewStallPhoto() {
     },
   });
 }
+
+/** One page of intent rules, highest priority first. */
+export function useIntentRules(params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'intent-rules', ...params }),
+    queryFn: ({ signal }) => api.listIntentRules(client, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+/** Every intent write changes the list order or contents: refresh the lists, also after a 404 or 409 (the screen is stale). */
+function useIntentWrite(mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: localmarketKeys.lists() });
+  return useMutation({
+    mutationFn,
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}
+
+export function useCreateIntentRule() {
+  const client = useApiClient();
+  return useIntentWrite((body) => api.createIntentRule(client, body));
+}
+
+export function useUpdateIntentRule() {
+  const client = useApiClient();
+  return useIntentWrite(({ id, body }) => api.updateIntentRule(client, id, body));
+}
+
+export function useDeleteIntentRule() {
+  const client = useApiClient();
+  return useIntentWrite((id) => api.deleteIntentRule(client, id));
+}
