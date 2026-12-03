@@ -63,3 +63,9 @@ Move the existing feedback components under `ui/` and keep their public paths re
 - `MoneyText` assumes major units. Confirm the unit and precision when the first priced staff API lands (the backend's `decimal_digits` per currency).
 - The locales are fixed (`vi-VN` numbers, `en-GB` dates) until store context (TASK-009) and any language setting exist.
 
+
+## Bug fix: design twin `@use` (2026-12-03, run 21)
+
+- **Bug:** `.rules/design/output/scss/styles.scss` line 1 had `@use "variable";`, but the twin's file is `variables.scss`, so `npm run design:build` failed (found by mnd-system-webapp run 2).
+- **Fix (twin side):** line 1 is now `@use "variables";`, matching `layout.scss` in the twin. The design-sync test already maps `variable.scss`→`variables.scss` and normalizes `@use "variables?"`, so `src/styles/` keeps `variable` and both trees stay consistent. All other `@use` targets were checked against the files that exist in each tree. The generated `assets/css/styles.css` was regenerated (stale since the last twin edit).
+- **Verified:** `npm run design:build` exit 0; `tests/styles/design-sync.test.js` 7/7; `npm run lint` clean; `npm run build` passes. Full suite: not run (scoped per testing plan).
