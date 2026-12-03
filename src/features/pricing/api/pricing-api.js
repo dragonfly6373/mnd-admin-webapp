@@ -157,3 +157,35 @@ export async function previewSlotPrice(client, storeId, body) {
   const { data } = await client.post(`${base(storeId)}/pricing/slot-markdown-rules/preview`, body);
   return data;
 }
+
+// Slot price overrides (TASK-028 slice 2; backend E05-T09, ADR-046 D6; same controller, same codes as the rules). An
+// override sets a fixed price (`FIXED`) or turns the markdown off (`NO_MARKDOWN`) for slots whose local date falls in a
+// range. Null kinds or resource IDs match all. `PATCH` replaces every field and carries `version` (409 when stale).
+
+/** `GET /slot-price-overrides?page=&limit=` (`SlotPriceOverrideView`). */
+export async function listSlotPriceOverrides(client, storeId, params = {}, signal) {
+  return toPage(await client.get(`${base(storeId)}/pricing/slot-price-overrides`, { query: clean({ page: 0, limit: 20, ...params }), signal }));
+}
+
+/** `GET /slot-price-overrides/{id}`. */
+export async function fetchSlotPriceOverride(client, storeId, overrideId, signal) {
+  const { data } = await client.get(`${base(storeId)}/pricing/slot-price-overrides/${segment(overrideId)}`, { signal });
+  return data;
+}
+
+/** `POST /slot-price-overrides`: not replay-safe (a replay is a second override). */
+export async function createSlotPriceOverride(client, storeId, body) {
+  const { data } = await client.post(`${base(storeId)}/pricing/slot-price-overrides`, body);
+  return data;
+}
+
+/** `PATCH /slot-price-overrides/{id}`: replaces every field; `version` is required. */
+export async function updateSlotPriceOverride(client, storeId, overrideId, body) {
+  const { data } = await client.patch(`${base(storeId)}/pricing/slot-price-overrides/${segment(overrideId)}`, body);
+  return data;
+}
+
+/** `DELETE /slot-price-overrides/{id}`. */
+export async function deleteSlotPriceOverride(client, storeId, overrideId) {
+  await client.delete(`${base(storeId)}/pricing/slot-price-overrides/${segment(overrideId)}`);
+}

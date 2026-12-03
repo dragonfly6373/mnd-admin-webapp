@@ -194,3 +194,37 @@ export function usePreviewSlotPrice(storeId) {
   const client = useApiClient();
   return useMutation({ mutationFn: (body) => api.previewSlotPrice(client, storeId, body) });
 }
+
+export function useSlotPriceOverrides(storeId, params, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.list({ kind: 'slot-price-overrides', storeId, ...params }),
+    queryFn: ({ signal }) => api.listSlotPriceOverrides(client, storeId, params, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useSlotPriceOverride(storeId, overrideId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: pricingKeys.detail({ kind: 'slot-price-override', id: overrideId, storeId }),
+    queryFn: ({ signal }) => api.fetchSlotPriceOverride(client, storeId, overrideId, signal),
+    enabled: enabled && Boolean(overrideId),
+  });
+}
+
+export function useCreateSlotPriceOverride(storeId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.createSlotPriceOverride(client, storeId, body));
+}
+
+export function useUpdateSlotPriceOverride(storeId, overrideId) {
+  const client = useApiClient();
+  return usePricingWrite((body) => api.updateSlotPriceOverride(client, storeId, overrideId, body));
+}
+
+export function useDeleteSlotPriceOverride(storeId) {
+  const client = useApiClient();
+  return usePricingWrite((overrideId) => api.deleteSlotPriceOverride(client, storeId, overrideId));
+}

@@ -1,6 +1,6 @@
 # TASK-028: Slot markdown pricing rules and price overrides
 
-- **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). Approved for implementation (user decision 2026-12-02). **Slice 1 (rules list, editor, preview) built in run 6; slice 2 (price overrides) remains.** Re-read the backend briefs at activation.
+- **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). Approved for implementation (user decision 2026-12-02). **Slices 1 (run 6) and 2 (run 7, price overrides) built; only host evidence and confirmation of the ASSUMPTIONs remain.** Re-read the backend briefs at activation.
 - **Priority:** P3
 - **Plan:** [Commerce workflows](../../plans/03-commerce-workflows.md)
 - **Depends on:** TASK-008 (slice 2 delivered), TASK-027 (slots are booking slots)
@@ -30,3 +30,11 @@
 
 ## Host evidence for slice 1 (2026-12-03, orchestrator, run 6 result)
 At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (the `App.pricing` market-stall flake did not recur), build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The slice 1 ASSUMPTIONs stay open (not yet confirmed).
+
+## Slice 2: slot price overrides (2026-12-03, autopilot run 7)
+**Contract** (`SlotMarkdownController`, `SlotPriceOverrideRequest`, `SlotPriceOverrideView`, `SlotMarkdownStaffService.apply`; backend E05-T09, ADR-046 D6; read at `/mnd-store-api`): `GET`/`POST /stores/{storeId}/pricing/slot-price-overrides`, `GET`/`PATCH`/`DELETE …/{id}`. `PATCH` replaces every field and carries `version` (409 when stale). Mode `FIXED` (needs currency and an amount of 0 or more) or `NO_MARKDOWN` (currency and amount dropped); `slotDateFrom`/`slotDateTo` required (to not before from); window times both or neither (end after start); null kinds or resource IDs mean all; reason up to 500; priority integer; status `active` or `draft`.
+**Built** (`src/features/pricing/`): `SlotPriceOverridesPage` (`/pricing/slot-overrides`: list with dates, kinds, price, reason, status; delete after a confirmation), `SlotPriceOverridePage` (`/new`, `/:id`) with `SlotPriceOverrideForm` and `utils/slot-override-form.js` (+ test), API, hooks, routes in `router.jsx` and `route-table.js` (`pricing.manage`, no nav entry), a "Price overrides" link on the rules page. Same save rules as the rule form (unknown outcome locks the form). `App.slot-overrides.test.jsx` (3), `slot-override-form.test.js` (4). No existing screen gained a read, so no e2e stub changes.
+**ASSUMPTION (needs user confirmation):** the override screens use the same access gate as the rules (`canManagePriceLists`; a stall needs the platform code), `SlotPriceOverridesPage.jsx`.
+**ASSUMPTION (needs user confirmation):** the overrides sit under a separate route `/pricing/slot-overrides`, linked from the rules page, not in the nav; resource IDs are typed and an empty kinds/resources selection means "all" (`SlotPriceOverrideForm.jsx`).
+**ASSUMPTION (needs user confirmation):** "Delete" removes an override after a confirmation that names draft as the way to pause it.
+**Gate slice 2 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 753/753 (101 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change (`tag-outline` already declared). Slice 2 done: TASK-028 is complete pending the user's confirmation of its ASSUMPTIONs.

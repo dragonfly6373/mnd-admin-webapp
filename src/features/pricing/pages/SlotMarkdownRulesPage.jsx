@@ -33,7 +33,10 @@ function Rules({ storeId }) {
   });
   return (
     <div className="stack">
-      <PageActions><LinkButton to="/pricing/slot-markdown/new" variant="primary" icon="plus">New rule</LinkButton></PageActions>
+      <PageActions>
+        <LinkButton to="/pricing/slot-overrides" icon="tag-outline">Price overrides</LinkButton>
+        <LinkButton to="/pricing/slot-markdown/new" variant="primary" icon="plus">New rule</LinkButton>
+      </PageActions>
       <p className="text-muted">Markdown rules lower the price of a booking slot as its start time nears. A price only goes down, never above the base price. A slot price override (a fixed price, or no markdown) wins over a rule.</p>
       <DataTable
         caption="Slot markdown rules"

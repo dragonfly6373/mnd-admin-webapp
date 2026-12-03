@@ -14,3 +14,5 @@ export { SurveyRewardAssignmentsPage } from './pages/SurveyRewardAssignmentsPage
 // Slot markdown rules (TASK-028, backend E05-T09).
 export { SlotMarkdownRulesPage } from './pages/SlotMarkdownRulesPage.jsx';
 export { SlotMarkdownRulePage } from './pages/SlotMarkdownRulePage.jsx';
+export { SlotPriceOverridesPage } from './pages/SlotPriceOverridesPage.jsx';
+export { SlotPriceOverridePage } from './pages/SlotPriceOverridePage.jsx';
