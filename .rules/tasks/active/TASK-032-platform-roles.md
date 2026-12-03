@@ -29,3 +29,6 @@
 - **Slice (c) BLOCKED:** neither backend has a route to grant or revoke a permission on a role (E02-T15 excludes it) nor an audit read. Requests sent: `/contracts/backend-requests/ADMIN-REQ-2026-12-03-platform-role-permissions-and-audit.md` (store-api) and `/contracts/iam-requests/IAM-REQ-2026-12-03-admin-platform-role-permissions-and-audit.md` (mnd-iam-api). Also asked for a permission catalog read so the editor is not typed codes.
 - **Tests:** `src/app/App.platform-roles.test.jsx` (7 pass), `e2e/platform-roles.spec.js` (2 tests, desktop + mobile; `--list` only here: Playwright browsers are not installed). Gate at this commit: lint clean, build clean. Live: SKIPPED: host-only (live suite).
 - **Status:** Active; slices (a) and (b) built, host e2e pending; slice (c) blocked on the two requests.
+
+## Host evidence (run 15, recorded run 16)
+PASSED on host e2e (scoped gate) at 8e9fb70 (orchestrator, 2026-12-04): lint clean, vitest (changed) 407/407, build clean, `e2e/platform-roles.spec.js` 4/4 (desktop + mobile); log `logs/host-gate-admin-scoped-8e9fb70.log`. `main` = `sandbox/main` = `8e9fb70`.
