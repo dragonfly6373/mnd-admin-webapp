@@ -199,3 +199,70 @@ export async function fetchAssignedRewardPromotions(client, storeId, signal) {
   const { data } = await client.get(`/stores/${segment(storeId)}/feedback/survey-reward-promotions`, { signal });
   return data?.data ?? [];
 }
+
+// Result shares, grants and featured answers (backend E16-T13, `StoreSurveyShareController`; `feedback.surveys.manage`).
+const shareBase = (storeId, surveyId) => `${base(storeId)}/${segment(surveyId)}/result-shares`;
+
+/** `GET …/result-shares`: `{ data: [{ id, surveyId, audience, release, includeFeaturedText, questionKeys, expiresAt, revokedAt, createdAt }] }`, newest first, no tokens. */
+export async function listSurveyShares(client, storeId, surveyId, signal) {
+  const { data } = await client.get(shareBase(storeId, surveyId), { signal });
+  return data?.data ?? [];
+}
+
+/**
+ * `POST …/result-shares` `{ audience, release, expiresAt, includeFeaturedText, questionKeys }`: 201 with the share and its
+ * `token`, which is shown once and never again. Not replay-safe (each call makes a link; at most 20 live per survey).
+ */
+export async function createSurveyShare(client, storeId, surveyId, body) {
+  const { data } = await client.post(shareBase(storeId, surveyId), body);
+  return data;
+}
+
+/** `DELETE …/result-shares/{id}`: revokes (final); revoking a revoked share answers it unchanged. */
+export async function revokeSurveyShare(client, storeId, surveyId, shareId) {
+  const { data } = await client.delete(`${shareBase(storeId, surveyId)}/${segment(shareId)}`);
+  return data;
+}
+
+/** `GET …/grants`: `{ data: [{ shareId, userId, createdAt }] }` (IDs only, never names or emails). */
+export async function listShareGrants(client, storeId, surveyId, shareId, signal) {
+  const { data } = await client.get(`${shareBase(storeId, surveyId)}/${segment(shareId)}/grants`, { signal });
+  return data?.data ?? [];
+}
+
+/** `POST …/grants` `{ email }` (404 when no active staff user has the address; the address is never echoed). */
+export async function grantShareByEmail(client, storeId, surveyId, shareId, email) {
+  const { data } = await client.post(`${shareBase(storeId, surveyId)}/${segment(shareId)}/grants`, { email });
+  return data;
+}
+
+/** `DELETE …/grants/{userId}` (204). */
+export async function revokeShareGrant(client, storeId, surveyId, shareId, userId) {
+  await client.delete(`${shareBase(storeId, surveyId)}/${segment(shareId)}/grants/${segment(userId)}`);
+}
+
+/**
+ * `GET …/responses?version&page&limit`: `{ data: [summary], suppressed, total, page, limit }`. In confidential and open
+ * mode the list is empty and `suppressed` until 5 responses exist, and `total` is absent. The contact is masked.
+ */
+export async function listSurveyResponses(client, storeId, surveyId, { version, page = 0, limit = 20 } = {}, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/responses`, { query: { version, page, limit }, signal });
+  return { rows: data?.data ?? [], suppressed: Boolean(data?.suppressed), total: data?.total ?? null, page: data?.page ?? page, limit: data?.limit ?? limit };
+}
+
+/** `GET …/responses/{id}`: the whole response with name and contact. Every opening is audited by the backend. */
+export async function fetchSurveyResponse(client, storeId, surveyId, responseId) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/responses/${segment(responseId)}`);
+  return data;
+}
+
+/** `PUT`/`DELETE …/responses/{id}/answers/{questionKey}/featured`: text answers only; both are idempotent. */
+export async function setAnswerFeatured(client, storeId, surveyId, responseId, questionKey, featured) {
+  const url = `${base(storeId)}/${segment(surveyId)}/responses/${segment(responseId)}/answers/${segment(questionKey)}/featured`;
+  if (featured) {
+    const { data } = await client.put(url);
+    return data;
+  }
+  await client.delete(url);
+  return null;
+}

@@ -9,5 +9,7 @@ export { SurveysPage } from './pages/SurveysPage.jsx';
 export { SurveyPage } from './pages/SurveyPage.jsx';
 export { SurveyResultsPage } from './pages/SurveyResultsPage.jsx';
 export { FollowUpsPage } from './pages/FollowUpsPage.jsx';
+export { SharesPage } from './pages/SharesPage.jsx';
+export { ResponsesPage } from './pages/ResponsesPage.jsx';
 export { BenchmarksPage } from './pages/BenchmarksPage.jsx';
 export { feedbackKeys } from './hooks/useModeration.js';

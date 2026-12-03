@@ -78,6 +78,8 @@ const pageComponents = {
   '/feedback/surveys/:id': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyPage }))),
   '/feedback/surveys/:id/results': lazy(() => import('@features/feedback').then((m) => ({ default: m.SurveyResultsPage }))),
   '/feedback/surveys/:id/follow-ups': lazy(() => import('@features/feedback').then((m) => ({ default: m.FollowUpsPage }))),
+  '/feedback/surveys/:id/shares': lazy(() => import('@features/feedback').then((m) => ({ default: m.SharesPage }))),
+  '/feedback/surveys/:id/responses': lazy(() => import('@features/feedback').then((m) => ({ default: m.ResponsesPage }))),
   '/feedback/benchmarks': lazy(() => import('@features/feedback').then((m) => ({ default: m.BenchmarksPage }))),
   '/feedback/reports': lazy(() => import('@features/feedback').then((m) => ({ default: m.ReportsPage }))),
   '/system/pricing/survey-rewards': pricingPage('SurveyRewardAssignmentsPage'),

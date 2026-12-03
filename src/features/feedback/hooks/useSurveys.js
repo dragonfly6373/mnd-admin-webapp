@@ -237,3 +237,81 @@ export function useRevealFollowUpContact(storeId, surveyId) {
   const client = useApiClient();
   return useMutation({ mutationFn: (followUpId) => api.revealFollowUpContact(client, storeId, surveyId, followUpId), gcTime: 0 });
 }
+
+const sharesKey = (storeId, surveyId) => feedbackKeys.list({ kind: 'survey-shares', storeId, id: surveyId });
+
+export function useSurveyShares(storeId, surveyId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: sharesKey(storeId, surveyId),
+    queryFn: ({ signal }) => api.listSurveyShares(client, storeId, surveyId, signal),
+    retry: false,
+  });
+}
+
+/** Creating or revoking a link changes the list; a stale answer (404, 409) reads it again too. */
+function useShareWrite(storeId, surveyId, fn) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: sharesKey(storeId, surveyId) });
+  return useMutation({
+    mutationFn: (arg) => fn(client, arg),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}
+
+export const useCreateSurveyShare = (storeId, surveyId) => useShareWrite(storeId, surveyId, (client, body) => api.createSurveyShare(client, storeId, surveyId, body));
+export const useRevokeSurveyShare = (storeId, surveyId) => useShareWrite(storeId, surveyId, (client, shareId) => api.revokeSurveyShare(client, storeId, surveyId, shareId));
+
+const grantsKey = (storeId, surveyId, shareId) => feedbackKeys.list({ kind: 'survey-share-grants', storeId, id: surveyId, shareId });
+
+export function useShareGrants(storeId, surveyId, shareId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: grantsKey(storeId, surveyId, shareId),
+    queryFn: ({ signal }) => api.listShareGrants(client, storeId, surveyId, shareId, signal),
+    retry: false,
+  });
+}
+
+export function useGrantShareByEmail(storeId, surveyId, shareId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (email) => api.grantShareByEmail(client, storeId, surveyId, shareId, email),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: grantsKey(storeId, surveyId, shareId) }),
+  });
+}
+
+export function useRevokeShareGrant(storeId, surveyId, shareId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId) => api.revokeShareGrant(client, storeId, surveyId, shareId, userId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: grantsKey(storeId, surveyId, shareId) }),
+  });
+}
+
+export function useSurveyResponses(storeId, surveyId, params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.list({ kind: 'survey-responses', storeId, id: surveyId, ...params }),
+    queryFn: ({ signal }) => api.listSurveyResponses(client, storeId, surveyId, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+/** Opening a response is audited, so it is a mutation (never cached, never re-read on focus) and lives only in its dialog. */
+export function useOpenSurveyResponse(storeId, surveyId) {
+  const client = useApiClient();
+  return useMutation({ mutationFn: (responseId) => api.fetchSurveyResponse(client, storeId, surveyId, responseId), gcTime: 0 });
+}
+
+export function useSetAnswerFeatured(storeId, surveyId) {
+  const client = useApiClient();
+  return useMutation({ mutationFn: ({ responseId, questionKey, featured }) => api.setAnswerFeatured(client, storeId, surveyId, responseId, questionKey, featured) });
+}
