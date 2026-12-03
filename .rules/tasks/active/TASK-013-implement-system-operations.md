@@ -62,3 +62,6 @@ Checked `/mnd-store-api` `src/main/java`: the only `system` controllers are `Wor
 - `ADMIN-REQ-2026-12-03-dashboard-summaries.md` (blocks the dashboards; section list is a proposal and a product choice for the user)
 - `ADMIN-REQ-2026-12-03-workflow-routes-documentation.md` (document `/system/workflows`, the unit of `retentionTime`, retry = resume, cancel without compensation)
 No screen is built for these three. **Status: Active, blocked on the first three requests; the workflow part is done and provisional.**
+
+## Host gate (orchestrator, run 13)
+PASSED on host e2e (scoped gate) at 1f38687 (orchestrator, 2026-12-03) for the toast Dismiss fix: lint clean, vitest (changed since main) 392/392, build clean, `e2e/workflows.spec.js` 4/4 on desktop + mobile including the Dismiss width check; log `logs/host-gate-admin-scoped-1f38687.log`.
