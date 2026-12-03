@@ -37,3 +37,4 @@ export { ErrorBoundary } from '../feedback/ErrorBoundary.jsx';
 export { ErrorState } from '../feedback/ErrorState.jsx';
 export { LoadingState } from '../feedback/LoadingState.jsx';
 export { NotificationProvider, useNotify } from '../notifications/NotificationProvider.jsx';
+export { ProtectedImage } from '../media/ProtectedImage.jsx';

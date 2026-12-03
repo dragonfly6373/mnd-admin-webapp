@@ -76,8 +76,13 @@ export function createHttpClient({
 
     const init = { method, headers: requestHeaders, signal };
     if (body !== undefined) {
-      requestHeaders.set('Content-Type', 'application/json');
-      init.body = JSON.stringify(body);
+      if (typeof FormData !== 'undefined' && body instanceof FormData) {
+        // Multipart upload: the runtime sets "Content-Type: multipart/form-data; boundary=…" itself, so none is set here.
+        init.body = body;
+      } else {
+        requestHeaders.set('Content-Type', 'application/json');
+        init.body = JSON.stringify(body);
+      }
     }
 
     let response;

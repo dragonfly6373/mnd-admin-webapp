@@ -183,3 +183,66 @@ export function useSetStallDailyFee() {
   const client = useApiClient();
   return useFeeWrite(({ stallId, dailyFeeOverride }) => api.setStallDailyFee(client, stallId, dailyFeeOverride));
 }
+
+/** The store stall's photos, in every status. A 404 means no stall or the module is off. */
+export function useStallPhotos(storeId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'stall-photos', storeId }),
+    queryFn: ({ signal }) => api.listStallPhotos(client, storeId, signal),
+    retry: false,
+    enabled,
+  });
+}
+
+/** Upload, delete and reorder answer or imply the whole list: refresh it (also after a 404 or 409, when the screen is stale). */
+function usePhotoWrite(storeId, mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: localmarketKeys.list({ kind: 'stall-photos', storeId }) });
+  return useMutation({
+    mutationFn,
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found' || error?.kind === 'validation') refresh();
+    },
+  });
+}
+
+export function useUploadStallPhoto(storeId) {
+  const client = useApiClient();
+  return usePhotoWrite(storeId, (input) => api.uploadStallPhoto(client, storeId, input));
+}
+
+export function useDeleteStallPhoto(storeId) {
+  const client = useApiClient();
+  return usePhotoWrite(storeId, (photoId) => api.deleteStallPhoto(client, storeId, photoId));
+}
+
+export function useReorderStallPhotos(storeId) {
+  const client = useApiClient();
+  return usePhotoWrite(storeId, (photoIds) => api.reorderStallPhotos(client, storeId, photoIds));
+}
+
+/** One page of the platform photo review queue. */
+export function usePhotoReviews(params) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: localmarketKeys.list({ kind: 'photo-reviews', ...params }),
+    queryFn: ({ signal }) => api.listPhotoReviews(client, params, signal),
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function useReviewStallPhoto() {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: localmarketKeys.lists() });
+  return useMutation({
+    mutationFn: ({ photoId, action, reason }) => api.reviewStallPhoto(client, photoId, action, reason),
+    onSuccess: refresh,
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
+    },
+  });
+}

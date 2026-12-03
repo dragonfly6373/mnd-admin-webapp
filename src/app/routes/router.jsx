@@ -106,6 +106,8 @@ const pageComponents = {
   '/settings/stall': localmarketPage('StallProfilePage'),
   '/settings/stall/calendar': localmarketPage('OperatingCalendarPage'),
   '/settings/stall/fees': localmarketPage('StallFeesPage'),
+  '/settings/stall/photos': localmarketPage('StallPhotosPage'),
+  '/system/local-market/stall-photos': localmarketPage('StallPhotoReviewPage'),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
   '/settings/store': StoreSettingsPage,
   '/settings/regions': RegionsPage,

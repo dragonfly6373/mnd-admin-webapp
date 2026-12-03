@@ -230,3 +230,17 @@ describe('binary downloads', () => {
     await expect(bad.client.get('/files/x.csv', { binary: true })).rejects.toBeInstanceOf(ApiRequestError);
   });
 });
+
+describe('multipart uploads', () => {
+  it('sends a FormData body as is, without a JSON content type, and keeps the bearer token', async () => {
+    const created = setup({ response: envelope(201, { data: { id: 'p1' }, meta: null }), token: 't' });
+    const form = new FormData();
+    form.append('file', new Blob(['x'], { type: 'image/png' }), 'a.png');
+    form.append('caption', 'Front');
+    const { data } = await created.client.post('/stores/s1/photos', form);
+    expect(data).toEqual({ id: 'p1' });
+    expect(created.lastCall().init.body).toBe(form);
+    expect(created.lastCall().headers.get('Content-Type')).toBeNull();
+    expect(created.lastCall().headers.get('Authorization')).toBe('Bearer t');
+  });
+});

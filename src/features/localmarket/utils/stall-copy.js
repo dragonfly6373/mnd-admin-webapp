@@ -49,3 +49,13 @@ export function describeClusterFailure(error) {
   }
   return describeError(error).body;
 }
+
+/** One sentence for a failed photo review (approve or reject). */
+export function describePhotoReviewFailure(error) {
+  if (!isApiRequestError(error)) return describeError(error).body;
+  if (error.kind === ErrorKind.FORBIDDEN) return 'You need the platform local market permission, which also needs two-step verification on your account.';
+  if (error.kind === ErrorKind.NOT_FOUND) return `This photo was not found: the stall removed it, or local market was switched off. The list was refreshed. ${MODULE_OFF}`;
+  if (error.kind === ErrorKind.CONFLICT) return error.formErrors[0] ?? 'The photo cannot be approved now: its images were erased after rejection, or the stall already has six live photos. The list was refreshed.';
+  if (error.kind === ErrorKind.VALIDATION || error.kind === ErrorKind.UNPROCESSABLE) return error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? 'Check the details and try again.';
+  return describeError(error).body;
+}

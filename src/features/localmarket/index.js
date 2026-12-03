@@ -9,3 +9,6 @@ export { StallFeesPage } from './pages/StallFeesPage.jsx';
 export { ClustersPage } from './pages/ClustersPage.jsx';
 export { ClusterFormPage } from './pages/ClusterFormPage.jsx';
 export { localmarketKeys } from './hooks/useLocalMarket.js';
+// Stall photos (TASK-031 slice 3, backend E19-T15/E19-T16).
+export { StallPhotosPage } from './pages/StallPhotosPage.jsx';
+export { StallPhotoReviewPage } from './pages/StallPhotoReviewPage.jsx';

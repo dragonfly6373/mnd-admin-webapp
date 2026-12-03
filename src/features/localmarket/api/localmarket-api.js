@@ -158,3 +158,83 @@ export async function setStallDailyFee(client, stallId, dailyFeeOverride) {
   const { data } = await client.patch(`${stallPath(stallId)}/fee-settings`, { dailyFeeOverride });
   return data;
 }
+
+// ---- Stall photos (TASK-031 slice 3, backend E19-T15 and E19-T16; `StallPhotoController`, `StallPhotoReviewController`) ----
+
+export const PhotoStatus = Object.freeze({ PENDING: 'PENDING', APPROVED: 'APPROVED', REJECTED: 'REJECTED' });
+
+/** At most six live (pending or approved) photos per stall. */
+export const MAX_LIVE_PHOTOS = 6;
+/** The backend refuses a file over 5 MB or over 40 megapixels, and anything but JPEG or PNG (it ignores the declared type). */
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const CAPTION_MAX = 80;
+
+const photosPath = (storeId) => `/stores/${encodeURIComponent(storeId)}/local-market/stall/photos`;
+
+/**
+ * `GET …/stall/photos` (`localmarket.read`): every live photo of the store's stall, any status, in order:
+ * `[{ id, status, caption, position, reviewReason, reviewedAt, sizes: [{ size, width, height, byteLength }], createdAt }]`.
+ * `sizes` is empty once a rejected photo's images were erased.
+ */
+export async function listStallPhotos(client, storeId, signal) {
+  const { data } = await client.get(photosPath(storeId), { signal });
+  return data ?? [];
+}
+
+/**
+ * `POST …/stall/photos` (`localmarket.manage`), multipart: `file` (JPEG or PNG) and an optional `caption` (at most 80
+ * characters, no control characters). Creates a PENDING photo; answers the photo. 400 unreadable file / too many pixels / caption,
+ * 413 file over 5 MB, 409 six live photos already. Not replay-safe: a second send makes a second photo.
+ */
+export async function uploadStallPhoto(client, storeId, { file, caption }) {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  if (caption) form.append('caption', caption);
+  const { data } = await client.post(photosPath(storeId), form);
+  return data;
+}
+
+/** `DELETE …/stall/photos/{id}` (`localmarket.manage`): erases the images and answers the remaining photos. A replay is a 404. */
+export async function deleteStallPhoto(client, storeId, photoId) {
+  const { data } = await client.delete(`${photosPath(storeId)}/${encodeURIComponent(photoId)}`);
+  return data ?? [];
+}
+
+/**
+ * `PUT …/stall/photos/order` `{ photoIds }` (`localmarket.manage`): every live (pending or approved) photo ID exactly once, first
+ * shown first (1 to 6 IDs; a different set is a 400). Replace-all, so a replay is harmless. Answers the photos.
+ */
+export async function reorderStallPhotos(client, storeId, photoIds) {
+  const { data } = await client.put(`${photosPath(storeId)}/order`, { photoIds });
+  return data ?? [];
+}
+
+/** The API path of one rendition (`size` 800 or 1600, the long side) of the store's own photo, served as `image/jpeg`. */
+export const stallPhotoImagePath = (storeId, photoId, size) => `${photosPath(storeId)}/${encodeURIComponent(photoId)}/${size}`;
+
+/**
+ * `GET /system/local-market/stall-photos?status=&stallId=&page=&limit=` (platform): live photos of every status, oldest first, no
+ * `status` means all. Pagination in `meta`. Rows: `{ id, stallId, status, caption, position, reviewReason, reviewedBy, reviewedAt,
+ * sizes, createdAt }`.
+ */
+export async function listPhotoReviews(client, { status = '', stallId = '', page = 0, limit = 20 } = {}, signal) {
+  const query = { page, limit };
+  if (status) query.status = status;
+  if (stallId) query.stallId = stallId;
+  const { data, meta } = await client.get('/system/local-market/stall-photos', { query, signal });
+  return { rows: data ?? [], total: meta?.total ?? 0, page: meta?.page ?? page, limit: meta?.limit ?? limit };
+}
+
+/** The API path of one rendition of any stall's photo for a reviewer (any status, while the images are stored). */
+export const reviewPhotoImagePath = (photoId, size) => `/system/local-market/stall-photos/${encodeURIComponent(photoId)}/${size}`;
+
+/**
+ * `POST …/{id}/approve` (also re-approves a rejected photo whose images still exist: 409 once erased or when the stall already has six
+ * live photos) and `POST …/{id}/reject` `{ reason }` (1 to 500 characters, shown to the stall). Both are replay-safe: repeating the
+ * same decision answers the photo unchanged. Answers the reviewed photo.
+ */
+export async function reviewStallPhoto(client, photoId, action, reason) {
+  const path = `/system/local-market/stall-photos/${encodeURIComponent(photoId)}/${action}`;
+  const { data } = await (action === 'reject' ? client.post(path, { reason }) : client.post(path));
+  return data;
+}

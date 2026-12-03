@@ -51,7 +51,7 @@ export function stubBackend() {
   const asFactory = (r) => (typeof r === 'function' ? r : () => r.clone());
   const fetchImpl = vi.fn(async (url, init) => {
     const key = `${init.method} ${url.replace(/^\/api/, '').split('?')[0]}`;
-    calls.push({ key, url, headers: init.headers, body: init.body && JSON.parse(init.body) });
+    calls.push({ key, url, headers: init.headers, body: init.body && (init.body instanceof FormData ? init.body : JSON.parse(init.body)) });
     const next = routes.get(key)?.shift() ?? fallbacks.get(key);
     if (!next) throw new Error(`unexpected ${key}`);
     return next();

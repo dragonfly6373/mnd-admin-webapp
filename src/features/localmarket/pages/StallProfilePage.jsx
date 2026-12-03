@@ -178,6 +178,7 @@ function StallProfile({ storeId }) {
       <PageActions>
         <LinkButton to="/settings/stall/calendar" icon="calendar-month-outline">Operating calendar</LinkButton>
         <LinkButton to="/settings/stall/fees" icon="receipt-text-outline">Fee balance</LinkButton>
+        <LinkButton to="/settings/stall/photos" icon="file-upload-outline">Photos</LinkButton>
       </PageActions>
       <ProfileForm storeId={storeId} stall={profile.data} canEdit={canEdit} />
     </div>

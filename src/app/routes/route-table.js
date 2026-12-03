@@ -88,6 +88,7 @@ export const protectedRoutes = Object.freeze([
   // Idea box (TASK-030, backend E16-T11): store queue and categories need feedback.ideas.manage; the platform queue needs platform.feedback.ideas.manage (empty without MFA).
   op('/system/feedback/ideas', 'Platform ideas', Access.platform('platform.feedback.ideas.manage'), { icon: 'message-reply-text-outline', nav: 'System' }),
   op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
+  op('/system/local-market/stall-photos', 'Stall photos', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
   op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market' }),
   op('/system/local-market/clusters/new', 'New market cluster', LOCALMARKET_PLATFORM),
   op('/system/local-market/clusters/:id', 'Market cluster', LOCALMARKET_PLATFORM),
@@ -184,6 +185,7 @@ export const protectedRoutes = Object.freeze([
   settings('/settings/stall', 'Stall profile', Access.store('localmarket.read'), { icon: 'store-marker-outline', nav: 'Settings', storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/stall/calendar', 'Operating calendar', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/stall/fees', 'Fee balance and ledger', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
+  settings('/settings/stall/photos', 'Stall photos', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 
