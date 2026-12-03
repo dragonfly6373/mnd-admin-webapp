@@ -6,10 +6,10 @@ const entry = (path) => protectedRoutes.find((r) => r.path === path);
 
 describe('breadcrumbsFor', () => {
   it('builds section > ancestors > current, filling params into ancestor links', () => {
-    expect(breadcrumbsFor(entry('/orders/:id/returns'), { id: 'ord 1' })).toEqual([
+    expect(breadcrumbsFor(entry('/orders/:id/claims'), { id: 'ord 1' })).toEqual([
       { title: 'Orders', href: '/orders' },
       { title: 'Order', href: '/orders/ord%201' },
-      { title: 'Returns', href: null },
+      { title: 'Claims', href: null },
     ]);
   });
 

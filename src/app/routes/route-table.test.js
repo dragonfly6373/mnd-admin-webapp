@@ -42,8 +42,7 @@ describe('route table', () => {
     const tracking = Object.fromEntries(protectedRoutes.filter((r) => r.unavailable).map((r) => [r.path, r.unavailable.request]));
     expect(tracking).toEqual({
       '/settings/api-keys': 'backend E02-T19 (ADR-038 D8)', // TASK-009: publishable keys planned
-      // TASK-011: order writes follow backend E08-T04. Fulfillments and shipping reads exist (E09-T06), providers too (E09-T11).
-      '/orders/:id/returns': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
+      // TASK-011: claims follow backend E08-T04. Fulfillments and shipping reads exist (E09-T06), providers too (E09-T11).
       '/orders/:id/claims': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
       // TASK-012: staff payment reads exist per order only (the order's Payments tab); no blockchain views.
       '/payments/collections': 'ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)',
@@ -66,6 +65,8 @@ describe('navigationFor', () => {
     expect(nav).not.toContain('/orders/:id');
     expect(nav).not.toContain('/fulfillments/:id');
     expect(nav).toContain('/fulfillments'); // TASK-011: backend E09-T06
+    expect(nav).toContain('/returns'); // TASK-038
+    expect(nav).not.toContain('/returns/:id');
     expect(nav).toContain('/fulfillments/providers'); // TASK-011: backend E09-T11
   });
 

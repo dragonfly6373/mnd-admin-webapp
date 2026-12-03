@@ -75,6 +75,8 @@ const pageComponents = {
   '/orders/:id/changes': omsPage('OrderChangesPage'),
   '/orders/:id/payments': omsPage('OrderPaymentsPage'),
   '/orders/:id/fulfillments': omsPage('OrderFulfillmentsPage'),
+  '/returns': omsPage('ReturnsPage'),
+  '/returns/:id': omsPage('ReturnPage'),
   '/fulfillments': omsPage('FulfillmentsPage'),
   '/fulfillments/:id': omsPage('FulfillmentPage'),
   '/fulfillments/shipping-profiles': omsPage('ShippingProfilesPage'),

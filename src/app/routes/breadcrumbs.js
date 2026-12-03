@@ -1,5 +1,5 @@
 // Breadcrumbs from the route table (TASK-006): the navigation section, then every ancestor path that is itself a
-// route, then the current page. Example: /orders/:id/returns -> Orders › Order › Returns.
+// route, then the current page. Example: /orders/:id/claims -> Orders › Order › Returns.
 import { protectedRoutes } from './route-table.js';
 
 const byPath = new Map(protectedRoutes.map((entry) => [entry.path, entry]));

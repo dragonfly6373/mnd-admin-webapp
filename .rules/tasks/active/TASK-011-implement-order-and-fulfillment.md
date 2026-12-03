@@ -257,3 +257,6 @@ The staff OMS controllers are `OrderStaffController`, `FulfillmentStaffControlle
 At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). The run 8 rechecks stand: nothing new is buildable.
 
 - **Recheck 2026-12-03 (autopilot run 13, `/mnd-store-api` working tree):** unchanged, still blocked. No returns/claims or label/tracking controller exists under `oms/api`; the only shipping-option controller is the read-only `ShippingOptionStaffController` (already used by `fulfillment-api.js`); no shipping-option write route.
+
+## Run 17: returns
+Staff return routes exist now (store-api `44361314`); the admin screens are built in [TASK-038](./TASK-038-order-returns-inspection.md). Claims (E08-T04), labels (E09-T05) and shipping-option writes (E09-T09) stay blocked.

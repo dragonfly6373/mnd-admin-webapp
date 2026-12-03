@@ -15,3 +15,6 @@ export { OrderFulfillmentsPage } from './pages/OrderFulfillmentsPage.jsx';
 export { ShippingProfilesPage } from './pages/ShippingProfilesPage.jsx';
 export { FulfillmentProvidersPage } from './pages/FulfillmentProvidersPage.jsx';
 export { orderKeys } from './hooks/useOrders.js';
+// Staff order returns (TASK-038): the store's list, one return with the inspection form and cancel.
+export { ReturnsPage } from './pages/ReturnsPage.jsx';
+export { ReturnPage } from './pages/ReturnPage.jsx';
