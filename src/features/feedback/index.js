@@ -15,3 +15,6 @@ export { PlatformSurveysPage } from './pages/PlatformSurveysPage.jsx';
 export { SurveyTemplatesPage } from './pages/SurveyTemplatesPage.jsx';
 export { BenchmarksPage } from './pages/BenchmarksPage.jsx';
 export { feedbackKeys } from './hooks/useModeration.js';
+// Idea box (TASK-030).
+export { IdeasPage } from './pages/IdeasPage.jsx';
+export { IdeaCategoriesPage } from './pages/IdeaCategoriesPage.jsx';

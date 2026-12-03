@@ -85,6 +85,8 @@ export const protectedRoutes = Object.freeze([
   op('/system/feedback/surveys/:id/shares', 'Platform survey results links', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/surveys/:id/responses', 'Platform survey responses', Access.platform('platform.feedback.surveys.manage')),
   op('/system/feedback/survey-templates', 'Survey templates', Access.platform('platform.feedback.surveys.manage'), { icon: 'receipt-text-outline', nav: 'System' }),
+  // Idea box (TASK-030, backend E16-T11): store queue and categories need feedback.ideas.manage; the platform queue needs platform.feedback.ideas.manage (empty without MFA).
+  op('/system/feedback/ideas', 'Platform ideas', Access.platform('platform.feedback.ideas.manage'), { icon: 'message-reply-text-outline', nav: 'System' }),
   op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
   op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market' }),
   op('/system/local-market/clusters/new', 'New market cluster', LOCALMARKET_PLATFORM),
@@ -162,6 +164,8 @@ export const protectedRoutes = Object.freeze([
   op('/feedback/surveys/:id/shares', 'Survey results links', Access.store('feedback.surveys.manage')),
   op('/feedback/surveys/:id/responses', 'Survey responses', Access.store('feedback.surveys.manage')),
   op('/feedback/benchmarks', 'Benchmarks', Access.store('feedback.surveys.manage'), { icon: 'star-outline', nav: 'Feedback' }),
+  op('/feedback/ideas', 'Ideas', Access.store('feedback.ideas.manage'), { icon: 'message-reply-text-outline', nav: 'Feedback' }),
+  op('/feedback/ideas/categories', 'Idea categories', Access.store('feedback.ideas.manage')),
 
   op('/payments/collections', 'Payment collections', Access.store('payment.read'), { icon: 'credit-card-outline', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
   op('/payments/captures', 'Captures', Access.store('payment.read'), { icon: 'cash-check', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
