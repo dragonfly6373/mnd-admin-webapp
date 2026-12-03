@@ -283,3 +283,12 @@ export async function putFollowUpRules(client, storeId, surveyId, body) {
   const { data } = await client.put(`${base(storeId)}/${segment(surveyId)}/follow-up-rules`, body);
   return { version: data?.version, rules: data?.rules ?? [] };
 }
+
+/**
+ * `GET …/featured-answers` (backend E16-T29): `{ data: [{ responseId, questionKey, text, featuredAt }] }`, newest first, no author,
+ * withdrawn responses left out. It covers every version of the survey (the backend's own assumption).
+ */
+export async function listFeaturedAnswers(client, storeId, surveyId, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/featured-answers`, { signal });
+  return data?.data ?? [];
+}

@@ -16,7 +16,7 @@ The store survey API functions, hooks and pages already take `storeId` as their 
 1. **Done (run 6):** platform routes `/system/feedback/surveys/:id` (+ `/results`, `/follow-ups`, `/shares`, `/responses`); detail, status moves (pause, resume, close with the settings `version`), results and CSV exports, follow-up queue and rules, result links and grants, responses and featured answers, channels for an always-on survey; the platform list links to the detail. A store still shows a platform survey read only.
 2. **Retire done (run 6):** `RetireTemplateDialog` on the template list retires one version (`POST …/{code}/retirement?version=n`; final, a replay is a 409 so an unknown outcome says to check the list). **Template create and publish a new version** (`POST /system/feedback/survey-templates`, `…/{code}/versions`) need the question editor, so they move to slice 3.
 3. Platform survey creation, settings edit and publishing a version (authoring: questions, skip logic, pages). Shared with store authoring (a decision on the editor is needed).
-4. Featured-answers review list (`GET …/featured-answers`, both scopes).
+4. **Done (run 7):** featured-answers review list (`GET …/featured-answers`, both scopes), see below.
 
 ## Verified (slice 1, 2026-12-03)
 `App.platform-survey-detail.test.jsx` 4 and `App.platform-surveys.test.jsx` 4 pass; `npx eslint src` clean. Full gates: see the run 6 record in TASK-029 and the end of this file.
@@ -28,3 +28,9 @@ Full gate for slice 2: lint clean; vitest 731/731; build clean; `playwright test
 
 ## Host evidence for run 6 (2026-12-03, orchestrator, run 6 result)
 At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorkers=1`), build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The two ASSUMPTIONs above are NOT confirmed yet and stay open.
+
+## Slice 4: featured-answers review list (2026-12-03, autopilot run 7)
+**Contract** (backend E16-T29, notice `ADMIN-NOTICE-2026-12-03-featured-answer-flag`; backend `main` `6524080c`): `GET /stores/{storeId}/feedback/surveys/{id}/featured-answers` and the `/system/feedback/surveys/{id}/featured-answers` twin, `feedback.surveys.manage` / platform code; `{ data: [{ responseId, questionKey, text, featuredAt }] }`, newest first, no author, withdrawn responses left out, all versions of the survey.
+**Built:** `FeaturedAnswersCard` on the responses page of both scopes (`ResponsesPage.jsx`): answer text, question label in the default locale (key if unknown), featured date, empty state, own error state with retry. Featuring or removing in the response dialog refreshes it (`useSetAnswerFeatured`). `listFeaturedAnswers`, `useFeaturedAnswers`. Strict-stub rule: the responses page is only opened by `App.survey-shares` and `App.platform-survey-detail` (no e2e spec opens it), both stubbed; one new case in `App.survey-shares`, the platform case extended.
+**ASSUMPTION (needs user confirmation):** the list shows all versions of a survey in one list, as the backend does (backend's own assumption), and shows no response link (opening a response is audited, so it stays behind the Open button in the table) (`FeaturedAnswersCard.jsx`).
+**Gate slice 4 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 746/746 (99 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.

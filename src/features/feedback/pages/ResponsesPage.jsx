@@ -5,6 +5,7 @@ import { Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, LinkB
 import { surveyPath } from '../utils/scope.js';
 import { SurveyScopeGate } from '../components/SurveyScopeGate.jsx';
 import { ResponseDialog } from '../components/ResponseDialog.jsx';
+import { FeaturedAnswersCard } from '../components/FeaturedAnswersCard.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
 import { useCanManageSurveys, useSurvey, useSurveyResponses } from '../hooks/useSurveys.js';
 import { SURVEYS_OFF } from '../utils/survey-copy.js';
@@ -53,6 +54,7 @@ function Responses({ storeId, surveyId }) {
           {list.data && !list.data.suppressed && list.data.total > 0 && <Pagination label="Response pages" page={page} limit={LIMIT} total={list.data.total} onPageChange={(next) => setFilters({ page: String(next) })} />}
         </div>
       </Card>
+      {survey.data && <FeaturedAnswersCard storeId={storeId} survey={survey.data} />}
       {summary && survey.data && <ResponseDialog key={summary.id} storeId={storeId} survey={survey.data} summary={summary} onClose={() => setOpenId(null)} />}
     </div>
   );

@@ -16,6 +16,7 @@ const POST_SHARE = 'POST /stores/s1/feedback/surveys/sv1/result-shares';
 const GRANTS = 'GET /stores/s1/feedback/surveys/sv1/result-shares/sh1/grants';
 const RESPONSES = 'GET /stores/s1/feedback/surveys/sv1/responses';
 const RESPONSE = 'GET /stores/s1/feedback/surveys/sv1/responses/r1';
+const FEATURED = 'GET /stores/s1/feedback/surveys/sv1/featured-answers';
 const FEATURE = '/stores/s1/feedback/surveys/sv1/responses/r1/answers/why/featured';
 
 beforeEach(() => localStorage.clear());
@@ -86,8 +87,18 @@ describe('result links', () => {
 describe('responses and featured answers', () => {
   const SUMMARY = { id: 'r1', surveyVersion: 1, submittedOn: '2026-12-01', submittedAt: null, authenticated: true, answers: [{ questionKey: 'why', text: 'Giao nhanh' }], maskedContact: 'a***@example.com' };
 
+  it('lists featured answers newest first with the question label', async () => {
+    const { backend, container } = await at('/feedback/surveys/sv1/responses');
+    backend.fallback(RESPONSES, ok({ data: [], suppressed: false, total: 0, page: 0, limit: 20 }));
+    backend.fallback(FEATURED, ok({ data: [{ responseId: 'r1', questionKey: 'why', text: 'Giao nhanh', featuredAt: '2026-12-03T08:15:00Z' }] }));
+    expect(await screen.findByText('Giao nhanh', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText('Vì sao?')).toBeTruthy();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
   it('lists with the contact masked and opens a response only after asking', async () => {
     const { backend, container } = await at('/feedback/surveys/sv1/responses');
+    backend.fallback(FEATURED, ok({ data: [] }));
     backend.fallback(RESPONSES, ok({ data: [SUMMARY], suppressed: false, total: 1, page: 0, limit: 20 }));
     expect(await screen.findByText('a***@example.com', {}, { timeout: 5000 })).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
@@ -109,6 +120,7 @@ describe('responses and featured answers', () => {
 
   it('says why a confidential survey lists nothing yet', async () => {
     const { backend } = await at('/feedback/surveys/sv1/responses');
+    backend.fallback(FEATURED, ok({ data: [] }));
     backend.fallback(RESPONSES, ok({ data: [], suppressed: true, total: null, page: 0, limit: 20 }));
     expect(await screen.findByText('Hidden: too few answers', {}, { timeout: 5000 })).toBeTruthy();
   });

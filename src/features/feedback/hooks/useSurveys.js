@@ -317,7 +317,11 @@ export function useOpenSurveyResponse(storeId, surveyId) {
 
 export function useSetAnswerFeatured(storeId, surveyId) {
   const client = useApiClient();
-  return useMutation({ mutationFn: ({ responseId, questionKey, featured }) => api.setAnswerFeatured(client, storeId, surveyId, responseId, questionKey, featured) });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ responseId, questionKey, featured }) => api.setAnswerFeatured(client, storeId, surveyId, responseId, questionKey, featured),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: feedbackKeys.lists() }),
+  });
 }
 
 const rulesKey = (storeId, surveyId) => feedbackKeys.detail({ kind: 'survey-follow-up-rules', id: surveyId, storeId });
@@ -348,5 +352,15 @@ export function useSaveFollowUpRules(storeId, surveyId) {
     onError: (error) => {
       if (error?.kind === 'conflict' || error?.kind === 'not-found') refresh();
     },
+  });
+}
+
+/** The featured text answers of a survey (all versions, newest first). Refreshed when an answer is featured or removed. */
+export function useFeaturedAnswers(storeId, surveyId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.list({ kind: 'survey-featured', storeId, id: surveyId }),
+    queryFn: ({ signal }) => api.listFeaturedAnswers(client, storeId, surveyId, signal),
+    retry: false,
   });
 }

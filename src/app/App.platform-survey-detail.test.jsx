@@ -60,8 +60,10 @@ describe('platform survey screens', () => {
 
   it('lists responses and result links on the platform routes', async () => {
     const { backend } = await at(`${ROOT}/responses`);
+    backend.fallback(`GET ${ROOT}/featured-answers`, ok({ data: [{ responseId: 'r1', questionKey: 'why', text: 'Giao nhanh', featuredAt: '2026-12-03T08:15:00Z' }] }));
     backend.fallback(`GET ${ROOT}/responses`, ok({ data: [{ id: 'r1', surveyVersion: 1, submittedOn: '2026-12-01', submittedAt: null, authenticated: true, answers: [], maskedContact: 'a***@example.com' }], suppressed: false, total: 1, page: 0, limit: 20 }));
     expect(await screen.findByText('a***@example.com', {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText('Giao nhanh', {}, { timeout: 5000 })).toBeTruthy();
     expect(backend.calls.some((c) => c.url.includes('/stores/'))).toBe(false);
   });
 });
