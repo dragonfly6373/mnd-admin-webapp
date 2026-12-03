@@ -92,3 +92,6 @@ At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --
 
 ## Run 10: e2e coverage
 `e2e/localmarket.spec.js` gained 4 stubbed tests: stall photos (list, reorder awaited on the PUT, upload, remove), the platform photo review queue (approve, reject with a reason), intent rules (list, add, edit, delete) and the cluster default fee card (validation, save, Send again after an unknown outcome; two PATCHes sent). Desktop and phone width, axe, no sideways scroll. Not run here (no Chromium): **host e2e pending**. `--list`: 128 tests.
+
+## Host evidence for run 10 (2026-12-03, orchestrator)
+PASSED on host e2e at 6deec94 (orchestrator, 2026-12-03): the stall photos, intent rules and cluster fee specs (`e2e/localmarket.spec.js`). The first host run at 975aa64 failed 4 specs on both projects; the test-only fix 6deec94 stubbed `GET /stores/s1/feedback/surveys/sv1/channels`, used `exact: true` for "Publish version 3", and opened a cluster through its code link. Host gate: lint clean, vitest 857/857, build clean, full Playwright 128/128. Lesson: role-name locators are substring matches unless `exact: true`; read the real list markup before choosing a link locator. The ASSUMPTIONs of this task stay open.

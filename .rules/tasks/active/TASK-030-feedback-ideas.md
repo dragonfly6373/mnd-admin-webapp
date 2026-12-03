@@ -34,3 +34,6 @@ At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --
 
 ## Run 10: e2e coverage
 New `e2e/ideas.spec.js` (2 stubbed tests): the store queue with the triage drawer, the duplicate-ID check and a 409; the platform queue. Desktop and phone width with axe. **Host e2e pending** (not run here: no Chromium).
+
+## Host evidence for run 10 (2026-12-03, orchestrator)
+PASSED on host e2e at 6deec94 (orchestrator, 2026-12-03): the ideas specs (`e2e/ideas.spec.js`). The first host run at 975aa64 failed 4 specs on both projects; the test-only fix 6deec94 stubbed `GET /stores/s1/feedback/surveys/sv1/channels`, used `exact: true` for "Publish version 3", and opened a cluster through its code link. Host gate: lint clean, vitest 857/857, build clean, full Playwright 128/128. Lesson: role-name locators are substring matches unless `exact: true`; read the real list markup before choosing a link locator. The ASSUMPTIONs of this task stay open.

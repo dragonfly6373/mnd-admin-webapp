@@ -78,3 +78,6 @@ All four slices are built and committed. Open: the ASSUMPTIONs above and in TASK
 
 ## Run 10: e2e coverage
 `e2e/surveys.spec.js` gained 5 stubbed tests (create from template; editor with move, pages, "show only if" and the publish dialog; 409; unknown outcome with a check that the publish POST was sent once; platform template list and editor), each at desktop and phone width with axe and no sideways scroll. Written from the Vitest fixtures, not run here (no Chromium in the sandbox): **host e2e pending**. `npx playwright test --list`: 128 tests.
+
+## Host evidence for run 10 (2026-12-03, orchestrator)
+PASSED on host e2e at 6deec94 (orchestrator, 2026-12-03): the survey editor specs (`e2e/surveys.spec.js`). The first host run at 975aa64 failed 4 specs on both projects; the test-only fix 6deec94 stubbed `GET /stores/s1/feedback/surveys/sv1/channels`, used `exact: true` for "Publish version 3", and opened a cluster through its code link. Host gate: lint clean, vitest 857/857, build clean, full Playwright 128/128. Lesson: role-name locators are substring matches unless `exact: true`; read the real list markup before choosing a link locator. The ASSUMPTIONs of this task stay open.
