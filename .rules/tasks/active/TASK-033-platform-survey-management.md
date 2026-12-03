@@ -14,7 +14,7 @@ The store survey API functions, hooks and pages already take `storeId` as their 
 
 ## Slices
 1. **Done (run 6):** platform routes `/system/feedback/surveys/:id` (+ `/results`, `/follow-ups`, `/shares`, `/responses`); detail, status moves (pause, resume, close with the settings `version`), results and CSV exports, follow-up queue and rules, result links and grants, responses and featured answers, channels for an always-on survey; the platform list links to the detail. A store still shows a platform survey read only.
-2. Template publish and retire (`POST /system/feedback/survey-templates`, `…/{code}/versions`, `…/{code}/retirement`).
+2. **Retire done (run 6):** `RetireTemplateDialog` on the template list retires one version (`POST …/{code}/retirement?version=n`; final, a replay is a 409 so an unknown outcome says to check the list). **Template create and publish a new version** (`POST /system/feedback/survey-templates`, `…/{code}/versions`) need the question editor, so they move to slice 3.
 3. Platform survey creation, settings edit and publishing a version (authoring: questions, skip logic, pages). Shared with store authoring (a decision on the editor is needed).
 4. Featured-answers review list (`GET …/featured-answers`, both scopes).
 
@@ -23,3 +23,5 @@ The store survey API functions, hooks and pages already take `storeId` as their 
 **ASSUMPTION (needs user confirmation):** the platform screens are the store screens with the scope taken from the URL, so wording such as "store survey" stays generic and the follow-up and response screens show the same masked-contact rules (`SurveyScopeGate.jsx`, `utils/scope.js`).
 **ASSUMPTION (needs user confirmation):** channels (public links) show for every always-on platform survey whatever its audience (`SurveyPage.jsx`).
 **Gate (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 730/730 (96 files); `npm run build` clean; `npx playwright test --list`: 106 tests (no existing screen gained a read: the platform pages are separate routes). **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
+**Gate slice 2 (2026-12-03):** `npx eslint .` clean; `App.platform-surveys` 5/5 (new retire case); full vitest, build and list rerun below.
+Full gate for slice 2: lint clean; vitest 731/731; build clean; `playwright test --list` 106. Host e2e pending. Live: SKIPPED: host-only (live suite). No `src/styles/` change.

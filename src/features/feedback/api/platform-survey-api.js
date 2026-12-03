@@ -16,3 +16,13 @@ export async function listSurveyTemplates(client, signal) {
 }
 
 export const platformSurveyPath = (surveyId) => `/system/feedback/surveys/${segment(surveyId)}`;
+
+/**
+ * `POST /system/feedback/survey-templates/{code}/retirement[?version=n]`: retires one version, or every active version of
+ * the code without `version`. A retired version cannot start new surveys; surveys already copied are unchanged. Answers the
+ * whole list. `404` for an unknown code or version, `409` when nothing is active (so a replay of a retirement is a 409).
+ */
+export async function retireSurveyTemplate(client, code, version) {
+  const { data } = await client.post(`/system/feedback/survey-templates/${segment(code)}/retirement`, undefined, { query: version == null ? undefined : { version } });
+  return data?.data ?? [];
+}
