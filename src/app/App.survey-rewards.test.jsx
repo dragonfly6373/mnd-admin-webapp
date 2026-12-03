@@ -16,6 +16,8 @@ const SURVEY = {
 const REWARD = 'GET /stores/s1/feedback/surveys/sv1/reward';
 const PUT_REWARD = 'PUT /stores/s1/feedback/surveys/sv1/reward';
 const ASSIGNED = { storeId: 's1', promotionId: 'promo_1', code: 'THANKS10', usageLimit: 100, used: 4, assignedAt: '2026-12-03T08:00:00Z' };
+const PICK = 'GET /stores/s1/feedback/survey-reward-promotions';
+const PICKED = { data: [{ promotionId: 'promo_1', code: 'THANKS10', usageLimit: 100, used: 4 }, { promotionId: 'promo_2', code: 'THANKS20', usageLimit: 50, used: 0 }] };
 const LIST = 'GET /system/pricing/stores/s1/survey-reward-promotions';
 
 beforeEach(() => localStorage.clear());
@@ -36,12 +38,14 @@ describe('survey reward on a store survey', () => {
     const { backend, container } = await at('/feedback/surveys/sv1');
     backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(SURVEY));
     backend.fallback(REWARD, ok({ version: 5, promotionId: null }));
-    const input = await screen.findByLabelText('Reward promotion ID', {}, { timeout: 5000 });
+    backend.fallback(PICK, ok(PICKED));
+    const input = await screen.findByLabelText('Reward promotion', {}, { timeout: 5000 });
+    expect(within(input).getByRole('option', { name: 'THANKS10 (4 of 100 used)' })).toBeTruthy();
     expect(screen.getByText('No reward is set for this survey.')).toBeTruthy();
     expect(screen.getByText(/not guaranteed to work only once/)).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
     backend.on(PUT_REWARD, ok({ version: 6, promotionId: 'promo_1' }));
-    fireEvent.change(input, { target: { value: ' promo_1 ' } });
+    fireEvent.change(input, { target: { value: 'promo_1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save reward' }));
     expect(await toast('Reward saved')).toBeTruthy();
     expect(backend.last(PUT_REWARD).body).toEqual({ version: 5, promotionId: 'promo_1' });
@@ -52,6 +56,7 @@ describe('survey reward on a store survey', () => {
     const { backend } = await at('/feedback/surveys/sv1');
     backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(SURVEY));
     backend.fallback(REWARD, ok({ version: 5, promotionId: 'promo_1' }));
+    backend.fallback(PICK, ok(PICKED));
     backend.on(PUT_REWARD, ok({ version: 6, promotionId: null }));
     fireEvent.click(await screen.findByRole('button', { name: 'Remove reward' }, { timeout: 5000 }));
     fireEvent.click(screen.getByRole('button', { name: 'Save reward' }));
@@ -59,10 +64,11 @@ describe('survey reward on a store survey', () => {
     expect(backend.last(PUT_REWARD).body).toEqual({ version: 5, promotionId: null });
   });
 
-  it('shows the backend reason when the promotion is not assigned to the store (400)', async () => {
+  it('falls back to a typed ID when the assigned list cannot be read, and shows the backend reason (400)', async () => {
     const { backend } = await at('/feedback/surveys/sv1');
     backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(SURVEY));
     backend.fallback(REWARD, ok({ version: 5, promotionId: null }));
+    backend.fallback(PICK, fail(404, 'NOT_FOUND', 'Surveys are off'));
     backend.on(PUT_REWARD, fail(400, 'VALIDATION_FAILED', 'promotionId: the promotion is not assigned to this store for survey rewards'));
     fireEvent.change(await screen.findByLabelText('Reward promotion ID', {}, { timeout: 5000 }), { target: { value: 'other' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save reward' }));
@@ -122,6 +128,7 @@ describe('benchmarks', () => {
     const withKey = { ...SURVEY, current: { ...SURVEY.current, questions: [{ key: 'nps', type: 'nps', label: { vi: 'Giới thiệu?' }, required: true, options: null, page: 1, benchmarkKey: 'nps.overall' }] } };
     backend.fallback('GET /stores/s1/feedback/surveys/sv1', ok(withKey));
     backend.fallback(REWARD, ok({ version: 5, promotionId: null }));
+    backend.fallback(PICK, ok({ data: [] }));
     const link = await screen.findByRole('link', { name: 'Compare with other stores' }, { timeout: 5000 });
     expect(link.getAttribute('href')).toBe('/feedback/benchmarks?benchmarkKey=nps.overall');
     cleanup();

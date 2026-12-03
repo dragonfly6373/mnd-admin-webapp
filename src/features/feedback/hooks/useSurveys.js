@@ -153,6 +153,17 @@ export function useSurveyReward(storeId, surveyId, { enabled = true } = {}) {
   });
 }
 
+/** The promotions assigned to the store for survey rewards (the picker of the reward card). */
+export function useAssignedRewardPromotions(storeId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: feedbackKeys.list({ kind: 'survey-reward-promotions', storeId }),
+    queryFn: ({ signal }) => api.fetchAssignedRewardPromotions(client, storeId, signal),
+    enabled,
+    retry: false,
+  });
+}
+
 /** Saving the reward moves the survey's settings version, so the survey is refreshed too. */
 export function useSaveSurveyReward(storeId, surveyId) {
   const client = useApiClient();

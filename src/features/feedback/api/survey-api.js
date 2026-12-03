@@ -189,3 +189,13 @@ export async function revealFollowUpContact(client, storeId, surveyId, followUpI
   const { data } = await client.get(`${followUps(storeId, surveyId)}/${segment(followUpId)}/contact`);
   return data;
 }
+
+/**
+ * `GET /stores/{storeId}/feedback/survey-reward-promotions` (backend E16-T28, ADR-080; `feedback.surveys.manage`, 404 while
+ * the survey engine is off): the promotions the platform assigned to the store for survey rewards, ordered by code:
+ * `{ data: [{ promotionId, code, usageLimit, used }] }`; normalized to the list.
+ */
+export async function fetchAssignedRewardPromotions(client, storeId, signal) {
+  const { data } = await client.get(`/stores/${segment(storeId)}/feedback/survey-reward-promotions`, { signal });
+  return data?.data ?? [];
+}

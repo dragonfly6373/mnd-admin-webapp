@@ -25,6 +25,7 @@ test('surveys: list and detail fit the screen and pass axe', async ({ page, back
   // Slice 4 target card (backend E16-T17): no groups and no minimum mean everyone.
   backend.on('GET /stores/s1/feedback/surveys/sv1/target', ok({ version: DETAIL.version, customerGroupIds: [], minOrderTotal: null }));
   backend.on('GET /stores/s1/feedback/surveys/sv1/reward', ok({ version: DETAIL.version, promotionId: null }));
+  backend.on('GET /stores/s1/feedback/survey-reward-promotions', ok({ data: [] }));
   backend.on('GET /customer-groups', ok([]));
   await signIn(page);
   await openNav(page, 'Surveys');

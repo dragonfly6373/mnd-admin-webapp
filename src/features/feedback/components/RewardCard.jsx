@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { isApiRequestError } from '@common/api/api-error.js';
-import { Alert, Button, Card, ErrorState, LoadingState, TextInput, useNotify } from '@common/components/ui';
-import { useSaveSurveyReward, useSurveyReward } from '../hooks/useSurveys.js';
+import { Alert, Button, Card, ErrorState, LoadingState, Select, TextInput, useNotify } from '@common/components/ui';
+import { useAssignedRewardPromotions, useSaveSurveyReward, useSurveyReward } from '../hooks/useSurveys.js';
 import { describeSurveyFailure, isUnknownOutcome } from '../utils/survey-copy.js';
-import { toRewardBody, validateReward } from '../utils/reward-form.js';
+import { rewardOptions, toRewardBody, validateReward } from '../utils/reward-form.js';
 
-function RewardForm({ storeId, survey, reward }) {
+function RewardForm({ storeId, survey, reward, assigned }) {
   const [draft, setDraft] = useState(reward.promotionId ?? '');
   const [error, setError] = useState(null);
   const save = useSaveSurveyReward(storeId, survey.id);
@@ -36,7 +36,9 @@ function RewardForm({ storeId, survey, reward }) {
         Name a promotion the platform has assigned to your store for survey rewards. A signed-in respondent gets a code when they submit, whatever they answered, and the survey notice says so; changing the reward makes notices already shown to respondents out of date.
         Redemptions are not counted at checkout yet, so a code is not guaranteed to work only once.
       </p>
-      <TextInput label="Reward promotion ID" value={draft} onChange={(e) => setDraft(e.target.value)} error={error ?? serverError} help="Leave empty for no reward." />
+      {assigned
+        ? <Select label="Reward promotion" value={draft} onChange={(e) => setDraft(e.target.value)} options={rewardOptions(assigned, reward.promotionId)} error={serverError} help={assigned.length === 0 ? 'The platform has not assigned any promotion to your store for survey rewards yet.' : undefined} />
+        : <TextInput label="Reward promotion ID" value={draft} onChange={(e) => setDraft(e.target.value)} error={error ?? serverError} help="The list of assigned promotions could not be read, so type the promotion ID. Leave empty for no reward." />}
       {save.error && !unknown && <Alert tone="danger">{describeSurveyFailure(save.error)}</Alert>}
       {unknown && <Alert tone="warning" live="assertive" title="No answer from the server.">The reward may or may not have been saved. Saving again is safe: it sets the same reward.</Alert>}
       <div className="form-actions">
@@ -50,9 +52,10 @@ function RewardForm({ storeId, survey, reward }) {
 /** The reward promotion of one store customer survey (TASK-029, backend E16-T20). */
 export function RewardCard({ storeId, survey }) {
   const reward = useSurveyReward(storeId, survey.id);
+  const assigned = useAssignedRewardPromotions(storeId);
   let body;
-  if (reward.isPending) body = <LoadingState label="Loading the reward…" />;
+  if (reward.isPending || assigned.isPending) body = <LoadingState label="Loading the reward…" />;
   else if (reward.error) body = <ErrorState error={reward.error} onRetry={() => reward.refetch()} />;
-  else body = <RewardForm key={`${survey.version}:${reward.data.promotionId}`} storeId={storeId} survey={survey} reward={reward.data} />;
+  else body = <RewardForm key={`${survey.version}:${reward.data.promotionId}:${assigned.error ? 'typed' : 'picker'}`} storeId={storeId} survey={survey} reward={reward.data} assigned={assigned.error ? null : assigned.data} />;
   return <Card title="Reward">{body}</Card>;
 }

@@ -11,3 +11,13 @@ describe('reward form', () => {
     expect(validateReward('promo_1')).toEqual({});
   });
 });
+
+describe('rewardOptions', () => {
+  it('lists no reward, the assigned promotions with their budget, and a saved promotion that is no longer assigned', async () => {
+    const { rewardOptions } = await import('./reward-form.js');
+    const assigned = [{ promotionId: 'p1', code: 'THANKS10', usageLimit: 100, used: 4 }];
+    expect(rewardOptions(assigned, 'p1').map((o) => o.label)).toEqual(['No reward', 'THANKS10 (4 of 100 used)']);
+    expect(rewardOptions(assigned, 'gone').at(-1)).toEqual({ value: 'gone', label: 'gone (no longer assigned to this store)' });
+    expect(rewardOptions([], null)).toEqual([{ value: '', label: 'No reward' }]);
+  });
+});
