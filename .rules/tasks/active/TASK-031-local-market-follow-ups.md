@@ -89,3 +89,6 @@ At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --
 **Status:** every slice of this task is built. It stays active for the host gate and the open ASSUMPTIONs.
 
 **Host evidence (run 9, orchestrator, at `96a0636`, cluster default fee):** `npm run lint` clean; `npx vitest run --maxWorkers=1` 857/857; `npm run build` clean; stubbed `npx playwright test --workers=1` 106/106. No spec yet covers the cluster fee card, stall photos or intent rules (run 10 step 2).
+
+## Run 10: e2e coverage
+`e2e/localmarket.spec.js` gained 4 stubbed tests: stall photos (list, reorder awaited on the PUT, upload, remove), the platform photo review queue (approve, reject with a reason), intent rules (list, add, edit, delete) and the cluster default fee card (validation, save, Send again after an unknown outcome; two PATCHes sent). Desktop and phone width, axe, no sideways scroll. Not run here (no Chromium): **host e2e pending**. `--list`: 128 tests.

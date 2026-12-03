@@ -31,3 +31,6 @@ Built against backend `IdeaTriageService` / `IdeaCategoryService` (backend `main
 
 ## Host evidence for run 8 (2026-12-03, orchestrator, run 8 result)
 At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). Covers slice 1 (queues, triage, categories).
+
+## Run 10: e2e coverage
+New `e2e/ideas.spec.js` (2 stubbed tests): the store queue with the triage drawer, the duplicate-ID check and a 409; the platform queue. Desktop and phone width with axe. **Host e2e pending** (not run here: no Chromium).
