@@ -8,7 +8,8 @@ const runPath = ({ workflowId, transactionId, runId }) => `/system/workflows/${s
  * `GET /system/workflows?workflowId=&state=&page=&limit=`: `state` defaults to `failed` on the server, `limit` is 1-100
  * (default 20), `page` starts at 0, newest update first. 400 for an unknown state or out-of-range paging.
  * Answers `{ data: [WorkflowExecutionView], meta: { total, page, limit } }`, normalized to `{ rows, total, page, limit }`.
- * WorkflowExecutionView: `{ workflowId, transactionId, runId, state, lastStep, checkpointCount, retentionTime, createdAt, updatedAt }`
+ * WorkflowExecutionView: `{ workflowId, transactionId, runId, state, lastStep, lastStepStatus, checkpointCount, retentionTime (SECONDS, null = kept),
+ * purgeAfter (ISO-8601 for finished runs with a retention time, else null), createdAt, updatedAt }`
  * (redacted: never the context or step data).
  */
 export async function listWorkflowRuns(client, { page = 0, limit = 20, workflowId, state } = {}, signal) {

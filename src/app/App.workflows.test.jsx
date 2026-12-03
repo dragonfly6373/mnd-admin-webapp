@@ -6,8 +6,8 @@ import { axeViolations } from '@common/testing/a11y.js';
 import { fail, meResponse, ok, paged, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
 
 const RUN = {
-  workflowId: 'order-payment-capture', transactionId: 't1', runId: 'r1', state: 'failed', lastStep: 'capture.charge', checkpointCount: 3,
-  retentionTime: 86400, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z',
+  workflowId: 'order-payment-capture', transactionId: 't1', runId: 'r1', state: 'failed', lastStep: 'capture.charge', lastStepStatus: 'failed', checkpointCount: 3,
+  retentionTime: 86400, purgeAfter: null, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z',
 };
 const PATH = '/system/workflows/order-payment-capture/t1/r1';
 const LIST = 'GET /system/workflows';
@@ -99,6 +99,24 @@ describe('workflow run detail', () => {
     await screen.findByText('capture.charge', {}, { timeout: 5000 });
     expect(screen.queryByRole('button', { name: 'Retry run' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cancel run' })).toBeNull();
+  });
+
+  it('shows the retention time in units, the last step status and the purge date of a finished run', async () => {
+    const { backend } = await at(PATH);
+    backend.fallback(ONE, ok({ ...RUN, state: 'done', lastStepStatus: 'done', retentionTime: 5400, purgeAfter: '2026-12-03T11:30:00Z' }));
+    await screen.findByText('capture.charge', {}, { timeout: 5000 });
+    expect(screen.getByText('Last step status')).toBeTruthy();
+    expect(screen.getByText('90 minutes')).toBeTruthy();
+    expect(screen.getByText('Purge after')).toBeTruthy();
+    expect(screen.queryByText(/Not scheduled/)).toBeNull();
+  });
+
+  it('says a run with no retention time is kept and has no purge date', async () => {
+    const { backend } = await at(PATH);
+    backend.fallback(ONE, ok({ ...RUN, retentionTime: null, purgeAfter: null }));
+    await screen.findByText('capture.charge', {}, { timeout: 5000 });
+    expect(screen.getByText(/Kept \(no retention time\)/)).toBeTruthy();
+    expect(screen.getByText(/Not scheduled/)).toBeTruthy();
   });
 
   it('shows a missing run', async () => {

@@ -5,7 +5,7 @@ import { Alert, Button, Card, DateText, EmptyState, ErrorState, KeyValueList, Li
 import { WorkflowActionDialog } from '../components/WorkflowActionDialog.jsx';
 import { WorkflowsNotice } from '../components/WorkflowsNotice.jsx';
 import { useCanOperateWorkflows, useWorkflowRun } from '../hooks/useWorkflows.js';
-import { WORKFLOW_STATE, canCancel, canRetry } from '../utils/workflow-copy.js';
+import { WORKFLOW_STATE, canCancel, canRetry, formatRetention } from '../utils/workflow-copy.js';
 
 const LIST = '/system/workflows';
 
@@ -28,8 +28,10 @@ function RunDetail({ run }) {
             { term: 'Run', value: <code className="text-mono">{run.runId}</code> },
             { term: 'State', value: <StatusBadge status={run.state} map={WORKFLOW_STATE} /> },
             { term: 'Last step', value: run.lastStep ? <code className="text-mono">{run.lastStep}</code> : <span className="text-muted">None yet</span> },
+            { term: 'Last step status', value: run.lastStepStatus ? <code className="text-mono">{run.lastStepStatus}</code> : <span className="text-muted">Not reported</span> },
             { term: 'Checkpoints', value: run.checkpointCount },
-            { term: 'Retention time', value: run.retentionTime ?? <span className="text-muted">Not set</span> },
+            { term: 'Retention time', value: formatRetention(run.retentionTime) ?? <span className="text-muted">Kept (no retention time)</span> },
+            { term: 'Purge after', value: run.purgeAfter ? <DateText value={run.purgeAfter} dateStyle="medium" timeStyle="short" /> : <span className="text-muted">Not scheduled (only finished runs are purged)</span> },
             { term: 'Started', value: <DateText value={run.createdAt} dateStyle="medium" timeStyle="short" /> },
             { term: 'Updated', value: <DateText value={run.updatedAt} dateStyle="medium" timeStyle="short" /> },
           ]}

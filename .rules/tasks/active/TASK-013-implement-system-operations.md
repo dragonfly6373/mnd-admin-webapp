@@ -65,3 +65,6 @@ No screen is built for these three. **Status: Active, blocked on the first three
 
 ## Host gate (orchestrator, run 13)
 PASSED on host e2e (scoped gate) at 1f38687 (orchestrator, 2026-12-03) for the toast Dismiss fix: lint clean, vitest (changed since main) 392/392, build clean, `e2e/workflows.spec.js` 4/4 on desktop + mobile including the Dismiss width check; log `logs/host-gate-admin-scoped-1f38687.log`.
+
+## Workflow views adopt lastStepStatus and purgeAfter (autopilot run 14)
+Store answered the documentation request (SAD §13.2): `retentionTime` is SECONDS (null = kept), `purgeAfter` = `updatedAt + retentionTime` for finished runs, else null; view gained `lastStepStatus`. Run detail shows "Last step status", the retention as units (`formatRetention` in `utils/workflow-copy.js`, whole days/hours/minutes else seconds) and "Purge after"; the list has "Step status" and "Purge after" columns. Tests: `App.workflows.test.jsx` (10), `e2e/workflows.spec.js` stubs updated (`--list` only here). The documentation request is answered; retry = resume and cancel without compensation remain store ASSUMPTIONS (user confirmation).

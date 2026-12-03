@@ -3,8 +3,8 @@
 import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
 
 const RUN = {
-  workflowId: 'order-payment-capture', transactionId: 't1', runId: 'r1', state: 'failed', lastStep: 'capture.charge', checkpointCount: 3,
-  retentionTime: 86400, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z',
+  workflowId: 'order-payment-capture', transactionId: 't1', runId: 'r1', state: 'failed', lastStep: 'capture.charge', lastStepStatus: 'failed', checkpointCount: 3,
+  retentionTime: 86400, purgeAfter: null, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z',
 };
 const PATH = '/system/workflows/order-payment-capture/t1/r1';
 // A second run that is still running, for the Cancel action (the detail query is cached, so a stub change on the same

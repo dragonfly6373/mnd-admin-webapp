@@ -49,3 +49,18 @@ export { isUnknownOutcome } from '@common/api/api-error.js';
 /** The client route of one run. */
 export const runPath = ({ workflowId, transactionId, runId }) =>
   `/system/workflows/${encodeURIComponent(workflowId)}/${encodeURIComponent(transactionId)}/${encodeURIComponent(runId)}`;
+
+/** `retentionTime` is in SECONDS (store SAD §13.2); `null` means the run is kept. Whole units only: "1 day", "90 minutes". */
+export function formatRetention(seconds) {
+  if (seconds == null || !Number.isFinite(Number(seconds))) return null;
+  const n = Number(seconds);
+  if (n <= 0) return '0 seconds';
+  const units = [['day', 86400], ['hour', 3600], ['minute', 60]];
+  for (const [name, size] of units) {
+    if (n % size === 0) {
+      const count = n / size;
+      return `${count} ${name}${count === 1 ? '' : 's'}`;
+    }
+  }
+  return `${n} second${n === 1 ? '' : 's'}`;
+}

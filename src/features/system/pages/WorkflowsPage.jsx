@@ -30,9 +30,11 @@ function RunTable() {
           { id: 'workflow', header: 'Workflow', rowHeader: true, cell: (r) => <Link to={runPath(r)}>{r.workflowId}</Link> },
           { id: 'state', header: 'State', cell: (r) => <StatusBadge status={r.state} map={WORKFLOW_STATE} /> },
           { id: 'step', header: 'Last step', cell: (r) => (r.lastStep ? <code className="text-mono">{r.lastStep}</code> : <span className="text-muted">None</span>) },
+          { id: 'stepStatus', header: 'Step status', cell: (r) => (r.lastStepStatus ? <code className="text-mono">{r.lastStepStatus}</code> : <span className="text-muted">-</span>) },
           { id: 'checkpoints', header: 'Checkpoints', align: 'end', cell: (r) => r.checkpointCount },
           { id: 'run', header: 'Run', cell: (r) => <code className="text-mono">{r.runId}</code> },
           { id: 'updated', header: 'Updated', cell: (r) => <DateText value={r.updatedAt} /> },
+          { id: 'purge', header: 'Purge after', cell: (r) => (r.purgeAfter ? <DateText value={r.purgeAfter} /> : <span className="text-muted">-</span>) },
         ]}
         rows={runs.data?.rows ?? []}
         getRowId={(r) => `${r.workflowId}/${r.transactionId}/${r.runId}`}
