@@ -255,3 +255,5 @@ The staff OMS controllers are `OrderStaffController`, `FulfillmentStaffControlle
 
 ## Host recheck evidence for run 8 (2026-12-03, orchestrator)
 At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 813/813, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of runs 6-8 stay open (not yet confirmed by the user). The run 8 rechecks stand: nothing new is buildable.
+
+- **Recheck 2026-12-03 (autopilot run 13, `/mnd-store-api` working tree):** unchanged, still blocked. No returns/claims or label/tracking controller exists under `oms/api`; the only shipping-option controller is the read-only `ShippingOptionStaffController` (already used by `fulfillment-api.js`); no shipping-option write route.
