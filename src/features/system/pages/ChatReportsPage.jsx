@@ -1,13 +1,16 @@
 import { Link } from 'react-router';
-import { DataTable, DateText, EmptyState, FilterBar, Pagination, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { DataTable, DateText, EmptyState, FilterBar, Pagination, Select, StatusBadge, SavedViewControls, useUrlFilters } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { ChatNotice } from '../components/ChatNotice.jsx';
 import { useCanModerateChat, useChatReports } from '../hooks/useChatReports.js';
 import { DEFAULT_STATUS, REPORT_STATUS, STATUS_OPTIONS, excerpt, reasonLabel, reportPath, senderLabel } from '../utils/chat-copy.js';
 
 const LIMIT = 20;
+const SAVED_KEYS = ['status'];
 
 function Queue() {
   const { filters, setFilters, reset, isDefault } = useUrlFilters({ page: '0', status: DEFAULT_STATUS });
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const reports = useChatReports({ page, limit: LIMIT, status: filters.status });
   const active = [filters.status !== DEFAULT_STATUS && { key: 'status', label: `Status: ${REPORT_STATUS[filters.status]?.label ?? filters.status}`, onRemove: () => setFilters({ status: DEFAULT_STATUS }) }].filter(Boolean);
@@ -15,6 +18,7 @@ function Queue() {
   return (
     <div className="stack">
       <p className="text-muted">Chat messages that buyers reported, oldest first so the longest-waiting report comes first. Open one to read the conversation and decide.</p>
+      <SavedViewControls entity="chat-reports" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Chat report filters" active={active} onClearAll={isDefault ? undefined : reset}>
         <Select label="Status" options={STATUS_OPTIONS} value={filters.status} onChange={(e) => setFilters({ status: e.target.value })} />
       </FilterBar>

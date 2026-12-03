@@ -1,7 +1,7 @@
 // TASK-005 / TASK-004 browser check (TASK-015 evidence): denied, expired, signed-out, error and not-found states at
 // desktop and phone width (layout, overflow, axe with colour contrast). Behaviour is covered in Vitest
 // (App.routes.test.jsx, App.auth.test.jsx).
-import { axeViolations, expect, fail, meResponse, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, meResponse, noSidewaysScroll, ok, openNav, signIn, test, noSavedView } from './support/backend.js';
 
 const ROW = { id: 'ord_1', displayId: 1042, customDisplayId: null, status: 'pending', fulfillmentStatus: 'not_fulfilled', paymentStatus: 'captured', paymentStatusSource: 'oms_reconciled', currencyCode: 'vnd', total: 500000, itemCount: 1, salesChannelId: 'sc1', customerId: 'cus_1', createdAt: '2026-11-19T10:00:00Z', canceledAt: null };
 const ORDERS = ok({ data: [ROW], total: 1, page: 0, limit: 20 });
@@ -20,6 +20,7 @@ async function pasteToken(page) {
 }
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'orders');
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/sales-channels', ok([{ id: 'sc1', name: 'Web shop', description: null, disabled: false, stockLocationIds: [] }]));
 });

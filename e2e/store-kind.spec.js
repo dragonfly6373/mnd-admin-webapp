@@ -2,7 +2,7 @@
 // that leads with "New item for this variant", the inventory pointer, and the read-only checkout defaults and sales
 // channels, at desktop and phone width (layout, overflow, axe with colour contrast). A standard store does not list
 // the stall profile. Behaviour is covered in Vitest (App.store-kind.test.jsx, App.localmarket.test.jsx).
-import { axeViolations, expect, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, paged, signIn, test, noSavedView } from './support/backend.js';
 
 const at = '2026-11-27T10:00:00Z';
 const VARIANT = { id: 'var1', title: 'Jar 200 g', sku: 'JAM-200', barcode: null, ean: null, upc: null, thumbnail: null, rank: 0, manageInventory: true, allowBackorder: false, weight: null, length: null, height: null, width: null, originCountry: null, hsCode: null, midCode: null, material: null, options: [], images: [] };
@@ -25,6 +25,7 @@ async function checkScreen(page, testInfo, name, { fullPage = true } = {}) {
 }
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'products');
   backend.on('GET /stores/s1/products', paged([{ id: 'p1', title: PRODUCT.title, handle: 'mango-jam', status: 'published', thumbnail: null, collectionId: null, typeId: null, variantCount: 1, createdAt: at, updatedAt: at }]));
   backend.on('GET /stores/s1/products/p1', ok(PRODUCT));
   backend.on('GET /stores/s1/categories', paged([]));

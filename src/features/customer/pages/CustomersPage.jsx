@@ -10,8 +10,9 @@ import {
   Pagination,
   SearchInput,
   Select,
-  useUrlFilters,
+  SavedViewControls, useUrlFilters,
 } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { createdRange } from '@common/utils/date-range.js';
 import { formatDate } from '@common/utils/format.js';
 import { RequireStore } from '@features/storeconfig';
@@ -19,6 +20,7 @@ import { useCustomerAccess, useCustomers } from '../hooks/useCustomers.js';
 import { accountFilter, ACCOUNT_LABEL, ACCOUNT_OPTIONS, customerName, normalizeSearch, RELATION_OPTIONS, SEARCH_MIN, searchToSend } from '../utils/customer-copy.js';
 
 const LIMIT = 20;
+const SAVED_KEYS = ['relation', 'hasAccount'];
 // `groupId` has no control of its own: a customer's group links here with it (the group list needs another code).
 const DEFAULTS = { q: '', relation: '', hasAccount: '', groupId: '', from: '', to: '', page: '0' };
 const dayLabel = (day) => formatDate(`${day}T00:00:00`);
@@ -28,7 +30,8 @@ const labelOf = (options, value) => options.find((o) => o.value === value)?.labe
 
 function CustomerList({ storeId }) {
   const { canReadContact } = useCustomerAccess();
-  const { filters, setFilters, reset } = useUrlFilters(DEFAULTS);
+  const { filters, setFilters, reset, isDefault } = useUrlFilters(DEFAULTS);
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const { q, relation, hasAccount, groupId, from, to } = filters;
   const customers = useCustomers(storeId, {
@@ -56,6 +59,7 @@ function CustomerList({ storeId }) {
   return (
     <div className="stack">
       <p className="text-muted">Customers who have ordered in this store or belong to one of its groups.</p>
+      <SavedViewControls entity="customers" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Customer filters" active={active} onClearAll={reset}>
         <SearchInput
           label="Find a customer"

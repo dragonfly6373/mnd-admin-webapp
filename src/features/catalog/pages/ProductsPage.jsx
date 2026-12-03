@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
-import { Button, DataTable, DateText, EmptyState, FilterBar, LinkButton, Pagination, SearchInput, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { Button, DataTable, DateText, EmptyState, FilterBar, LinkButton, Pagination, SearchInput, Select, StatusBadge, SavedViewControls, useUrlFilters } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { RequireStore, useSalesChannels } from '@features/storeconfig';
 import { useCatalogAccess } from '../hooks/useCatalogAccess.js';
 import { useAllCategories, useCollections, useProducts } from '../hooks/useCatalog.js';
@@ -9,11 +10,13 @@ import { pathLabel } from '../utils/category-tree.js';
 import { PRODUCT_STATUS, PRODUCT_STATUS_OPTIONS } from '../utils/catalog-copy.js';
 
 const LIMIT = 20;
+const SAVED_KEYS = ['status', 'categoryId', 'collectionId'];
 const DEFAULTS = { q: '', status: '', categoryId: '', collectionId: '', salesChannelId: '', page: '0' };
 
 function ProductList({ storeId }) {
   const { canManageCatalog } = useCatalogAccess();
-  const { filters, setFilters, reset } = useUrlFilters(DEFAULTS);
+  const { filters, setFilters, reset, isDefault } = useUrlFilters(DEFAULTS);
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const { q, status, categoryId, collectionId, salesChannelId } = filters;
   const products = useProducts(storeId, { q, status, categoryId, collectionId, salesChannelId, page, limit: LIMIT });
@@ -42,6 +45,7 @@ function ProductList({ storeId }) {
           <LinkButton to="/catalog/products/new" variant="primary" icon="plus">New product</LinkButton>
         </PageActions>
       )}
+      <SavedViewControls entity="products" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Product filters" active={active} onClearAll={reset}>
         <SearchInput label="Search" placeholder="Title, handle or SKU" value={q} onChange={(text) => setFilters({ q: text.slice(0, 100) }, { replace: true })} />
         <Select label="Status" value={status} onChange={(e) => setFilters({ status: e.target.value })} options={[{ value: '', label: 'Any status' }, ...PRODUCT_STATUS_OPTIONS]} />

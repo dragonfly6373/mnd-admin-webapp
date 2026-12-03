@@ -1,6 +1,6 @@
 // TASK-012 browser check: an order's Payments tab and the capture dialog at desktop and phone width
 // (layout, overflow, real focus, axe).
-import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test, noSavedView } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ORDER = { id: 'ord_1', displayId: 1042, customDisplayId: null, status: 'pending', fulfillmentStatus: 'not_fulfilled', paymentStatus: 'unreconciled', paymentStatusSource: 'oms_reconciled', currencyCode: 'vnd', total: 12500000, itemCount: 1, salesChannelId: 'sc1', customerId: 'cus_1', createdAt: at, canceledAt: null, storeId: 's1', regionId: 'reg_vn', locale: 'vi-VN', version: 1, contactMasked: true, email: 'l***@example.test', shippingAddress: null, billingAddress: null, totals: null, items: [], shippingMethods: [], promotionIds: [], fulfillments: [] };
@@ -20,6 +20,7 @@ const PAYMENTS = {
 };
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'orders');
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/orders', ok({ data: [ORDER], total: 1, page: 0, limit: 20 }));
   backend.on('GET /stores/s1/orders/ord_1', ok(ORDER));

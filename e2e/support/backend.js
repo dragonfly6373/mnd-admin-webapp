@@ -131,3 +131,8 @@ export async function axeViolations(page, { include } = {}) {
   }, include ? { include: [include] } : null);
   return violations.map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.map((n) => n.target.join(' ')) }));
 }
+
+/** The list screens offer a saved view (TASK-037): answer its read with "nothing saved" for the entity keys a spec opens. */
+export const noSavedView = (backend, ...entities) => {
+  for (const entity of entities) backend.on(`GET /system/ui/views/${entity}`, ok({ key: entity, name: 'default', source: 'none', configuration: null, updatedAt: null }));
+};

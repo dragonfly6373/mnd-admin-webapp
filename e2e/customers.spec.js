@@ -1,6 +1,6 @@
 // TASK-010 browser check: customer list, detail, store groups and the field policy at desktop and phone width (layout,
 // overflow, axe).
-import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, signIn, test, noSavedView } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ROW = {
@@ -19,6 +19,7 @@ const DETAIL = {
 };
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'customers');
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/customers', ok({ data: [ROW], total: 1, page: 0, limit: 20 }));
   backend.on(`GET /stores/s1/customers/${ROW.id}`, ok(DETAIL));

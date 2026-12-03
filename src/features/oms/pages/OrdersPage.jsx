@@ -11,8 +11,9 @@ import {
   SearchInput,
   Select,
   StatusBadge,
-  useUrlFilters,
+  SavedViewControls, useUrlFilters,
 } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { createdRange } from '@common/utils/date-range.js';
 import { formatDate } from '@common/utils/format.js';
 import { RequireStore, useSalesChannels } from '@features/storeconfig';
@@ -20,13 +21,15 @@ import { useOrderAccess, useOrders } from '../hooks/useOrders.js';
 import { currencyOf, FULFILLMENT_STATUS, normalizeSearch, ORDER_STATUS, optionsOf, orderLabel, PAYMENT_STATUS } from '../utils/order-copy.js';
 
 const LIMIT = 20;
+const SAVED_KEYS = ['status', 'fulfillmentStatus'];
 // `customerId` has no control of its own: other screens link here with it (e.g. a customer's orders, TASK-010).
 const DEFAULTS = { q: '', status: '', fulfillmentStatus: '', salesChannelId: '', customerId: '', from: '', to: '', page: '0' };
 const dayLabel = (day) => formatDate(`${day}T00:00:00`);
 
 function OrderList({ storeId }) {
   const { canReadContact } = useOrderAccess();
-  const { filters, setFilters, reset } = useUrlFilters(DEFAULTS);
+  const { filters, setFilters, reset, isDefault } = useUrlFilters(DEFAULTS);
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const { q, status, fulfillmentStatus, salesChannelId, customerId, from, to } = filters;
   const orders = useOrders(storeId, { q, status, fulfillmentStatus, salesChannelId, customerId, ...createdRange(from, to), page, limit: LIMIT });
@@ -46,6 +49,7 @@ function OrderList({ storeId }) {
 
   return (
     <div className="stack">
+      <SavedViewControls entity="orders" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Order filters" active={active} onClearAll={reset}>
         <SearchInput
           label="Find an order"

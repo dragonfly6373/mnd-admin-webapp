@@ -1,5 +1,5 @@
 // TASK-011 browser check: order list, detail and change history at desktop and phone width (layout, overflow, axe).
-import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test, noSavedView } from './support/backend.js';
 
 const at = '2026-11-19T10:00:00Z';
 const ROW = { id: 'ord_1', displayId: 1042, customDisplayId: null, status: 'requires_action', fulfillmentStatus: 'partially_shipped', paymentStatus: 'partially_refunded', paymentStatusSource: 'oms_reconciled', currencyCode: 'vnd', total: 12500000, itemCount: 3, salesChannelId: 'sc1', customerId: 'cus_1', createdAt: at, canceledAt: null };
@@ -19,6 +19,7 @@ const CHANGES = {
 };
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'orders');
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/orders', ok({ data: [ROW], total: 1, page: 0, limit: 20 }));
   backend.on('GET /stores/s1/orders/ord_1', ok(DETAIL));

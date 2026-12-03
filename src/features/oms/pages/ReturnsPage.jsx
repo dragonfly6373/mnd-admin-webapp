@@ -1,16 +1,19 @@
 import { Link } from 'react-router';
-import { Button, DataTable, DateText, EmptyState, FilterBar, MoneyText, Pagination, Select, StatusBadge, useUrlFilters } from '@common/components/ui';
+import { Button, DataTable, DateText, EmptyState, FilterBar, MoneyText, Pagination, Select, StatusBadge, SavedViewControls, useUrlFilters } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { RequireStore } from '@features/storeconfig';
 import { useReturns } from '../hooks/useReturns.js';
 import { optionsOf } from '../utils/order-copy.js';
 import { RETURN_STATUS } from '../utils/return-copy.js';
 
 const LIMIT = 20;
+const SAVED_KEYS = ['status'];
 const DEFAULTS = { status: '', page: '0' };
 const code = (value) => (value ? <code className="text-mono">{value}</code> : <span className="text-muted">None</span>);
 
 function ReturnList({ storeId }) {
-  const { filters, setFilters, reset } = useUrlFilters(DEFAULTS);
+  const { filters, setFilters, reset, isDefault } = useUrlFilters(DEFAULTS);
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const status = RETURN_STATUS[filters.status] ? filters.status : '';
   const returns = useReturns(storeId, { status, page, limit: LIMIT });
@@ -18,6 +21,7 @@ function ReturnList({ storeId }) {
 
   return (
     <div className="stack">
+      <SavedViewControls entity="returns" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Return filters" active={active} onClearAll={reset}>
         <Select label="Status" value={status} onChange={(e) => setFilters({ status: e.target.value })} options={[{ value: '', label: 'Any status' }, ...optionsOf(RETURN_STATUS)]} />
       </FilterBar>

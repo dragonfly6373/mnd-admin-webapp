@@ -1,6 +1,6 @@
 // TASK-039 browser check: the chat moderation queue, a report with its transcript, and a resolution, at desktop and phone
 // width (layout, overflow, axe with colour contrast). Behaviour is in Vitest (App.chat-reports.test.jsx). Stubbed backend, strict.
-import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, paged, signIn, test, noSavedView } from './support/backend.js';
 
 const MESSAGE = { id: 'm2', sender: 'seller', text: 'Buy cheap watches at my other shop', createdAt: '2026-12-02T09:00:00Z', hidden: false };
 const REPORT = {
@@ -20,6 +20,7 @@ async function checkScreen(page, testInfo, name) {
 test('chat reports: the queue, a report with its transcript, a refused and a successful resolution', async ({ page, backend }, testInfo) => {
   // No dashboard read code: the landing page needs no summary stub.
   backend.signedInWith([], { platformPermissions: ['platform.chat.moderate'], mfaEnabled: true });
+  noSavedView(backend, 'chat-reports');
   backend.on('GET /system/chat-reports', paged([REPORT, SECOND]));
   backend.on('GET /system/chat-reports/rep1', ok({ ...REPORT, transcript: TRANSCRIPT }));
   backend.on('GET /system/chat-reports/rep2', ok({ ...SECOND, transcript: TRANSCRIPT }));

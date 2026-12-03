@@ -7,6 +7,7 @@ import { fail, meResponse, ok, paged, pasteIdToken, renderApp, sessionLogin } fr
 const LIST = 'GET /system/workflows';
 const VIEW = '/system/ui/views/workflow-runs';
 const ME = meResponse({ stores: [], platformPermissions: ['platform.workflows.operate'], mfaEnabled: true });
+const ME_CHAT = meResponse({ stores: [], platformPermissions: ['platform.chat.moderate'], mfaEnabled: true });
 const SLOW = { timeout: 20000 };
 const toast = (text) => within(screen.getByRole('region', { name: 'Notifications' })).findByText(text);
 
@@ -62,5 +63,53 @@ describe('saved workflow view', () => {
     await waitFor(() => expect(backend.last(`GET ${VIEW}`)).toBeDefined());
     expect(screen.queryByRole('group', { name: 'Saved view' })).toBeNull();
     expect(screen.getByRole('table', { name: 'Workflow runs' })).toBeTruthy();
+  });
+});
+
+// The rollout to the other main lists (TASK-037): one entity key per list, `{ version: 1, filters }`, only the listed filters.
+const LISTS = [
+  { entity: 'orders', path: '/orders', saved: { status: 'pending', fulfillmentStatus: 'not_fulfilled' }, current: { status: 'pending', fulfillmentStatus: '' }, url: '?status=pending' },
+  { entity: 'returns', path: '/returns', saved: { status: 'requested' }, current: { status: 'received' }, url: '?status=received' },
+  { entity: 'products', path: '/catalog/products', saved: { status: 'draft', categoryId: 'pcat_1', collectionId: '' }, current: { status: 'draft', categoryId: '', collectionId: '' }, url: '?status=draft' },
+  { entity: 'customers', path: '/customers', saved: { relation: 'ordered', hasAccount: 'true' }, current: { relation: 'ordered', hasAccount: '' }, url: '?relation=ordered' },
+  { entity: 'chat-reports', path: '/system/chat-reports', saved: { status: 'dismissed' }, current: { status: 'actioned' }, url: '?status=actioned', platform: true },
+];
+
+describe.each(LISTS)('saved view of the $entity list', ({ entity, path, saved, current, url, platform }) => {
+  const key = `GET /system/ui/views/${entity}`;
+  const me = platform ? ME_CHAT : meResponse();
+  const open = async (start) => {
+    const view = renderApp({ path: start, me });
+    view.backend.on('POST /auth/login', sessionLogin());
+    view.backend.fallback('GET /stores/s1/settings', ok({ storeId: 's1', name: 'Store S1', defaultCurrencyCode: 'VND', supportedCurrencies: [], supportedLocales: [], defaultRegionId: null, defaultSalesChannelId: null, defaultLocationId: null, reservationExpiryMinutes: null, incomplete: false }));
+    return view;
+  };
+
+  it('restores the saved filters only when the URL has none', SLOW, async () => {
+    const view = await open(path);
+    view.backend.fallback(key, ok({ key: entity, name: 'default', source: 'user', configuration: { version: 1, filters: { ...saved, q: 'ignored', page: '3' } }, updatedAt: null }));
+    await pasteIdToken();
+    const [name, value] = Object.entries(saved).find(([, v]) => v);
+    await waitFor(() => expect(view.router.state.location.search).toContain(`${name}=${value}`), { timeout: 8000 });
+    expect(view.router.state.location.search).not.toContain('ignored');
+    expect(view.router.state.location.search).not.toContain('page=3');
+  });
+
+  it('keeps the filters of a shared link', SLOW, async () => {
+    const view = await open(`${path}${url}`);
+    view.backend.fallback(key, ok({ key: entity, name: 'default', source: 'user', configuration: { version: 1, filters: saved }, updatedAt: null }));
+    await pasteIdToken();
+    await screen.findByRole('group', { name: 'Saved view' }, { timeout: 8000 });
+    expect(view.router.state.location.search).toBe(url);
+  });
+
+  it('saves the savable filters and resets', SLOW, async () => {
+    const view = await open(`${path}${url}&q=abc`);
+    view.backend.fallback(key, ok({ key: entity, name: 'default', source: 'none', configuration: null, updatedAt: null }));
+    await pasteIdToken();
+    fireEvent.click(await screen.findByRole('button', { name: 'Save view' }, { timeout: 8000 }));
+    view.backend.on(`PUT /system/ui/views/${entity}`, ok({ key: entity, name: 'default', source: 'user', configuration: { version: 1, filters: current }, updatedAt: '2026-12-04T10:00:00Z' }));
+    expect(await toast('View saved')).toBeTruthy();
+    expect(view.backend.last(`PUT /system/ui/views/${entity}`).body).toEqual({ configuration: { version: 1, filters: current } });
   });
 });

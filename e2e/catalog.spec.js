@@ -1,5 +1,5 @@
 // TASK-007 browser check: catalog and inventory screens at desktop and phone width (layout, overflow, axe).
-import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
+import { axeViolations, expect, fail, noSidewaysScroll, ok, openNav, signIn, test, noSavedView } from './support/backend.js';
 
 const list = (rows) => ({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: rows, meta: { total: rows.length, page: 0, limit: 20 }, errors: [] }) });
 const at = '2026-11-19T10:00:00Z';
@@ -15,6 +15,7 @@ const LEVEL = { id: 'lv1', inventoryItemId: 'it1', sku: 'SHIRT-S-WHT', title: 'S
 const ITEM = { id: 'it1', sku: 'SHIRT-S-WHT', title: 'Shirt S white', description: null, thumbnail: null, requiresShipping: true, unitOfMeasure: 'piece', originCountry: null, hsCode: null, midCode: null, material: null, weight: 180, length: null, height: null, width: null, levels: [LEVEL, { ...LEVEL, id: 'lv2', locationId: 'loc2', stockedQuantity: 1, reservedQuantity: 3, availableQuantity: 0, overcommitted: true }], variants: [{ variantId: 'var1', productId: 'p1', requiredQuantity: 1 }], createdAt: at, updatedAt: at };
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'products');
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/products', list([{ id: 'p1', title: PRODUCT.title, handle: 'linen-shirt', status: 'published', thumbnail: null, collectionId: 'col1', typeId: null, variantCount: 1, createdAt: at, updatedAt: at }]));
   backend.on('GET /stores/s1/products/p1', ok(PRODUCT));

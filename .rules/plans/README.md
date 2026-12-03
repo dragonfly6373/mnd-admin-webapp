@@ -58,3 +58,5 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 **Autopilot run 15 (2026-12-03):** run 14 host gate recorded (`a9a083d`). User decisions 2026-12-03: TASK-032 APPROVED in this app (F); decision 25 = Option A (gateway routes `/api/system/iam/**` to mnd-iam-api; TASK-035 and TASK-036 stay blocked until the route is live); run 6, 7, 12 and 14 assumptions confirmed (D, E). Three wording follow-ups stay open with the user. TASK-032 is active.
 
 **Autopilot run 18 (2026-12-04):** run 17 host evidence recorded (`36afc34`, full e2e 152/152); user confirmation G and follow-ups 1, 6, 7 replace their markers; TASK-038 closed (stable return `reason` codes); TASK-039 chat moderation queue built (follow-up 8); `platform.workflows.read` gating built (follow-up 5). Host e2e passed at 50920f7 (scoped + full 160/160); TASK-039 completed in run 19.
+
+**Autopilot run 19 (2026-12-04):** run 18 host evidence recorded (`50920f7`, full e2e 160/160); TASK-039 completed; TASK-037 saved views rolled out to orders, returns, products, customers and chat reports (host e2e pending).

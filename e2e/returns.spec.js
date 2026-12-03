@@ -1,6 +1,6 @@
 // TASK-038 browser check (backend order returns routes): the returns list, one return with its inspection form and the
 // confirmation, and a cancel, at desktop and phone width (layout, overflow, real focus, axe). Stubbed backend.
-import { axeViolations, expect, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSidewaysScroll, ok, openNav, paged, signIn, test, noSavedView } from './support/backend.js';
 
 const at = '2026-12-01T08:00:00Z';
 const RET_ID = 'ret_01JD8ZK3M4N5P6Q7R8S9T0V1W2';
@@ -8,6 +8,7 @@ const line = (n, received = 0, damaged = 0) => ({ id: `ri${n}`, lineItemId: `li$
 const ret = (overrides = {}) => ({ id: RET_ID, orderId: 'ord_1', displayId: 1042, status: 'requested', refundAmount: 0, requestedAt: at, receivedAt: null, items: [line(1), line(2)], ...overrides });
 
 test.beforeEach(({ backend }) => {
+  noSavedView(backend, 'returns');
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/returns', paged([ret(), ret({ id: 'ret_2', status: 'canceled' })], 2));
   backend.on(`GET /stores/s1/returns/${RET_ID}`, ok(ret()));
