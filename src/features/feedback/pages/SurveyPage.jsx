@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { PageActions, usePageTitle } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Badge, Button, Card, DataTable, DateText, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState, StatusBadge } from '@common/components/ui';
 import { RequireStore } from '@features/storeconfig';
+import { RewardCard } from '../components/RewardCard.jsx';
 import { ChannelsCard } from '../components/ChannelsCard.jsx';
 import { TargetCard } from '../components/TargetCard.jsx';
 import { SurveysNotice } from '../components/SurveysNotice.jsx';
@@ -105,6 +106,7 @@ function SurveyDetail({ storeId, survey }) {
         )}
       </Card>
       {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <TargetCard storeId={storeId} survey={survey} />}
+      {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.status !== 'closed' && <RewardCard storeId={storeId} survey={survey} />}
       {survey.scopeType !== 'platform' && (survey.audience ?? 'customer') === 'customer' && survey.trigger === 'always_on' && <ChannelsCard storeId={storeId} survey={survey} />}
       {survey.versions?.length > 0 && (
         <Card title="Version history">

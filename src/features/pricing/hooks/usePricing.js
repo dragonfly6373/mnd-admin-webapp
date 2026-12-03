@@ -119,3 +119,38 @@ export function usePutCampaignBudget(storeId, campaignId) {
   const client = useApiClient();
   return usePricingWrite((body) => api.putCampaignBudget(client, storeId, campaignId, body));
 }
+
+const rewardKey = (storeId) => pricingKeys.list({ kind: 'survey-rewards', storeId });
+
+/** Promotions a platform admin assigned to one store for survey rewards (TASK-029, backend E05-T08). */
+export function useSurveyRewardAssignments(storeId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: rewardKey(storeId),
+    queryFn: ({ signal }) => api.listSurveyRewardPromotions(client, storeId, signal),
+    enabled: Boolean(storeId),
+    retry: false,
+  });
+}
+
+function useRewardWrite(storeId, mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: rewardKey(storeId) });
+  return useMutation({
+    mutationFn,
+    onSuccess: refresh,
+    onError: (error) => {
+      if (isApiRequestError(error) && error.kind === ErrorKind.NOT_FOUND) refresh();
+    },
+  });
+}
+
+export function useAssignSurveyReward(storeId) {
+  const client = useApiClient();
+  return useRewardWrite(storeId, (promotionId) => api.assignSurveyRewardPromotion(client, storeId, promotionId));
+}
+
+export function useUnassignSurveyReward(storeId) {
+  const client = useApiClient();
+  return useRewardWrite(storeId, (promotionId) => api.unassignSurveyRewardPromotion(client, storeId, promotionId));
+}

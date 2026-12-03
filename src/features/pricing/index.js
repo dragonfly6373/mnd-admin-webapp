@@ -9,3 +9,5 @@ export { PromotionsPage } from './pages/PromotionsPage.jsx';
 export { PromotionPage } from './pages/PromotionPage.jsx';
 export { CampaignsPage } from './pages/CampaignsPage.jsx';
 export { CampaignPage } from './pages/CampaignPage.jsx';
+// Survey reward assignments (TASK-029, backend E05-T08): platform screen.
+export { SurveyRewardAssignmentsPage } from './pages/SurveyRewardAssignmentsPage.jsx';

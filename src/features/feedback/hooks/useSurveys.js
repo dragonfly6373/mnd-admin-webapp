@@ -140,3 +140,35 @@ export function useUpdateSurveyChannel(storeId, surveyId) {
     },
   });
 }
+
+const rewardKey = (storeId, surveyId) => feedbackKeys.detail({ kind: 'survey-reward', id: surveyId, storeId });
+
+export function useSurveyReward(storeId, surveyId, { enabled = true } = {}) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: rewardKey(storeId, surveyId),
+    queryFn: ({ signal }) => api.fetchSurveyReward(client, storeId, surveyId, signal),
+    enabled,
+    retry: false,
+  });
+}
+
+/** Saving the reward moves the survey's settings version, so the survey is refreshed too. */
+export function useSaveSurveyReward(storeId, surveyId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refreshSurvey = () => queryClient.invalidateQueries({ queryKey: feedbackKeys.detail({ kind: 'survey', id: surveyId, storeId }) });
+  return useMutation({
+    mutationFn: (body) => api.putSurveyReward(client, storeId, surveyId, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(rewardKey(storeId, surveyId), saved);
+      refreshSurvey();
+    },
+    onError: (error) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') {
+        queryClient.invalidateQueries({ queryKey: rewardKey(storeId, surveyId) });
+        refreshSurvey();
+      }
+    },
+  });
+}

@@ -112,3 +112,22 @@ export async function updateSurveyChannel(client, storeId, surveyId, channelId, 
   const { data } = await client.patch(`${base(storeId)}/${segment(surveyId)}/channels/${segment(channelId)}`, body);
   return data;
 }
+
+/**
+ * `GET /feedback/surveys/{id}/reward` (backend E16-T20, ADR-037 §6): `{ version, promotionId }` (`promotionId` is `null`
+ * for no reward). Store customer surveys only (a platform or staff survey is a 400).
+ */
+export async function fetchSurveyReward(client, storeId, surveyId, signal) {
+  const { data } = await client.get(`${base(storeId)}/${segment(surveyId)}/reward`, { signal });
+  return data;
+}
+
+/**
+ * `PUT /feedback/surveys/{id}/reward` `{ version, promotionId }`: names the reward promotion, or clears it with `null`.
+ * The promotion must be assigned to the store by the platform (a 400 otherwise); a stale `version` is a 409. The same
+ * body twice leaves the same state, so a replay is safe.
+ */
+export async function putSurveyReward(client, storeId, surveyId, body) {
+  const { data } = await client.put(`${base(storeId)}/${segment(surveyId)}/reward`, body);
+  return data;
+}

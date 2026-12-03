@@ -80,6 +80,8 @@ export const protectedRoutes = Object.freeze([
   op('/system/workflows', 'Workflows', Access.SESSION, { icon: 'sitemap-outline', nav: 'System' }),
   op('/system/search-indexes', 'Search indexes', Access.SESSION, { icon: 'database-search-outline', nav: 'System' }),
   op('/system/notifications', 'Notifications', Access.SESSION, { icon: 'bell-ring-outline', nav: 'System' }),
+  // Survey reward assignments (TASK-029, backend E05-T08): platform.promotion.manage, which is empty without MFA.
+  op('/system/pricing/survey-rewards', 'Survey rewards', Access.platform('platform.promotion.manage'), { icon: 'sale-outline', nav: 'System' }),
   op('/system/local-market/stalls', 'Market stalls', LOCALMARKET_PLATFORM, { icon: 'storefront-check-outline', nav: 'Local market' }),
   op('/system/local-market/clusters', 'Market clusters', LOCALMARKET_PLATFORM, { icon: 'map-marker-radius-outline', nav: 'Local market', unavailable: CLUSTER_READS_REQUESTED }),
 

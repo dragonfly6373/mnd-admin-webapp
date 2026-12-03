@@ -40,3 +40,15 @@ export const PROMOTION_STATUS = {
   draft: { tone: 'neutral', label: 'Draft' },
   inactive: { tone: 'warning', label: 'Inactive' },
 };
+
+/** One sentence for a failed survey-reward assignment write (backend E05-T08): a 400 or 404 carries the reason in its message. */
+export function describeRewardFailure(error) {
+  if (isApiRequestError(error)) {
+    if (error.kind === ErrorKind.VALIDATION || error.kind === ErrorKind.NOT_FOUND) {
+      const detail = error.formErrors[0] ?? Object.values(error.fieldErrors)[0]?.[0] ?? error.message;
+      if (detail) return detail;
+    }
+    if (error.kind === ErrorKind.FORBIDDEN) return 'Assigning survey rewards needs the platform promotion permission (platform permissions need multi-factor sign-in).';
+  }
+  return 'The change could not be made. Check the list and try again.';
+}

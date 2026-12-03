@@ -89,3 +89,28 @@ export async function putCampaignBudget(client, storeId, campaignId, body) {
   const { data } = await client.put(`${base(storeId)}/promotion-campaigns/${segment(campaignId)}/budget`, body);
   return data;
 }
+
+// Survey reward assignments (backend E05-T08, ADR-037 §6). Platform routes: a platform admin with
+// `platform.promotion.manage` (platform codes are empty in /iam/me without MFA) assigns a promotion to a store for
+// survey rewards; a store code or a clerk gets 403. Not under a store path: the store is the target, not the context.
+const rewardBase = (storeId) => `/system/pricing/stores/${segment(storeId)}/survey-reward-promotions`;
+
+/** `GET …/survey-reward-promotions`: `[{ storeId, promotionId, code, usageLimit, used, assignedAt }]` (a plain list). */
+export async function listSurveyRewardPromotions(client, storeId, signal) {
+  const { data } = await client.get(rewardBase(storeId), { signal });
+  return data ?? [];
+}
+
+/**
+ * `PUT …/{promotionId}`: assigns (idempotent). Refusals: `storeNotFound`, `promotionNotFound`, `promotionInactive`,
+ * `automaticPromotion`, `noBudget` (the promotion needs a usage limit, which is the reward budget).
+ */
+export async function assignSurveyRewardPromotion(client, storeId, promotionId) {
+  const { data } = await client.put(`${rewardBase(storeId)}/${segment(promotionId)}`);
+  return data;
+}
+
+/** `DELETE …/{promotionId}` (204): stops new codes only; codes already issued stay valid. A replay is a 404. */
+export async function unassignSurveyRewardPromotion(client, storeId, promotionId) {
+  await client.delete(`${rewardBase(storeId)}/${segment(promotionId)}`);
+}
