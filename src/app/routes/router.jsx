@@ -106,6 +106,8 @@ const pageComponents = {
   '/system/feedback/ideas': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeasPage }))),
   '/system/workflows': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowsPage }))),
   '/': lazy(() => import('@features/system').then((m) => ({ default: m.DashboardPage }))),
+  '/system/chat-reports': lazy(() => import('@features/system').then((m) => ({ default: m.ChatReportsPage }))),
+  '/system/chat-reports/:reportId': lazy(() => import('@features/system').then((m) => ({ default: m.ChatReportPage }))),
   '/system/roles': lazy(() => import('@features/system').then((m) => ({ default: m.PlatformRolesPage }))),
   '/system/roles/audit': lazy(() => import('@features/system').then((m) => ({ default: m.PlatformRoleAuditPage }))),
   '/system/roles/:roleId': lazy(() => import('@features/system').then((m) => ({ default: m.PlatformRolePage }))),

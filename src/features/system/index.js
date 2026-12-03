@@ -12,3 +12,7 @@ export { DashboardPage } from './pages/DashboardPage.jsx';
 export { PlatformRolesPage } from './pages/PlatformRolesPage.jsx';
 export { PlatformRolePage } from './pages/PlatformRolePage.jsx';
 export { PlatformRoleAuditPage } from './pages/PlatformRoleAuditPage.jsx';
+
+// Chat moderation queue (TASK-039).
+export { ChatReportsPage } from './pages/ChatReportsPage.jsx';
+export { ChatReportPage } from './pages/ChatReportPage.jsx';

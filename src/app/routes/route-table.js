@@ -75,6 +75,9 @@ export const protectedRoutes = Object.freeze([
   // Workflow operations (TASK-013, backend E13-T06 slice B): platform.workflows.operate, empty without MFA.
   op('/system/workflows', 'Workflows', Access.platform('platform.workflows.operate'), { icon: 'sitemap-outline', nav: 'System' }),
   op('/system/workflows/:workflowId/:transactionId/:runId', 'Workflow run', Access.platform('platform.workflows.operate')),
+  // Chat moderation queue (TASK-039, backend E21-T03, ADR-084 A7): platform.chat.moderate, empty without MFA.
+  op('/system/chat-reports', 'Chat reports', Access.platform('platform.chat.moderate'), { icon: 'flag-outline', nav: 'System' }),
+  op('/system/chat-reports/:reportId', 'Chat report', Access.platform('platform.chat.moderate')),
   // Platform roles (TASK-032, backend E02-T15; mnd-iam-api after the cutover): platform.roles.grant, empty without MFA.
   op('/system/roles', 'Platform roles', Access.platform('platform.roles.grant'), { icon: 'shield-check-outline', nav: 'System' }),
   op('/system/roles/audit', 'Role audit', Access.platform('platform.roles.grant')),

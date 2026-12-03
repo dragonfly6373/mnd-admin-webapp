@@ -1,0 +1,30 @@
+# TASK-039: Chat moderation queue
+
+- **Status:** Active (autopilot run 18). Built; host e2e pending.
+- **Priority:** P3
+- **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
+- **Depends on:** TASK-013 (platform permission gating), TASK-020
+- **Decision:** user decision 2026-12-04 (follow-up 8): build the chat moderation UI in this app behind `platform.chat.moderate`. Staff see the message text (confirmed by user decision 2026-12-04 (G)).
+- **Backend source:** `ChatModerationController` / `ChatModerationService` / `ChatReportView` / `ResolveReportRequest` at `/mnd-store-api` (`modules/chat`), and the answer `/contracts/backend-requests/processed/MARKET-REQ-2026-12-03-buyer-seller-chat.ANSWER.md` ("platform staff UI" section).
+
+## Contract (read from the live code)
+- `GET /system/chat-reports?status=open|dismissed|actioned&page=&limit=`: default `open`, `limit` 1-100 (default 20), `page` from 0, OLDEST first; `data[]` `{id, status, reason (spam|abuse|scam|other), note, reportedAt, conversationId, orderId, storeId, message{id, sender, text, createdAt, hidden}, resolvedAt, resolutionNote}`; `meta {total, page, limit}`; 400 for a bad status or paging.
+- `GET /system/chat-reports/{id}`: the same plus `transcript[]` (last 100 messages, oldest first, hidden ones marked); 404 `reportNotFound`.
+- `POST /system/chat-reports/{id}/resolve` `{outcome: dismissed|actioned, note? <= 500}` -> the report (no transcript); `actioned` hides the message from both sides; a second resolution is 409 `alreadyResolved`.
+- Every route needs `platform.chat.moderate` (empty without MFA; an API key gets 403).
+
+## Built
+- `src/features/system/`: `api/chat-report-api.js`, `hooks/useChatReports.js`, `utils/chat-copy.js` (labels, outcomes, `describeChatFailure` by stable `reason` then HTTP kind), `components/ChatNotice.jsx`, `ChatResolveDialog.jsx`, `pages/ChatReportsPage.jsx` (status filter, paging 20), `pages/ChatReportPage.jsx` (report, reported message, transcript with the reported message and hidden ones marked).
+- Routes `/system/chat-reports` and `/system/chat-reports/:reportId` behind `Access.platform('platform.chat.moderate')`; nav entry "Chat reports" in System (icon `flag-outline`, already in `icons.scss`: no style change).
+- Resolve is server-confirmed: "Dismiss report" and "Hide message" each open a confirmation that states the consequence and takes an optional note (max 500); nothing is sent before it; the answer is awaited, then the detail and lists are refetched (the answer has no transcript). 404/409 refresh and toast our wording (`alreadyResolved`: "already resolved by someone else"). An unknown outcome (network/5xx) keeps the dialog open with "Send again" and says to check the report first (a replay after it applied is a 409).
+- A holder of only `platform.chat.moderate` lands on the home stand-in, not on the dashboard summary (the chat code is not a dashboard read code; no summary request).
+
+## ASSUMPTIONs (need user confirmation)
+- **ASSUMPTION (needs user confirmation):** the queue shows the first 80 characters of the reported message as the link text and the full text only on the report page (`chat-copy.js` `excerpt`, `ChatReportsPage.jsx`).
+- **ASSUMPTION (needs user confirmation):** both outcomes ask a confirmation (hiding is irreversible, dismissing closes the report for good) and the note is optional for both (`ChatResolveDialog.jsx`).
+- **ASSUMPTION (needs user confirmation):** message text is shown on one flow without preserving line breaks (no new style); a link to the store's order is not offered (the order may belong to a store the person has no access to) (`ChatReportPage.jsx`).
+- **ASSUMPTION (needs user confirmation):** the queue offers a status filter only; no filter by reason, store or order, because the route supports none.
+
+## Tests
+- `src/app/App.chat-reports.test.jsx` (11), `e2e/chat-reports.spec.js` (2 tests, desktop + mobile; `--list` only here). Gate: lint clean, build clean, Vitest of this file plus `src/app/routes`, `App.shell`, `App.workflows`, `App.dashboard` 47/47. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+- No new backend request.

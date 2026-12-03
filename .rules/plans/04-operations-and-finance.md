@@ -11,6 +11,7 @@ Deliver order, fulfillment, payment, and platform-operations workflows that depe
 1. [TASK-011: Implement order and fulfillment workflows](../tasks/active/TASK-011-implement-order-and-fulfillment.md)
 2. [TASK-012: Implement payment operations](../tasks/completed/TASK-012-implement-payment-operations.md)
 3. [TASK-013: Implement system operations views](../tasks/active/TASK-013-implement-system-operations.md)
+4. [TASK-039: Chat moderation queue](../tasks/active/TASK-039-chat-moderation-queue.md) (user decision 2026-12-04, follow-up 8; built in run 18, host e2e pending)
 
 ## Dependencies and risks
 
