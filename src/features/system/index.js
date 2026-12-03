@@ -7,3 +7,7 @@ export { WorkflowRunPage } from './pages/WorkflowRunPage.jsx';
 export { NotificationsPage } from './pages/NotificationsPage.jsx';
 export { SearchIndexesPage } from './pages/SearchIndexesPage.jsx';
 export { DashboardPage } from './pages/DashboardPage.jsx';
+
+// Platform roles (TASK-032).
+export { PlatformRolesPage } from './pages/PlatformRolesPage.jsx';
+export { PlatformRolePage } from './pages/PlatformRolePage.jsx';

@@ -104,6 +104,8 @@ const pageComponents = {
   '/system/feedback/ideas': lazy(() => import('@features/feedback').then((m) => ({ default: m.IdeasPage }))),
   '/system/workflows': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowsPage }))),
   '/': lazy(() => import('@features/system').then((m) => ({ default: m.DashboardPage }))),
+  '/system/roles': lazy(() => import('@features/system').then((m) => ({ default: m.PlatformRolesPage }))),
+  '/system/roles/:roleId': lazy(() => import('@features/system').then((m) => ({ default: m.PlatformRolePage }))),
   '/system/search-indexes': lazy(() => import('@features/system').then((m) => ({ default: m.SearchIndexesPage }))),
   '/system/notifications': lazy(() => import('@features/system').then((m) => ({ default: m.NotificationsPage }))),
   '/system/workflows/:workflowId/:transactionId/:runId': lazy(() => import('@features/system').then((m) => ({ default: m.WorkflowRunPage }))),

@@ -75,6 +75,9 @@ export const protectedRoutes = Object.freeze([
   // Workflow operations (TASK-013, backend E13-T06 slice B): platform.workflows.operate, empty without MFA.
   op('/system/workflows', 'Workflows', Access.platform('platform.workflows.operate'), { icon: 'sitemap-outline', nav: 'System' }),
   op('/system/workflows/:workflowId/:transactionId/:runId', 'Workflow run', Access.platform('platform.workflows.operate')),
+  // Platform roles (TASK-032, backend E02-T15; mnd-iam-api after the cutover): platform.roles.grant, empty without MFA.
+  op('/system/roles', 'Platform roles', Access.platform('platform.roles.grant'), { icon: 'shield-check-outline', nav: 'System' }),
+  op('/system/roles/:roleId', 'Platform role', Access.platform('platform.roles.grant')),
   // Read-only operations views (TASK-013, store E11-T07/T08): platform codes are store ASSUMPTIONs (ADR-086 D2), empty without MFA.
   op('/system/search-indexes', 'Search indexes', Access.platform('platform.search.read'), { icon: 'database-search-outline', nav: 'System' }),
   op('/system/notifications', 'Notifications', Access.platform('platform.notifications.read'), { icon: 'bell-ring-outline', nav: 'System' }),
