@@ -18,3 +18,6 @@
 
 ## Verified (run 26)
 - vitest: `App.storeconfig` (+4: region column and explanation, link with step-up, clear with blank id, view only), `App.kind-pending`: pass. `npm run lint` clean; `npm run build` passes. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Run 26 host gate evidence (orchestrator, 2026-12-04)
+Host scoped gate at `f9c5266` (`main` = `sandbox/main`): lint clean, vitest 549/549, build clean, changed Playwright specs 2/2 (`logs/host-gate-admin-scoped-f9c5266.log`, exit=0). The three run-26 ASSUMPTIONs above stay open.

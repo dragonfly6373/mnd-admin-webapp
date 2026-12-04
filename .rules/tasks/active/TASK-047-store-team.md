@@ -40,3 +40,6 @@ Team shows member user ids only (no display name or email) until a profile read 
 
 ## Host gate evidence (orchestrator, 2026-12-04)
 FULL host gate at `d83180a` (`main` = `sandbox/main`): lint clean, vitest 1026/1026 (133 files), build clean, stubbed Playwright 178/178 (`logs/host-gate-admin-full-d83180a.log`). The first scoped gate at `b562bbe` was red on two test issues (route-table test lacked `/settings/team`; `e2e/order-messages.spec.js` lacked the `GET /stores/s1/sales-channels` stub), fixed in `d83180a`.
+
+## Run 26 host gate evidence (orchestrator, 2026-12-04)
+Host scoped gate at `f9c5266` (`main` = `sandbox/main`): lint clean, vitest 549/549, build clean, changed Playwright specs 2/2 (`logs/host-gate-admin-scoped-f9c5266.log`, exit=0). Covers the members list (run 26).
