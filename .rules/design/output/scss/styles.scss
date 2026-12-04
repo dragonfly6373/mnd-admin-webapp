@@ -1184,3 +1184,10 @@ code {
     scroll-behavior: auto !important;
   }
 }
+
+// Camera preview of the booking ticket scanner (TASK-055).
+.scan-video {
+  width: 100%;
+  max-height: 20rem;
+  background: var(--color-surface-muted);
+}

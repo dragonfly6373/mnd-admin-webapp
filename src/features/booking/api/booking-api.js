@@ -93,3 +93,12 @@ export async function transitionBooking(client, storeId, instanceId, action, { r
   const { data } = await (action === 'cancel' ? client.post(path, { reasonCode }, options) : client.post(path, undefined, options));
   return data;
 }
+
+/**
+ * `POST /bookings/tickets/resolve` `{ token }` (store ADR-100; `booking.read`): `{ instanceId, slotId, resourceId, startsAt, endsAt, quantity, status }`.
+ * No buyer name. `404 reason=ticketNotFound`, `409 reason=ticketExpired`, `403`, `400`. The token travels in the body only.
+ */
+export async function resolveTicket(client, storeId, token) {
+  const { data } = await client.post(`${base(storeId)}/bookings/tickets/resolve`, { token });
+  return data;
+}

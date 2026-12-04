@@ -109,3 +109,9 @@ export function useBookingTransition(storeId) {
     api.transitionBooking(client, storeId, instanceId, action, { reasonCode, idempotencyKey }),
   );
 }
+
+/** Resolves a ticket token to its booking (TASK-055). A mutation, not a query: the token is never part of a query key or cache. */
+export function useResolveTicket(storeId) {
+  const client = useApiClient();
+  return useMutation({ mutationFn: (token) => api.resolveTicket(client, storeId, token) });
+}

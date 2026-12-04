@@ -137,6 +137,7 @@ export const protectedRoutes = Object.freeze([
   op('/booking/resources/:id', 'Booking resource', BOOKING_READ),
   op('/booking/slots', 'Booking slots', BOOKING_READ, { icon: 'calendar-clock-outline', nav: 'Booking' }),
   op('/booking/bookings', 'Bookings', BOOKING_READ, { icon: 'calendar-check-outline', nav: 'Booking' }),
+  op('/booking/check-in', 'Ticket check-in', BOOKING_READ, { icon: 'login', nav: 'Booking' }),
 
   // Customers (TASK-010, backend E06-T12): read only, gated by the store permission customer.read. The store's
   // customer field policy decides further fields; contact fields also need customer.contact.read (masked otherwise).

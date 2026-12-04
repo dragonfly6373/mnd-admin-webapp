@@ -41,6 +41,7 @@ const pageComponents = {
   '/booking/resources/:id': bookingPage('ResourcePage'),
   '/booking/slots': bookingPage('SlotsPage'),
   '/booking/bookings': bookingPage('BookingsPage'),
+  '/booking/check-in': bookingPage('TicketCheckInPage'),
   '/pricing/price-lists': pricingPage('PriceListsPage'),
   '/pricing/price-lists/new': pricingPage('PriceListPage'),
   '/pricing/price-lists/:id': pricingPage('PriceListPage'),

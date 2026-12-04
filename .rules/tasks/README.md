@@ -1,6 +1,6 @@
 # Admin roadmap (mnd-admin-webapp)
 
-Updated in autopilot run 27 (2026-12-04) against store `main` `ad4e1900`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
+Updated in autopilot run 28 (2026-12-04) against store `main` `ad4e1900`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
 
 ## Active
 
@@ -18,7 +18,7 @@ Updated in autopilot run 27 (2026-12-04) against store `main` `ad4e1900`, IAM `d
 
 ## Done (completed/)
 
-TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-048 to TASK-054. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
+TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-048 to TASK-055. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
 
 ## Moved or blocked on another module
 
@@ -30,7 +30,7 @@ TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033
 
 ## Backlog
 
-Empty. Run 27 built the worklist kind filter (TASK-053) and the channel region dialog spec (TASK-054). Host gate at `f9c5266` (run 26) passed: lint, vitest 549/549, build, Playwright 2/2.
+Empty. Run 27 built the worklist kind filter (TASK-053) and the channel region dialog spec (TASK-054); run 28 built the booking ticket check-in (TASK-055; open question: QR decoder library, see the task). Host scoped gate at `c39c79b` (run 27) passed: lint, vitest 553/553, build, Playwright 11/11 + 1 mobile skip by design.
 
 Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 
@@ -40,10 +40,10 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | --- | --- | --- |
 | Team writes (role create/edit/delete, grant/revoke) and invitations (TASK-047 slices 2-3) | IAM cutover: gateway routing `/api/system/iam/**`, then `VITE_IAM_ROUTES_LIVE` on (decision 25) | IAM / host |
 | Platform roles live cutover (TASK-032) | Same IAM cutover | IAM / host |
-| Live suite (TASK-015) and every "host e2e pending" spec (TASK-040 to TASK-054) | Host dev stack and secrets; no Docker or Playwright browsers in the sandbox | Host |
+| Live suite (TASK-015) and every "host e2e pending" spec (TASK-040 to TASK-055) | Host dev stack and secrets; no Docker or Playwright browsers in the sandbox | Host |
 | TASK-011 labels and tracking, shipping-option writes | Store E09-T05, E09-T09 | Store |
 | TASK-013 notification retry, search reindex, moderation counts | Store staff routes | Store |
-| TASK-030, 031, 034 open ASSUMPTIONs; run 26 and 27 ASSUMPTIONs (TASK-047, 052, 053) | User confirmation | User |
+| TASK-030, 031, 034 open ASSUMPTIONs; run 26 to 28 ASSUMPTIONs (TASK-047, 052, 055); QR decoder library question (TASK-055 Q1) | User confirmation | User |
 | Region and tax-rate writes | Q7 C: regions stay read only unless the user reverses | User |
 | Columns, layout zones and named views (TASK-037) | Not wanted for now (Q4 B) | User |
 | Dynamic pricing and VietQR deep link work | Two untracked inputs (`.rules/input/`) that exist only in the user's checkout | User |

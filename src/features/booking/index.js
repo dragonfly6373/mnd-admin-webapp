@@ -6,4 +6,5 @@ export { ResourcesPage } from './pages/ResourcesPage.jsx';
 export { ResourcePage } from './pages/ResourcePage.jsx';
 export { SlotsPage } from './pages/SlotsPage.jsx';
 export { BookingsPage } from './pages/BookingsPage.jsx';
+export { TicketCheckInPage } from './pages/TicketCheckInPage.jsx';
 export { bookingKeys } from './hooks/useBooking.js';
