@@ -33,6 +33,7 @@ const FIELDS = {
   unitLabel: ['stall-unit-label', 'Unit'],
   fulfillment: ['stall-self-delivery', 'Fulfillment'],
   offersSelfDelivery: ['stall-self-delivery', 'Self delivery'],
+  selfDeliveryFee: ['stall-self-delivery-fee', 'Self delivery fee'],
   offersPickup: ['stall-pickup', 'Pickup'],
   defaultOpening: ['stall-opening', 'Opens at'],
   defaultClosing: ['stall-closing', 'Closes at'],
@@ -118,6 +119,19 @@ function ProfileForm({ storeId, stall, canEdit }) {
         <Card title="Fulfillment and hours">
           <div className="stack">
             <Checkbox id={fieldIds.offersSelfDelivery} label="Self delivery" checked={draft.offersSelfDelivery} onChange={setFlag('offersSelfDelivery')} error={errorFor('fulfillment') ?? errorFor('offersSelfDelivery')} />
+            {draft.offersSelfDelivery && (
+              <TextInput
+                id={fieldIds.selfDeliveryFee}
+                label="Self delivery fee (VND)"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={7}
+                value={draft.selfDeliveryFee}
+                onChange={setText('selfDeliveryFee')}
+                error={errorFor('selfDeliveryFee')}
+                help="A flat fee per order, whole VND up to 1,000,000. 0 means free delivery. Pickup is always free."
+              />
+            )}
             <Checkbox id={fieldIds.offersPickup} label="Pickup at the stall" checked={draft.offersPickup} onChange={setFlag('offersPickup')} error={errorFor('offersPickup')} />
             <div className="form-grid">
               <TextInput id={fieldIds.defaultOpening} type="time" label="Opens at" required value={draft.defaultOpening} onChange={setText('defaultOpening')} error={errorFor('defaultOpening')} />

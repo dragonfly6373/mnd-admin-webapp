@@ -4,6 +4,7 @@
 export const REASON_MAX = 500;
 const DOCUMENT_LAST4 = /^[A-Za-z0-9]{4}$/;
 const WHOLE_VND = /^\d{1,12}$/; // @PositiveOrZero @Digits(integer = 12, fraction = 0)
+export const SELF_DELIVERY_FEE_MAX = 1000000; // ASSUMPTION (store ADR-093 D4): the backend's upper bound, needs user confirmation
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** "16:30:00" (backend LocalTime) -> "16:30" (an <input type="time"> value). */
@@ -55,6 +56,7 @@ export function toProfileDraft(stall) {
     offersPickup: Boolean(stall.offersPickup),
     defaultOpening: toTimeInput(stall.defaultOpening),
     defaultClosing: toTimeInput(stall.defaultClosing),
+    selfDeliveryFee: String(stall.selfDeliveryFee ?? 0),
   };
 }
 
@@ -66,6 +68,10 @@ export function validateProfile(draft) {
   if (draft.buildingBlock.trim().length > 50) errors.buildingBlock = 'Use at most 50 characters.';
   if (draft.unitLabel.trim().length > 50) errors.unitLabel = 'Use at most 50 characters.';
   if (!draft.offersSelfDelivery && !draft.offersPickup) errors.fulfillment = 'Offer self delivery, pickup, or both.';
+  if (draft.offersSelfDelivery) {
+    const fee = draft.selfDeliveryFee.trim();
+    if (!/^\d{1,7}$/.test(fee) || Number(fee) > SELF_DELIVERY_FEE_MAX) errors.selfDeliveryFee = 'Enter a whole amount in VND from 0 to 1,000,000. 0 means free delivery.';
+  }
   if (!TIME.test(draft.defaultOpening)) errors.defaultOpening = 'Enter an opening time.';
   if (!TIME.test(draft.defaultClosing)) errors.defaultClosing = 'Enter a closing time.';
   else if (!errors.defaultOpening && draft.defaultClosing <= draft.defaultOpening) errors.defaultClosing = 'Closing must be after opening.';
@@ -83,10 +89,16 @@ export function diffProfile(stall, draft) {
     displayName: draft.displayName.trim(),
     buildingBlock: draft.buildingBlock.trim(),
     unitLabel: draft.unitLabel.trim(),
+    selfDeliveryFee: draft.selfDeliveryFee.trim(),
   };
   const body = {};
   for (const key of Object.keys(saved)) {
+    if (key === 'selfDeliveryFee') continue;
     if (next[key] !== saved[key]) body[key] = next[key];
+  }
+  // The fee is sent only while the stall offers self delivery; a number, and only when it differs (7 digits at most).
+  if (next.offersSelfDelivery && next.selfDeliveryFee !== saved.selfDeliveryFee) {
+    body.selfDeliveryFee = /^\d+$/.test(next.selfDeliveryFee) ? Number(next.selfDeliveryFee) : next.selfDeliveryFee;
   }
   return Object.keys(body).length ? body : null;
 }

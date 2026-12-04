@@ -62,3 +62,5 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 **Autopilot run 19 (2026-12-04):** run 18 host evidence recorded (`50920f7`, full e2e 160/160); TASK-039 completed; TASK-037 saved views rolled out to orders, returns, products, customers and chat reports (host e2e pending).
 
 **Autopilot run 20 (2026-12-03):** run 19 host gate recorded (`9aa06a1`, full e2e 159/160, one load flake green on re-run). User decisions 2026-12-03 (H) confirm TASK-037, TASK-038 and TASK-039 choices; ADR-002 = B: TASK-035 and TASK-036 moved to mnd-system-webapp (not built here); scope rule recorded in RULES.md §1 and CONTEXT.md.
+
+**Autopilot run 22 (2026-12-04):** run 21 merged and host-gated (`5675e29`); TASK-040 stall flat self-delivery fee field on `/settings/stall` (store ADR-093). Intake: all seven `/contracts/admin-notes/` files were already recorded in earlier runs.

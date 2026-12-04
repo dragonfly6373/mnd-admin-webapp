@@ -69,4 +69,20 @@ describe('profile form (StallProfileUpdateRequest)', () => {
       unitLabel: 'Use at most 50 characters.',
     });
   });
+
+  it('self delivery fee (ADR-093): whole VND from 0 to 1,000,000, sent as a number only while self delivery is offered', () => {
+    const saved = { ...STALL, selfDeliveryFee: 10000 };
+    const draft = toProfileDraft(saved);
+    expect(draft.selfDeliveryFee).toBe('10000');
+    expect(toProfileDraft(STALL).selfDeliveryFee).toBe('0');
+    expect(diffProfile(saved, draft)).toBeNull();
+    expect(diffProfile(saved, { ...draft, selfDeliveryFee: ' 0 ' })).toEqual({ selfDeliveryFee: 0 });
+    expect(diffProfile(saved, { ...draft, selfDeliveryFee: '15000', offersSelfDelivery: false })).toEqual({ offersSelfDelivery: false });
+    expect(validateProfile({ ...draft, selfDeliveryFee: '0' })).toEqual({});
+    expect(validateProfile({ ...draft, selfDeliveryFee: '1000000' })).toEqual({});
+    for (const bad of ['', '1000001', '-5', '1.5', 'abc']) {
+      expect(validateProfile({ ...draft, selfDeliveryFee: bad }).selfDeliveryFee, bad).toBeTruthy();
+    }
+    expect(validateProfile({ ...draft, selfDeliveryFee: 'abc', offersSelfDelivery: false, offersPickup: true })).toEqual({});
+  });
 });

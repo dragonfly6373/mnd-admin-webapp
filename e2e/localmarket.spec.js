@@ -76,6 +76,25 @@ test('stall profile fits the screen and passes axe', async ({ page, backend }, t
   await checkScreen(page, testInfo, 'stall-profile-errors');
 });
 
+test('stall self delivery fee: set to free, save, and see the saved value', async ({ page, backend }, testInfo) => {
+  backend.signedInWith(['s1'], { storeKinds: { s1: 'market_stall' } });
+  backend.on('GET /stores/s1/local-market/stall', ok({ ...VERIFIED, selfDeliveryFee: 10000 }));
+  backend.on('PATCH /stores/s1/local-market/stall', ok({ ...VERIFIED, selfDeliveryFee: 0, version: 3 }));
+  await signIn(page);
+  await openNav(page, 'Stall profile');
+  const fee = page.getByLabel('Self delivery fee (VND)');
+  await expect(fee).toHaveValue('10000');
+  await fee.scrollIntoViewIfNeeded();
+  await checkScreen(page, testInfo, 'stall-delivery-fee');
+  await fee.fill('0');
+  const save = page.getByRole('button', { name: 'Save changes' });
+  await save.scrollIntoViewIfNeeded();
+  await save.click();
+  await expect(page.getByText('Stall profile saved')).toBeVisible();
+  await expect.poll(() => backend.calls.filter((c) => c === 'PATCH /stores/s1/local-market/stall').length).toBe(1);
+  await expect(fee).toHaveValue('0');
+});
+
 // TASK-031 browser check (run 10): stall photos (store and platform review queue), intent rules and the cluster default
 // fee card, at desktop and phone width. Behaviour is in Vitest (App.stall-photos, App.intent-rules, App.clusters).
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64');

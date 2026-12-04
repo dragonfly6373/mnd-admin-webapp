@@ -198,6 +198,32 @@ describe('stall profile', () => {
     expect(backend.last(PATCH)).toBeUndefined();
   });
 
+  it('sets the flat self delivery fee, only while self delivery is offered (ADR-093)', async () => {
+    const { backend } = await signedInAt('/settings/stall', meResponse(), STALL);
+    backend.on(PROFILE, ok({ ...VERIFIED, selfDeliveryFee: 10000 }));
+    backend.on(PATCH, ok({ ...VERIFIED, selfDeliveryFee: 0, version: 3 }));
+    const fee = await screen.findByLabelText('Self delivery fee (VND)', {}, { timeout: 5000 });
+    expect(fee.value).toBe('10000');
+    fireEvent.change(fee, { target: { value: '1000001' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findAllByText(/from 0 to 1,000,000/)).not.toHaveLength(0);
+    expect(backend.last(PATCH)).toBeUndefined();
+    fireEvent.change(fee, { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await toast('Stall profile saved')).toBeTruthy();
+    expect(backend.last(PATCH).body).toEqual({ selfDeliveryFee: 0 });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Self delivery' }));
+    expect(screen.queryByLabelText('Self delivery fee (VND)')).toBeNull();
+  });
+
+  it('shows the fee read only without localmarket.manage', async () => {
+    const { backend } = await signedInAt('/settings/stall', meResponse({ stores: [{ storeId: 's1', permissions: MANAGER_WITHOUT_MANAGE }] }), STALL);
+    backend.on(PROFILE, ok({ ...VERIFIED, selfDeliveryFee: 12000 }));
+    const fee = await screen.findByLabelText('Self delivery fee (VND)', {}, { timeout: 5000 });
+    expect(fee.value).toBe('12000');
+    expect(fee.closest('fieldset').disabled).toBe(true);
+  });
+
   it('read only without localmarket.manage', async () => {
     const { backend } = await signedInAt('/settings/stall', meResponse({ stores: [{ storeId: 's1', permissions: MANAGER_WITHOUT_MANAGE }] }), STALL);
     backend.on(PROFILE, ok(VERIFIED));
