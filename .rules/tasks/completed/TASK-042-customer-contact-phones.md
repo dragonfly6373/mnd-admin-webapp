@@ -1,6 +1,6 @@
 # TASK-042: Masked contact phones on the customer detail screen
 
-- **Status:** Completed (autopilot run 23, 2026-12-04). Host e2e pending.
+- **Status:** Completed (autopilot run 23, 2026-12-04). PASSED host scoped gate at 148d541 (orchestrator, 2026-12-04): lint clean, vitest 514/514, build clean, changed Playwright specs 20/20 (`logs/host-gate-admin-scoped-148d541.log`).
 - **Priority:** P3
 - **Source:** `.rules/input/ORCH-NOTE-2026-12-04-return-shipments-contact-phones.md` section 2; store E06-T09 (`/mnd-store-api/.rules/tasks/completed/E06-T09-emergency-notification-contacts.md`, user decision S7). Approved under autopilot (run 23).
 - **Depends on:** [TASK-010](./TASK-010-implement-customer-management.md)

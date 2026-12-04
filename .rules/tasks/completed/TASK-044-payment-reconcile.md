@@ -1,6 +1,6 @@
 # TASK-044: Reconcile a pending capture or refund
 
-- **Status:** Completed (autopilot run 23, 2026-12-04; brief proposed and approved under autopilot the same run). Host e2e pending.
+- **Status:** Completed (autopilot run 23, 2026-12-04; brief proposed and approved under autopilot the same run). PASSED host scoped gate at 148d541 (orchestrator, 2026-12-04): lint clean, vitest 514/514, build clean, changed Playwright specs 20/20 (`logs/host-gate-admin-scoped-148d541.log`).
 - **Priority:** P2 (money left "awaiting the provider" stays reserved until someone settles it)
 - **Depends on:** TASK-012 (completed; its "Limitation" says an awaiting operation can be rechecked only while its dialog is open).
 - **Source:** store E07-T14 (`/mnd-store-api/.rules/tasks/completed/E07-T14-staff-reconcile-pending-operations.md`), `PaymentStaffController`, `PaymentOperatorService`.

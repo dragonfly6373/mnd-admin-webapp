@@ -1,6 +1,6 @@
 # TASK-014: Integrate cross-domain recovery
 
-- **Status:** Backlog. Run 23: NOT buildable here. Cross-domain recovery is named in the scope rule (user decision 2026-12-03, ADR-002 B): NEW platform operations are built in mnd-system-webapp. **ASSUMPTION (needs user confirmation):** that rule moves this task there as it moved TASK-035 and TASK-036 (the user's note named those two only); see open question in `.rules/specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`. The store side is still unbuilt (E13-T06 recovery controls: notification retry, search reindex).
+- **Status:** Closed as "moved to mnd-system-webapp (SYS-031)" (user decision 2026-12-04, Q8 A: the ADR-002 B scope rule moves cross-domain recovery with the other NEW platform operations). Nothing is built or planned in this app. The earlier ASSUMPTION about the scope rule is confirmed. Store recovery controls (E13-T06) are still unbuilt.
 - **Priority:** P3
 - **Plan:** [Integration and readiness](../../plans/05-integration-and-readiness.md)
 - **Specification:** [Data and API](../../specs/data-and-api.md), [Operations and integration](../../specs/operations-and-integration.md)

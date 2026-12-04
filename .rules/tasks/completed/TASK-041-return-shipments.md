@@ -1,6 +1,6 @@
 # TASK-041: Return shipments on the returns screen
 
-- **Status:** Completed (autopilot run 23, 2026-12-04). Host e2e pending.
+- **Status:** Completed (autopilot run 23, 2026-12-04). PASSED host scoped gate at 148d541 (orchestrator, 2026-12-04): lint clean, vitest 514/514, build clean, changed Playwright specs 20/20 (`logs/host-gate-admin-scoped-148d541.log`).
 - **Priority:** P2
 - **Source:** `.rules/input/ORCH-NOTE-2026-12-04-return-shipments-contact-phones.md` section 1; store E08-T06-C (`/mnd-store-api/.rules/tasks/completed/E08-T06-C-return-shipments-and-order-events.md`, user decision S2); follow-up of TASK-038. Approved under autopilot (run 23).
 - **Depends on:** [TASK-038](./TASK-038-order-returns-inspection.md)

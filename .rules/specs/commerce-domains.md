@@ -22,7 +22,7 @@ The workflows below are proposed by `CONTEXT.md`; endpoint paths, entities, role
 
 ## Store configuration
 
-- Store defaults, currencies/locales, regions/tax rates, sales channels, and stock-location/channel associations.
+- Store defaults, currencies/locales, regions (read only), sales channels, and stock-location/channel associations. Region and tax-rate writes are deferred (user decision 2026-12-04, Q7): the store has no staff write route.
 - Source routes include `/settings/store`, `/settings/regions`, `/settings/sales-channels`, and `/settings/api-keys`.
 - Treat API-key management as IAM/security-owned even if surfaced in settings navigation.
 - **Built (TASK-009, backend E03-T10/E03-T08/E03-T11):**

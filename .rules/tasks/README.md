@@ -1,6 +1,6 @@
 # Admin roadmap (mnd-admin-webapp)
 
-Updated in autopilot run 23 (2026-12-04) against store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; open product questions are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
+Updated in autopilot run 24 (2026-12-04) against store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
 
 ## Active
 
@@ -17,7 +17,7 @@ Updated in autopilot run 23 (2026-12-04) against store `main` `d638b9e4`, IAM `d
 
 ## Done (completed/)
 
-TASK-001 to TASK-010, TASK-012, TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-044. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host e2e pending for the last three).
+TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-044. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three).
 
 ## Moved or blocked on another module
 
@@ -25,15 +25,19 @@ TASK-001 to TASK-010, TASK-012, TASK-016 to TASK-029, TASK-033, TASK-038 to TASK
 | --- | --- | --- |
 | TASK-035 platform MFA reset | mnd-system-webapp | ADR-002 B |
 | TASK-036 platform client provisioning | mnd-system-webapp | ADR-002 B |
-| [TASK-014](backlog/TASK-014-integrate-cross-domain-recovery.md) cross-domain recovery | backlog; probably mnd-system-webapp | Scope rule; store recovery controls unbuilt (open question) |
+| TASK-014 cross-domain recovery | mnd-system-webapp (SYS-031) | Closed here as "moved" (user decision 2026-12-04, Q8 A) |
 
-## Backlog (Proposed (autopilot), run 23)
-
-See the table below.
+## Backlog (approved under autopilot, run 24)
 
 | Task | Brief | Needs | Source |
 | --- | --- | --- | --- |
 | [TASK-043](backlog/TASK-043-publishable-api-keys.md) publishable API keys | Proposed (autopilot) | nothing (store E02-T19 built) | store `d638b9e4` |
 | [TASK-045](backlog/TASK-045-variant-diagnostics.md) variant sellability diagnostics | Proposed (autopilot) | nothing (store E04-T11 built) | store `d638b9e4` |
+| [TASK-046](backlog/TASK-046-reconciliation-worklist.md) payments awaiting reconciliation | Blocked | store route (`STORE-ANSWER-2026-12-04-reconciliation-worklist.md`) | Q6 C |
+| [TASK-047](backlog/TASK-047-store-team.md) Team (roles, members, invitations) | Approved; read slice now, writes after the IAM cutover | holders read (ADMIN-REQ), cutover | Q1 A |
+| [TASK-048](backlog/TASK-048-stall-payee-and-confirm-transfer.md) stall payee account and confirm transfer | Approved | nothing (store E07-T18 built) | Q5 A |
+| [TASK-049](backlog/TASK-049-order-messages-tab.md) order Messages tab | Approved | nothing (store E21-T02 built) | Q2 A |
+| [TASK-050](backlog/TASK-050-seller-rating-card.md) seller rating card | Approved | nothing | Q3 B |
+| [TASK-051](backlog/TASK-051-saved-views-rollout-2.md) saved views rollout 2 | Approved | nothing | Q4 B |
 
-Needs a product decision (not briefed; see [open questions](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md)): Q1 store team and invitations, Q2 seller chat, Q3 store home and rating, Q4 saved views and columns, Q5 VietQR direct payments, Q6 payment worklist request, Q7 region and tax writes, Q8 where cross-domain recovery lives.
+Region and tax-rate writes are deferred (Q7 C, regions stay read only).

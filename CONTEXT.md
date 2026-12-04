@@ -643,8 +643,8 @@ Consistent structural layout templates reduce user cognitive overhead, enforce w
 
 #### A. Store Onboarding & Configuration
 
-* UI Composition: Multi-section tabbed form rendering store locale preferences, active currency management tables (store_currency), regional tax configurations (tax_region), and sales channel stock location linkers (sales_channel_stock_location).
-* Interactive Controls: Toggle switches for multi-currency activation, modal builders for regional tax rate rules, and binding selectors linking publishable API keys to specific sales channels.
+* UI Composition: Multi-section tabbed form rendering store locale preferences, active currency management tables (store_currency), a read-only list of regions (region; tax-rate writes deferred, user decision 2026-12-04 Q7), and sales channel stock location linkers (sales_channel_stock_location).
+* Interactive Controls: Toggle switches for multi-currency activation, binding selectors linking publishable API keys to specific sales channels.
 * Entities Mapped: store, store_currency, store_locale, region, tax_region, tax_rate, sales_channel, publishable_api_key_sales_channel.
 
 #### B. Product Catalog & Variant Management
