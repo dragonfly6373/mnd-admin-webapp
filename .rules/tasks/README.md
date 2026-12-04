@@ -29,4 +29,12 @@ TASK-001 to TASK-010, TASK-012, TASK-016 to TASK-029, TASK-033, TASK-038 to TASK
 
 ## Backlog (Proposed (autopilot), run 23)
 
-See the table at the end of this file once the planning pass is recorded.
+See the table below.
+
+| Task | Brief | Needs | Source |
+| --- | --- | --- | --- |
+| [TASK-043](backlog/TASK-043-publishable-api-keys.md) publishable API keys | Proposed (autopilot) | nothing (store E02-T19 built) | store `d638b9e4` |
+| [TASK-044](backlog/TASK-044-payment-reconcile.md) reconcile pending capture or refund | Proposed (autopilot) | nothing (store E07-T14 built) | store `d638b9e4` |
+| [TASK-045](backlog/TASK-045-variant-diagnostics.md) variant sellability diagnostics | Proposed (autopilot) | nothing (store E04-T11 built) | store `d638b9e4` |
+
+Needs a product decision (not briefed; see [open questions](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md)): Q1 store team and invitations, Q2 seller chat, Q3 store home and rating, Q4 saved views and columns, Q5 VietQR direct payments, Q6 payment worklist request, Q7 region and tax writes, Q8 where cross-domain recovery lives.
