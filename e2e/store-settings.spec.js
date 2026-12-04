@@ -31,6 +31,7 @@ const LOCATIONS = [
 test.beforeEach(({ backend }) => {
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/settings', ok(SETTINGS));
+  backend.on('GET /stores/s1/rating-summary', ok({ storeId: 's1', ratingCount: 12, averageRating: 4.58, ratingCounts: { 5: 8, 4: 3, 3: 1 } }));
   backend.on('GET /regions', ok(REGIONS));
   backend.on('GET /stores/s1/sales-channels', ok(CHANNELS));
   backend.on('GET /stores/s1/stock-locations', {

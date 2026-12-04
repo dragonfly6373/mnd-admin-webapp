@@ -115,3 +115,13 @@ export async function listStockLocations(client, storeId, { providerId, signal }
   const { data, meta } = await client.get(`${storePath(storeId)}/stock-locations`, { query, signal });
   return { rows: data ?? [], total: meta?.total ?? (data ?? []).length };
 }
+
+/**
+ * `GET /stores/{storeId}/rating-summary` (public, backend E16-T07, `StoreRatingSummaryResponse`):
+ * `{ storeId, ratingCount, averageRating (two decimals), ratingCounts: { "1".."5": n } }`; every value is zero while the
+ * store has no published rating. Only published, non-withdrawn ratings count (their overall score).
+ */
+export async function fetchRatingSummary(client, storeId, { signal } = {}) {
+  const { data } = await client.get(`${storePath(storeId)}/rating-summary`, { signal });
+  return data;
+}

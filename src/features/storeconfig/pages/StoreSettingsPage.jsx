@@ -21,6 +21,7 @@ import {
 } from '@common/components/ui';
 import { StepUpCancelledError } from '@features/iam';
 import { RequireStore } from '../components/RequireStore.jsx';
+import { SellerRatingCard } from '../components/SellerRatingCard.jsx';
 import { useCurrentStore } from '../hooks/store-context.js';
 import { useRegions, useSalesChannels, useStockLocationNames, useStoreSettings, useUpdateStoreSettings } from '../hooks/useStoreSettings.js';
 import {
@@ -321,13 +322,16 @@ function StoreSettings({ storeId }) {
   if (settings.isPending) return <LoadingState label="Loading store settings…" />;
   if (settings.error) return <ErrorState error={settings.error} onRetry={() => settings.refetch()} />;
   return (
-    <SettingsForm
-      storeId={storeId}
-      settings={settings.data}
-      canEdit={permissions.includes(MANAGE)}
-      canReadLocations={permissions.includes(INVENTORY_READ)}
-      stallDefaults={isMarketStall}
-    />
+    <div className="stack">
+      <SettingsForm
+        storeId={storeId}
+        settings={settings.data}
+        canEdit={permissions.includes(MANAGE)}
+        canReadLocations={permissions.includes(INVENTORY_READ)}
+        stallDefaults={isMarketStall}
+      />
+      <SellerRatingCard storeId={storeId} />
+    </div>
   );
 }
 

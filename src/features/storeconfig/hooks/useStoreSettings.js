@@ -101,3 +101,12 @@ export function useCreateSalesChannel(storeId) {
 export function useUpdateSalesChannel(storeId) {
   return useChannelWrite(storeId, (client, { channelId, body }, options) => api.updateSalesChannel(client, storeId, channelId, body, options));
 }
+
+/** The store's seller rating summary (TASK-050); a failure is shown inside its own card only. */
+export function useRatingSummary(storeId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: ['storeconfig', 'rating-summary', storeId],
+    queryFn: ({ signal }) => api.fetchRatingSummary(client, storeId, { signal }),
+  });
+}

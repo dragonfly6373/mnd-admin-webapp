@@ -34,13 +34,16 @@ afterEach(() => {
 });
 
 /** Signs in at `path` with the store-configuration reads answered. */
-async function signedInAt(path, { permissions, settings = SETTINGS } = {}) {
+const RATING = { storeId: 's1', ratingCount: 4, averageRating: 4.25, ratingCounts: { 5: 2, 4: 2 } };
+
+async function signedInAt(path, { permissions, settings = SETTINGS, rating = ok(RATING) } = {}) {
   const me = permissions ? meResponse({ stores: [{ storeId: 's1', permissions }] }) : undefined;
   const view = renderApp({ path, ...(me && { me }) });
   const { backend } = view;
   backend.on('POST /auth/login', sessionLogin());
   backend.fallback('GET /stores/s1/settings', ok(settings));
   backend.fallback('GET /regions', ok(REGIONS));
+  if (rating) backend.fallback('GET /stores/s1/rating-summary', rating);
   backend.fallback('GET /stores/s1/sales-channels', ok(CHANNELS));
   for (const [id, name] of Object.entries(LOCATIONS)) backend.fallback(`GET /stores/s1/stock-locations/${id}`, ok({ id, name }));
   await pasteIdToken();
@@ -60,6 +63,31 @@ async function verifyWithTotp(backend, key, then) {
   backend.on(key, then);
   fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
 }
+
+describe('seller rating card (TASK-050)', () => {
+  it('shows the average, the count and the distribution, for a member with no write permission', async () => {
+    const { backend } = await signedInAt('/settings/store', { permissions: ['order.read'] });
+    const card = (await screen.findByRole('heading', { name: 'Seller rating' }, { timeout: 5000 })).closest('section');
+    expect(await within(card).findByText('4.25')).toBeTruthy();
+    expect(card.textContent).toContain('out of 5 from 4 ratings');
+    expect(within(card).getByLabelText('5 star ratings: 2 of 4')).toBeTruthy();
+    expect(within(card).getByLabelText('1 star ratings: 0 of 4')).toBeTruthy();
+    expect(backend.last('GET /stores/s1/rating-summary').url).toBe('/api/stores/s1/rating-summary');
+    expect(await axeViolations(card)).toEqual([]);
+  });
+
+  it('says when the store has no ratings yet', async () => {
+    await signedInAt('/settings/store', { rating: ok({ storeId: 's1', ratingCount: 0, averageRating: '0.00', ratingCounts: {} }) });
+    expect(await screen.findByText(/No ratings yet/, {}, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('a failed rating read shows its error in the card only; the settings still open', async () => {
+    await signedInAt('/settings/store', { rating: fail(404, 'NOT_FOUND', 'Store not found') });
+    expect(await form()).toBeTruthy();
+    const card = screen.getByRole('heading', { name: 'Seller rating' }).closest('section');
+    expect(await within(card).findByRole('alert', {}, { timeout: 5000 })).toBeTruthy();
+  });
+});
 
 describe('store settings page (TASK-009)', () => {
   it('shows the settings with names for the region, channel and location', async () => {

@@ -35,6 +35,7 @@ test.beforeEach(({ backend }) => {
   backend.on('GET /stores/s1/stock-locations/loc_cluster', ok({ id: 'loc_cluster', name: 'Riverside pickup point' }));
   backend.on('GET /stores/s1/inventory-items', paged([]));
   backend.on('GET /stores/s1/settings', ok(SETTINGS));
+  backend.on('GET /stores/s1/rating-summary', ok({ storeId: 's1', ratingCount: 0, averageRating: '0.00', ratingCounts: {} }));
   backend.on('GET /regions', ok([{ regionId: 'reg_vn', name: 'Vietnam', currencyCode: 'VND', currencyPrecision: 0, automaticTaxes: false, enabledPaymentProviderIds: [] }]));
 });
 
