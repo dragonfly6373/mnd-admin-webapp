@@ -78,7 +78,7 @@ describe('navigationFor', () => {
   });
 
   it('limits to one layout for the settings sub-navigation', () => {
-    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS, { storeKind: 'market_stall' }))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/customer-fields', '/settings/stall']);
+    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS, { storeKind: 'market_stall' }))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/team', '/settings/customer-fields', '/settings/stall']);
   });
 
   it('lists a store-kind route only in a store of that kind (TASK-026)', () => {

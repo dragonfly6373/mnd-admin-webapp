@@ -15,6 +15,7 @@ test.beforeEach(({ backend }) => {
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/orders', ok({ data: [ORDER], total: 1, page: 0, limit: 20 }));
   backend.on('GET /stores/s1/orders/ord_1', ok(ORDER));
+  backend.on('GET /stores/s1/sales-channels', ok([{ id: 'sc1', name: 'Web shop', description: null, disabled: false, stockLocationIds: [] }]));
   backend.on('GET /stores/s1/order-conversations', ok(CONVERSATIONS));
   backend.on('GET /stores/s1/order-conversations/conv_1/messages', ok(MESSAGES));
 });
