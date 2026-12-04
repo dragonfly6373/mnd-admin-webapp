@@ -122,7 +122,7 @@ export function OrderMessages({ storeId, orderId, canSend }) {
     return (
       <EmptyState title="No conversation yet">
         <p className="text-muted">
-          The buyer has not written about this order, so there is nothing to answer. A seller never starts a conversation. The store lists only its 100 most recent conversations, so an older one may not be found here.
+          The buyer has not written about this order, so there is nothing to answer. A seller never starts a conversation.
         </p>
       </EmptyState>
     );

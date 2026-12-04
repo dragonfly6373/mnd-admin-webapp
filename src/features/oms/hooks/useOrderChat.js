@@ -3,19 +3,18 @@ import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import * as api from '../api/order-chat-api.js';
 import { orderKeys } from './useOrders.js';
 
-const conversationsKey = (storeId) => orderKeys.list({ kind: 'conversations', storeId });
+const conversationsKey = (storeId, orderId) => orderKeys.list({ kind: 'conversations', storeId, ...(orderId ? { orderId } : {}) });
 const messagesKey = (storeId, conversationId) => orderKeys.detail({ kind: 'messages', id: conversationId, storeId });
 
 /**
- * The order's conversation, found in the store's latest conversations (the store has no per-order read). No polling:
+ * The order's conversation, read with `?orderId=` (store E21-T09). No polling:
  * the default stale time and a refetch on window focus keep it current (TASK-049). `null` data = none found.
  */
 export function useOrderConversation(storeId, orderId) {
   const client = useApiClient();
   return useQuery({
-    queryKey: conversationsKey(storeId),
-    queryFn: ({ signal }) => api.listConversations(client, storeId, signal),
-    select: (rows) => rows.find((c) => c.orderId === orderId) ?? null,
+    queryKey: conversationsKey(storeId, orderId),
+    queryFn: ({ signal }) => api.findOrderConversation(client, storeId, orderId, signal),
   });
 }
 

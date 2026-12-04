@@ -37,7 +37,7 @@ const toast = (text) => within(screen.getByRole('region', { name: 'Notifications
 const calls = (backend, key) => backend.calls.filter((c) => c.key === key);
 
 describe('order messages', () => {
-  it('is an order tab; the conversation of this order is read with limit 100 and shown oldest first', async () => {
+  it('is an order tab; the conversation of this order is read with ?orderId= and shown oldest first', async () => {
     const { backend, container } = await at();
     const list = await thread();
     expect(within(screen.getByRole('navigation', { name: 'Order sections' })).getByRole('link', { name: 'Messages' })).toBeTruthy();
@@ -45,7 +45,7 @@ describe('order messages', () => {
     expect(items[0].textContent).toContain('Buyer');
     expect(items[0].textContent).toContain('Line one');
     expect(items[1].textContent).toContain('Seller');
-    expect(backend.last(LIST).url).toBe('/api/stores/s1/order-conversations?limit=100');
+    expect(backend.last(LIST).url).toBe('/api/stores/s1/order-conversations?orderId=ord_1');
     expect(backend.last(MESSAGES).url).toBe('/api/stores/s1/order-conversations/conv_1/messages?limit=30');
     expect(await axeViolations(container)).toEqual([]);
   });

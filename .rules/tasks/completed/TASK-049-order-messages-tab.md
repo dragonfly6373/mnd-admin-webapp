@@ -31,3 +31,7 @@
 
 ## Host gate evidence (orchestrator, 2026-12-04)
 FULL host gate at `d83180a` (`main` = `sandbox/main`): lint clean, vitest 1026/1026 (133 files), build clean, stubbed Playwright 178/178 (`logs/host-gate-admin-full-d83180a.log`). The first scoped gate at `b562bbe` was red on two test issues (route-table test lacked `/settings/team`; `e2e/order-messages.spec.js` lacked the `GET /stores/s1/sales-channels` stub), fixed in `d83180a`.
+
+## Follow-up (run 25): `?orderId=`
+Store answer `STORE-ANSWER-2026-12-04-order-conversation-by-order.md` (E21-T09). `findOrderConversation` reads `GET /stores/{storeId}/order-conversations?orderId=` and still matches the row on `orderId` (a store that ignored the parameter can never show another order's thread). The "latest 100" scan, `CONVERSATION_PAGE` and the empty-state caveat about an older conversation are removed. An empty list (no conversation, or another store's order) is the "No conversation yet" state. The request `ADMIN-REQ-2026-12-04-order-conversation-by-order` is answered.
+Verified: vitest `src/features/oms`, `App.order-messages` (URL now `?orderId=ord_1`), `App.orders`: 67 pass; lint clean; build passes. `e2e/order-messages.spec.js` unchanged (the stub matches by path). Full suite: not run (scoped per testing plan).
