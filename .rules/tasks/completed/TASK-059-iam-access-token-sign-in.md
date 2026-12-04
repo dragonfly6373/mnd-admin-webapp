@@ -25,3 +25,6 @@ After the IAM switch the admin app signs in with Authorization Code + PKCE (clie
 
 ## Verified (run 30)
 `npm run lint` clean; `npm run build` passes. vitest (`src/common/config`, `src/features/iam`, 7 files, 66 tests) pass: session store IAM path (no `/auth/login` call, bearer is the access token, expiry timer, logout), source selection and exchange, config flag. Switch OFF: the existing session-store and source tests pass unchanged, and `e2e/auth.spec.js` (dev form, `POST /auth/login`) is untouched. `npx playwright test --list e2e/iam-signin.spec.js`: 2 tests (iam-desktop, iam-mobile); Playwright run: SKIPPED: host-only (browsers). Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## README (task C)
+The README now lists the operator's settings for checklist 10.1 (`VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID=admin-web`, `VITE_OIDC_SCOPE`, `VITE_IAM_ROUTES_LIVE`), the gateway prerequisites, the redirect URI, the expected result and the rollback.
