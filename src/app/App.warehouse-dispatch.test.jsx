@@ -5,7 +5,7 @@ import { axeViolations } from '@common/testing/a11y.js';
 import { fail, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
 
 const LOCATIONS = [{ id: 'loc1', name: 'Stall pantry', restricted: false }, { id: 'loc2', name: 'Back store', restricted: false }];
-const fulfillment = (extra = {}) => ({ id: 'ful-1', orderId: 'o-1', storeId: 's1', locationId: 'loc1', providerId: 'SELF_DELIVERY', shippingOptionId: null, status: 'PACKED', packedAt: '2026-12-04T08:00:00Z', shippedAt: null, deliveredAt: null, canceledAt: null, items: [{ id: 'fi-1', lineItemId: 'li-1', title: 'Cup', sku: 'CUP-1', barcode: '', quantity: 2 }], ...extra });
+const fulfillment = (extra = {}) => ({ id: 'ful-1', orderId: 'o-1', storeId: 's1', locationId: 'loc1', providerId: 'SELF_DELIVERY', hasDeliveryAddress: true, shippingOptionId: null, status: 'PACKED', packedAt: '2026-12-04T08:00:00Z', shippedAt: null, deliveredAt: null, canceledAt: null, items: [{ id: 'fi-1', lineItemId: 'li-1', title: 'Cup', sku: 'CUP-1', barcode: '', quantity: 2 }], ...extra });
 const view = (version, extra = {}) => ({ fulfillment: fulfillment(extra), picks: [{ itemId: 'fi-1', lineItemId: 'li-1', quantity: 2, pickedQuantity: 2, revision: 1 }], pickComplete: true, version });
 const ONE = 'GET /stores/s1/warehouse/fulfillments/ful-1';
 const FULFILLMENTS = 'GET /stores/s1/fulfillments';
@@ -67,12 +67,20 @@ describe('ship, deliver and hand over', () => {
     expect(backend.last('POST /stores/s1/fulfillments/ful-1/ship').headers.get('If-Match')).toBe('W/"PACKED:1:1"');
   });
 
+  it('a packed fulfillment with a delivery address offers Ship and not Hand over', { timeout: 30000 }, async () => {
+    const { backend } = await at('/warehouse/fulfillments/ful-1');
+    backend.fallback(ONE, ok(view('PACKED:1:1')));
+    expect(await screen.findByRole('button', { name: 'Mark shipped' }, T)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hand over to buyer' })).toBeNull();
+  });
+
   it('hands a pickup over, and delivers a shipped one', { timeout: 30000 }, async () => {
     const { backend } = await at('/warehouse/fulfillments/ful-1');
-    backend.on(ONE, ok(view('PACKED:1:1')), ok(view('DELIVERED:2:1', { status: 'DELIVERED' })));
+    backend.on(ONE, ok(view('PACKED:1:1', { hasDeliveryAddress: false })), ok(view('DELIVERED:2:1', { status: 'DELIVERED' })));
     backend.fallback(ONE, ok(view('SHIPPED:3:1', { status: 'SHIPPED' })));
     backend.on('POST /stores/s1/fulfillments/ful-1/handoff', ok(fulfillment({ status: 'DELIVERED' })));
     fireEvent.click(await screen.findByRole('button', { name: 'Hand over to buyer' }, T));
+    expect(screen.queryByRole('button', { name: 'Mark shipped' })).toBeNull(); // no delivery address: Hand over only
     await confirm('Hand this order over to the buyer?', 'Hand over to buyer');
     expect(await toast('Handed over to the buyer')).toBeTruthy();
     expect(backend.last('POST /stores/s1/fulfillments/ful-1/handoff').headers.get('If-Match')).toBe('W/"PACKED:1:1"');

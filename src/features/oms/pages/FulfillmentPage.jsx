@@ -54,7 +54,7 @@ function Detail({ storeId, fulfillmentId }) {
     return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   }
 
-  const { allowed, missing } = nextSteps(data, codes, { mode });
+  const { allowed, missing } = nextSteps(data, codes);
   const pickupReady = data.providerId === SELF_DELIVERY_PROVIDER && data.status === FulfillmentStatus.PACKED && mode === FulfillmentMode.PICKUP;
   const canReadOrder = permissions.includes(Codes.ORDER_READ);
   const held = data.status === FulfillmentStatus.AWAITING_RISK_CLEARANCE;

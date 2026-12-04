@@ -4,7 +4,7 @@
 import { axeViolations, expect, noSidewaysScroll, ok, openNav, signIn, test } from './support/backend.js';
 
 const LOCATIONS = [{ id: 'loc1', name: 'Stall pantry', restricted: false }, { id: 'loc2', name: 'Back store', restricted: false }];
-const fulfillment = { id: 'ful-1', orderId: 'order-0001', storeId: 's1', locationId: 'loc1', providerId: 'SELF_DELIVERY', shippingOptionId: null, status: 'PACKED', packedAt: '2026-12-04T08:00:00Z', shippedAt: null, deliveredAt: null, canceledAt: null, items: [{ id: 'fi-1', lineItemId: 'li-1', title: 'Cup', sku: 'CUP-1', barcode: '', quantity: 2 }] };
+const fulfillment = { id: 'ful-1', orderId: 'order-0001', storeId: 's1', locationId: 'loc1', providerId: 'SELF_DELIVERY', hasDeliveryAddress: false, shippingOptionId: null, status: 'PACKED', packedAt: '2026-12-04T08:00:00Z', shippedAt: null, deliveredAt: null, canceledAt: null, items: [{ id: 'fi-1', lineItemId: 'li-1', title: 'Cup', sku: 'CUP-1', barcode: '', quantity: 2 }] };
 const view = (version, status) => ({ fulfillment: { ...fulfillment, status }, picks: [{ itemId: 'fi-1', lineItemId: 'li-1', quantity: 2, pickedQuantity: 2, revision: 1 }], pickComplete: true, version });
 
 test('dispatch: packed list, open one, hand over with the version', async ({ page, backend }, testInfo) => {
@@ -29,6 +29,7 @@ test('dispatch: packed list, open one, hand over with the version', async ({ pag
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('button', { name: 'Hand over to buyer' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mark shipped' })).toHaveCount(0); // no delivery address: Hand over only
   await noSidewaysScroll(page);
   expect(await axeViolations(page), 'axe on the fulfillment').toEqual([]);
   await page.getByRole('button', { name: 'Hand over to buyer' }).click();

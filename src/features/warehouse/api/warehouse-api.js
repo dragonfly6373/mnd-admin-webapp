@@ -60,7 +60,7 @@ const scopePath = (storeId, identityId) => `${store(storeId)}/warehouse/staff/${
 /**
  * `GET …/warehouse/staff/{identityId}/locations` (`store.roles.manage`): `{ storeId, identityId, restricted, locationIds }`.
  * An identity with no scope row is unrestricted (`restricted: false`). `identityId` is the IAM identity id, the same id
- * the Team screen shows as a member (store answer, ASSUMPTION).
+ * the Team screen shows as a member (`holderUserIds`; CONFIRMED, ADR-102 D7, user decision 2026-12-04).
  */
 export async function getStaffScope(client, storeId, identityId, signal) {
   const { data } = await client.get(scopePath(storeId, identityId), { signal });

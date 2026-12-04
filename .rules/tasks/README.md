@@ -18,7 +18,7 @@ Updated in autopilot run 30 (2026-12-04) against store `main` `ad4e1900`, IAM `d
 
 ## Done (completed/)
 
-TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-048 to TASK-059. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
+TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-048 to TASK-060. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
 
 ## Moved or blocked on another module
 
@@ -60,4 +60,5 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | TASK-057 pick list, pick progress, pack | Completed (run 29); host e2e pending |
 | TASK-058 ship, deliver, handoff, staff location scope | Completed (run 29); host e2e pending |
 | TASK-059 admin sign-in on the IAM access token (behind `VITE_IAM_ROUTES_LIVE`) | Completed (run 30); host e2e and the cutover rehearsal pending |
+| TASK-060 Ship or Hand over by `hasDeliveryAddress` | Completed (run 30); host e2e pending |
 | Labels and carrier tracking (E12-T04) | PARKED until store E09-T05 (phase 2) |

@@ -19,8 +19,8 @@ Ship, deliver and handoff for SELF_DELIVERY and stall pickup through the TASK-01
 ## ASSUMPTIONS (need user confirmation)
 - Hand-over and delivery are per location: the dispatch list always sends `locationId` and `providerId=SELF_DELIVERY`, so a store with a carrier fulfillment never sees it here. `WarehouseDispatchPage.jsx`.
 - The location choices of the scope editor come from the manager's own `GET /warehouse/locations` (all of them for an unrestricted manager), so a manager limited to some locations can assign only those. `WarehouseStaffPage.jsx`.
-- The scope `identityId` is the member's user id from the Team list (the store answer's own ASSUMPTION: the same id `holderUserIds` shows). `StaffScopeDrawer.jsx`.
-- The handoff and ship buttons are both offered for a packed self-delivery fulfillment, because the fulfillment does not say whether it has a delivery address; the wrong one answers a `409` with the backend's reason (existing TASK-011 behaviour). `fulfillment-copy.js` `canHandOver`.
+- ~~The scope `identityId` is the member's user id from the Team list.~~ CONFIRMED (ADR-102 D7, user decision 2026-12-04): `identityId` = the IAM user id shown in `holderUserIds`. Also CONFIRMED: the scope table stays store-side (Q3), the polling targets 10 s / 30 s with ETag / If-Match (D7).
+- ~~Ship and Hand over are both offered.~~ RESOLVED in run 30 (TASK-060): the store's `hasDeliveryAddress` decides (true: Ship, false: Hand over).
 - No step-up on the scope change (the store answer names none).
 
 ## Verified (run 29)

@@ -21,7 +21,7 @@
 ## ASSUMPTIONS (need user confirmation)
 - `/warehouse/picking` is listed for `fulfillment.warehouse` OR `fulfillment.self_delivery` holders (the store's pick-list permission is not stated; picking itself needs `fulfillment.warehouse`, so a self-delivery-only caller sees progress read-only). `route-table.js`.
 - Pack and cancel are offered in this area for self-delivery and pickup fulfillments only; carrier ones point to Orders, Fulfillments. `WarehouseFulfillmentPage.jsx` (`AREA_ACTIONS`).
-- The store switch `store.warehouse.pick-required` is not read by the client (no route exposes it): Pack is always offered, and a `409 pickIncomplete` is explained. A user/operator question: see the final report.
+- The store switch `store.warehouse.pick-required` is not read by the client (no route exposes it): Pack is always offered, and a `409 pickIncomplete` is explained. ANSWERED (ADR-102 Q2 D5, user decision 2026-12-04): the gate defaults to OFF, so the always-offered Pack matches the default; the `409 pickIncomplete` explanation covers an operator who turns it ON.
 
 ## Verified (run 29)
 `npm run lint` clean. vitest: `src/features/warehouse` (`pick.test.js` 6, `useWarehouse.test.jsx` 4: If-None-Match/304, version replace, If-Match, stale-version re-read), `src/features/oms` (incl. `fulfillment-api.test.js` +If-Match), `App.warehouse-pick.test.jsx` (new, 10), `App.warehouse-stock`, `App.fulfillments`, `App.routes`, `routes/`, `tests/architecture`: 135 tests pass. `npm run build` passes (no chunk merge: main chunk +0.5 kB). `e2e/warehouse-pick.spec.js --list`: 2 tests (desktop, mobile); Playwright run: SKIPPED: host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).

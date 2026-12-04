@@ -332,7 +332,9 @@ describe('planning from an order', () => {
 });
 
 describe('pickup handoff (E09-T08)', () => {
-  const packed = ful({ providerId: 'SELF_DELIVERY', shippingOptionId: null, status: 'PACKED', packedAt: at });
+  // hasDeliveryAddress (store answer 2026-12-04) decides: true offers Ship, false offers Hand over.
+  const packed = ful({ providerId: 'SELF_DELIVERY', shippingOptionId: null, status: 'PACKED', packedAt: at, hasDeliveryAddress: false });
+  const packedDelivery = { ...packed, hasDeliveryAddress: true };
 
   it('from a pickup order, a packed self-delivery is handed over in one step, with the COD note', async () => {
     const { backend } = await at_('/orders/ord_1/fulfillments');
@@ -343,7 +345,7 @@ describe('pickup handoff (E09-T08)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Fulfillment ful_1' });
     expect(screen.getByText('Ready for pickup.')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Fulfillment' })).getByText('Pickup')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Mark shipped' })).toBeTruthy(); // still accepted (OP5)
+    expect(screen.queryByRole('button', { name: 'Mark shipped' })).toBeNull(); // no delivery address: Hand over only
     expect(gets(backend, 'GET /stores/s1/orders/ord_1')).toHaveLength(1); // the mode came from the order already read
     expect(await axeViolations(screen.getByRole('main'))).toEqual([]);
 
@@ -359,18 +361,18 @@ describe('pickup handoff (E09-T08)', () => {
     expect(screen.queryByRole('button', { name: /Hand over|Mark/ })).toBeNull();
   });
 
-  it('a delivery order offers no handoff; opened directly, the handoff is offered and a refusal explains itself', async () => {
+  it('a delivery fulfillment offers Ship and no handoff; a wrong handoff still gets the 409 explained', async () => {
     const { backend, router } = await at_('/orders/ord_1/fulfillments');
     backend.fallback('GET /stores/s1/orders/ord_1', ok(ORDER)); // DELIVERY
-    backend.fallback('GET /stores/s1/fulfillments', listOf([packed]));
-    backend.fallback('GET /stores/s1/fulfillments/ful_1', ok(packed));
+    backend.fallback('GET /stores/s1/fulfillments', listOf([packedDelivery]));
+    backend.fallback('GET /stores/s1/fulfillments/ful_1', ok(packedDelivery));
     fireEvent.click(await screen.findByRole('link', { name: 'ful_1' }, { timeout: 5000 }));
     await screen.findByRole('heading', { level: 1, name: 'Fulfillment ful_1' });
     expect(screen.getByRole('button', { name: 'Mark shipped' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Hand over to buyer' })).toBeNull();
     expect(within(screen.getByRole('region', { name: 'Fulfillment' })).getByText('Delivery')).toBeTruthy();
 
-    // Another fulfillment, opened without its order: the mode is unknown, so the handoff is offered.
+    // Another fulfillment, opened without its order: its own flag says no address, so Hand over is offered.
     const other = { ...packed, id: 'ful_2', orderId: 'ord_2' };
     backend.fallback('GET /stores/s1/fulfillments/ful_2', ok(other));
     await act(() => router.navigate('/fulfillments/ful_2'));

@@ -128,22 +128,26 @@ export function codeFor(action, fulfillment) {
 }
 
 /**
- * Whether the handoff applies (E09-T08 OP5): only a SELF_DELIVERY fulfillment, and the backend takes it only when it
- * has no address (a pickup). A fulfillment does not say whether it has one, so it is offered unless the order is known
- * to be a delivery; a delivery gets a 409 with the backend's reason.
+ * Whether the handoff applies (E09-T08 OP5): only a SELF_DELIVERY fulfillment whose order has no delivery address (a
+ * pickup). The staff view says so with `hasDeliveryAddress` (store answer 2026-12-04, always present): `false` offers
+ * Hand over, `true` offers Ship. The server still decides: a wrong action keeps its 409.
  */
-export const canHandOver = (fulfillment, mode) => fulfillment.providerId === SELF_DELIVERY_PROVIDER && mode !== FulfillmentMode.DELIVERY;
+export const canHandOver = (fulfillment) => fulfillment.providerId === SELF_DELIVERY_PROVIDER && fulfillment.hasDeliveryAddress === false;
+
+/** Ship applies to a carrier fulfillment, and to a self-delivery that has an address (a pickup is handed over instead). */
+const canShip = (fulfillment) => !(fulfillment.providerId === SELF_DELIVERY_PROVIDER && fulfillment.hasDeliveryAddress === false);
 
 /**
  * The next steps for a fulfillment: `{ allowed: [action], missing: [{ action, code }] }`. `codes` are the current
  * store's permission codes; `mode` is the order's `fulfillmentMode` when it is known. A step the person cannot take is
  * listed with the code it needs, never hidden silently.
  */
-export function nextSteps(fulfillment, codes, { mode = null } = {}) {
+export function nextSteps(fulfillment, codes) {
   const allowed = [];
   const missing = [];
   for (const action of STEPS[fulfillment.status] ?? []) {
-    if (action === 'handoff' && !canHandOver(fulfillment, mode)) continue;
+    if (action === 'handoff' && !canHandOver(fulfillment)) continue;
+    if (action === 'ship' && !canShip(fulfillment)) continue;
     const code = codeFor(action, fulfillment);
     if (codes.includes(code)) allowed.push(action);
     else missing.push({ action, code });
