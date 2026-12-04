@@ -38,3 +38,6 @@ Unit tests for the API and row mapping, app test (rows, reconcile outcome, 403),
 
 ## Run 26 evidence
 - Included in the run 25 host gate at `97fe108` (Playwright 186/186, vitest 1059/1060; the failure was the `App.pricing` kindPending race, fixed in `f101396`).
+
+## Run 27
+The kind filter (All / Capture / Refund) was added in TASK-053 (store E07-T35); the "no filter" remark in the saved-view ASSUMPTION above is now about the saved view only (the kind is not saved).
