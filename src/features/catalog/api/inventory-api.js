@@ -81,9 +81,13 @@ export async function updateInventoryLevel(client, storeId, itemId, locationId, 
  * `POST …/levels/{locationId}/adjustments` `{ quantity (signed, non-zero), reason, note?, expectedStockedQuantity? }`.
  * Returns `{ adjustment, level }`; `level.overcommitted` is true when stock fell below what is reserved.
  * `409` when `expectedStockedQuantity` no longer matches; `400` when the result would be below zero.
+ * `idempotencyKey` (backend ADR-102, 1 to 255 characters): the same key replays the FIRST adjustment (`200`, nothing
+ * written); the same key for another item or location is `409` reason `idempotencyKeyReused`. Make a new key for each
+ * deliberate adjustment and reuse it only to retry the same request (`createIntentKeys`).
  */
-export async function adjustStock(client, storeId, itemId, locationId, body) {
-  const { data } = await client.post(`${levelPath(storeId, itemId, locationId)}/adjustments`, body);
+export async function adjustStock(client, storeId, itemId, locationId, body, idempotencyKey) {
+  const headers = idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined;
+  const { data } = await client.post(`${levelPath(storeId, itemId, locationId)}/adjustments`, body, { headers });
   return data;
 }
 

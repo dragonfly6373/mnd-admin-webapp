@@ -13,3 +13,8 @@ export { StockLocationsPage } from './pages/StockLocationsPage.jsx';
 export { ReservationsPage } from './pages/ReservationsPage.jsx';
 export { catalogKeys } from './hooks/useCatalog.js';
 export { inventoryKeys } from './hooks/useInventory.js';
+// Pieces the Warehouse area reuses instead of copying them (TASK-056): the levels table with its adjust, incoming and
+// history actions, the level read (with polling options) and the write flags.
+export { LevelsTable } from './components/LevelsTable.jsx';
+export { useInventoryLevels } from './hooks/useInventory.js';
+export { useCatalogAccess } from './hooks/useCatalogAccess.js';

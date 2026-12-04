@@ -244,3 +244,19 @@ describe('multipart uploads', () => {
     expect(created.lastCall().headers.get('Authorization')).toBe('Bearer t');
   });
 });
+
+describe('conditional reads (If-None-Match)', () => {
+  it('answers 304 as "not modified" without a body instead of an error, and sends the header', async () => {
+    let sent = null;
+    const client = createHttpClient({
+      baseUrl: '/api',
+      fetchImpl: async (_url, init) => {
+        sent = init.headers.get('If-None-Match');
+        return new Response(null, { status: 304 });
+      },
+    });
+    const result = await client.get('/stores/s1/warehouse/fulfillments/f1', { headers: { 'If-None-Match': 'W/"PLANNED:0:1"' } });
+    expect(sent).toBe('W/"PLANNED:0:1"');
+    expect(result).toEqual({ data: undefined, meta: null, notModified: true });
+  });
+});

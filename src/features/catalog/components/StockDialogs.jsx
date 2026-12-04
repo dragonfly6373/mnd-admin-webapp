@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { isApiRequestError } from '@common/api/api-error.js';
+import { errorReason, isApiRequestError, isUnknownOutcome } from '@common/api/api-error.js';
 import {
   Alert,
   Button,
@@ -17,6 +17,7 @@ import {
   TextInput,
   useNotify,
 } from '@common/components/ui';
+import { createIntentKeys } from '@common/utils/idempotency.js';
 import { ADJUSTMENT_REASONS } from '../api/inventory-api.js';
 import { useAdjustments, useAdjustStock, useCreateLevel, useUpdateIncoming } from '../hooks/useInventory.js';
 import { ADJUSTMENT_REASON_LABELS, FORM_ERROR_KINDS, mapFieldErrors, toSummary } from '../utils/catalog-copy.js';
@@ -41,27 +42,41 @@ const levelField = (path) => ({ stockedQuantity: 'stocked', incomingQuantity: 'i
 
 /**
  * Record a stock change at one location with a reason (an append-only ledger row). The stocked quantity shown is
- * sent as the expected value, so a change based on an out-of-date screen is refused and the level reloaded.
+ * sent as the expected value, so a change based on an out-of-date screen is refused and the level reloaded (409).
+ * Each deliberate change is sent with its own `Idempotency-Key` (backend ADR-102 §3); only after an unknown outcome the form locks and "Send again"
+ * repeats the same body with the same key, so the server records the change once (TASK-056).
  */
 export function AdjustStockDialog({ storeId, level, locationName, onClose }) {
   const [draft, setDraft] = useState({ direction: 'add', amount: '', reason: 'received', note: '' });
   const [clientErrors, setClientErrors] = useState(null);
   const adjust = useAdjustStock(storeId);
+  const [keys] = useState(() => createIntentKeys());
+  const [sent, setSent] = useState(null); // the body of an attempt whose outcome is unknown
   const { notify } = useNotify();
   const { serverError, formError, summary } = useFormErrors(adjust, adjustmentField);
   const errorFor = (key) => clientErrors?.fieldErrors[key] ?? summary?.fieldErrors[key];
   const after = quantityError(draft.amount, 'positive') ? null : resultingStock(level.stockedQuantity, draft);
   const pending = adjust.isPending;
+  const locked = pending || sent !== null;
 
   const submit = (event) => {
     event.preventDefault();
-    const errors = validateAdjustment(draft, level.stockedQuantity);
-    if (Object.keys(errors).length) return setClientErrors(toSummary(errors));
+    let body = sent;
+    if (!body) {
+      const errors = validateAdjustment(draft, level.stockedQuantity);
+      if (Object.keys(errors).length) return setClientErrors(toSummary(errors));
+      body = adjustmentBody(draft, level.stockedQuantity);
+    }
     setClientErrors(null);
     adjust.mutate(
-      { itemId: level.inventoryItemId, locationId: level.locationId, body: adjustmentBody(draft, level.stockedQuantity) },
+      { itemId: level.inventoryItemId, locationId: level.locationId, body, key: keys.keyFor(body) },
       {
+        onError: (failure) => {
+          keys.settle(failure);
+          setSent(isUnknownOutcome(failure) ? body : null);
+        },
         onSuccess: ({ level: saved }) => {
+          keys.settle();
           notify(
             saved.overcommitted
               ? { tone: 'warning', title: 'Stock adjusted, now below reservations', body: `${itemName(level)} at ${locationName} has less stock than is reserved for orders.` }
@@ -83,10 +98,21 @@ export function AdjustStockDialog({ storeId, level, locationName, onClose }) {
             { term: 'Reserved (all stores)', value: <QuantityText value={Number(level.reservedQuantity)} /> },
           ]}
         />
-        {serverError?.kind === 'conflict' && <Alert tone="warning">The stock changed while you were looking at it. The numbers were reloaded; check them and try again.</Alert>}
+        {serverError?.kind === 'conflict' && (
+          <Alert tone="warning" title="Nothing was recorded.">
+            {errorReason(serverError) === 'idempotencyKeyReused'
+              ? 'This request was already used for another stock change. Close this window and start again.'
+              : 'The stock changed while you were looking at it. The numbers were reloaded; check them and try again.'}
+          </Alert>
+        )}
+        {isUnknownOutcome(serverError) && (
+          <Alert tone="danger" live="assertive" title="No answer from the server.">
+            The change may or may not have been recorded. Send it again: the server records it only once. If you close this window instead, check the stock history first.
+          </Alert>
+        )}
         {serverError && !formError && <WriteError error={serverError} />}
         <FormErrorSummary error={clientErrors ?? summary} fieldIds={{ amount: 'adjust-amount', reason: 'adjust-reason', note: 'adjust-note' }} labels={{ amount: 'Amount', reason: 'Reason', note: 'Note' }} />
-        <fieldset className="stack fieldset--plain" disabled={pending}>
+        <fieldset className="stack fieldset--plain" disabled={locked}>
           <legend className="visually-hidden">Change</legend>
           <RadioGroup
             legend="Change"
@@ -123,7 +149,7 @@ export function AdjustStockDialog({ storeId, level, locationName, onClose }) {
           )}
         </fieldset>
         <div className="inline">
-          <Button type="submit" variant="primary" icon="plus-minus-variant" pending={pending} pendingLabel="Saving…">Record change</Button>
+          <Button type="submit" variant="primary" icon="plus-minus-variant" pending={pending} pendingLabel="Saving…">{sent ? 'Send again' : 'Record change'}</Button>
           <Button disabled={pending} onClick={onClose}>Cancel</Button>
         </div>
       </form>

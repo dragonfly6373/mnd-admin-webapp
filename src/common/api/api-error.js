@@ -119,3 +119,8 @@ export function isApiRequestError(error) {
 export function isUnknownOutcome(error) {
   return isApiRequestError(error) && (error.kind === ErrorKind.NETWORK || error.kind === ErrorKind.SERVER);
 }
+
+/** The stable `errors[].reason` code of a failure (the backend adds one to refusals the UI branches on), or null. */
+export function errorReason(error) {
+  return (isApiRequestError(error) ? error.errors : []).find((e) => typeof e?.reason === 'string')?.reason ?? null;
+}

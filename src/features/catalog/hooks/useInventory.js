@@ -43,9 +43,11 @@ export function useVariantRequirements(storeId, productId, variantId) {
   });
 }
 
-export function useInventoryLevels(storeId, params, { enabled = true } = {}) {
+/** `query`: extra query options, e.g. `pollEvery(POLL_STOCK_MS)` (the Warehouse stock screen, TASK-056). */
+export function useInventoryLevels(storeId, params, { enabled = true, query = {} } = {}) {
   const client = useApiClient();
   return useQuery({
+    ...query,
     queryKey: inventoryKeys.list({ kind: 'levels', storeId, ...params }),
     queryFn: ({ signal }) => api.listInventoryLevels(client, storeId, params, signal),
     placeholderData: keepPreviousData,
@@ -122,7 +124,7 @@ export function useUpdateIncoming(storeId) {
 
 export function useAdjustStock(storeId) {
   const client = useApiClient();
-  return useInventoryMutation(({ itemId, locationId, body }) => api.adjustStock(client, storeId, itemId, locationId, body));
+  return useInventoryMutation(({ itemId, locationId, body, key }) => api.adjustStock(client, storeId, itemId, locationId, body, key));
 }
 
 /** Links show on the item details (`variants`), so every inventory detail is refreshed. */

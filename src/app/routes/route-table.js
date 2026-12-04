@@ -44,6 +44,9 @@ const PRICING_MANAGE = Access.any(Access.store('pricing.manage'), Access.platfor
 const PROMOTION_MANAGE = Access.any(Access.store('promotion.manage'), Access.platform('platform.promotion.manage'));
 // Booking (TASK-027): booking.manage does not imply booking.read (backend D3), so the read code admits the caller.
 const BOOKING_READ = Access.store('booking.read');
+// Warehouse area (TASK-056, user decision 2026-12-04 (E12), backend ADR-102): any one of these admits the caller; each screen
+// and action then decides from the exact code (stock needs inventory.read, picking and packing fulfillment.warehouse, ...).
+const WAREHOUSE_ANY = Access.store('inventory.read', 'fulfillment.warehouse', 'fulfillment.self_delivery');
 const CUSTOMER_FIELD_POLICY = Access.any(Access.store('customer.read'), Access.platform('platform.customer.field_policy.manage'));
 
 // `icon`: a Material Design Icons name listed in src/styles/icons.scss (navigation entries only).
@@ -147,6 +150,9 @@ export const protectedRoutes = Object.freeze([
   op('/customers/groups', 'Customer groups', Access.store('customer.groups.manage'), { icon: 'account-group-outline', nav: 'Customers' }),
   op('/customers/groups/:groupId', 'Customer group', Access.store('customer.groups.manage')),
   op('/customers/:id', 'Customer', Access.store('customer.read')),
+
+  // Warehouse (TASK-056, backend E12 phase 1): stock per location now; picking and dispatch follow.
+  op('/warehouse/stock', 'Warehouse stock', WAREHOUSE_ANY, { icon: 'warehouse', nav: 'Warehouse' }),
 
   // Orders (TASK-011, backend E08-T06-A): read only, gated by the store permission order.read.
   op('/orders', 'Orders', ORDER_READ, { icon: 'receipt-text-outline', nav: 'Orders' }),

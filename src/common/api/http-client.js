@@ -95,6 +95,8 @@ export function createHttpClient({
 
     const requestId = response.headers.get('X-Request-Id');
     if (response.status === 204) return { data: null, meta: null };
+    // A conditional read (the caller sent `If-None-Match`) that found nothing new: no body, the caller keeps its copy.
+    if (response.status === 304) return { data: undefined, meta: null, notModified: true };
     // A file download (binary option): a 2xx body is the file itself; a failure still carries the JSON envelope.
     if (binary && response.ok) {
       return { data: await response.blob(), meta: null, headers: response.headers };

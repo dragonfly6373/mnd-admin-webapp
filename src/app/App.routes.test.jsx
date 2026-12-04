@@ -120,6 +120,7 @@ describe('navigation and availability', () => {
     expect(within(nav).getByRole('link', { name: 'Fulfillment providers' })).toBeTruthy(); // backend E09-T11 (TASK-011)
     expect(within(nav).getByRole('link', { name: 'Stock levels' })).toBeTruthy(); // inventory.read in s1 (TASK-007)
     expect(within(nav).getByRole('link', { name: 'API keys' })).toBeTruthy(); // TASK-043: backend E02-T19
+    expect(within(nav).getByRole('link', { name: 'Warehouse stock' })).toBeTruthy(); // TASK-056: any of inventory.read, fulfillment.warehouse, fulfillment.self_delivery
     expect(within(nav).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page');
   });
 
@@ -130,6 +131,7 @@ describe('navigation and availability', () => {
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(await within(nav).findByRole('link', { name: 'Customer groups' })).toBeTruthy();
     expect(within(nav).queryByRole('link', { name: 'Fulfillments' })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: 'Warehouse stock' })).toBeNull(); // none of the three Warehouse codes (TASK-056)
     expect(within(nav).queryByRole('link', { name: 'Reviews' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Orders' })).toBeNull(); // needs order.read (TASK-011)
     expect(within(nav).queryByRole('link', { name: 'Customers' })).toBeNull(); // needs customer.read (TASK-010)

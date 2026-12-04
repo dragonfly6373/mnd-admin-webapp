@@ -34,8 +34,10 @@ const omsPage = (name) => lazy(() => import('@features/oms').then((m) => ({ defa
 const paymentPage = (name) => lazy(() => import('@features/payment').then((m) => ({ default: m[name] })));
 const localmarketPage = (name) => lazy(() => import('@features/localmarket').then((m) => ({ default: m[name] })));
 const bookingPage = (name) => lazy(() => import('@features/booking').then((m) => ({ default: m[name] })));
+const warehousePage = (name) => lazy(() => import('@features/warehouse').then((m) => ({ default: m[name] })));
 const pricingPage = (name) => lazy(() => import('@features/pricing').then((m) => ({ default: m[name] })));
 const pageComponents = {
+  '/warehouse/stock': warehousePage('WarehouseStockPage'),
   '/booking/resources': bookingPage('ResourcesPage'),
   '/booking/resources/new': bookingPage('ResourcePage'),
   '/booking/resources/:id': bookingPage('ResourcePage'),
