@@ -25,3 +25,6 @@
 
 ## Verified (run 29)
 `npm run lint` clean. vitest: `src/features/warehouse` (`pick.test.js` 6, `useWarehouse.test.jsx` 4: If-None-Match/304, version replace, If-Match, stale-version re-read), `src/features/oms` (incl. `fulfillment-api.test.js` +If-Match), `App.warehouse-pick.test.jsx` (new, 10), `App.warehouse-stock`, `App.fulfillments`, `App.routes`, `routes/`, `tests/architecture`: 135 tests pass. `npm run build` passes (no chunk merge: main chunk +0.5 kB). `e2e/warehouse-pick.spec.js --list`: 2 tests (desktop, mobile); Playwright run: SKIPPED: host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Host gate (run 29, orchestrator)
+Merged: `main` = `sandbox/main` = `17dcdee`. The host gate failed once on a SPEC locator (`getByText('Over-reserved')` matched the badge and the summary line: strict mode); orchestrator fix `17dcdee` uses `{ exact: true }`. Then GREEN: lint, vitest 768/768, build, Playwright 8/8 (`logs/host-gate-admin-scoped-17dcdee.log`).

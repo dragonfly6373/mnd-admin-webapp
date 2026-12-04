@@ -25,3 +25,6 @@ Ship, deliver and handoff for SELF_DELIVERY and stall pickup through the TASK-01
 
 ## Verified (run 29)
 `npm run lint` clean. vitest: `src/features/warehouse` (`scope-form.test.js` 4, `pick.test.js`, `useWarehouse.test.jsx`), `src/features/oms`, `storeconfig`, `catalog`, `App.warehouse-dispatch.test.jsx` (new, 9: dispatch list params by stage, empty/error/`locationRequired`, ship, handoff and deliver with `If-Match`, stale version shows the newer state without a resend, code named for a warehouse-only holder, scope editor access/limit/lift/unknown outcome, axe), `App.warehouse-pick`, `App.warehouse-stock`, `App.routes`, `App.team`, `App.fulfillments`, `routes/`, `tests/architecture`: 36 files, 222 tests pass. `npm run build` passes. `e2e/warehouse-dispatch.spec.js --list`: 4 tests (2 per project); Playwright run: SKIPPED: host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan): the E12 slice is not closed (labels parked, E12-T06 host validation pending).
+
+## Host gate (run 29, orchestrator)
+Merged: `main` = `sandbox/main` = `17dcdee`. The host gate failed once on a SPEC locator (`getByText('Over-reserved')` matched the badge and the summary line: strict mode); orchestrator fix `17dcdee` uses `{ exact: true }`. Then GREEN: lint, vitest 768/768, build, Playwright 8/8 (`logs/host-gate-admin-scoped-17dcdee.log`).

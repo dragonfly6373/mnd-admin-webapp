@@ -26,3 +26,6 @@ A "Warehouse" navigation entry and `/warehouse/stock`: a location picker over `G
 
 ## Verified (run 29)
 `npm run lint` clean. vitest: `src/common` (new `idempotency.test.js` 4, `polling.test.jsx` 1, `http-client.test.js` +1), `src/features/catalog`, `src/app/App.warehouse-stock.test.jsx` (new, 8: scope picker, single location, `locationRequired` and 404 wording, empty/error-retry/no-permission states, fresh key per adjustment, same key on retry only, 409 stale reload then new key, reused key text, read-only without `inventory.manage`), `App.routes`, `routes/`, `App.catalog`, `tests/architecture`: 36 files, 258 tests pass. `npm run build` passes. `e2e/warehouse-stock.spec.js --list`: 2 tests (desktop, mobile); Playwright run: SKIPPED: host-only (no browsers). Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Host gate (run 29, orchestrator)
+Merged: `main` = `sandbox/main` = `17dcdee`. The host gate failed once on a SPEC locator (`getByText('Over-reserved')` matched the badge and the summary line: strict mode); orchestrator fix `17dcdee` uses `{ exact: true }`. Then GREEN: lint, vitest 768/768, build, Playwright 8/8 (`logs/host-gate-admin-scoped-17dcdee.log`).
