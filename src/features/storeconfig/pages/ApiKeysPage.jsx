@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Badge, Button, DataTable, DateText, EmptyState } from '@common/components/ui';
+import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
 import { AccessDeniedPage, useAccess } from '@features/iam';
 import { KeyChannelsDialog, NewKeyDialog, RevokeKeyDialog, TokenDialog } from '../components/ApiKeyDialogs.jsx';
 import { RequireStore } from '../components/RequireStore.jsx';
@@ -14,11 +15,11 @@ export const PLATFORM_CODE = 'platform.api_keys.manage';
 const none = <span className="text-muted">None</span>;
 
 function Keys({ storeId }) {
-  const { permissions, isMarketStall } = useCurrentStore();
+  const { permissions, isMarketStall, kindPending } = useCurrentStore();
   const { grants } = useAccess();
   // The store code does not count in a market stall (backend E02-T19 OD3); the platform code does. No request without a code.
   const storeCode = permissions.includes(STORE_CODE);
-  const allowed = (storeCode && !isMarketStall) || grants.platform.has(PLATFORM_CODE);
+  const allowed = (storeCode && !kindPending && !isMarketStall) || grants.platform.has(PLATFORM_CODE);
   const keys = useApiKeys(storeId, { enabled: allowed });
   const channels = useSalesChannels(storeId);
   const [dialog, setDialog] = useState(null); // { kind: 'new' | 'channels' | 'revoke', id? }
@@ -27,6 +28,7 @@ function Keys({ storeId }) {
   const rows = keys.data ?? [];
   const nameOf = (id) => channelRows.find((c) => c.id === id)?.name ?? id;
 
+  if (kindPending && !grants.platform.has(PLATFORM_CODE)) return <LoadingState label="Loading API keys…" />;
   if (isMarketStall && storeCode && !grants.platform.has(PLATFORM_CODE)) {
     return <Alert tone="info" title="Not available for a market stall.">API keys are shared by the storefronts of the whole market, so a stall cannot manage them with its own permissions. The platform team manages them.</Alert>;
   }

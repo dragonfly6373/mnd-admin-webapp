@@ -20,15 +20,17 @@ import { Ownership, ownershipOf } from '../utils/ownership.js';
  * levels keep the general flags and the screens explain the 403.
  */
 export function useCatalogAccess(product = null) {
-  const { storeId, permissions, isMarketStall } = useCurrentStore();
+  const { storeId, permissions, isMarketStall, kindPending } = useCurrentStore();
   const { grants } = useAccess();
   const ownership = product ? ownershipOf(product.ownerStoreId, storeId) : null;
   const ownedElsewhere = ownership === Ownership.OTHER_STORE;
   const stallShared = isMarketStall && ownership === Ownership.SHARED;
   const has = (code) => permissions.includes(code);
   const read = (storeCode, platformCode) => has(storeCode) || grants.platform.has(platformCode);
-  const write = (storeCode, platformCode) => (!ownedElsewhere && !stallShared && has(storeCode)) || grants.platform.has(platformCode);
-  const sharedWrite = (storeCode, platformCode) => (!isMarketStall && has(storeCode)) || grants.platform.has(platformCode);
+  // While the store kind loads (`kindPending`) a store code does not reach shared data: a stall would be refused.
+  const sharedPending = kindPending && ownership === Ownership.SHARED;
+  const write = (storeCode, platformCode) => (!ownedElsewhere && !stallShared && !sharedPending && has(storeCode)) || grants.platform.has(platformCode);
+  const sharedWrite = (storeCode, platformCode) => (!kindPending && !isMarketStall && has(storeCode)) || grants.platform.has(platformCode);
   return {
     canReadCatalog: read(Codes.CATALOG_READ, Codes.PLATFORM_CATALOG_READ),
     canManageCatalog: write(Codes.CATALOG_MANAGE, Codes.PLATFORM_CATALOG_MANAGE),

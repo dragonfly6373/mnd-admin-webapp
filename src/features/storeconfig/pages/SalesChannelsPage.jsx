@@ -12,13 +12,14 @@ const PLATFORM_MANAGE = 'platform.sales_channels.manage';
 const INVENTORY_READ = 'inventory.read';
 
 function ChannelList({ storeId }) {
-  const { permissions, isMarketStall } = useCurrentStore();
+  const { permissions, isMarketStall, kindPending } = useCurrentStore();
   const { grants } = useAccess();
   // Channel writes: the store code in this store, or the platform code (backend E03-T11 OD6). A market stall's store
   // code does not count, its platform code does (backend E03-T12 OD5, TASK-026).
   const storeCode = permissions.includes(STORE_MANAGE);
   const stallRefused = isMarketStall && storeCode;
-  const canManage = (storeCode && !isMarketStall) || grants.platform.has(PLATFORM_MANAGE);
+  // The store kind decides whether the store code counts: it does not until the kind is known (`kindPending`).
+  const canManage = (storeCode && !kindPending && !isMarketStall) || grants.platform.has(PLATFORM_MANAGE);
   const canReadLocations = permissions.includes(INVENTORY_READ);
 
   const channels = useSalesChannels(storeId);
