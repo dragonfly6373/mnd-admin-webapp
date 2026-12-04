@@ -23,6 +23,7 @@ test.beforeEach(({ backend }) => {
   backend.signedInWith(['s1']);
   backend.on('GET /stores/s1/customers', ok({ data: [ROW], total: 1, page: 0, limit: 20 }));
   backend.on(`GET /stores/s1/customers/${ROW.id}`, ok(DETAIL));
+  backend.on(`GET /stores/s1/customers/${ROW.id}/contact-phones`, ok([{ id: 'cp1', customerId: ROW.id, contactType: 'EMERGENCY', name: 'Minh', relationship: 'Brother', phone: '+84 *** *** 123', primary: true, unverified: false, phoneVerificationId: 'v1', phoneVerifiedAt: at }, { id: 'cp2', customerId: ROW.id, contactType: 'NOTIFICATION', name: 'Lan', relationship: null, phone: '*** *** 789', primary: true, unverified: true, phoneVerificationId: null, phoneVerifiedAt: null }]));
 });
 
 const GROUP = { id: 'grp_vip', storeId: 's1', name: 'VIP customers', createdBy: 'i1', metadata: null, createdAt: at };
@@ -38,6 +39,11 @@ test('customer list and detail fit the screen and pass axe', async ({ page }, te
   await page.getByRole('link', { name: 'Nguyen Thi Thanh Lan' }).click();
   await expect(page.getByRole('heading', { name: 'Nguyen Thi Thanh Lan', level: 1 })).toBeVisible();
   await expect(page.getByText('Contact details are masked.')).toBeVisible();
+  const phones = page.getByRole('region', { name: 'Contact phones' });
+  await phones.scrollIntoViewIfNeeded();
+  await expect(phones.getByText('+84 *** *** 123')).toBeVisible();
+  await expect(phones.getByText('Unverified')).toBeVisible();
+  await expect(phones).toBeInViewport();
   await noSidewaysScroll(page);
   await page.screenshot({ path: testInfo.outputPath('customer.png'), fullPage: true });
   expect(await axeViolations(page)).toEqual([]);
@@ -95,4 +101,18 @@ test('customer field policy: edit, verify, save; the form fits the screen', asyn
   await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Customer field policy saved')).toBeVisible();
   await expect(form.getByRole('button', { name: 'Save policy' })).toBeDisabled();
   expect(puts).toBe(2);
+});
+
+// TASK-042: a store without a tie to the customer answers 404 for the phones; the page shows a neutral state, not an error.
+test('contact phones that are not available for this store show a neutral state', async ({ page, backend }) => {
+  backend.on(`GET /stores/s1/customers/${ROW.id}/contact-phones`, fail(404, 'NOT_FOUND', 'Customer was not found'));
+  await signIn(page);
+  await openNav(page, 'Customers');
+  await page.getByRole('link', { name: 'Nguyen Thi Thanh Lan' }).click();
+  const phones = page.getByRole('region', { name: 'Contact phones' });
+  await phones.scrollIntoViewIfNeeded();
+  await expect(phones.getByText('Contact phones are not available for this customer in this store.')).toBeVisible();
+  await expect(phones.getByRole('alert')).toHaveCount(0);
+  await noSidewaysScroll(page);
+  expect(await axeViolations(page)).toEqual([]);
 });

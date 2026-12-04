@@ -45,3 +45,16 @@ export function useCustomerAccess() {
     canManageFieldPolicy: grants.platform.has(Codes.PLATFORM_FIELD_POLICY_MANAGE),
   };
 }
+
+/**
+ * The customer's contact phones, masked by the backend (TASK-042). Not refetched on focus: each read is logged by the
+ * backend. A 403 or 404 is an answer ("not available for this store"), not something to retry.
+ */
+export function useContactPhones(storeId, customerId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: customerKeys.detail({ kind: 'contact-phones', id: customerId, storeId }),
+    queryFn: ({ signal }) => api.listContactPhones(client, storeId, customerId, signal),
+    refetchOnWindowFocus: false,
+  });
+}

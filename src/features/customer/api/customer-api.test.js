@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getCustomer, listCustomers } from './customer-api.js';
+import { getCustomer, listContactPhones, listCustomers } from './customer-api.js';
 
 const client = (data) => ({ get: vi.fn(async () => ({ data, meta: null })) });
 
@@ -21,5 +21,18 @@ describe('customer api', () => {
     const one = client({ id: 'c/1' });
     expect(await getCustomer(one, 's1', 'c/1')).toEqual({ id: 'c/1' });
     expect(one.get.mock.calls[0][0]).toBe('/stores/s1/customers/c%2F1');
+  });
+});
+
+describe('contact phones api', () => {
+  it('reads the staff list under the customer and encodes both IDs', async () => {
+    const client = { get: vi.fn(async () => ({ data: [{ id: 'cp1' }] })) };
+    const signal = new AbortController().signal;
+    expect(await listContactPhones(client, 's 1', 'c/1', signal)).toEqual([{ id: 'cp1' }]);
+    expect(client.get).toHaveBeenCalledWith('/stores/s%201/customers/c%2F1/contact-phones', { signal });
+  });
+
+  it('treats an empty answer as no phones', async () => {
+    expect(await listContactPhones({ get: async () => ({ data: null }) }, 's1', 'c1')).toEqual([]);
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   accountFilter,
   customerName,
+  groupContactPhones,
   normalizeSearch,
   policyDraft,
   policyFields,
@@ -70,5 +71,17 @@ describe('field policy', () => {
     expect(samePolicy(policy, { ...policy, storeId: 's1', updatedAt: 'x' })).toBe(true);
     expect(samePolicy(policy, { ...policy, riskScore: true })).toBe(false);
     expect(samePolicy(null, policyDraft(null))).toBe(true);
+  });
+});
+
+describe('groupContactPhones', () => {
+  it('groups by type in a fixed order, drops empty types and lists a new type last', () => {
+    const phones = [{ id: 'a', contactType: 'NOTIFICATION' }, { id: 'b', contactType: 'EMERGENCY' }, { id: 'c', contactType: 'EMERGENCY' }, { id: 'd', contactType: 'WORK' }];
+    expect(groupContactPhones(phones).map((g) => [g.type, g.label, g.phones.map((p) => p.id)])).toEqual([
+      ['EMERGENCY', 'Emergency contact', ['b', 'c']],
+      ['NOTIFICATION', 'Important notifications', ['a']],
+      ['WORK', 'WORK', ['d']],
+    ]);
+    expect(groupContactPhones(null)).toEqual([]);
   });
 });

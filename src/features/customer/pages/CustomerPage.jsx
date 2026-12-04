@@ -4,6 +4,7 @@ import { Alert, Badge, Card, DateText, EmptyState, ErrorState, KeyValueList, Lin
 import { AccessDeniedPage } from '@features/iam';
 import { RequireStore } from '@features/storeconfig';
 import { useCustomer, useCustomerAccess } from '../hooks/useCustomers.js';
+import { ContactPhonesCard } from '../components/ContactPhonesCard.jsx';
 import { ACCOUNT_LABEL, customerName, policyFields, showsContact } from '../utils/customer-copy.js';
 
 const none = <span className="text-muted">None</span>;
@@ -156,6 +157,7 @@ function CustomerDetail({ storeId, customerId }) {
           </Card>
         )}
       </div>
+      <ContactPhonesCard storeId={storeId} customerId={customerId} />
       {hidden.length > 0 && (
         <p className="field-help">
           Not shown in this store (<Link to="/settings/customer-fields">customer field policy</Link>): {hidden.join(', ')}.

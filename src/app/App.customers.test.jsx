@@ -54,9 +54,10 @@ const only = (...permissions) => meResponse({ stores: [{ storeId: 's1', permissi
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
-async function at(path, { me = meResponse() } = {}) {
+async function at(path, { me = meResponse(), phones = ok([]) } = {}) {
   const view = renderApp({ path, me });
   view.backend.on('POST /auth/login', sessionLogin());
+  view.backend.on('GET /stores/s1/customers/cus_1/contact-phones', phones);
   await pasteIdToken();
   return view;
 }
@@ -194,4 +195,60 @@ describe('customer detail', () => {
     const link = await screen.findByRole('link', { name: 'cus_1' }, { timeout: 5000 });
     expect(link.getAttribute('href')).toBe('/customers/cus_1');
   });
+});
+
+describe('customer contact phones (TASK-042)', () => {
+  const PHONES = 'GET /stores/s1/customers/cus_1/contact-phones';
+  const phone = (overrides = {}) => ({ id: 'cp1', customerId: 'cus_1', contactType: 'EMERGENCY', name: 'Minh', relationship: 'Brother', phone: '+84 *** *** 123', primary: true, unverified: false, phoneVerificationId: 'v1', phoneVerifiedAt: '2026-10-03T00:00:00Z', ...overrides });
+  const card = () => screen.getByRole('region', { name: 'Contact phones' });
+  async function detailWith(answer, me = only('customer.read')) {
+    const { backend } = await at('/customers/cus_1', { me, phones: answer });
+    backend.on('GET /stores/s1/customers/cus_1', ok(DETAIL));
+    await screen.findByRole('heading', { level: 1, name: 'Lan Nguyen' }, { timeout: 5000 });
+    return backend;
+  }
+
+  it('shows each phone exactly as masked by the backend, grouped by type, with primary and unverified badges', async () => {
+    await detailWith(ok([
+      phone(),
+      phone({ id: 'cp2', name: 'Hoa', relationship: null, phone: '+84 *** *** 456', primary: false, unverified: true, phoneVerificationId: null, phoneVerifiedAt: null }),
+      phone({ id: 'cp3', contactType: 'NOTIFICATION', name: 'Lan', phone: '*** *** 789', primary: true }),
+    ]));
+    await within(card()).findByText('+84 *** *** 123');
+    expect(within(card()).getByRole('heading', { name: 'Emergency contact' })).toBeTruthy();
+    expect(within(card()).getByRole('heading', { name: 'Important notifications' })).toBeTruthy();
+    expect(within(card()).getByText('+84 *** *** 456')).toBeTruthy();
+    expect(within(card()).getByText('*** *** 789')).toBeTruthy();
+    expect(within(card()).getAllByText('Primary')).toHaveLength(2);
+    expect(within(card()).getAllByText('Unverified')).toHaveLength(1);
+    expect(within(card()).getByText(/always masked for staff/)).toBeTruthy();
+    expect(within(card()).queryAllByRole('button')).toEqual([]); // read only
+    expect(await axeViolations(card())).toEqual([]);
+  });
+
+  it('keeps showing the masked value even with customer.contact.read (the backend never unmasks)', async () => {
+    await detailWith(ok([phone()]), only('customer.read', 'customer.contact.read'));
+    expect(await within(card()).findByText('+84 *** *** 123')).toBeTruthy();
+  });
+
+  it('says so when the customer has none', async () => {
+    await detailWith(ok([]));
+    expect(await within(card()).findByText('The customer has saved no emergency or notification phone.')).toBeTruthy();
+  });
+
+  it('a 403 or a 404 is a neutral "not available" state, and the rest of the page stays', async () => {
+    const backend = await detailWith(fail(404, 'NOT_FOUND', 'Customer was not found'));
+    expect(await within(card()).findByText('Contact phones are not available for this customer in this store.')).toBeTruthy();
+    expect(within(card()).queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Customer' })).toBeTruthy();
+    expect(backend.calls.filter((c) => c.key === PHONES)).toHaveLength(1); // no retry of a definite answer
+    cleanup();
+    await detailWith(fail(403, 'FORBIDDEN', 'No'));
+    expect(await within(card()).findByText('Contact phones are not available for this customer in this store.')).toBeTruthy();
+  });
+
+  it('a server failure is a retryable error inside the card only', async () => {
+    await detailWith(fail(500, 'SERVER_ERROR', 'Boom'));
+    expect(await within(card()).findByRole('button', { name: /Try again|Retry/ }, { timeout: 12000 })).toBeTruthy();
+  }, 20000);
 });

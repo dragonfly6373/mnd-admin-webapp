@@ -44,3 +44,15 @@ export async function getCustomer(client, storeId, customerId, signal) {
   const { data } = await client.get(`${customers(storeId)}/${encodeURIComponent(customerId)}`, { signal });
   return data;
 }
+
+/**
+ * `GET /stores/{storeId}/customers/{customerId}/contact-phones` (backend E06-T09, user decision S7): the customer's
+ * emergency and notification phones for staff. Needs `customer.read` plus a tie between the customer and the store
+ * (403 without the code, 404 without the tie or for a deleted customer). The numbers are ALWAYS masked
+ * (`+84 *** *** 123`), even with `customer.contact.read`. Items: { id, customerId, contactType: EMERGENCY | NOTIFICATION,
+ * name, relationship, phone (masked), primary, unverified, phoneVerificationId, phoneVerifiedAt }, up to 2 per type.
+ */
+export async function listContactPhones(client, storeId, customerId, signal) {
+  const { data } = await client.get(`${customers(storeId)}/${encodeURIComponent(customerId)}/contact-phones`, { signal });
+  return data ?? [];
+}

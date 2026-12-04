@@ -111,3 +111,15 @@ export function describeGroupFailure(error) {
   }
   return describeError(error).body;
 }
+
+/** `contactType` of a staff-visible contact phone (backend E06-T09). */
+export const CONTACT_TYPE_LABEL = { EMERGENCY: 'Emergency contact', NOTIFICATION: 'Important notifications' };
+export const CONTACT_TYPE_ORDER = ['EMERGENCY', 'NOTIFICATION'];
+
+/** The phones grouped by type in a fixed order; a type the backend adds later is listed after the known ones. */
+export function groupContactPhones(phones) {
+  const types = [...CONTACT_TYPE_ORDER, ...new Set((phones ?? []).map((p) => p.contactType))].filter((t, i, all) => all.indexOf(t) === i);
+  return types
+    .map((type) => ({ type, label: CONTACT_TYPE_LABEL[type] ?? type, phones: (phones ?? []).filter((p) => p.contactType === type) }))
+    .filter((group) => group.phones.length > 0);
+}
