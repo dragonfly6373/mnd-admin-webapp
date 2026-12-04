@@ -3,6 +3,8 @@
 // Human sessions only. Refusals carry a stable `errors[].reason`: branch on it, never on the message. A location outside
 // the caller's scope is `404` (never `403`); a scoped caller who lists without `locationId` gets `400 locationRequired`.
 
+import { weakEtag } from '@common/api/etag.js';
+
 const store = (storeId) => `/stores/${encodeURIComponent(storeId)}`;
 
 /**
@@ -13,4 +15,41 @@ const store = (storeId) => `/stores/${encodeURIComponent(storeId)}`;
 export async function listWarehouseLocations(client, storeId, signal) {
   const { data } = await client.get(`${store(storeId)}/warehouse/locations`, { signal });
   return data ?? [];
+}
+
+// --- Pick workflow (TASK-057, backend E12-T03-A) -------------------------------------------------------------------
+const conditional = (version) => (version ? { headers: { 'If-None-Match': weakEtag(version) } } : {});
+
+/**
+ * `GET …/warehouse/pick-list?locationId=&page=&limit=` (0-based page): PLANNED fulfillments (not canceled, not on risk
+ * hold), newest first. The page object sits in `data`: `{ data: [view], total, page, limit, version }`, where `view` is
+ * `{ fulfillment, picks: [{ itemId, lineItemId, quantity, pickedQuantity, revision }], pickComplete, version }`.
+ * With the `version` of the copy already on screen the read is conditional: `{ notModified: true }` (304) means keep it.
+ */
+export async function listPickList(client, storeId, { locationId, page = 0, limit = 20 } = {}, { version, signal } = {}) {
+  const result = await client.get(`${store(storeId)}/warehouse/pick-list`, { query: { locationId: locationId || undefined, page, limit }, signal, ...conditional(version) });
+  if (result.notModified) return { notModified: true };
+  const body = result.data ?? {};
+  return { rows: body.data ?? [], total: body.total ?? 0, page: body.page ?? 0, limit: body.limit ?? limit, version: body.version ?? null };
+}
+
+/** `GET …/warehouse/fulfillments/{id}`: one view (see above), conditional on the `version` already on screen. */
+export async function getWarehouseFulfillment(client, storeId, fulfillmentId, { version, signal } = {}) {
+  const result = await client.get(`${store(storeId)}/warehouse/fulfillments/${encodeURIComponent(fulfillmentId)}`, { signal, ...conditional(version) });
+  return result.notModified ? { notModified: true } : result.data;
+}
+
+/**
+ * `PUT …/warehouse/fulfillments/{id}/items/{itemId}/pick` `{ pickedQuantity, expectedPickedQuantity? }` (decimal strings).
+ * The quantity is ABSOLUTE, so sending it twice is harmless. `version` goes as `If-Match`. Returns the updated view.
+ * Refusals (`errors[].reason`): 400 `pickedExceedsQuantity`; 409 `stalePickedQuantity`, `fulfillmentNotPickable`,
+ * `staleFulfillmentVersion`; 404 unknown item or outside the location scope; 403 without `fulfillment.warehouse`.
+ */
+export async function putPick(client, storeId, fulfillmentId, itemId, body, version) {
+  const { data } = await client.put(
+    `${store(storeId)}/warehouse/fulfillments/${encodeURIComponent(fulfillmentId)}/items/${encodeURIComponent(itemId)}/pick`,
+    body,
+    version ? { headers: { 'If-Match': weakEtag(version) } } : undefined,
+  );
+  return data;
 }

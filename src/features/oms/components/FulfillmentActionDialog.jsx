@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isUnknownOutcome } from '@common/api/api-error.js';
+import { errorReason, isUnknownOutcome } from '@common/api/api-error.js';
 import { Alert, Button, ConfirmDialog, Dialog, ErrorState, TextArea, useNotify } from '@common/components/ui';
 import { useFulfillmentAction } from '../hooks/useFulfillments.js';
 import { capturesCod, checkReason, COD_NOTE, codeFor, FULFILLMENT_ACTIONS, REASON_MAX } from '../utils/fulfillment-copy.js';
@@ -7,9 +7,17 @@ import { capturesCod, checkReason, COD_NOTE, codeFor, FULFILLMENT_ACTIONS, REASO
 // A 404 or 409 means the screen is out of date: the hook has refreshed it, so close and say what happened.
 const STALE = new Set(['conflict', 'not-found']);
 
+/** Stable 409 reasons of the Warehouse area (backend ADR-102): our wording, never the message text. */
+const STALE_REASON_COPY = {
+  staleFulfillmentVersion: 'Someone else changed this fulfillment while you had it open. Nothing was changed. The newer state is shown now; check it before you act again.',
+  pickIncomplete: 'Not every item is picked yet. Finish picking, then pack.',
+};
+
 /** Our wording for a stale-screen failure; a 409 carries the backend's reason ("must be packed before it can ship"). */
 export function describeStale(error) {
   if (error?.kind === 'not-found') return 'This fulfillment is no longer in this store. The list has been refreshed.';
+  const copy = STALE_REASON_COPY[errorReason(error)];
+  if (copy) return copy;
   return `${error?.message || 'The fulfillment changed in the meantime.'} The fulfillment has been refreshed.`;
 }
 
@@ -50,7 +58,7 @@ function Failure({ error, code }) {
   return <ErrorState error={error} />;
 }
 
-function TransitionDialog({ storeId, fulfillment, action, onClose }) {
+function TransitionDialog({ storeId, fulfillment, action, version, onClose }) {
   const copy = FULFILLMENT_ACTIONS[action];
   const mutation = useFulfillmentAction(storeId, fulfillment);
   const outcome = useOutcome(copy, fulfillment, onClose);
@@ -65,7 +73,7 @@ function TransitionDialog({ storeId, fulfillment, action, onClose }) {
       pending={mutation.isPending}
       cancelLabel={action === 'cancel' ? 'Keep fulfillment' : 'Cancel'}
       onCancel={onClose}
-      onConfirm={() => mutation.mutate({ action }, outcome)}
+      onConfirm={() => mutation.mutate({ action, version }, outcome)}
     >
       <div className="stack">
         <p>{copy.consequence}</p>
@@ -131,8 +139,11 @@ function ClearHoldDialog({ storeId, fulfillment, onClose }) {
   );
 }
 
-/** The dialog for one action on a fulfillment: 'pack' | 'ship' | 'deliver' | 'handoff' | 'cancel' | 'clear'. */
-export function FulfillmentActionDialog({ storeId, fulfillment, action, onClose }) {
+/**
+ * The dialog for one action on a fulfillment: 'pack' | 'ship' | 'deliver' | 'handoff' | 'cancel' | 'clear'. `version`
+ * (the Warehouse area only): the version the person saw, sent as `If-Match`; a stale one closes the dialog and says so.
+ */
+export function FulfillmentActionDialog({ storeId, fulfillment, action, version, onClose }) {
   if (action === 'clear') return <ClearHoldDialog storeId={storeId} fulfillment={fulfillment} onClose={onClose} />;
-  return <TransitionDialog storeId={storeId} fulfillment={fulfillment} action={action} onClose={onClose} />;
+  return <TransitionDialog storeId={storeId} fulfillment={fulfillment} action={action} version={version} onClose={onClose} />;
 }

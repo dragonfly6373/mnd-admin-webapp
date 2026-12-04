@@ -69,6 +69,8 @@ describe('navigationFor', () => {
     expect(nav).not.toContain('/returns/:id');
     expect(nav).toContain('/fulfillments/providers'); // TASK-011: backend E09-T11
     expect(nav).toContain('/warehouse/stock'); // TASK-056: backend E12
+    expect(nav).toContain('/warehouse/picking'); // TASK-057
+    expect(nav).not.toContain('/warehouse/fulfillments/:id');
   });
 
   it('drops denied routes, and empty sections disappear', () => {

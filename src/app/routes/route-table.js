@@ -153,6 +153,9 @@ export const protectedRoutes = Object.freeze([
 
   // Warehouse (TASK-056, backend E12 phase 1): stock per location now; picking and dispatch follow.
   op('/warehouse/stock', 'Warehouse stock', WAREHOUSE_ANY, { icon: 'warehouse', nav: 'Warehouse' }),
+  // Picking and packing need fulfillment.warehouse (self_delivery only sees dispatch, TASK-058); the page decides each action.
+  op('/warehouse/picking', 'Pick list', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery'), { icon: 'package-variant-closed', nav: 'Warehouse' }),
+  op('/warehouse/fulfillments/:id', 'Warehouse fulfillment', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery')),
 
   // Orders (TASK-011, backend E08-T06-A): read only, gated by the store permission order.read.
   op('/orders', 'Orders', ORDER_READ, { icon: 'receipt-text-outline', nav: 'Orders' }),

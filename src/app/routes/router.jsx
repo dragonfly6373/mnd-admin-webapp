@@ -38,6 +38,8 @@ const warehousePage = (name) => lazy(() => import('@features/warehouse').then((m
 const pricingPage = (name) => lazy(() => import('@features/pricing').then((m) => ({ default: m[name] })));
 const pageComponents = {
   '/warehouse/stock': warehousePage('WarehouseStockPage'),
+  '/warehouse/picking': warehousePage('WarehousePickPage'),
+  '/warehouse/fulfillments/:id': warehousePage('WarehouseFulfillmentPage'),
   '/booking/resources': bookingPage('ResourcesPage'),
   '/booking/resources/new': bookingPage('ResourcePage'),
   '/booking/resources/:id': bookingPage('ResourcePage'),

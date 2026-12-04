@@ -5,3 +5,5 @@
 // src/app/routes/router.jsx. It reuses the catalog stock screens (TASK-007) and the OMS fulfillment actions (TASK-011).
 export { WarehouseStockPage } from './pages/WarehouseStockPage.jsx';
 export { warehouseKeys } from './hooks/useWarehouse.js';
+export { WarehousePickPage } from './pages/WarehousePickPage.jsx';
+export { WarehouseFulfillmentPage } from './pages/WarehouseFulfillmentPage.jsx';

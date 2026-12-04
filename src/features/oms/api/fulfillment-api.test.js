@@ -22,6 +22,8 @@ describe('fulfillment api', () => {
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/ship');
     await transitionFulfillment(client, 's1', 'f1', 'handoff');
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/handoff');
+    await transitionFulfillment(client, 's1', 'f1', 'pack', { ifMatch: 'W/"PLANNED:0:1"' }); // the Warehouse area (backend ADR-102 D7)
+    expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/pack', undefined, { headers: { 'If-Match': 'W/"PLANNED:0:1"' } });
     await clearRiskHold(client, 's1', 'f1', 'Checked');
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/fulfillments/f1/risk-clearance', { reason: 'Checked' });
     await expect(transitionFulfillment(client, 's1', 'f1', 'risk-clearance')).rejects.toThrow('Unknown fulfillment transition');

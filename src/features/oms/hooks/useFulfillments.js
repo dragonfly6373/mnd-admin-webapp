@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
+import { weakEtag } from '@common/api/etag.js';
 import { useAccess } from '@features/iam';
 import { useCurrentStore } from '@features/storeconfig';
 import * as api from '../api/fulfillment-api.js';
@@ -44,15 +45,18 @@ function useRefresh(storeId) {
 const STALE = new Set(['conflict', 'not-found']);
 
 /**
- * `action`: 'pack' | 'ship' | 'deliver' | 'cancel' | 'clear' (with `reason`). A 404 or 409 refreshes the same data as
- * a success: the screen is known to be out of date (RULES §9).
+ * `action`: 'pack' | 'ship' | 'deliver' | 'handoff' | 'cancel' | 'clear' (with `reason`). `version` (Warehouse area):
+ * the fulfillment version on screen, sent as `If-Match`. A 404 or 409 refreshes the same data as a success: the screen
+ * is known to be out of date (RULES §9).
  */
 export function useFulfillmentAction(storeId, fulfillment) {
   const client = useApiClient();
   const refresh = useRefresh(storeId);
   return useMutation({
-    mutationFn: ({ action, reason }) =>
-      action === 'clear' ? api.clearRiskHold(client, storeId, fulfillment.id, reason) : api.transitionFulfillment(client, storeId, fulfillment.id, action),
+    mutationFn: ({ action, reason, version }) =>
+      action === 'clear'
+        ? api.clearRiskHold(client, storeId, fulfillment.id, reason)
+        : api.transitionFulfillment(client, storeId, fulfillment.id, action, { ifMatch: version ? weakEtag(version) : undefined }),
     onSuccess: (saved) => refresh(saved),
     onError: (error) => {
       if (STALE.has(error?.kind)) refresh(null, { orderId: fulfillment.orderId, fulfillmentId: fulfillment.id });

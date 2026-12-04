@@ -19,3 +19,7 @@ export { orderKeys } from './hooks/useOrders.js';
 // Staff order returns (TASK-038): the store's list, one return with the inspection form and cancel.
 export { ReturnsPage } from './pages/ReturnsPage.jsx';
 export { ReturnPage } from './pages/ReturnPage.jsx';
+// Pieces the Warehouse area reuses (TASK-057, TASK-058): the action dialog (pack, ship, deliver, handoff, cancel, with an
+// optional If-Match version), the status labels and the rules for what each status allows.
+export { FulfillmentActionDialog } from './components/FulfillmentActionDialog.jsx';
+export { FULFILLMENT_ACTIONS, FULFILLMENT_STATE, FulfillmentCodes, SELF_DELIVERY_PROVIDER, nextSteps } from './utils/fulfillment-copy.js';

@@ -66,10 +66,15 @@ export async function planFulfillment(client, storeId, orderId, body, idempotenc
  */
 export const TRANSITIONS = Object.freeze(['pack', 'ship', 'deliver', 'handoff', 'cancel']);
 
-/** `POST …/fulfillments/{id}/{pack|ship|deliver|handoff|cancel}` → FulfillmentResponse. */
-export async function transitionFulfillment(client, storeId, fulfillmentId, action) {
+/**
+ * `POST …/fulfillments/{id}/{pack|ship|deliver|handoff|cancel}` → FulfillmentResponse. `ifMatch` (the Warehouse area,
+ * backend ADR-102 D7, TASK-057): the weak ETag of the version the person saw; a stale one is `409` reason
+ * `staleFulfillmentVersion` and nothing is changed. Without it the transition rules alone decide.
+ */
+export async function transitionFulfillment(client, storeId, fulfillmentId, action, { ifMatch } = {}) {
   if (!TRANSITIONS.includes(action)) throw new Error(`Unknown fulfillment transition: ${action}`);
-  const { data } = await client.post(`${fulfillmentPath(storeId, fulfillmentId)}/${action}`);
+  const path = `${fulfillmentPath(storeId, fulfillmentId)}/${action}`;
+  const { data } = ifMatch ? await client.post(path, undefined, { headers: { 'If-Match': ifMatch } }) : await client.post(path);
   return data;
 }
 
