@@ -51,3 +51,6 @@ The backend processed our six requests on 2026-11-18 ([processing summary](../..
 **Not done (deliberately):** refund reasons. There is no staff list, so none can be chosen. The field is optional on the backend, and recorded reason codes are shown.
 
 **Verified:** `npm run lint` clean; `npm test` 50 files / 396 tests passed (new: `App.payments.test.jsx` with 12 tests, `payment-money.test.js`, `payment-api.test.js`; updated: route-table and shell tests); `npm run build` clean; `npx playwright test` 26/26 passed (new `e2e/payments.spec.js` at desktop and phone width: no sideways scroll, axe clean, dialog focus in and back). Screenshots checked at both widths.
+
+## Follow-up (run 23)
+The limitation "an awaiting operation can be rechecked only while its dialog is open" is lifted: staff with `payment.manage` can check any capture or refund awaiting the provider from its row ([TASK-044](./TASK-044-payment-reconcile.md), store E07-T14).

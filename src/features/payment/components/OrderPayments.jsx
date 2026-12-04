@@ -1,16 +1,25 @@
 import { useState } from 'react';
-import { Alert, Button, Card, DataTable, DateText, EmptyState, KeyValueList, MoneyText, StatusBadge, Badge } from '@common/components/ui';
-import { usePaymentAccess } from '../hooks/usePayments.js';
-import { balancesOf, COD_STATUS, COLLECTION_STATUS, fromMinor, OPERATION_STATUS, paymentState, providerName, SESSION_STATUS } from '../utils/payment-money.js';
+import { Alert, Button, Card, DataTable, DateText, EmptyState, KeyValueList, MoneyText, StatusBadge, Badge, useNotify } from '@common/components/ui';
+import { ErrorKind } from '@common/api/api-error.js';
+import { usePaymentAccess, useReconcileOperation } from '../hooks/usePayments.js';
+import { balancesOf, COD_STATUS, COLLECTION_STATUS, fromMinor, isAwaitingProvider, OPERATION_STATUS, paymentState, providerName, reconcileOutcome, SESSION_STATUS } from '../utils/payment-money.js';
 import { PaymentOperationDialog } from './PaymentOperationDialog.jsx';
 
 const none = <span className="text-muted">None</span>;
 const code = (value) => (value ? <code className="text-mono">{value}</code> : none);
 const date = (value) => (value ? <DateText value={value} dateStyle="medium" timeStyle="short" /> : none);
+/** Toast for a failed reconcile call, by status (never by message text). The payments were refreshed either way. */
+function reconcileFailure(error) {
+  if (error?.kind === ErrorKind.FORBIDDEN) return { tone: 'danger', title: 'Not allowed', body: 'Checking with the provider needs the payment management permission in this store.' };
+  if (error?.kind === ErrorKind.NOT_FOUND) return { tone: 'warning', title: 'Not found in this store', body: 'The payment or the attempt is no longer here. The payments were refreshed.' };
+  if (error?.kind === ErrorKind.CONFLICT) return { tone: 'warning', title: 'Could not be checked', body: `${error.message || 'The attempt cannot be checked in its current state.'} The payments were refreshed.` };
+  return { tone: 'danger', title: 'No answer from the server', body: 'The attempt may or may not have been settled. Check again: asking is safe.' };
+}
+
 const awaitingProvider = (rows) => rows.some((row) => row.status === 'requires_reconciliation');
 
 /** One payment: its balances, what can still be done with it, and every capture and refund attempt. */
-function PaymentCard({ payment, number, canManage, onOperate }) {
+function PaymentCard({ payment, number, canManage, onOperate, onReconcile, reconciling }) {
   // Payment rows are snapshots that backend ADR-065 D5 does not rewrite: older ones may be lower case.
   const currency = payment.currencyCode?.toUpperCase();
   const balances = balancesOf(payment);
@@ -22,6 +31,11 @@ function PaymentCard({ payment, number, canManage, onOperate }) {
   const canCapture = canManage && !cod && balances.capturable > 0n;
   const canRefund = canManage && balances.refundable > 0n;
   const label = `Payment ${number} · ${providerName(payment.providerId)}`;
+  // Only an attempt the provider has not answered can be asked about; the call is safe to repeat.
+  const reconcileItems = (kind, row) =>
+    isAwaitingProvider(row)
+      ? [{ id: 'reconcile', label: 'Check with the provider', icon: 'refresh', disabled: reconciling, onSelect: () => onReconcile(kind, payment.id, row.id) }]
+      : [];
 
   return (
     <Card
@@ -63,6 +77,7 @@ function PaymentCard({ payment, number, canManage, onOperate }) {
         ]}
         rows={payment.captures}
         getRowLabel={(c) => `capture ${c.id}`}
+        rowActions={canManage ? (c) => reconcileItems('capture', c) : undefined}
         empty={<p className="text-muted">{cod ? 'Nothing captured yet. Cash on delivery is captured when the carrier reports the delivery.' : 'Nothing captured yet.'}</p>}
       />
       <DataTable
@@ -77,13 +92,14 @@ function PaymentCard({ payment, number, canManage, onOperate }) {
         ]}
         rows={payment.refunds}
         getRowLabel={(r) => `refund ${r.id}`}
+        rowActions={canManage ? (r) => reconcileItems('refund', r) : undefined}
         empty={<p className="text-muted">Nothing refunded.</p>}
       />
     </Card>
   );
 }
 
-function CollectionCard({ collection, title, numberOf, canManage, onOperate }) {
+function CollectionCard({ collection, title, numberOf, canManage, onOperate, onReconcile, reconciling }) {
   const currency = collection.currencyCode?.toUpperCase();
   const money = (amount) => (amount === null || amount === undefined ? none : <MoneyText amount={amount} currency={currency} />);
   return (
@@ -114,7 +130,7 @@ function CollectionCard({ collection, title, numberOf, canManage, onOperate }) {
         empty={<p className="text-muted">The customer has not started paying.</p>}
       />
       {collection.payments.length ? (
-        collection.payments.map((payment) => <PaymentCard key={payment.id} payment={payment} number={numberOf(payment.id)} canManage={canManage} onOperate={onOperate} />)
+        collection.payments.map((payment) => <PaymentCard key={payment.id} payment={payment} number={numberOf(payment.id)} canManage={canManage} onOperate={onOperate} onReconcile={onReconcile} reconciling={reconciling} />)
       ) : (
         <p className="text-muted">No payment has been authorized in this collection.</p>
       )}
@@ -129,11 +145,21 @@ function CollectionCard({ collection, title, numberOf, canManage, onOperate }) {
  */
 export function OrderPayments({ storeId, orderId, payments, onChanged }) {
   const { canManage } = usePaymentAccess();
+  const { notify } = useNotify();
+  const reconcile = useReconcileOperation(storeId, orderId, onChanged);
   const [operation, setOperation] = useState(null);
   const { collections } = payments;
   const ids = collections.flatMap((c) => c.payments.map((p) => p.id));
   const numberOf = (paymentId) => ids.indexOf(paymentId) + 1;
   const onOperate = (kind, paymentId) => setOperation({ kind, paymentId });
+  const onReconcile = (kind, paymentId, operationId) =>
+    reconcile.mutate(
+      { kind, paymentId, operationId },
+      {
+        onSuccess: (saved) => notify(reconcileOutcome(kind, saved?.status)),
+        onError: (error) => notify(reconcileFailure(error)),
+      },
+    );
   // The dialog follows the latest read, so a refresh after a rejected attempt updates its limits.
   const operated = operation && collections.flatMap((c) => c.payments).find((p) => p.id === operation.paymentId);
 
@@ -152,6 +178,8 @@ export function OrderPayments({ storeId, orderId, payments, onChanged }) {
             numberOf={numberOf}
             canManage={canManage}
             onOperate={onOperate}
+            onReconcile={onReconcile}
+            reconciling={reconcile.isPending}
           />
         ))
       ) : (

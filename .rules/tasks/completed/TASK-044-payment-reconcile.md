@@ -1,6 +1,6 @@
 # TASK-044: Reconcile a pending capture or refund
 
-- **Status:** Proposed (autopilot, run 23, 2026-12-04). Backlog; unblocked, no product decision needed.
+- **Status:** Completed (autopilot run 23, 2026-12-04; brief proposed and approved under autopilot the same run). Host e2e pending.
 - **Priority:** P2 (money left "awaiting the provider" stays reserved until someone settles it)
 - **Depends on:** TASK-012 (completed; its "Limitation" says an awaiting operation can be rechecked only while its dialog is open).
 - **Source:** store E07-T14 (`/mnd-store-api/.rules/tasks/completed/E07-T14-staff-reconcile-pending-operations.md`), `PaymentStaffController`, `PaymentOperatorService`.
@@ -20,3 +20,14 @@ Store-wide payment lists (no staff route; see the open question) and the VietQR 
 
 ## Verification
 Unit and app tests for the three outcomes and the 403/404/409, stubbed Playwright spec (desktop and phone). Live: host-only.
+
+## Built (run 23)
+- `api/payment-api.js` `reconcileOperation`; `hooks/usePayments.js` `useReconcileOperation` (every outcome refreshes the order's payments and the order, a failure included); `utils/payment-money.js` `isAwaitingProvider`, `reconcileOutcome`.
+- `OrderPayments.jsx`: a row menu "Check with the provider" on each capture or refund awaiting the provider, for `payment.manage` only (a settled row has no menu). The answer is a toast: settled, declined (the reserved amount was released) or still waiting (asking again is safe). 403, 404, 409 and a lost answer have their own wording, by status, never by message text. Server-confirmed: the table shows only what the refreshed read says.
+- Not built: the `GET …/payment-collections/{id}` detail (the order's payments read already carries every collection).
+
+## ASSUMPTION (needs user confirmation)
+- The action is a row menu item and has no confirmation dialog, because the call is read-like for the buyer and repeating it is harmless (store E07-T14). `OrderPayments.jsx`.
+
+## Verified
+- vitest: `src/app/App.payments.test.jsx` (+4), `src/features/payment` (api and utils), `App.orders`: 4 files, 45 tests pass; `npm run lint` clean; `npm run build` passes. `e2e/payments.spec.js --list`: 4 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).

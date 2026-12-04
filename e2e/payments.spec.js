@@ -51,3 +51,27 @@ test('the payments tab and the capture dialog fit the screen and pass axe', asyn
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Capture payment 1' })).toBeFocused();
 });
+
+// TASK-044: a capture awaiting the provider is checked from its row; strict stubs, the menu opens inside the viewport.
+test('a pending capture is checked with the provider and the payments are read again', async ({ page, backend }) => {
+  await signIn(page);
+  await openNav(page, 'Orders');
+  await page.getByRole('link', { name: '#1042' }).click();
+  await page.getByRole('navigation', { name: 'Order sections' }).getByRole('link', { name: 'Payments' }).click();
+  await expect(page.getByRole('heading', { name: /^Payment 1/ })).toBeVisible();
+  const trigger = page.getByRole('button', { name: 'Actions for capture cap_01JD8ZK3M4N5P6Q7R8S9T0V1W2' });
+  await trigger.scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: /^Actions for capture cap_01JD8ZK3M4N5P6Q7R8S9T0V1W1/ })).toHaveCount(0); // the settled one has no menu
+  await trigger.click();
+  const item = page.getByRole('menuitem', { name: 'Check with the provider' });
+  await expect(item).toBeInViewport();
+  const settled = JSON.parse(JSON.stringify(PAYMENTS));
+  settled.collections[0].payments[0].captures[1].status = 'succeeded';
+  backend.on('POST /stores/s1/payments/pay_01JD8ZK3M4N5P6Q7R8S9T0V1W2/captures/cap_01JD8ZK3M4N5P6Q7R8S9T0V1W2/reconcile', ok(settled.collections[0].payments[0].captures[1]));
+  backend.on('GET /stores/s1/orders/ord_1/payments', ok(settled));
+  await item.click();
+  await expect(page.getByText('The capture went through')).toBeVisible();
+  await expect(page.getByText('Waiting for the provider.')).toHaveCount(0);
+  await noSidewaysScroll(page);
+  expect(await axeViolations(page)).toEqual([]);
+});

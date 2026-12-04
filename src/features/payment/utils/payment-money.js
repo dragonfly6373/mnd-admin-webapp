@@ -97,3 +97,14 @@ export function paymentState(payment, balances) {
 /** The backend's adapters (`PaymentProviderAdapter.providerId()`); unknown IDs are shown as they are. */
 const PROVIDERS = { cod: 'Cash on delivery', vnpay: 'VNPAY', momo: 'MoMo', zalopay: 'ZaloPay' };
 export const providerName = (id) => (id ? PROVIDERS[id] ?? id : '');
+
+/** Whether a capture or refund is waiting for the provider, so staff may ask it (TASK-044). */
+export const isAwaitingProvider = (operation) => operation?.status === 'requires_reconciliation';
+
+/** Toast for the answer of a reconcile call: settled, declined (amount released) or still waiting. */
+export function reconcileOutcome(kind, status) {
+  const noun = kind === 'refund' ? 'refund' : 'capture';
+  if (status === 'succeeded') return { tone: 'success', title: `The ${noun} went through`, body: 'The provider confirmed it. The payment was updated.' };
+  if (status === 'failed') return { tone: 'warning', title: `The ${noun} was declined`, body: 'The provider declined it, so the reserved amount was released.' };
+  return { tone: 'info', title: 'Still waiting for the provider', body: 'It has not answered yet. Check again later: asking again is safe.' };
+}

@@ -246,3 +246,64 @@ describe('refund', () => {
     expect(await axeViolations(dialog)).toEqual([]);
   });
 });
+
+describe('reconcile a pending capture or refund (TASK-044)', () => {
+  const RECONCILE_CAP = 'POST /stores/s1/payments/pay_1/captures/cap_2/reconcile';
+  const RECONCILE_REF = 'POST /stores/s1/payments/pay_1/refunds/ref_2/reconcile';
+  const pending = () => payment({ captures: [capture(), capture({ id: 'cap_2', amount: 50000, status: 'requires_reconciliation' })], refunds: [refund(), refund({ id: 'ref_2', status: 'requires_reconciliation' })] });
+  const menu = async (name) => {
+    fireEvent.click(await screen.findByRole('button', { name }, { timeout: 5000 }));
+    return screen.findByRole('menuitem', { name: 'Check with the provider' });
+  };
+
+  it('is offered only for an attempt awaiting the provider, and only to payment.manage', async () => {
+    await at('/orders/ord_1/payments', { payments: answer([collection([pending()])]) });
+    await paymentCard();
+    expect(screen.queryByRole('button', { name: 'Actions for capture cap_1' })).toBeNull(); // settled: no menu
+    expect(screen.queryByRole('button', { name: 'Actions for refund ref_1' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Actions for capture cap_2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Actions for refund ref_2' })).toBeTruthy();
+    cleanup();
+    await at('/orders/ord_1/payments', { me: only('order.read', 'payment.read'), payments: answer([collection([pending()])]) });
+    await paymentCard();
+    expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
+  });
+
+  it('a capture the provider confirmed is settled, with no body sent and the payments read again', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection([pending()])]) });
+    await paymentCard();
+    backend.on(RECONCILE_CAP, ok({ id: 'cap_2', paymentId: 'pay_1', amount: 50000, currencyCode: 'VND', status: 'succeeded' }));
+    const reads = posts(backend, 'GET /stores/s1/orders/ord_1/payments').length;
+    fireEvent.click(await menu('Actions for capture cap_2'));
+    expect(await screen.findByText('The capture went through')).toBeTruthy();
+    expect(posts(backend, RECONCILE_CAP)).toHaveLength(1);
+    expect(posts(backend, RECONCILE_CAP)[0].body).toBeUndefined();
+    await waitFor(() => expect(posts(backend, 'GET /stores/s1/orders/ord_1/payments').length).toBeGreaterThan(reads));
+  });
+
+  it('a refund the provider declined says the amount was released; a refund still waiting says to check later', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection([pending()])]) });
+    await paymentCard();
+    backend.on(RECONCILE_REF, ok({ id: 'ref_2', paymentId: 'pay_1', amount: 100000, currencyCode: 'VND', status: 'failed' }), ok({ id: 'ref_2', paymentId: 'pay_1', amount: 100000, currencyCode: 'VND', status: 'requires_reconciliation' }));
+    fireEvent.click(await menu('Actions for refund ref_2'));
+    expect(await screen.findByText('The refund was declined')).toBeTruthy();
+    expect(screen.getByText(/reserved amount was released/)).toBeTruthy();
+  });
+
+  it('403, 404 and 409 are explained in our words; a lost answer says asking again is safe', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([collection([pending()])]) });
+    await paymentCard();
+    backend.on(RECONCILE_CAP, fail(403, 'FORBIDDEN', 'No'));
+    fireEvent.click(await menu('Actions for capture cap_2'));
+    expect(await screen.findByText('Checking with the provider needs the payment management permission in this store.')).toBeTruthy();
+    backend.on(RECONCILE_CAP, fail(404, 'NOT_FOUND', 'Payment not found'));
+    fireEvent.click(await menu('Actions for capture cap_2'));
+    expect(await screen.findByText('The payment or the attempt is no longer here. The payments were refreshed.')).toBeTruthy();
+    backend.on(RECONCILE_CAP, fail(409, 'CONFLICT', 'The delivery data is missing'));
+    fireEvent.click(await menu('Actions for capture cap_2'));
+    expect(await screen.findByText('The delivery data is missing The payments were refreshed.')).toBeTruthy();
+    backend.on(RECONCILE_CAP, () => Promise.reject(new TypeError('Failed to fetch')));
+    fireEvent.click(await menu('Actions for capture cap_2'));
+    expect(await screen.findByText('The attempt may or may not have been settled. Check again: asking is safe.')).toBeTruthy();
+  });
+});

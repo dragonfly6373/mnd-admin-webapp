@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balancesOf, checkAmount, currencyDigits, fromMinor, newOperationKey, paymentState, toMinor } from './payment-money.js';
+import { balancesOf, checkAmount, currencyDigits, fromMinor, isAwaitingProvider, newOperationKey, paymentState, reconcileOutcome, toMinor } from './payment-money.js';
 
 const payment = (overrides = {}) => ({ id: 'pay_1', currencyCode: 'usd', amount: 100.5, canceledAt: null, capturedAt: null, captures: [], refunds: [], ...overrides });
 
@@ -62,5 +62,21 @@ describe('payment money', () => {
     const key = newOperationKey('refund');
     expect(key).toMatch(/^[A-Za-z0-9._:-]{1,200}$/);
     expect(key).not.toBe(newOperationKey('refund'));
+  });
+});
+
+describe('reconcile wording', () => {
+  it('only an attempt awaiting the provider can be asked about', () => {
+    expect(isAwaitingProvider({ status: 'requires_reconciliation' })).toBe(true);
+    expect(isAwaitingProvider({ status: 'succeeded' })).toBe(false);
+    expect(isAwaitingProvider(null)).toBe(false);
+  });
+
+  it('says settled, declined (released) or still waiting, by the answer status', () => {
+    expect(reconcileOutcome('capture', 'succeeded')).toMatchObject({ tone: 'success', title: 'The capture went through' });
+    expect(reconcileOutcome('refund', 'failed')).toMatchObject({ tone: 'warning', title: 'The refund was declined' });
+    expect(reconcileOutcome('refund', 'failed').body).toMatch(/released/);
+    expect(reconcileOutcome('capture', 'requires_reconciliation')).toMatchObject({ tone: 'info', title: 'Still waiting for the provider' });
+    expect(reconcileOutcome('capture', undefined).tone).toBe('info');
   });
 });

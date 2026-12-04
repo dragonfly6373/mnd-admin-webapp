@@ -28,3 +28,17 @@ export async function refundPayment(client, body, { operationKey, headers } = {}
   const { data } = await client.post('/payments/refund', body, { headers: { ...headers, 'Idempotency-Key': operationKey } });
   return data;
 }
+
+/**
+ * `POST /stores/{storeId}/payments/{paymentId}/captures/{captureId}/reconcile` and `…/refunds/{refundId}/reconcile`
+ * (E07-T14, `payment.manage`, checked before any lookup): no body, no key to know. The backend asks the provider
+ * through the operation's own stored key and answers the operation `{ id, paymentId, amount, currencyCode, status }`
+ * with its new status. Repeating it is harmless: a settled row answers as it is. `404` for another store's payment
+ * or a capture or refund that is not on the payment; `409` when a COD capture lacks its delivery data.
+ * @param {'capture'|'refund'} kind
+ */
+export async function reconcileOperation(client, storeId, kind, paymentId, operationId) {
+  const part = kind === 'refund' ? 'refunds' : 'captures';
+  const { data } = await client.post(`/stores/${encodeURIComponent(storeId)}/payments/${encodeURIComponent(paymentId)}/${part}/${encodeURIComponent(operationId)}/reconcile`);
+  return data;
+}

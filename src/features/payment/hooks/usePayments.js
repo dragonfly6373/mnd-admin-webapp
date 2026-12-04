@@ -62,3 +62,13 @@ export function useRefundPayment(storeId, orderId, onChanged) {
     onChanged,
   );
 }
+
+/**
+ * Asks the provider about a capture or refund still `requires_reconciliation` (TASK-044, backend E07-T14).
+ * Variables: { kind: 'capture' | 'refund', paymentId, operationId }. Safe to repeat. Like every operation here, every
+ * outcome refreshes the order's payments, a failure included (the screen may be stale).
+ */
+export function useReconcileOperation(storeId, orderId, onChanged) {
+  const client = useApiClient();
+  return useOperation(storeId, orderId, ({ kind, paymentId, operationId }) => api.reconcileOperation(client, storeId, kind, paymentId, operationId), onChanged);
+}
