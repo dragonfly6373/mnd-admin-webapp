@@ -307,3 +307,82 @@ describe('reconcile a pending capture or refund (TASK-044)', () => {
     expect(await screen.findByText('The attempt may or may not have been settled. Check again: asking is safe.')).toBeTruthy();
   });
 });
+
+describe('confirm a direct transfer (TASK-048)', () => {
+  const CONFIRM = 'POST /stores/s1/payments/pc_1/confirm-received';
+  const direct = (overrides = {}) => collection([payment({ providerId: 'vietqr_direct', captures: [] })], { providerIds: ['vietqr_direct'], status: 'awaiting', codStatus: 'PENDING_COLLECTION', ...overrides });
+  const button = () => screen.findByRole('button', { name: /^Confirm transfer received for/ }, { timeout: 5000 });
+  const confirmDialog = async () => {
+    fireEvent.click(await button());
+    return screen.findByRole('dialog', { name: 'Confirm transfer received' });
+  };
+
+  it('is offered for a transfer awaiting collection, only to payment.manage; a manual capture is not offered', async () => {
+    await at('/orders/ord_1/payments', { payments: answer([direct()]) });
+    await button();
+    expect(screen.getByText('Bank transfer (VietQR)')).toBeTruthy();
+    expect(screen.getByText('Awaiting transfer')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Capture payment 1' })).toBeNull();
+    cleanup();
+    await at('/orders/ord_1/payments', { me: only('order.read', 'payment.read'), payments: answer([direct()]) });
+    await paymentCard();
+    expect(screen.queryByRole('button', { name: /^Confirm transfer received/ })).toBeNull();
+    cleanup();
+    await at('/orders/ord_1/payments', { payments: answer([direct({ codStatus: 'CAPTURED', status: 'completed' })]) });
+    await paymentCard();
+    expect(screen.queryByRole('button', { name: /^Confirm transfer received/ })).toBeNull();
+    expect(screen.getByText('Transfer received')).toBeTruthy();
+  });
+
+  it('asks first, names the consequence, and sends nothing until confirmed', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([direct()]) });
+    const dialog = await confirmDialog();
+    expect(within(dialog).getByText(/A wrong confirmation releases goods/)).toBeTruthy();
+    expect(posts(backend, CONFIRM)).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(posts(backend, CONFIRM)).toHaveLength(0);
+  });
+
+  it('records the confirmation with no body, then reads the payments again', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([direct()]) });
+    const dialog = await confirmDialog();
+    backend.on(CONFIRM, ok({ id: 'cap_9', paymentId: 'pay_1', amount: 1250000, currencyCode: 'VND', status: 'succeeded' }));
+    const reads = posts(backend, 'GET /stores/s1/orders/ord_1/payments').length;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm transfer received' }));
+    expect(await screen.findByText('Transfer confirmed')).toBeTruthy();
+    expect(posts(backend, CONFIRM)).toHaveLength(1);
+    expect(posts(backend, CONFIRM)[0].body).toBeUndefined();
+    await waitFor(() => expect(posts(backend, 'GET /stores/s1/orders/ord_1/payments').length).toBeGreaterThan(reads));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('a replay whose capture is already on screen reads as already confirmed', async () => {
+    const stale = direct({ payments: [payment({ providerId: 'vietqr_direct', captures: [capture({ id: 'cap_9' })] })] });
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([stale]) });
+    const dialog = await confirmDialog();
+    backend.on(CONFIRM, ok({ id: 'cap_9', paymentId: 'pay_1', amount: 400000, currencyCode: 'VND', status: 'succeeded' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm transfer received' }));
+    expect(await screen.findByText('Already confirmed')).toBeTruthy();
+  });
+
+  it('403, 404 and 409 are explained in our words; a lost answer says asking again is safe', async () => {
+    const { backend } = await at('/orders/ord_1/payments', { payments: answer([direct()]) });
+    const attempt = async () => {
+      const dialog = await confirmDialog();
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm transfer received' }));
+    };
+    backend.on(CONFIRM, fail(403, 'FORBIDDEN', 'No'));
+    await attempt();
+    expect(await screen.findByText('Confirming a transfer needs the payment management permission in this store.')).toBeTruthy();
+    backend.on(CONFIRM, fail(404, 'NOT_FOUND', 'Payment collection was not found'));
+    await attempt();
+    expect(await screen.findByText('The payment collection is no longer here. The payments were refreshed.')).toBeTruthy();
+    backend.on(CONFIRM, fail(409, 'CONFLICT', 'The direct transfer is not awaiting confirmation'));
+    await attempt();
+    expect(await screen.findByText('The direct transfer is not awaiting confirmation The payments were refreshed.')).toBeTruthy();
+    backend.on(CONFIRM, () => Promise.reject(new TypeError('Failed to fetch')));
+    await attempt();
+    expect(await screen.findByText(/may or may not have been recorded/)).toBeTruthy();
+  });
+});

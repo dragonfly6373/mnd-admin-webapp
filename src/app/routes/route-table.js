@@ -205,6 +205,8 @@ export const protectedRoutes = Object.freeze([
   settings('/settings/stall/calendar', 'Operating calendar', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/stall/fees', 'Fee balance and ledger', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/stall/photos', 'Stall photos', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
+  // Payee account for direct VietQR payments (TASK-048, backend E07-T18): payment.manage reads and writes it; listed only in a market stall.
+  settings('/settings/stall/payee', 'Payee account', Access.store('payment.manage'), { storeKind: StoreKind.MARKET_STALL }),
   settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
 ]);
 

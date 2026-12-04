@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Alert, Button, Card, DataTable, DateText, EmptyState, KeyValueList, MoneyText, StatusBadge, Badge, useNotify } from '@common/components/ui';
+import { Alert, Button, Card, ConfirmDialog, DataTable, DateText, EmptyState, KeyValueList, MoneyText, StatusBadge, Badge, useNotify } from '@common/components/ui';
 import { ErrorKind } from '@common/api/api-error.js';
-import { usePaymentAccess, useReconcileOperation } from '../hooks/usePayments.js';
-import { balancesOf, COD_STATUS, COLLECTION_STATUS, fromMinor, isAwaitingProvider, OPERATION_STATUS, paymentState, providerName, reconcileOutcome, SESSION_STATUS } from '../utils/payment-money.js';
+import { useConfirmTransferReceived, usePaymentAccess, useReconcileOperation } from '../hooks/usePayments.js';
+import { awaitsTransfer, isDirectTransfer, TRANSFER_STATUS, balancesOf, COD_STATUS, COLLECTION_STATUS, confirmOutcome, fromMinor, isAwaitingProvider, OPERATION_STATUS, paymentState, providerName, reconcileOutcome, SESSION_STATUS } from '../utils/payment-money.js';
 import { PaymentOperationDialog } from './PaymentOperationDialog.jsx';
 
 const none = <span className="text-muted">None</span>;
@@ -16,6 +16,14 @@ function reconcileFailure(error) {
   return { tone: 'danger', title: 'No answer from the server', body: 'The attempt may or may not have been settled. Check again: asking is safe.' };
 }
 
+/** Toast for a failed confirm call, by status (never by message text). The payments were refreshed either way. */
+function confirmFailure(error) {
+  if (error?.kind === ErrorKind.FORBIDDEN) return { tone: 'danger', title: 'Not allowed', body: 'Confirming a transfer needs the payment management permission in this store.' };
+  if (error?.kind === ErrorKind.NOT_FOUND) return { tone: 'warning', title: 'Not found in this store', body: 'The payment collection is no longer here. The payments were refreshed.' };
+  if (error?.kind === ErrorKind.CONFLICT) return { tone: 'warning', title: 'Cannot be confirmed now', body: `${error.message || 'The transfer is not awaiting confirmation.'} The payments were refreshed.` };
+  return { tone: 'danger', title: 'No answer from the server', body: 'The transfer may or may not have been recorded. Look at the payments below, then confirm again if needed: asking is safe.' };
+}
+
 const awaitingProvider = (rows) => rows.some((row) => row.status === 'requires_reconciliation');
 
 /** One payment: its balances, what can still be done with it, and every capture and refund attempt. */
@@ -27,8 +35,10 @@ function PaymentCard({ payment, number, canManage, onOperate, onReconcile, recon
   const minor = (value) => money(fromMinor(value, balances.digits));
   const state = paymentState(payment, balances);
   const cod = payment.providerId === 'cod';
+  const direct = payment.providerId === 'vietqr_direct';
   // A COD payment is captured by the carrier's delivery event, never by staff (CodGatewayAdapter needs its data).
-  const canCapture = canManage && !cod && balances.capturable > 0n;
+  // A direct bank transfer is recorded by confirming it arrived (TASK-048), never by a manual capture.
+  const canCapture = canManage && !cod && !direct && balances.capturable > 0n;
   const canRefund = canManage && balances.refundable > 0n;
   const label = `Payment ${number} · ${providerName(payment.providerId)}`;
   // Only an attempt the provider has not answered can be asked about; the call is safe to repeat.
@@ -99,18 +109,33 @@ function PaymentCard({ payment, number, canManage, onOperate, onReconcile, recon
   );
 }
 
-function CollectionCard({ collection, title, numberOf, canManage, onOperate, onReconcile, reconciling }) {
+function CollectionCard({ collection, title, numberOf, canManage, onOperate, onReconcile, reconciling, onConfirm }) {
   const currency = collection.currencyCode?.toUpperCase();
   const money = (amount) => (amount === null || amount === undefined ? none : <MoneyText amount={amount} currency={currency} />);
   return (
-    <Card title={title} actions={<StatusBadge status={collection.status} map={COLLECTION_STATUS} />}>
+    <Card
+      title={title}
+      actions={
+        <>
+          <StatusBadge status={collection.status} map={COLLECTION_STATUS} />
+          {canManage && awaitsTransfer(collection) && (
+            <Button icon="cash-check" aria-label={`Confirm transfer received for ${title.toLowerCase()}`} onClick={() => onConfirm(collection.id)}>Confirm transfer received</Button>
+          )}
+        </>
+      }
+    >
+      {awaitsTransfer(collection) && (
+        <Alert tone="info" title="Waiting for the bank transfer.">
+          The buyer pays this order by bank transfer. Confirm only after the money is in your account: confirming records the payment as received.
+        </Alert>
+      )}
       <KeyValueList
         items={[
           { term: 'Amount due', value: money(collection.amount) },
           { term: 'Authorized', value: money(collection.authorizedAmount) },
           { term: 'Captured', value: money(collection.capturedAmount) },
           { term: 'Refunded', value: money(collection.refundedAmount) },
-          ...(collection.codStatus ? [{ term: 'Cash on delivery', value: <StatusBadge status={collection.codStatus} map={COD_STATUS} /> }] : []),
+          ...(collection.codStatus ? [{ term: isDirectTransfer(collection) ? 'Bank transfer' : 'Cash on delivery', value: <StatusBadge status={collection.codStatus} map={isDirectTransfer(collection) ? TRANSFER_STATUS : COD_STATUS} /> }] : []),
           { term: 'Providers', value: collection.providerIds.length ? collection.providerIds.map(providerName).join(', ') : none },
           { term: 'Created', value: date(collection.createdAt) },
           { term: 'Collection ID', value: code(collection.id) },
@@ -147,6 +172,8 @@ export function OrderPayments({ storeId, orderId, payments, onChanged }) {
   const { canManage } = usePaymentAccess();
   const { notify } = useNotify();
   const reconcile = useReconcileOperation(storeId, orderId, onChanged);
+  const confirm = useConfirmTransferReceived(storeId, orderId, onChanged);
+  const [confirming, setConfirming] = useState(null);
   const [operation, setOperation] = useState(null);
   const { collections } = payments;
   const ids = collections.flatMap((c) => c.payments.map((p) => p.id));
@@ -160,6 +187,16 @@ export function OrderPayments({ storeId, orderId, payments, onChanged }) {
         onError: (error) => notify(reconcileFailure(error)),
       },
     );
+  // Server-confirmed: the dialog closes on the answer; a replay is told by its capture already being on screen.
+  const onConfirmTransfer = () => {
+    const collection = collections.find((c) => c.id === confirming);
+    const known = new Set((collection?.payments ?? []).flatMap((p) => p.captures.map((c) => c.id)));
+    confirm.mutate(confirming, {
+      onSuccess: (saved) => notify(confirmOutcome(saved?.status, known.has(saved?.id))),
+      onError: (error) => notify(confirmFailure(error)),
+      onSettled: () => setConfirming(null),
+    });
+  };
   // The dialog follows the latest read, so a refresh after a rejected attempt updates its limits.
   const operated = operation && collections.flatMap((c) => c.payments).find((p) => p.id === operation.paymentId);
 
@@ -180,6 +217,7 @@ export function OrderPayments({ storeId, orderId, payments, onChanged }) {
             onOperate={onOperate}
             onReconcile={onReconcile}
             reconciling={reconcile.isPending}
+            onConfirm={setConfirming}
           />
         ))
       ) : (
@@ -187,6 +225,19 @@ export function OrderPayments({ storeId, orderId, payments, onChanged }) {
           <p className="text-muted">Nothing has been paid or authorized for this order in this store.</p>
         </EmptyState>
       )}
+      <ConfirmDialog
+        open={Boolean(confirming)}
+        title="Confirm transfer received"
+        confirmLabel="Confirm transfer received"
+        pendingLabel="Confirming…"
+        tone="primary"
+        pending={confirm.isPending}
+        onConfirm={onConfirmTransfer}
+        onCancel={() => setConfirming(null)}
+      >
+        <p>Confirm only if the money is already in your bank account.</p>
+        <p>This records the payment as received and lets the order go ahead. A wrong confirmation releases goods that were not paid for, and it cannot be undone here.</p>
+      </ConfirmDialog>
       {operated && (
         <PaymentOperationDialog
           key={`${operation.kind}:${operated.id}`}

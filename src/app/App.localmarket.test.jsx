@@ -176,6 +176,7 @@ describe('stall profile', () => {
     backend.on(PATCH, ok({ ...VERIFIED, unitLabel: null, offersPickup: true, version: 3 }));
     const unit = await screen.findByLabelText('Unit', {}, { timeout: 5000 });
     expect(screen.getByText('sloc_2')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Payee account' }).getAttribute('href')).toBe('/settings/stall/payee'); // TASK-048: payment.manage
     expect(screen.getByRole('button', { name: 'Save changes' }).disabled).toBe(true);
     expect(await axeViolations(container)).toEqual([]);
 
@@ -222,6 +223,13 @@ describe('stall profile', () => {
     const fee = await screen.findByLabelText('Self delivery fee (VND)', {}, { timeout: 5000 });
     expect(fee.value).toBe('12000');
     expect(fee.closest('fieldset').disabled).toBe(true);
+  });
+
+  it('links the payee account only to payment.manage holders (TASK-048)', async () => {
+    const { backend } = await signedInAt('/settings/stall', meResponse({ stores: [{ storeId: 's1', permissions: ALL_STORE_PERMISSIONS.filter((code) => code !== 'payment.manage') }] }), STALL);
+    backend.on(PROFILE, ok(VERIFIED));
+    await screen.findByLabelText('Unit', {}, { timeout: 5000 });
+    expect(screen.queryByRole('link', { name: 'Payee account' })).toBeNull();
   });
 
   it('read only without localmarket.manage', async () => {

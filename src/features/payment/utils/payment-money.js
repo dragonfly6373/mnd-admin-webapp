@@ -65,6 +65,12 @@ export const COD_STATUS = {
   CAPTURED: { tone: 'success', label: 'Cash collected' },
 };
 
+/** A direct transfer's `codStatus` (the store reuses the COD column for any offline provider, E07-T18). */
+export const TRANSFER_STATUS = {
+  PENDING_COLLECTION: { tone: 'warning', label: 'Awaiting transfer' },
+  CAPTURED: { tone: 'success', label: 'Transfer received' },
+};
+
 /** `payment_session.status` (V007). */
 export const SESSION_STATUS = {
   pending: { tone: 'info', label: 'Pending' },
@@ -95,7 +101,7 @@ export function paymentState(payment, balances) {
 }
 
 /** The backend's adapters (`PaymentProviderAdapter.providerId()`); unknown IDs are shown as they are. */
-const PROVIDERS = { cod: 'Cash on delivery', vnpay: 'VNPAY', momo: 'MoMo', zalopay: 'ZaloPay' };
+const PROVIDERS = { cod: 'Cash on delivery', vnpay: 'VNPAY', momo: 'MoMo', zalopay: 'ZaloPay', vietqr_direct: 'Bank transfer (VietQR)' };
 export const providerName = (id) => (id ? PROVIDERS[id] ?? id : '');
 
 /** Whether a capture or refund is waiting for the provider, so staff may ask it (TASK-044). */
@@ -107,4 +113,19 @@ export function reconcileOutcome(kind, status) {
   if (status === 'succeeded') return { tone: 'success', title: `The ${noun} went through`, body: 'The provider confirmed it. The payment was updated.' };
   if (status === 'failed') return { tone: 'warning', title: `The ${noun} was declined`, body: 'The provider declined it, so the reserved amount was released.' };
   return { tone: 'info', title: 'Still waiting for the provider', body: 'It has not answered yet. Check again later: asking again is safe.' };
+}
+
+/** A direct VietQR transfer collection that staff have not yet confirmed (TASK-048, backend E07-T18). */
+export const isDirectTransfer = (collection) => collection?.providerIds?.includes('vietqr_direct') ?? false;
+export const awaitsTransfer = (collection) => isDirectTransfer(collection) && collection.codStatus === 'PENDING_COLLECTION' && collection.status !== 'canceled';
+
+/** Toast for the answer of "Confirm transfer received". `replay`: the capture was already on screen. */
+export function confirmOutcome(status, replay) {
+  if (status === 'succeeded') {
+    return replay
+      ? { tone: 'info', title: 'Already confirmed', body: 'This transfer was confirmed before. Nothing was recorded twice.' }
+      : { tone: 'success', title: 'Transfer confirmed', body: 'The payment was recorded as received.' };
+  }
+  if (status === 'failed') return { tone: 'warning', title: 'The confirmation was declined', body: 'The transfer was not recorded. Check the payments below.' };
+  return { tone: 'info', title: 'Still waiting', body: 'The confirmation has no final answer yet. Use "Check with the provider" on the capture, or confirm again: asking is safe.' };
 }

@@ -162,7 +162,7 @@ const NOT_A_STALL = 'Stall profiles exist only for stores created by approving a
  * either, as before.
  */
 function StallProfile({ storeId }) {
-  const { kind, kindPending } = useCurrentStore();
+  const { kind, kindPending, permissions } = useCurrentStore();
   const standard = kind === StoreKind.STANDARD;
   const profile = useStallProfile(storeId, { enabled: !kindPending && !standard });
   const canEdit = useCanManageStall();
@@ -193,6 +193,7 @@ function StallProfile({ storeId }) {
         <LinkButton to="/settings/stall/calendar" icon="calendar-month-outline">Operating calendar</LinkButton>
         <LinkButton to="/settings/stall/fees" icon="receipt-text-outline">Fee balance</LinkButton>
         <LinkButton to="/settings/stall/photos" icon="file-upload-outline">Photos</LinkButton>
+        {permissions.includes('payment.manage') && <LinkButton to="/settings/stall/payee" icon="credit-card-outline">Payee account</LinkButton>}
       </PageActions>
       <ProfileForm storeId={storeId} stall={profile.data} canEdit={canEdit} />
     </div>

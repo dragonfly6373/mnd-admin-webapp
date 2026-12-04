@@ -4,6 +4,7 @@ import { createQueryKeys } from '@common/query/query-keys.js';
 import { StepUpAction, useStepUp } from '@features/iam';
 import { useCurrentStore } from '@features/storeconfig';
 import * as api from '../api/payment-api.js';
+import { confirmTransferReceived } from '../api/payee-api.js';
 import { Codes } from '../utils/payment-money.js';
 
 export const paymentKeys = createQueryKeys('payment');
@@ -71,4 +72,13 @@ export function useRefundPayment(storeId, orderId, onChanged) {
 export function useReconcileOperation(storeId, orderId, onChanged) {
   const client = useApiClient();
   return useOperation(storeId, orderId, ({ kind, paymentId, operationId }) => api.reconcileOperation(client, storeId, kind, paymentId, operationId), onChanged);
+}
+
+/**
+ * Confirms that a direct VietQR transfer arrived (TASK-048, backend E07-T18). Variables: the collection ID. Safe to
+ * repeat (a replay returns the same capture). Every outcome refreshes the order's payments, a failure included.
+ */
+export function useConfirmTransferReceived(storeId, orderId, onChanged) {
+  const client = useApiClient();
+  return useOperation(storeId, orderId, (collectionId) => confirmTransferReceived(client, storeId, collectionId), onChanged);
 }

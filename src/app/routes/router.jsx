@@ -31,6 +31,7 @@ const devRoutes = UiReviewPage
 const catalogPage = (name) => lazy(() => import('@features/catalog').then((m) => ({ default: m[name] })));
 const customerPage = (name) => lazy(() => import('@features/customer').then((m) => ({ default: m[name] })));
 const omsPage = (name) => lazy(() => import('@features/oms').then((m) => ({ default: m[name] })));
+const paymentPage = (name) => lazy(() => import('@features/payment').then((m) => ({ default: m[name] })));
 const localmarketPage = (name) => lazy(() => import('@features/localmarket').then((m) => ({ default: m[name] })));
 const bookingPage = (name) => lazy(() => import('@features/booking').then((m) => ({ default: m[name] })));
 const pricingPage = (name) => lazy(() => import('@features/pricing').then((m) => ({ default: m[name] })));
@@ -125,6 +126,7 @@ const pageComponents = {
   '/settings/stall/calendar': localmarketPage('OperatingCalendarPage'),
   '/settings/stall/fees': localmarketPage('StallFeesPage'),
   '/settings/stall/photos': localmarketPage('StallPhotosPage'),
+  '/settings/stall/payee': paymentPage('PayeeAccountPage'),
   '/system/local-market/stall-photos': localmarketPage('StallPhotoReviewPage'),
   '/system/local-market/intent-rules': localmarketPage('IntentRulesPage'),
   // storeconfig loads with the shell, so its pages are lazy inside the feature (TASK-009).
