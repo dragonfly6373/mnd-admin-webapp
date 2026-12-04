@@ -153,3 +153,18 @@ export async function updateCollection(client, storeId, collectionId, body) {
 export async function deleteCollection(client, storeId, collectionId) {
   await client.delete(`${storePath(storeId)}/collections/${segment(collectionId)}`);
 }
+
+/**
+ * `GET …/products/{productId}/variants/{variantId}/diagnostics?channelId=&regionId=` (`catalog.read`; store E04-T11): every
+ * sellability check run to the end, read only, no personal data. `{ productId, variantId, channelId|null, regionId|null,
+ * sellable, checks: [{ code, status: OK|FAILED|UNAVAILABLE, reason|null }], stock: [{ locationId, inventoryManaged,
+ * backorderAllowed, availableQuantity }], price: { currencyCode, amount } | null }`. Without a channel the channel, stock
+ * and shipping checks are absent; without a region the price checks and `price` are. `404` for another store's owned product.
+ */
+export async function fetchVariantDiagnostics(client, storeId, productId, variantId, { channelId, regionId } = {}, signal) {
+  const { data } = await client.get(`${storePath(storeId)}/products/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}/diagnostics`, {
+    signal,
+    query: { channelId: channelId || undefined, regionId: regionId || undefined },
+  });
+  return data;
+}

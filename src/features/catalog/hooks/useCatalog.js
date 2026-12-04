@@ -157,3 +157,19 @@ export function useDeleteCollection(storeId) {
   const client = useApiClient();
   return useCatalogMutation(({ collectionId }) => api.deleteCollection(client, storeId, collectionId), () => [catalogKeys.all]);
 }
+
+/**
+ * Sellability diagnostics of one variant (TASK-045, store E04-T11). Read only and sent on the person's action: the query
+ * is disabled until a `request` ({ channelId, regionId }) exists, and a result is never reused (`staleTime: 0`, no focus refetch).
+ */
+export function useVariantDiagnostics(storeId, productId, variantId, request) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: catalogKeys.detail({ kind: 'variant-diagnostics', id: variantId, storeId, channelId: request?.channelId ?? '', regionId: request?.regionId ?? '' }),
+    queryFn: ({ signal }) => api.fetchVariantDiagnostics(client, storeId, productId, variantId, request, signal),
+    enabled: Boolean(request),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+}

@@ -15,7 +15,7 @@ export { useStoreSummaries } from './hooks/useStoreSummaries.js';
 export { createStorePreference, STORE_ID_KEY } from './utils/store-preference.js';
 export { storeconfigKeys } from './api/store-api.js';
 // The shared sales channels, for features that link to them (catalog product channels, TASK-007).
-export { useSalesChannels } from './hooks/useStoreSettings.js';
+export { useRegions, useSalesChannels } from './hooks/useStoreSettings.js';
 // The store's currencies and their precision, for money inputs in other features (catalog variant prices, TASK-008).
 export { useStoreSettings } from './hooks/useStoreSettings.js';
 // Stock-location names and the first page of locations (need inventory.read), for the fulfillment screens (TASK-011).
