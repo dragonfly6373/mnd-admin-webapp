@@ -38,3 +38,21 @@ export async function cancelReturn(client, storeId, returnId) {
   const { data } = await client.post(`${returnPath(storeId, returnId)}/cancel`);
   return data;
 }
+
+// Staff-recorded return shipments (TASK-041; store E08-T06-C, user decision S2). `ReturnShipmentView`: { id, returnId,
+// method, carrierName, trackingCode, shippedAt, note, recordedAt }. method: BUYER_DROP_OFF | SELF_SHIP. Listing needs
+// `order.read`, recording `order.manage`. A canceled or received return answers 409 reason `returnNotShippable`; a return
+// of another store 404. Recording again with the same tracking code returns the FIRST shipment (no new one), so the
+// answer for a replay looks like a fresh record; only a shipment without a tracking code can be duplicated.
+
+/** `GET …/shipments`, oldest first. */
+export async function listReturnShipments(client, storeId, returnId, signal) {
+  const { data } = await client.get(`${returnPath(storeId, returnId)}/shipments`, { signal });
+  return data ?? [];
+}
+
+/** `POST …/shipments` with `{ method, carrierName?, trackingCode?, shippedAt?, note? }`; resolves to the shipment view. */
+export async function recordReturnShipment(client, storeId, returnId, body) {
+  const { data } = await client.post(`${returnPath(storeId, returnId)}/shipments`, body);
+  return data;
+}

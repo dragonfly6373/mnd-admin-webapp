@@ -5,6 +5,7 @@ import { Alert, Button, Card, ConfirmDialog, DataTable, DateText, EmptyState, Er
 import { AccessDeniedPage } from '@features/iam';
 import { RequireStore } from '@features/storeconfig';
 import { ReturnFailure, ReturnInspectionForm } from '../components/ReturnInspectionForm.jsx';
+import { ReturnShipments } from '../components/ReturnShipments.jsx';
 import { useCachedOrder } from '../hooks/useOrders.js';
 import { useReturn, useReturnAccess, useReturnAction } from '../hooks/useReturns.js';
 import { CANCEL_CONSEQUENCE, describeReturnStale, mayCancelReturn, mayInspectReturn, RETURN_STATUS } from '../utils/return-copy.js';
@@ -124,6 +125,7 @@ function Detail({ storeId, returnId }) {
           <ReturnInspectionForm key={JSON.stringify(data.items.map((i) => [i.receivedQuantity, i.damagedQuantity]))} storeId={storeId} ret={data} titleOf={titleOf} />
         </Card>
       )}
+      <ReturnShipments storeId={storeId} ret={data} canManage={canManage} />
       {canceling && <CancelDialog storeId={storeId} ret={data} onClose={() => setCanceling(false)} />}
     </>
   );

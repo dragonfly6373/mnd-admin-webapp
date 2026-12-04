@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cancelReturn, getReturn, inspectReturn, listReturns } from './return-api.js';
+import { cancelReturn, getReturn, inspectReturn, listReturnShipments, listReturns, recordReturnShipment } from './return-api.js';
 
 describe('return api', () => {
   it('reads the page from the envelope meta and leaves an empty status out', async () => {
@@ -18,5 +18,21 @@ describe('return api', () => {
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/returns/r%2F1/inspect', { lines });
     await cancelReturn(client, 's1', 'r/1');
     expect(client.post).toHaveBeenLastCalledWith('/stores/s1/returns/r%2F1/cancel');
+  });
+});
+
+describe('return shipments api', () => {
+  it('lists with the signal and treats an empty answer as no shipments', async () => {
+    const client = { get: vi.fn(async () => ({ data: null })) };
+    const signal = new AbortController().signal;
+    expect(await listReturnShipments(client, 's1', 'r/1', signal)).toEqual([]);
+    expect(client.get).toHaveBeenCalledWith('/stores/s1/returns/r%2F1/shipments', { signal });
+  });
+
+  it('records with the body as given and resolves to the shipment', async () => {
+    const client = { post: vi.fn(async () => ({ data: { id: 'sh1' } })) };
+    const body = { method: 'SELF_SHIP', trackingCode: 'T1' };
+    expect(await recordReturnShipment(client, 's 1', 'r1', body)).toEqual({ id: 'sh1' });
+    expect(client.post).toHaveBeenCalledWith('/stores/s%201/returns/r1/shipments', body);
   });
 });

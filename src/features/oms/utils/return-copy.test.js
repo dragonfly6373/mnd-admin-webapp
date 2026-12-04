@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkInspection, describeReturnRefusal, describeReturnStale, initialInspection, mayCancelReturn, mayInspectReturn, newlyAccepted, RETURN_REASON_COPY, returnReasonOf } from './return-copy.js';
+import { checkInspection, checkShipment, describeReturnRefusal, describeReturnStale, initialInspection, isReplaySafeShipment, mayCancelReturn, mayInspectReturn, mayRecordShipment, newlyAccepted, RETURN_REASON_COPY, returnReasonOf } from './return-copy.js';
 
 const items = [
   { id: 'ri1', lineItemId: 'li1', quantity: 3, receivedQuantity: 1, damagedQuantity: 0 },
@@ -46,7 +46,7 @@ describe('return rules', () => {
 
 describe('refusal reasons (store-api run 34)', () => {
   const refusal = (reason, message = 'backend text') => ({ kind: 'conflict', message, errors: [{ code: 'DOMAIN_CONFLICT', message, reason }] });
-  const CODES = ['returnNotDelivered', 'returnWindowClosed', 'returnQuantityExceeded', 'returnAlreadyInspected', 'returnCanceled', 'returnNotActionable', 'returnNotRefundableAutomatically', 'returnRefundBalanceTooLow', 'returnNoLines', 'returnLineInvalid', 'returnQuantityInvalid', 'returnQuantityOutOfBounds'];
+  const CODES = ['returnNotDelivered', 'returnWindowClosed', 'returnQuantityExceeded', 'returnAlreadyInspected', 'returnCanceled', 'returnNotActionable', 'returnNotRefundableAutomatically', 'returnRefundBalanceTooLow', 'returnNoLines', 'returnLineInvalid', 'returnQuantityInvalid', 'returnQuantityOutOfBounds', 'returnNotShippable'];
 
   it('has staff copy for every documented reason', () => {
     expect(Object.keys(RETURN_REASON_COPY).sort()).toEqual([...CODES].sort());
@@ -64,5 +64,34 @@ describe('refusal reasons (store-api run 34)', () => {
     expect(describeReturnStale(refusal('returnCanceled'))).toBe(`${RETURN_REASON_COPY.returnCanceled} The return has been refreshed.`);
     expect(describeReturnStale(refusal(undefined, 'Old text'))).toBe('Old text The return has been refreshed.');
     expect(describeReturnStale({ kind: 'not-found' })).toMatch(/no longer in this store/);
+  });
+});
+
+describe('return shipments rules', () => {
+  it('records only while the return is open', () => {
+    expect(mayRecordShipment({ status: 'requested' })).toBe(true);
+    expect(mayRecordShipment({ status: 'partially_received' })).toBe(true);
+    expect(mayRecordShipment({ status: 'received' })).toBe(false);
+    expect(mayRecordShipment({ status: 'canceled' })).toBe(false);
+    expect(mayRecordShipment(null)).toBe(false);
+  });
+
+  it('builds the body from trimmed fields and leaves blank optional ones out', () => {
+    const { body, errors } = checkShipment({ method: 'SELF_SHIP', carrierName: ' ', trackingCode: ' T-1 ', shippedAt: '2026-12-01T08:30', note: '' });
+    expect(errors).toEqual({});
+    expect(body).toEqual({ method: 'SELF_SHIP', trackingCode: 'T-1', shippedAt: new Date('2026-12-01T08:30').toISOString() });
+    expect(checkShipment({ method: 'BUYER_DROP_OFF' }).body).toEqual({ method: 'BUYER_DROP_OFF' });
+  });
+
+  it('refuses an unknown method, over-long text and an unreadable date, with no body', () => {
+    const { body, errors } = checkShipment({ method: 'CARRIER', trackingCode: 'x'.repeat(101), note: 'n'.repeat(501), carrierName: 'c'.repeat(101), shippedAt: 'nope' });
+    expect(body).toBeNull();
+    expect(Object.keys(errors).sort()).toEqual(['carrierName', 'method', 'note', 'shippedAt', 'trackingCode']);
+  });
+
+  it('a replay is harmless only with a tracking code; the refusal reason has our wording', () => {
+    expect(isReplaySafeShipment({ method: 'SELF_SHIP', trackingCode: 'T' })).toBe(true);
+    expect(isReplaySafeShipment({ method: 'SELF_SHIP' })).toBe(false);
+    expect(describeReturnRefusal({ errors: [{ reason: 'returnNotShippable', message: 'x' }] })).toBe(RETURN_REASON_COPY.returnNotShippable);
   });
 });

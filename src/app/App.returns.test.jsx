@@ -34,6 +34,7 @@ async function at_(path, { me = meResponse() } = {}) {
 async function detail(data = ret(), options) {
   const view = await at_('/returns/ret_1', options);
   view.backend.fallback('GET /stores/s1/returns/ret_1', ok(data));
+  view.backend.fallback('GET /stores/s1/returns/ret_1/shipments', ok([]));
   await screen.findByRole('heading', { level: 1, name: 'Return #1042' }, { timeout: 5000 });
   return view;
 }
@@ -150,5 +151,111 @@ describe('cancel a return', () => {
     backend.on('GET /stores/s1/returns/nope', fail(404, 'NOT_FOUND', 'Return not found'));
     expect(await screen.findByRole('heading', { name: 'Return not found' }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Back to returns' }).getAttribute('href')).toBe('/returns');
+  });
+});
+
+describe('return shipments (TASK-041)', () => {
+  const shipment = (overrides = {}) => ({ id: 'sh1', returnId: 'ret_1', method: 'SELF_SHIP', carrierName: 'Viettel', trackingCode: 'VT123', shippedAt: at, note: 'Box taped', recordedAt: at, ...overrides });
+  const shipments = () => screen.getByRole('region', { name: 'Shipments' });
+  const form = () => within(shipments()).getByRole('form', { name: 'Record return shipment' });
+  const POST = 'POST /stores/s1/returns/ret_1/shipments';
+  const LIST = 'GET /stores/s1/returns/ret_1/shipments';
+
+  it('lists the shipments; a reader with order.read only sees them and the missing code, with no form', async () => {
+    const view = await at_('/returns/ret_1', { me: only('order.read') });
+    view.backend.fallback('GET /stores/s1/returns/ret_1', ok(ret()));
+    view.backend.fallback(LIST, ok([shipment()]));
+    await screen.findByRole('heading', { level: 1, name: 'Return #1042' }, { timeout: 5000 });
+    expect(await within(shipments()).findByText('VT123')).toBeTruthy();
+    expect(within(shipments()).getByText('Buyer ships it themselves')).toBeTruthy();
+    expect(within(shipments()).queryByRole('form', { name: 'Record return shipment' })).toBeNull();
+    expect(within(shipments()).getByText('Recording a shipment needs another permission.').closest('.alert').textContent).toContain('order.manage');
+  });
+
+  it('says so when none is recorded, and records one with trimmed fields (server-confirmed list)', async () => {
+    const { backend } = await detail();
+    expect(await within(shipments()).findByText('No shipment recorded yet')).toBeTruthy();
+    expect(await axeViolations(shipments())).toEqual([]);
+    fireEvent.change(within(form()).getByRole('combobox', { name: 'Method' }), { target: { value: 'SELF_SHIP' } });
+    fireEvent.change(within(form()).getByRole('textbox', { name: /Tracking code/ }), { target: { value: ' VT123 ' } });
+    fireEvent.change(within(form()).getByRole('textbox', { name: /Carrier/ }), { target: { value: 'Viettel' } });
+    backend.on(POST, ok(shipment()));
+    backend.on(LIST, ok([shipment()]));
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await toast('Shipment recorded')).toBeTruthy();
+    expect(backend.last(POST).body).toEqual({ method: 'SELF_SHIP', carrierName: 'Viettel', trackingCode: 'VT123' });
+    expect(await within(shipments()).findByText('VT123')).toBeTruthy();
+    expect((within(form()).getByRole('textbox', { name: /Tracking code/ })).value).toBe(''); // the form starts again
+  });
+
+  it('refuses a bad value before any request', async () => {
+    const { backend } = await detail();
+    await within(shipments()).findByText('No shipment recorded yet');
+    fireEvent.change(within(form()).getByRole('textbox', { name: /Tracking code/ }), { target: { value: 'x'.repeat(101) } });
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await within(form()).findByText('At most 100 characters.')).toBeTruthy();
+    expect(gets(backend, POST)).toEqual([]);
+  });
+
+  it('a replay with a known tracking code says it was already recorded', async () => {
+    const view = await at_('/returns/ret_1');
+    view.backend.fallback('GET /stores/s1/returns/ret_1', ok(ret()));
+    view.backend.fallback(LIST, ok([shipment()]));
+    await screen.findByRole('heading', { level: 1, name: 'Return #1042' }, { timeout: 5000 });
+    await within(shipments()).findByText('VT123');
+    view.backend.on(POST, ok(shipment())); // the backend returns the first shipment
+    fireEvent.change(within(form()).getByRole('textbox', { name: /Tracking code/ }), { target: { value: 'VT123' } });
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await toast('Already recorded')).toBeTruthy();
+  });
+
+  it('a canceled or fully received return offers no form and says why', async () => {
+    await detail(ret({ status: 'canceled' }));
+    expect(await within(shipments()).findByText('This return was canceled, so no shipment can be recorded.')).toBeTruthy();
+    expect(within(shipments()).queryByRole('form', { name: 'Record return shipment' })).toBeNull();
+    cleanup();
+    await detail(ret({ status: 'received' }));
+    expect(await within(shipments()).findByText('This return was fully received, so no shipment can be recorded.')).toBeTruthy();
+  });
+
+  it('409 returnNotShippable explains itself, reloads the return and removes the form', async () => {
+    const { backend } = await detail();
+    await within(shipments()).findByText('No shipment recorded yet');
+    backend.on(POST, fail(409, 'DOMAIN_CONFLICT', 'The return is already canceled', 'returnNotShippable'));
+    backend.on('GET /stores/s1/returns/ret_1', ok(ret({ status: 'canceled' })));
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await toast(`This return is already canceled or fully received, so no shipment can be recorded for it. The return has been refreshed.`)).toBeTruthy();
+    await waitFor(() => expect(within(shipments()).queryByRole('form', { name: 'Record return shipment' })).toBeNull());
+  });
+
+  it('404 says the return is gone from this store', async () => {
+    const { backend } = await detail();
+    await within(shipments()).findByText('No shipment recorded yet');
+    backend.on(POST, fail(404, 'NOT_FOUND', 'Return not found'));
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await toast('This return is no longer in this store. The list has been refreshed.')).toBeTruthy();
+  });
+
+  it('no answer with a tracking code sends the same body again; without one it asks to reload the list first', async () => {
+    const { backend } = await detail();
+    await within(shipments()).findByText('No shipment recorded yet');
+    fireEvent.change(within(form()).getByRole('textbox', { name: /Tracking code/ }), { target: { value: 'T9' } });
+    backend.on(POST, fail(503, 'UNAVAILABLE', 'Down'), ok(shipment({ trackingCode: 'T9' })));
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await within(shipments()).findByText('No answer from the server.')).toBeTruthy();
+    expect(within(form()).getByRole('textbox', { name: /Tracking code/ }).matches(':disabled')).toBe(true);
+    fireEvent.click(within(form()).getByRole('button', { name: 'Send again' }));
+    expect(await toast('Shipment recorded')).toBeTruthy();
+    const [first, second] = gets(backend, POST);
+    expect(second.body).toEqual(first.body);
+
+    backend.on(POST, fail(503, 'UNAVAILABLE', 'Down'));
+    fireEvent.click(within(form()).getByRole('button', { name: 'Record shipment' }));
+    expect(await within(shipments()).findByText(/could add it twice/)).toBeTruthy();
+    const before = gets(backend, LIST).length;
+    fireEvent.click(within(form()).getByRole('button', { name: 'Reload the list' }));
+    await waitFor(() => expect(gets(backend, LIST).length).toBeGreaterThan(before));
+    expect(await within(form()).findByRole('button', { name: 'Record shipment' })).toBeTruthy();
+    expect(gets(backend, POST)).toHaveLength(3); // the reload did not send again
   });
 });

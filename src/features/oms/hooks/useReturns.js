@@ -52,3 +52,32 @@ export function useReturnAccess() {
   const { permissions } = useCurrentStore();
   return { canManage: permissions.includes(Codes.ORDER_MANAGE), canReadOrders: permissions.includes(Codes.ORDER_READ) };
 }
+
+/** The shipments of one return (`order.read`); they are small and ordered oldest first. */
+export function useReturnShipments(storeId, returnId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: orderKeys.list({ kind: 'return-shipments', storeId, returnId }),
+    queryFn: ({ signal }) => api.listReturnShipments(client, storeId, returnId, signal),
+  });
+}
+
+/**
+ * Records one shipment (`order.manage`). Server-confirmed: the list is refreshed from the backend. A 404 or 409 means
+ * the return changed (canceled, received, moved), so the return is read again too.
+ */
+export function useRecordShipment(storeId, ret) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  const refresh = (alsoReturn) => {
+    queryClient.invalidateQueries({ queryKey: orderKeys.list({ kind: 'return-shipments', storeId, returnId: ret.id }) });
+    if (alsoReturn) queryClient.invalidateQueries({ queryKey: orderKeys.detail({ kind: 'return', id: ret.id }) });
+  };
+  return useMutation({
+    mutationFn: (body) => api.recordReturnShipment(client, storeId, ret.id, body),
+    onSuccess: () => refresh(false),
+    onError: (error) => {
+      if (STALE.has(error?.kind)) refresh(true);
+    },
+  });
+}

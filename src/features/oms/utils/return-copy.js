@@ -103,3 +103,46 @@ export function describeReturnStale(error) {
   const text = returnReasonOf(error) ? describeReturnRefusal(error) : error?.message || 'The return changed in the meantime.';
   return `${text} The return has been refreshed.`;
 }
+
+// Staff-recorded return shipments (TASK-041, store E08-T06-C).
+export const SHIPMENT_METHODS = [
+  { value: 'BUYER_DROP_OFF', label: 'Buyer drops it off' },
+  { value: 'SELF_SHIP', label: 'Buyer ships it themselves' },
+];
+export const SHIPMENT_METHOD_LABEL = Object.fromEntries(SHIPMENT_METHODS.map((m) => [m.value, m.label]));
+export const SHIPMENT_LIMITS = { carrierName: 100, trackingCode: 100, note: 500 };
+
+RETURN_REASON_COPY.returnNotShippable = 'This return is already canceled or fully received, so no shipment can be recorded for it.';
+
+/** A shipment can be recorded while the return is open (not canceled, not fully received). */
+export function mayRecordShipment(ret) {
+  return Boolean(ret) && ret.status !== ReturnStatus.CANCELED && ret.status !== ReturnStatus.RECEIVED;
+}
+
+const trimmed = (value) => String(value ?? '').trim();
+
+/**
+ * Checks the shipment form (`method`, `carrierName`, `trackingCode`, `shippedAt` as a `datetime-local` value, `note`) and
+ * builds the body: blank optional fields are left out, `shippedAt` goes as an instant. Resolves { body, errors }.
+ */
+export function checkShipment(values) {
+  const errors = {};
+  if (!SHIPMENT_METHOD_LABEL[values.method]) errors.method = 'Choose how the goods are sent back.';
+  for (const [field, max] of Object.entries(SHIPMENT_LIMITS)) {
+    if (trimmed(values[field]).length > max) errors[field] = `At most ${max} characters.`;
+  }
+  let shippedAt = null;
+  if (trimmed(values.shippedAt)) {
+    const date = new Date(values.shippedAt);
+    if (Number.isNaN(date.getTime())) errors.shippedAt = 'Enter a valid date and time.';
+    else shippedAt = date.toISOString();
+  }
+  if (Object.keys(errors).length) return { body: null, errors };
+  const body = { method: values.method };
+  for (const field of ['carrierName', 'trackingCode', 'note']) if (trimmed(values[field])) body[field] = trimmed(values[field]);
+  if (shippedAt) body.shippedAt = shippedAt;
+  return { body, errors };
+}
+
+/** Whether recording `body` again after an unknown outcome is harmless: only a tracking code makes a replay a no-op. */
+export const isReplaySafeShipment = (body) => Boolean(body?.trackingCode);
