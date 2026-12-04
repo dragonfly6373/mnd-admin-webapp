@@ -29,7 +29,7 @@ test('warehouse stock: choose a location, read the levels, adjust with the keybo
   await picker.focus();
   await picker.selectOption('loc1');
   await expect(page.getByRole('rowheader', { name: /CUP-1/ })).toBeVisible();
-  await expect(page.getByText('Over-reserved')).toBeVisible();
+  await expect(page.getByText('Over-reserved', { exact: true })).toBeVisible();
   expect(asked[0]).toBe('loc1');
   await noSidewaysScroll(page);
   await page.screenshot({ path: testInfo.outputPath('stock.png'), fullPage: true });
