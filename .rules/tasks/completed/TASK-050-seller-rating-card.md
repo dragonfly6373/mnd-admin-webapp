@@ -21,3 +21,6 @@ A read-only card "Seller rating" on `/settings/store` for every member who can o
 
 ## Verified (run 24)
 - vitest: `src/app/App.storeconfig.test.jsx` (+3), `App.store-kind`, `src/features/storeconfig` (incl. `rating-summary.test.js`): 8 files, 67 tests pass; `npm run lint` clean; `npm run build` passes. `e2e/store-settings.spec.js` and `e2e/store-kind.spec.js --list`: 16 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Host gate evidence (orchestrator, 2026-12-04)
+FULL host gate at `d83180a` (`main` = `sandbox/main`): lint clean, vitest 1026/1026 (133 files), build clean, stubbed Playwright 178/178 (`logs/host-gate-admin-full-d83180a.log`). The first scoped gate at `b562bbe` was red on two test issues (route-table test lacked `/settings/team`; `e2e/order-messages.spec.js` lacked the `GET /stores/s1/sales-channels` stub), fixed in `d83180a`.

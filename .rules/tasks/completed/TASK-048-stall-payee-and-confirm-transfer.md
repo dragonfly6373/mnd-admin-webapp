@@ -22,10 +22,10 @@
 - `OrderPayments.jsx`: a collection with provider `vietqr_direct`, `codStatus` `PENDING_COLLECTION` and not canceled gets "Confirm transfer received" for `payment.manage`, behind a `ConfirmDialog` that says a wrong confirmation releases goods. A replay whose capture id is already on screen reads "Already confirmed"; 403/404/409 and a lost answer have their own wording by status. The generic manual Capture button is not offered for a direct transfer. Provider name "Bank transfer (VietQR)"; the status label "Awaiting transfer" / "Transfer received".
 
 ## ASSUMPTION (needs user confirmation)
-- The bank list is the store's bundled 20-bank list copied into `utils/payee-form.js` (no read route); keep it equal to the store's `napas-banks.json`. The user's input summary named VietQR short ids (`vcb`, `mb`…), but the store's contract takes the 6-digit NAPAS BIN, so the BIN is what is sent (the picker shows the short name and BIN). `utils/payee-form.js`.
-- The holder name accepts letters and spaces only after normalization (the store accepts any 1..50 characters). `utils/payee-form.js` `ACCOUNT_NAME`.
+- The bank list is the store's bundled 20-bank list copied into `utils/payee-form.js`; keep it equal to the store's `napas-banks.json`. The BIN is what is sent. Confirmed by user decision 2026-12-04 (`.rules/input/ADMIN-DECISION-2026-12-04-run24-questions.md`). Keep the copied list; ask the store for a read route only if it grows.
+- The holder name accepts letters and spaces only after normalization. CONFIRMED, user decision 2026-12-04 (matches the VietQR input: uppercase, no diacritics).
 - Direct transfers are confirmed only through "Confirm transfer received": the manual Capture button is hidden for `vietqr_direct`. `OrderPayments.jsx`.
-- The payee page is not limited to stalls (the store does not restrict the kind); only the stall profile link is stall-only. `route-table.js`.
+- The payee page is open to `payment.manage` holders in any store; the link stays on the stall profile. CONFIRMED, user decision 2026-12-04.
 - The confirm dialog is added as the user asked; the orchestrator's ASSUMPTION list for TASK-044 (no dialog on "Check with the provider") stays open.
 
 ## Verification
@@ -33,3 +33,6 @@ Unit tests (normalization, bank list, API, copy), app tests (form, step-up, 400 
 
 ## Verified (run 24)
 - vitest: `src/features/payment`, `src/features/localmarket`, `src/app/App.payee.test.jsx` (new, 8), `App.payments` (+5), `App.localmarket` (+2 link checks), `App.orders`, `tests/architecture`: 14 files, 128 tests pass; `npm run lint` clean; `npm run build` passes. `e2e/stall-payee.spec.js --list`: 2 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Host gate evidence (orchestrator, 2026-12-04)
+FULL host gate at `d83180a` (`main` = `sandbox/main`): lint clean, vitest 1026/1026 (133 files), build clean, stubbed Playwright 178/178 (`logs/host-gate-admin-full-d83180a.log`). The first scoped gate at `b562bbe` was red on two test issues (route-table test lacked `/settings/team`; `e2e/order-messages.spec.js` lacked the `GET /stores/s1/sales-channels` stub), fixed in `d83180a`.

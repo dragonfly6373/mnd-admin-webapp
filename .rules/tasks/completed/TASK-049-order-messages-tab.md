@@ -22,9 +22,12 @@
 - Reply box: live "n / 1000 characters" (trimmed length, as the store counts), blank or over-limit refused before sending, `order.manage` only (otherwise a view-only notice). Refusals by stable `errors[].reason` (`orderClosed`, `conversationNotStarted`, `rateLimited`, `invalidText`), then status. A send has no idempotency key, so after an unknown outcome the thread is reloaded and the button says "Send again" with a warning to check first.
 
 ## ASSUMPTION (needs user confirmation)
-- The Messages tab is shown to every `order.read` holder, with no check that a conversation exists (the tab itself explains an empty state). `OrderShell.jsx`.
+- The Messages tab is always shown to `order.read` holders; the empty state explains itself. CONFIRMED, user decision 2026-12-04.
 - A message's sender is shown only as Buyer or Seller (the store returns no identity). `OrderMessages.jsx`.
 - The Messages tab makes the order tab row one item longer; its fit at phone width is checked by the host Playwright run (`e2e/order-messages.spec.js`).
 
 ## Verified (run 24)
 - vitest: `src/app/App.order-messages.test.jsx` (new, 10), `src/features/oms` (+2 files), `App.orders`, `App.payments`, `App.fulfillments`, `App.returns`: 14 files, 126 tests pass; `npm run lint` clean; `npm run build` passes. `e2e/order-messages.spec.js --list`: 2 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Host gate evidence (orchestrator, 2026-12-04)
+FULL host gate at `d83180a` (`main` = `sandbox/main`): lint clean, vitest 1026/1026 (133 files), build clean, stubbed Playwright 178/178 (`logs/host-gate-admin-full-d83180a.log`). The first scoped gate at `b562bbe` was red on two test issues (route-table test lacked `/settings/team`; `e2e/order-messages.spec.js` lacked the `GET /stores/s1/sales-channels` stub), fixed in `d83180a`.

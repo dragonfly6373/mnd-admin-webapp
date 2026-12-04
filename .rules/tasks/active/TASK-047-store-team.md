@@ -29,3 +29,9 @@
 
 ## Verified (run 24, slice 1)
 - vitest: `src/app/App.team.test.jsx` (new, 5), `App.routes` (nav list now includes Team), `App.shell*`, `App.storeconfig`, `App.store-kind`, `tests/architecture`: 6 files, 86 tests pass; `npm run lint` clean; `npm run build` passes. `e2e/team.spec.js --list`: 2 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Decision (user, 2026-12-04)
+Team shows member user ids only (no display name or email) until a profile read safe for store owners exists. The members read is being built in store run 48; do not build against it yet.
+
+## Host gate evidence (orchestrator, 2026-12-04)
+FULL host gate at `d83180a` (`main` = `sandbox/main`): lint clean, vitest 1026/1026 (133 files), build clean, stubbed Playwright 178/178 (`logs/host-gate-admin-full-d83180a.log`). The first scoped gate at `b562bbe` was red on two test issues (route-table test lacked `/settings/team`; `e2e/order-messages.spec.js` lacked the `GET /stores/s1/sales-channels` stub), fixed in `d83180a`.
