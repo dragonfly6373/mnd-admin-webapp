@@ -14,6 +14,7 @@ Updated in autopilot run 24 (2026-12-04) against store `main` `d638b9e4`, IAM `d
 | [TASK-032](active/TASK-032-platform-roles.md) platform roles | built; remaining: live cutover host-only | Turn `VITE_IAM_ROUTES_LIVE` on once the gateway routes `/api/system/iam/**` (decision 25) |
 | [TASK-034](active/TASK-034-survey-authoring-editor.md) survey authoring editor | built | User confirmation of the open ASSUMPTIONs |
 | [TASK-037](active/TASK-037-saved-list-views.md) saved list views | built (first slice, rollout) | Q4 B: bookings and fulfillments rolled out (TASK-051); columns, layout zones and named views are not wanted for now |
+| [TASK-047](active/TASK-047-store-team.md) Team (roles, members, invitations) | slice 1 (roles, read only) built | Members list (ADMIN-REQ store-role-holders), then writes and invitations after the IAM cutover |
 
 ## Done (completed/)
 
@@ -34,6 +35,5 @@ TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033
 | [TASK-043](backlog/TASK-043-publishable-api-keys.md) publishable API keys | Proposed (autopilot) | nothing (store E02-T19 built) | store `d638b9e4` |
 | [TASK-045](backlog/TASK-045-variant-diagnostics.md) variant sellability diagnostics | Proposed (autopilot) | nothing (store E04-T11 built) | store `d638b9e4` |
 | [TASK-046](backlog/TASK-046-reconciliation-worklist.md) payments awaiting reconciliation | Blocked | store route (`STORE-ANSWER-2026-12-04-reconciliation-worklist.md`) | Q6 C |
-| [TASK-047](backlog/TASK-047-store-team.md) Team (roles, members, invitations) | Approved; read slice now, writes after the IAM cutover | holders read (ADMIN-REQ), cutover | Q1 A |
 
 Region and tax-rate writes are deferred (Q7 C, regions stay read only).

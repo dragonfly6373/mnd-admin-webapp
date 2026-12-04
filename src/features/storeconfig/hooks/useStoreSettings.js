@@ -2,6 +2,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { StepUpAction, useStepUp } from '@features/iam';
 import * as api from '../api/store-api.js';
+import { listStoreRoles } from '../api/team-api.js';
 
 const { storeconfigKeys } = api;
 const REGIONS_STALE_MS = 5 * 60_000;
@@ -108,5 +109,15 @@ export function useRatingSummary(storeId) {
   return useQuery({
     queryKey: ['storeconfig', 'rating-summary', storeId],
     queryFn: ({ signal }) => api.fetchRatingSummary(client, storeId, { signal }),
+  });
+}
+
+/** The store's roles with their permission codes (TASK-047 slice 1): `store.roles.manage` or `store.roles.grant`. */
+export function useStoreRoles(storeId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: ['storeconfig', 'roles', storeId],
+    queryFn: ({ signal }) => listStoreRoles(client, storeId, signal),
+    enabled: Boolean(storeId),
   });
 }

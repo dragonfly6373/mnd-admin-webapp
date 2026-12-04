@@ -197,6 +197,8 @@ export const protectedRoutes = Object.freeze([
   settings('/settings/store', 'Store', Access.SESSION, { icon: 'store-cog-outline', nav: 'Settings' }),
   settings('/settings/regions', 'Regions', Access.SESSION, { icon: 'earth', nav: 'Settings' }),
   settings('/settings/sales-channels', 'Sales channels', Access.SESSION, { icon: 'storefront-outline', nav: 'Settings' }),
+  // Team (TASK-047 slice 1, backend ADR-028): roles and their permissions, read only; the read needs a roles code.
+  settings('/settings/team', 'Team', Access.any(Access.store('store.roles.manage'), Access.store('store.roles.grant')), { icon: 'account-group-outline', nav: 'Settings' }),
   // Customer field policy (TASK-010, backend E06-T12 OD6): read with customer.read in the store or the platform code,
   // which alone edits it (with STORE_SETTINGS_CHANGE step-up).
   settings('/settings/customer-fields', 'Customer fields', CUSTOMER_FIELD_POLICY, { icon: 'account-eye-outline', nav: 'Settings' }),

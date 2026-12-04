@@ -72,3 +72,4 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 **Autopilot run 24, TASK-049:** order Messages tab (seller chat, `order.read` reads, `order.manage` sends) built over store E21-T02; `ADMIN-REQ-2026-12-04-order-conversation-by-order` sent; host e2e pending.
 **Autopilot run 24, TASK-050:** seller rating card on the store settings page (store E16-T07); host e2e pending.
 **Autopilot run 24, TASK-051:** saved views rolled out to bookings and fulfillments (status only); payments has no list screen (parked); host e2e pending.
+**Autopilot run 24, TASK-047 slice 1:** store Team page (roles and permissions, read only) at `/settings/team`; `ADMIN-REQ-2026-12-04-store-role-holders` sent; writes and invitations wait for the IAM cutover; host e2e pending.

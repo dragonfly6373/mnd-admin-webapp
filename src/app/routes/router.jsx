@@ -12,7 +12,7 @@ import {
   RequireSession,
   SignInPage,
 } from '@features/iam';
-import { RegionsPage, SalesChannelsPage, StoreSettingsPage } from '@features/storeconfig';
+import { RegionsPage, SalesChannelsPage, StoreSettingsPage, TeamPage } from '@features/storeconfig';
 import { OperationalLayout, SettingsLayout } from '../layouts/OperationalLayout.jsx';
 import { NotFoundPage, RootErrorPage, RouteErrorPage } from '../pages/RouteErrorPage.jsx';
 import { UnavailablePage } from '../pages/UnavailablePage.jsx';
@@ -134,6 +134,7 @@ const pageComponents = {
   '/settings/store': StoreSettingsPage,
   '/settings/regions': RegionsPage,
   '/settings/sales-channels': SalesChannelsPage,
+  '/settings/team': TeamPage,
 };
 
 function protectedElement(entry) {
