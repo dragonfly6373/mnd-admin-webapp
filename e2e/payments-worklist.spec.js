@@ -40,9 +40,8 @@ test('a row is checked with the provider and the list is read again', async ({ p
   await noSidewaysScroll(page);
 });
 
-// TASK-053 (store E07-T35): the kind filter is sent only for capture or refund, resets the page and shows the filtered total.
-test('the operation filter asks the store for one kind and shows its total', async ({ page, backend }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'desktop only (task brief)');
+// TASK-053 (store E07-T35), desktop and mobile (run 28): the kind filter is sent only for capture or refund, resets the page and shows the filtered total.
+test('the operation filter asks the store for one kind and shows its total', async ({ page, backend }) => {
   const asked = [];
   backend.on('GET /stores/s1/payment-reconciliation-worklist', async (request) => {
     const kind = new URL(request.url()).searchParams.get('operationKind');

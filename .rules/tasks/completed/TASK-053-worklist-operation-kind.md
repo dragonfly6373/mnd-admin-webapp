@@ -16,3 +16,6 @@
 
 ## Verified (run 27)
 - vitest: `worklist-kind.test.js` (2), `payment-api.test.js` (+1), `App.payments` (+3: query and URL round trip with page reset, unknown value is All, empty wording), `App.saved-views`, `App.routes`: 53 + 41 pass; `npm run lint` clean; `npm run build` passes. `e2e/payments-worklist.spec.js --list`: new desktop-only case (4 cases listed per project set); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Host gate (run 28 evidence)
+Host scoped gate at `c39c79b`: lint, vitest 553/553, build, Playwright 11/11 + 1 mobile skip by design (log `logs/host-gate-admin-scoped-c39c79b.log`, exit=0). Decision (user, run 28): the kind filter is NOT part of the saved view (ASSUMPTION confirmed). The kind-filter Playwright case now also runs on the mobile project (the desktop-only skip was removed; the desktop case is green on the host); mobile run: host-only.

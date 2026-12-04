@@ -8,3 +8,6 @@
 
 ## Verified (run 27)
 `npx eslint e2e` clean; `npx playwright test e2e/channel-region.spec.js --list`: 6 tests. Not run: SKIPPED: host-only (Playwright browsers and dev server). Risk to check on the host first: the step-up retry resending the same body, and the row locator (`row` filtered by its `rowheader`).
+
+## Host gate (run 28 evidence)
+Host scoped gate at `c39c79b`: lint, vitest 553/553, build, Playwright 11/11 + 1 mobile skip by design (log `logs/host-gate-admin-scoped-c39c79b.log`, exit=0). The spec ran green on the host. Full suite: not run (scoped per testing plan).
