@@ -1,6 +1,6 @@
 # TASK-040: Stall flat self-delivery fee setting
 
-- **Status:** Completed (autopilot run 22, 2026-12-04). Host e2e pending.
+- **Status:** Completed (autopilot run 22, 2026-12-04). PASSED host scoped gate at 113aa2f (orchestrator, 2026-12-04).
 - **Source:** store-api run 44 / ADR-093 (user decision S3a, 2026-12-04); `/mnd-store-api/.rules/adr/093-stall-flat-self-delivery-fee.md`; `/contracts/market-notes/STORE-NOTE-2026-12-04-stall-self-delivery-fee.md`.
 - **Contract:** `PATCH /stores/{storeId}/local-market/stall` accepts `selfDeliveryFee` (integer VND, 0 to 1,000,000, `localmarket.manage`); `GET` returns it.
 
@@ -14,3 +14,7 @@
 
 ## Verified
 - vitest (localmarket folder + `App.localmarket.test.jsx`): 6 files, 42 tests pass; `npm run lint` clean; `npm run build` passes; `e2e/localmarket.spec.js --list` shows the new spec for desktop and mobile. Live specs: SKIPPED: host-only (live suite). Playwright run: host-only. Full suite: not run (scoped per testing plan).
+
+## Host evidence and decision (run 23)
+- PASSED host scoped gate at `113aa2f` (orchestrator, 2026-12-04): lint clean, vitest 461/461, build clean, `e2e/localmarket.spec.js` 14/14 (`logs/host-gate-admin-scoped-113aa2f.log`).
+- User decision 2026-12-04 (store ADR-047 section 6): the store's daily stall fee override stays on `platform.localmarket.manage`. Checked: the platform fee actions (top-up, adjust, daily fee setting; `StallFeeDialog` opened from `StallReviewPage`) live on `/system/local-market/stalls`, whose route is `Access.platform('platform.localmarket.manage')` (`LOCALMARKET_PLATFORM`, `route-table.js`). No change needed. The new flat self-delivery fee is a different setting and stays on the store code `localmarket.manage`.

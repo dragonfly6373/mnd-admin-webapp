@@ -260,3 +260,6 @@ At `b50f495` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --
 
 ## Run 17: returns
 Staff return routes exist now (store-api `44361314`); the admin screens are built in [TASK-038](../completed/TASK-038-order-returns-inspection.md). Claims (E08-T04), labels (E09-T05) and shipping-option writes (E09-T09) stay blocked.
+
+## Input intake (run 23, 2026-12-04)
+`.rules/input/ORCH-NOTE-2026-12-04-return-shipments-contact-phones.md` (copied from `/contracts/admin-notes/`) announces staff-recorded return shipments (store E08-T06-C, user decision S2) and masked customer contact phones (store E06-T09, S7). Built as TASK-041 and TASK-042.
