@@ -7,6 +7,9 @@ import { axeViolations, expect, meResponse, noSidewaysScroll, ok, test } from '.
 const ISSUER = 'https://iam.test';
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const ACCESS_TOKEN = `${b64({ alg: 'RS256' })}.${b64({ sub: 'iam-user-1', aud: ['store-api', 'admin-web'], exp: Math.floor(Date.now() / 1000) + 900 })}.sig`;
+// The real IAM returns an ID token for the openid scope; oidc-client-ts refuses a token response without one.
+const now = () => Math.floor(Date.now() / 1000);
+const ID_TOKEN = `${b64({ alg: 'RS256' })}.${b64({ iss: 'https://iam.test', sub: 'iam-user-1', aud: 'admin-web', iat: now(), exp: now() + 900 })}.sig`;
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 
 /** The issuer, answered in the browser: discovery, the authorize redirect straight back to the app, the token exchange. */
@@ -32,7 +35,7 @@ async function stubIssuer(page, seen) {
       seen.token = request.postData();
       return route.fulfill({
         status: 200, headers: CORS, contentType: 'application/json',
-        body: JSON.stringify({ access_token: ACCESS_TOKEN, token_type: 'Bearer', expires_in: 900, scope: 'openid email profile' }),
+        body: JSON.stringify({ access_token: ACCESS_TOKEN, id_token: ID_TOKEN, token_type: 'Bearer', expires_in: 900, scope: 'openid email profile' }),
       });
     }
     return route.fulfill({ status: 404, headers: CORS });
