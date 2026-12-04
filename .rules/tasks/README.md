@@ -14,7 +14,7 @@ Updated in autopilot run 25 (2026-12-04) against store `main` `d638b9e4`, IAM `d
 | [TASK-032](active/TASK-032-platform-roles.md) platform roles | built; remaining: live cutover host-only | Turn `VITE_IAM_ROUTES_LIVE` on once the gateway routes `/api/system/iam/**` (decision 25) |
 | [TASK-034](active/TASK-034-survey-authoring-editor.md) survey authoring editor | built | User confirmation of the open ASSUMPTIONs |
 | [TASK-037](active/TASK-037-saved-list-views.md) saved list views | built (first slice, rollout) | Q4 B: bookings and fulfillments rolled out (TASK-051); columns, layout zones and named views are not wanted for now |
-| [TASK-047](active/TASK-047-store-team.md) Team (roles, members, invitations) | slice 1 (roles, read only) built | Members list (ADMIN-REQ store-role-holders), then writes and invitations after the IAM cutover |
+| [TASK-047](active/TASK-047-store-team.md) Team (roles, members, invitations) | slice 1 (roles) and members list (user ids, run 26) built | Writes and invitations after the IAM cutover |
 
 ## Done (completed/)
 

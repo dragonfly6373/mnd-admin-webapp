@@ -3,6 +3,7 @@ import { AccessDeniedPage } from '@features/iam';
 import { RequireStore } from '../components/RequireStore.jsx';
 import { useCurrentStore } from '../hooks/store-context.js';
 import { useStoreRoles } from '../hooks/useStoreSettings.js';
+import { groupMembers, hasHolders } from '../utils/team-members.js';
 
 export const TEAM_CODES = Object.freeze(['store.roles.manage', 'store.roles.grant']);
 
@@ -11,13 +12,28 @@ function Roles({ storeId }) {
   const allowed = TEAM_CODES.some((code) => permissions.includes(code));
   // No request without a code the backend accepts for the read (it answers 403 otherwise).
   const roles = useStoreRoles(allowed ? storeId : null);
+  const members = groupMembers(roles.data ?? []);
   if (!allowed || roles.error?.kind === 'forbidden') return <AccessDeniedPage />;
   return (
     <div className="stack">
-      <p className="text-muted">The roles of this store and the permissions each one grants. This view is read only.</p>
-      <Alert tone="info" title="Members are not shown yet.">
-        The backend lists roles and their permissions but not who holds them, and it has no members list. Granting roles, creating roles and invitations come after the identity service takes over these routes.
-      </Alert>
+      <p className="text-muted">The people who hold a role in this store, and the permissions each role grants. This view is read only.</p>
+      {roles.data && !hasHolders(roles.data) && roles.data.length > 0 && (
+        <Alert tone="info" title="Members are not shown.">The server did not say who holds each role.</Alert>
+      )}
+      {hasHolders(roles.data ?? []) && (
+        <DataTable
+          caption="Store members"
+          columns={[
+            { id: 'user', header: 'User ID', rowHeader: true, cell: (m) => <code className="text-mono">{m.userId}</code> },
+            { id: 'roles', header: 'Roles', cell: (m) => m.roles.map((r) => r.name).join(', ') },
+          ]}
+          rows={members}
+          getRowId={(m) => m.userId}
+          getRowLabel={(m) => `member ${m.userId}`}
+          empty={<EmptyState title="No members"><p className="text-muted">Nobody holds a role in this store yet.</p></EmptyState>}
+        />
+      )}
+      <p className="text-muted">Members are shown by user ID only. Granting roles, creating roles and invitations come after the identity service takes over these routes.</p>
       <DataTable
         caption="Store roles"
         columns={[

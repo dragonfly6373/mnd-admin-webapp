@@ -1,6 +1,6 @@
 # TASK-047: Team (store roles, members, invitations)
 
-- **Status:** Active (autopilot run 24, 2026-12-04; user decision Q1 A). Slice 1 (roles, read only) built and verified; slices 2 and 3 and the members list are blocked (see Blockers). Host e2e pending for slice 1.
+- **Status:** Active (autopilot run 24/26, 2026-12-04; user decision Q1 A). Slice 1 (roles, read only) and the members list (run 26) built and verified; slices 2 and 3 are blocked on the IAM cutover (see Blockers). Host e2e pending for slice 1.
 - **Priority:** P3
 - **Depends on:** TASK-020 (current store), TASK-032 (platform roles; same step-up and `iamRoutesLive()` conventions), IAM cutover for writes.
 - **Source:** `StoreRoleController` (`/iam/stores/{storeId}/roles…`), `InviteController` (`/invites`), `StoreRoleService`; store route matrix E10-T01 (all `IAM_AUTHENTICATED`, the service checks the permission).
@@ -20,8 +20,13 @@
 - `storeconfig`: `api/team-api.js` (`GET /iam/stores/{storeId}/roles`), `useStoreRoles`, `pages/TeamPage.jsx` at `/settings/team` (lazy export in `storeconfig/index.js`; the roles read lives next to `RequireStore` and the store context to avoid an iam to storeconfig import cycle). Listed in the Settings navigation; access `store.roles.manage` OR `store.roles.grant` (what `StoreRoleService#listRoles` requires: verified in the store source). No request without one of the codes; 403 is the access-denied state.
 - Shows each role's name, code, description and its permission codes (expandable). An alert says members are not shown yet and why.
 
+## Members list built (run 26, store E02-T37 answer `STORE-ANSWER-2026-12-04-store-role-holders`)
+- `GET /iam/stores/{storeId}/roles` now carries `holderUserIds` (user ids, sorted, not paged). `utils/team-members.js` (`groupMembers`, `hasHolders`) groups them client-side; `TeamPage.jsx` shows a "Store members" table (user ID, roles) above the roles table. No names (user decision). Empty state "No members"; an answer without the field (older backend) shows "Members are not shown.".
+- Verified: vitest `team-members.test.js` (3), `App.team` (6), `src/features/storeconfig`, `App.routes`: 55 pass; lint clean; `e2e/team.spec.js --list` 2 cases (host-only run; the member table with a 26-char user id at phone width is unchecked here). Full suite: not run (scoped per testing plan).
+- ASSUMPTION: holders are not paged (store answer assumes a handful of staff per role). `TeamPage.jsx`.
+
 ## Blockers
-- **Members list:** the role view has no holders and no members route exists. Request sent: `/contracts/backend-requests/ADMIN-REQ-2026-12-04-store-role-holders.md` (a `holderUserIds` field or `GET …/members`).
+- **Members list:** resolved (above); request `ADMIN-REQ-2026-12-04-store-role-holders` answered.
 - **Slice 2 (role writes, grant/revoke) and slice 3 (invitations):** wait for the IAM cutover (decision 25) as the user decided; they also need the holders read to be useful. `POST /invites` field names are to be read from `InviteController` when slice 3 starts.
 
 ## ASSUMPTION (needs user confirmation)
