@@ -28,6 +28,9 @@ export function readOidcConfig(env = import.meta.env, origin = globalThis.locati
     scope,
     redirectUri: `${origin}/auth/callback`,
     devMode: Boolean(env.DEV),
+    // TASK-059: IAM access-token sign-in. The same build switch as the IAM routes (VITE_IAM_ROUTES_LIVE, checklist 10.1)
+    // plus a configured issuer. Off: the ID token goes to store-api POST /auth/login as before.
+    iamAccessToken: iamRoutesLive(env) && Boolean(issuer && clientId),
   };
 }
 

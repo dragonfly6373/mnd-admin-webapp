@@ -29,15 +29,20 @@ const HAS_SESSION = new Set([SessionStatus.AUTHENTICATED, SessionStatus.INVITE_P
 const MAX_TIMER_MS = 2_147_483_647; // setTimeout overflows past ~24.8 days
 const INVITE_PATH = '/accept-invite';
 
-/** Expiry of a JWT from its `exp` claim, as an ISO string; null when it cannot be read. */
-export function jwtExpiry(token) {
+/** One claim of a JWT payload (not verified: display and timers only); null when it cannot be read. */
+export function jwtClaim(token, name) {
   try {
     const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const { exp } = JSON.parse(atob(payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '=')));
-    return Number.isFinite(exp) ? new Date(exp * 1000).toISOString() : null;
+    return JSON.parse(atob(payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '=')))[name] ?? null;
   } catch {
     return null;
   }
+}
+
+/** Expiry of a JWT from its `exp` claim, as an ISO string; null when it cannot be read. */
+export function jwtExpiry(token) {
+  const exp = jwtClaim(token, 'exp');
+  return Number.isFinite(exp) ? new Date(exp * 1000).toISOString() : null;
 }
 
 const initialState = Object.freeze({
@@ -202,6 +207,17 @@ export function createSessionStore({
         returnTo = safeReturnPath(result.state?.returnTo);
         setInvite(result.state?.inviteToken);
         replaceUrl(returnTo);
+        if (result.accessToken) {
+          // IAM path (TASK-059): the IAM access token is the session bearer; no POST /auth/login, no MFA/device steps here
+          // (IAM runs them inside its own authorization flow).
+          clearSession();
+          establish({
+            authIdentityId: jwtClaim(result.accessToken, 'sub'),
+            token: result.accessToken,
+            expiresAt: result.expiresAt ?? jwtExpiry(result.accessToken),
+          });
+          return;
+        }
         await loginWithIdToken(result.idToken);
         return;
       }

@@ -1,0 +1,27 @@
+# TASK-059: Admin sign-in on the IAM access token (cutover Q3b)
+
+- **Status:** Completed (autopilot run 30, 2026-12-04; brief approved under autopilot). Playwright run and the real cutover are host-only.
+- **Priority:** P1
+- **Depends on:** TASK-004 (session), TASK-032 (the `VITE_IAM_ROUTES_LIVE` switch); `.rules/input/ADMIN-DECISION-2026-12-04-cutover-signin-warehouse.md` (Q2, Q3b); IAM checklist `E07-CUTOVER_REHEARSAL_CHECKLIST.md` §10.1, §5.4, §12.1.
+
+## Brief (approved under autopilot)
+After the IAM switch the admin app signs in with Authorization Code + PKCE (client `admin-web`) at the IAM issuer and uses the IAM ACCESS token as the bearer for store-api and the IAM routes. `POST /auth/login` (ID token, one audience) is not on the IAM path. Behind the existing cutover switch; switch OFF is unchanged. Tokens in memory only. The admin client does not self-register (Q2): nothing to build for that.
+
+## Which switch, and why
+`VITE_IAM_ROUTES_LIVE` is reused (no new variable). Checklist 10.1 names exactly `VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID=admin-web`, `VITE_OIDC_SCOPE` and `VITE_IAM_ROUTES_LIVE=true` for the admin app, so a second switch would be a step the operator is not told about. The flag already means "the IAM cutover is done for this build" (gateway routes to IAM, TASK-032), and the access-token sign-in is the same cutover. Rule: `readOidcConfig().iamAccessToken = iamRoutesLive() && issuer && clientId`. Switch ON without an issuer (dev build only) keeps the dev "paste an ID token" form, which still posts `/auth/login`; a production build without an issuer says sign-in is not configured, as before.
+
+## Built
+- `env.js`: `iamAccessToken` in the OIDC config.
+- `id-token-sources.js`: `createIamAccessTokenSource` (same `UserManager`: code + PKCE, user store in memory, state in sessionStorage only for the round trip). `completeSignIn` returns `{ accessToken, expiresAt, state }` and removes the user from the library. `createIdTokenSource` picks it when `iamAccessToken` is on.
+- `session-store.js`: a callback that yields an access token establishes the session directly (`authIdentityId` = the token's `sub`, expiry from the library or the `exp` claim, timer as before). No `POST /auth/login`, no MFA or device steps (IAM runs them in its own flow). `jwtClaim` added; the token is never in the snapshot, URL, storage or logs.
+- `/iam/me`: unchanged. Checklist 5.4: `/api/iam/me` stays on store-api and accepts the IAM access token (Q3b: `aud` includes `store-api`). Platform routes under `/api/system/iam/**` use the same client and bearer. A 403 `STEP_UP_REQUIRED` from IAM still opens the step-up dialog (TASK-032).
+- `Dockerfile`: `ARG VITE_IAM_ROUTES_LIVE` was missing, so the operator could not set the switch in the image build that checklist 10.1 asks for; added.
+- Playwright: `playwright.config.js` starts a second dev server (port 5198) with the issuer, `admin-web` and the switch ON; projects `iam-desktop` / `iam-mobile` run only `e2e/iam-signin.spec.js` (issuer stubbed in the browser), the other projects ignore it.
+
+## ASSUMPTIONS (need user confirmation)
+- No refresh token and no silent renewal: when the IAM access token ends the session expires and the person signs in again (the system app's rotating refresh token, checklist 10.2 D1, is not asked for the admin app in 10.1). `id-token-sources.js` `createIamAccessTokenSource`.
+- Sign-out is local only (clears memory); it does not revoke at IAM or call `<ISSUER>/connect/logout` (checklist D6 lists that for the system app). `session-store.js` `logout`.
+- The scope is the existing `VITE_OIDC_SCOPE` (default `openid email profile`), as checklist 10.1 says; no extra audience parameter is sent.
+
+## Verified (run 30)
+`npm run lint` clean; `npm run build` passes. vitest (`src/common/config`, `src/features/iam`, 7 files, 66 tests) pass: session store IAM path (no `/auth/login` call, bearer is the access token, expiry timer, logout), source selection and exchange, config flag. Switch OFF: the existing session-store and source tests pass unchanged, and `e2e/auth.spec.js` (dev form, `POST /auth/login`) is untouched. `npx playwright test --list e2e/iam-signin.spec.js`: 2 tests (iam-desktop, iam-mobile); Playwright run: SKIPPED: host-only (browsers). Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).

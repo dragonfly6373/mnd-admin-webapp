@@ -333,3 +333,41 @@ describe('jwtExpiry', () => {
     expect(jwtExpiry(fakeJwt({ sub: 'no-exp' }))).toBeNull();
   });
 });
+
+describe('session store: IAM access-token sign-in (TASK-059, switch ON)', () => {
+  const accessToken = fakeJwt({ sub: 'iam-user-1', aud: ['store-api', 'admin-web'], exp: Date.parse(IN_15_MIN) / 1000 });
+  const iamSource = (extra = {}) => ({
+    kind: 'redirect',
+    flow: 'iam-access-token',
+    isCallback: (url) => url.pathname === '/auth/callback',
+    beginSignIn: vi.fn(async () => {}),
+    completeSignIn: vi.fn(async () => ({ accessToken, expiresAt: IN_15_MIN, state: { returnTo: '/warehouse' }, ...extra })),
+    signOut: vi.fn(async () => {}),
+  });
+
+  it('uses the IAM access token as the bearer, without calling POST /auth/login', async () => {
+    const t = setup({ source: iamSource() });
+    await t.start('/auth/callback?code=abc&state=xyz');
+
+    expect(t.api.calls).toEqual([]);
+    expect(t.replaceUrl).toHaveBeenCalledWith('/warehouse');
+    expect(t.store.getSnapshot()).toMatchObject({ status: SessionStatus.AUTHENTICATED, authIdentityId: 'iam-user-1', expiresAt: '2026-11-17T10:15:00.000Z' });
+    expect(t.store.getAccessToken()).toBe(accessToken);
+    expect(t.timers.set).toHaveBeenLastCalledWith(expect.any(Function), 15 * 60 * 1000);
+    expect(JSON.stringify(t.store.getSnapshot())).not.toContain(accessToken);
+  });
+
+  it('falls back to the token exp claim when the source gives no expiry', async () => {
+    const t = setup({ source: iamSource({ expiresAt: null }) });
+    await t.start('/auth/callback?code=abc');
+    expect(t.store.getSnapshot().expiresAt).toBe('2026-11-17T10:15:00.000Z');
+  });
+
+  it('signs out locally and clears the token', async () => {
+    const t = setup({ source: iamSource() });
+    await t.start('/auth/callback?code=abc');
+    await t.store.logout();
+    expect(t.status()).toBe(SessionStatus.LOGGED_OUT);
+    expect(t.store.getAccessToken()).toBeNull();
+  });
+});

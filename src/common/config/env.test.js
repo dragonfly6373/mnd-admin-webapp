@@ -32,6 +32,16 @@ describe('readOidcConfig', () => {
       scope: 'openid email profile',
       redirectUri: 'https://admin.test/auth/callback',
       devMode: false,
+      iamAccessToken: false,
     });
+  });
+});
+
+describe('readOidcConfig iamAccessToken (TASK-059)', () => {
+  const base = { VITE_OIDC_ISSUER: 'https://iam.test', VITE_OIDC_CLIENT_ID: 'admin-web' };
+  it('is on only with the IAM switch and a configured issuer', () => {
+    expect(readOidcConfig({ ...base, VITE_IAM_ROUTES_LIVE: 'true' }, 'https://admin.test').iamAccessToken).toBe(true);
+    expect(readOidcConfig(base, 'https://admin.test').iamAccessToken).toBe(false);
+    expect(readOidcConfig({ VITE_IAM_ROUTES_LIVE: 'true' }, 'https://admin.test').iamAccessToken).toBe(false);
   });
 });

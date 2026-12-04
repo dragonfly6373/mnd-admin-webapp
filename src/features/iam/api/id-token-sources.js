@@ -51,6 +51,34 @@ export function createOidcIdTokenSource(config, { userManager } = {}) {
 }
 
 /**
+ * IAM cutover sign-in (TASK-059, user decision 2026-12-04 cutover Q3b): Authorization Code + PKCE with the `admin-web`
+ * client at the IAM issuer. The IAM ACCESS token is the bearer for store-api and the IAM routes; there is no
+ * POST /auth/login. Same redirect round trip and in-memory storage as the ID-token source; a completed sign-in
+ * yields `{ accessToken, expiresAt, state }`. No refresh token is used: when the access token ends, the person signs in again.
+ */
+export function createIamAccessTokenSource(config, { userManager } = {}) {
+  const manager = userManager ?? createOidcUserManager(config);
+  const callbackPath = new URL(config.redirectUri).pathname;
+
+  return {
+    kind: 'redirect',
+    flow: 'iam-access-token',
+    isCallback: (url) => url.pathname === callbackPath,
+    beginSignIn: (state) => manager.signinRedirect({ state }),
+    async completeSignIn(url) {
+      const user = await manager.signinCallback(url.href);
+      if (!user?.access_token) throw new Error('The identity provider did not return an access token.');
+      const { access_token: accessToken, expires_at: expiresAtSeconds } = user;
+      const state = user.state ?? {};
+      await manager.removeUser(); // nothing stays in the library's store; the session store holds the token in memory
+      const expiresAt = Number.isFinite(expiresAtSeconds) ? new Date(expiresAtSeconds * 1000).toISOString() : null;
+      return { accessToken, expiresAt, state };
+    },
+    signOut: () => manager.removeUser(),
+  };
+}
+
+/**
  * DEV ONLY. Used when no IdP is configured in a dev build: the developer pastes an ID token obtained from
  * the backend's configured issuer. The backend still verifies it, so this bypasses nothing server-side.
  */
@@ -65,6 +93,7 @@ export function createUnavailableIdTokenSource() {
 
 /** @param {ReturnType<import('@common/config/env.js').readOidcConfig>} config */
 export function createIdTokenSource(config) {
+  if (config.enabled && config.iamAccessToken) return createIamAccessTokenSource(config);
   if (config.enabled) return createOidcIdTokenSource(config);
   if (config.devMode) return createDevIdTokenSource();
   return createUnavailableIdTokenSource();
