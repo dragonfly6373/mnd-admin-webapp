@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { Alert, Badge, Button, DataTable, EmptyState } from '@common/components/ui';
 import { useAccess } from '@features/iam';
+import { ChannelRegionDialog, REGION_LINK_EXPLAINED } from '../components/ChannelRegionDialog.jsx';
 import { ChannelDrawer } from '../components/ChannelDrawer.jsx';
 import { RequireStore } from '../components/RequireStore.jsx';
 import { useCurrentStore } from '../hooks/store-context.js';
-import { useSalesChannels, useStockLocationList, useStockLocationNames, useStoreSettings } from '../hooks/useStoreSettings.js';
+import { useRegions, useSalesChannels, useStockLocationList, useStockLocationNames, useStoreSettings } from '../hooks/useStoreSettings.js';
 
 const STORE_MANAGE = 'store.sales_channels.manage';
 const PLATFORM_MANAGE = 'platform.sales_channels.manage';
@@ -28,6 +29,10 @@ function ChannelList({ storeId }) {
   const rows = channels.data ?? [];
   const linkedIds = [...new Set(rows.flatMap((c) => c.stockLocationIds))];
   const names = useStockLocationNames(storeId, linkedIds, { enabled: canReadLocations });
+  const regions = useRegions();
+  const regionRows = regions.data ?? [];
+  const regionLabel = (id) => regionRows.find((r) => r.regionId === id)?.name ?? id;
+  const [regionFor, setRegionFor] = useState(null); // id of the channel whose region is being set
   const [editing, setEditing] = useState(null); // { id } of a channel, or { id: null } for a new one
 
   const defaultChannelId = settings.data?.defaultSalesChannelId;
@@ -52,6 +57,7 @@ function ChannelList({ storeId }) {
             : 'Creating and editing sales channels needs the sales channel permission. Store owners have it.'}
         </Alert>
       )}
+      <p className="text-muted">{REGION_LINK_EXPLAINED}</p>
       <DataTable
         caption="Sales channels (shared by every store)"
         columns={[
@@ -72,6 +78,11 @@ function ChannelList({ storeId }) {
           { id: 'id', header: 'ID', cell: (c) => <code className="text-mono">{c.id}</code> },
           { id: 'status', header: 'Status', cell: (c) => (c.disabled ? <Badge tone="warning">Disabled</Badge> : <Badge tone="success">Enabled</Badge>) },
           {
+            id: 'region',
+            header: 'Region',
+            cell: (c) => (c.regionId ? regionLabel(c.regionId) : <Badge tone="warning">Not linked</Badge>),
+          },
+          {
             id: 'locations',
             header: 'Stock locations',
             cell: (c) => (c.stockLocationIds.length ? c.stockLocationIds.map((id) => names.get(id)).join(', ') : <span className="text-muted">None</span>),
@@ -82,13 +93,19 @@ function ChannelList({ storeId }) {
         loading={channels.isPending}
         error={channels.error}
         onRetry={() => channels.refetch()}
-        rowActions={canManage ? (c) => [{ id: 'edit', label: 'Edit', icon: 'pencil-outline', onSelect: () => setEditing({ id: c.id }) }] : undefined}
+        rowActions={canManage ? (c) => [
+          { id: 'edit', label: 'Edit', icon: 'pencil-outline', onSelect: () => setEditing({ id: c.id }) },
+          { id: 'region', label: 'Set region', icon: 'earth', onSelect: () => setRegionFor(c.id) },
+        ] : undefined}
         empty={
           <EmptyState title="No sales channels yet" actions={canManage ? <Button onClick={() => setEditing({ id: null })}>New sales channel</Button> : null}>
             <p className="text-muted">A store needs a default sales channel before checkout can start.</p>
           </EmptyState>
         }
       />
+      {regionFor && rows.some((c) => c.id === regionFor) && (
+        <ChannelRegionDialog key={regionFor} storeId={storeId} channel={rows.find((c) => c.id === regionFor)} regions={regionRows} onClose={() => setRegionFor(null)} />
+      )}
       {editing && (editing.id === null || editingChannel) && (
         <ChannelDrawer
           key={editing.id ?? 'new'}

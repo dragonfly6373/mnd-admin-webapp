@@ -104,6 +104,11 @@ export function useUpdateSalesChannel(storeId) {
   return useChannelWrite(storeId, (client, { channelId, body }, options) => api.updateSalesChannel(client, storeId, channelId, body, options));
 }
 
+/** Link a channel to a region, or clear the link with a blank `regionId` (TASK-052). */
+export function useSetChannelRegion(storeId) {
+  return useChannelWrite(storeId, (client, { channelId, regionId }, options) => api.setSalesChannelRegion(client, storeId, channelId, regionId, options));
+}
+
 /** The store's seller rating summary (TASK-050); a failure is shown inside its own card only. */
 export function useRatingSummary(storeId) {
   const client = useApiClient();

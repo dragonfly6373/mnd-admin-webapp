@@ -21,7 +21,7 @@ const REGIONS = [
   { regionId: 'reg_intl', name: 'International', currencyCode: 'USD', currencyPrecision: 2, automaticTaxes: false, enabledPaymentProviderIds: [] },
 ];
 const CHANNELS = [
-  { id: 'sc_web', name: 'Web shop', description: 'Main storefront', disabled: false, stockLocationIds: ['loc_hn', 'loc_sg'] },
+  { id: 'sc_web', name: 'Web shop', description: 'Main storefront', disabled: false, stockLocationIds: ['loc_hn', 'loc_sg'], regionId: 'reg_vn' },
   { id: 'sc_pos', name: 'Pop-up', description: null, disabled: false, stockLocationIds: ['loc_sg'] },
   { id: 'sc_old', name: 'Old catalogue', description: null, disabled: true, stockLocationIds: [] },
 ];
@@ -354,6 +354,52 @@ describe('sales channels page (TASK-009)', () => {
     expect(summary.closest('section').textContent).toContain('default sales channel of 1 active store');
     expect(backend.last('PATCH /stores/s1/sales-channels/sc_web').body).toEqual({ disabled: true, removeStockLocationIds: ['loc_sg'] });
     expect(screen.getByRole('form', { name: 'Edit sales channel' })).toBeTruthy();
+  });
+
+  it('shows each channel region, says what the link does, and offers it only with the permission', async () => {
+    const { backend } = await signedInAt('/settings/sales-channels', { permissions: ownerPermissions });
+    const web = await screen.findByRole('rowheader', { name: /Web shop/ });
+    await waitFor(() => expect(web.closest('tr').textContent).toContain('Vietnam'));
+    expect(screen.getByRole('rowheader', { name: /Pop-up/ }).closest('tr').textContent).toContain('Not linked');
+    expect(screen.getByText(/search shows no prices for it, and price and region filters match nothing/)).toBeTruthy();
+    expect(backend.last('GET /regions').url).toBe('/api/regions');
+  });
+
+  it('links a region with a step-up and sends the region id, then refreshes the list', async () => {
+    const { backend } = await signedInAt('/settings/sales-channels', { permissions: ownerPermissions });
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for sales channel Pop-up' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set region' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Region of Pop-up' });
+    expect(within(dialog).getByRole('button', { name: 'Save region' }).disabled).toBe(true); // nothing changed
+    await waitFor(() => expect(within(dialog).getByRole('option', { name: 'International (USD)' })).toBeTruthy());
+    fireEvent.change(within(dialog).getByLabelText('Region'), { target: { value: 'reg_intl' } });
+    const reads = backend.calls.filter((c) => c.key === 'GET /stores/s1/sales-channels').length;
+    backend.on('PUT /stores/s1/sales-channels/sc_pos/region', fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save region' }));
+    await verifyWithTotp(backend, 'PUT /stores/s1/sales-channels/sc_pos/region', ok({ ...CHANNELS[1], regionId: 'reg_intl' }));
+    expect(await toast('Region linked')).toBeTruthy();
+    expect(backend.last('PUT /stores/s1/sales-channels/sc_pos/region').body).toEqual({ regionId: 'reg_intl' });
+    await waitFor(() => expect(backend.calls.filter((c) => c.key === 'GET /stores/s1/sales-channels').length).toBeGreaterThan(reads));
+  });
+
+  it('clears the link with a blank region id; an unknown linked region is kept visible', async () => {
+    const { backend } = await signedInAt('/settings/sales-channels', { permissions: ownerPermissions });
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for sales channel Web shop' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set region' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Region of Web shop' });
+    await waitFor(() => expect(within(dialog).getByRole('option', { name: 'Vietnam (VND)' })).toBeTruthy());
+    fireEvent.change(within(dialog).getByLabelText('Region'), { target: { value: '' } });
+    backend.on('PUT /stores/s1/sales-channels/sc_web/region', fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save region' }));
+    await verifyWithTotp(backend, 'PUT /stores/s1/sales-channels/sc_web/region', ok({ ...CHANNELS[0], regionId: null }));
+    expect(await toast('Region cleared')).toBeTruthy();
+    expect(backend.last('PUT /stores/s1/sales-channels/sc_web/region').body).toEqual({ regionId: '' });
+  });
+
+  it('a holder without the permission sees the region but has no way to set it', async () => {
+    await signedInAt('/settings/sales-channels', { permissions: ['feedback.moderate'] });
+    expect(await screen.findByRole('rowheader', { name: /Web shop/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
   });
 
   it('without the location list, IDs can be typed; a disabled channel cannot get new links', async () => {

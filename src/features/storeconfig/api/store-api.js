@@ -61,7 +61,7 @@ export async function updateStoreSettings(client, storeId, body, { headers } = {
   return data;
 }
 
-/** `GET /stores/{storeId}/sales-channels`: every channel (shared), `[{ id, name, description, disabled, stockLocationIds }]`. */
+/** `GET /stores/{storeId}/sales-channels`: every channel (shared), `[{ id, name, description, disabled, stockLocationIds, regionId }]`. */
 export async function listSalesChannels(client, storeId, { signal } = {}) {
   const { data } = await client.get(`${storePath(storeId)}/sales-channels`, { signal });
   return data ?? [];
@@ -83,6 +83,16 @@ export async function createSalesChannel(client, storeId, body, { headers } = {}
  */
 export async function updateSalesChannel(client, storeId, channelId, body, { headers } = {}) {
   const { data } = await client.patch(`${storePath(storeId)}/sales-channels/${encodeURIComponent(channelId)}`, body, { headers });
+  return data;
+}
+
+/**
+ * `PUT /stores/{storeId}/sales-channels/{channelId}/region` `{ regionId }` (store E15-T10, ADR-095 D1): links the channel
+ * to a region, or clears the link when `regionId` is blank. Same permission and step-up as every channel edit. Returns
+ * the channel (`regionId` is `null` when unlinked).
+ */
+export async function setSalesChannelRegion(client, storeId, channelId, regionId, { headers } = {}) {
+  const { data } = await client.put(`${storePath(storeId)}/sales-channels/${encodeURIComponent(channelId)}/region`, { regionId }, { headers });
   return data;
 }
 
