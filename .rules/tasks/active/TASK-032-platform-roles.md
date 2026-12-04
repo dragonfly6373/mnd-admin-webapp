@@ -47,3 +47,9 @@ Answer quoted from `/contracts/iam-requests/processed/IAM-REQ-2026-12-03-admin-p
 
 ## Host evidence (run 16, recorded run 17)
 PASSED on host e2e (scoped + full) at ba633fb (orchestrator, 2026-12-04): lint clean, vitest (changed) 566/566, build clean, platform-roles + workflows specs 10/10; because `playwright.config.js` changed, the FULL e2e also passed 148/148 (logs `logs/host-gate-admin-scoped-ba633fb.log`, `logs/host-gate-admin-e2e-full-ba633fb.log`). `main` = `sandbox/main` = `ba633fb`.
+
+## IAM cutover rehearsal notes (run 29, information only; no code)
+Source: `.rules/input/IAM-NOTE-2026-12-04-cutover-rehearsal-checklist.md` and user decision B1 (`ADMIN-DECISION-2026-12-04-b1-b3-info.md`): the rehearsal runs on the non-production stack `mnd-dev`, N = 30; the production date comes after it passes. The checklist is `.rules/docs/E07-CUTOVER_REHEARSAL_CHECKLIST.md` in mnd-iam-api (read-only). Steps for this client, run by the user (host-only):
+- 10.1: sign in with `VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID=admin-web`, and `VITE_IAM_ROUTES_LIVE=true` once the gateway routes `/api/system/iam/**`.
+- 5.1 to 5.3: gateway rules. 11: store owners sign in once. 12: platform and store routes work with IAM tokens.
+- Question 3 (3b): this app sends the ID token to store-api `POST /auth/login`, which accepts one audience; the checklist recommends sending the IAM access token instead. That is a client change and needs a user decision; not made here.
