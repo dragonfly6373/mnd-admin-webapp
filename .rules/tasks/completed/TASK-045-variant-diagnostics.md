@@ -27,3 +27,6 @@ Unit tests for the wording and API, app test (checks, partial answer without cha
 
 ## Verified (run 25)
 - vitest: `App.variant-diagnostics` (new, 4), `utils/diagnostics-copy` (3), `src/features/catalog`, `App.catalog`, `App.variant-prices`, `App.variant-items`, `App.product-owner`, `App.store-kind`, `tests/architecture`: 75 pass; `npm run lint` clean; `npm run build` passes. `e2e/variant-diagnostics.spec.js --list`: 2 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Run 26 evidence
+- Included in the run 25 host gate at `97fe108` (Playwright 186/186, vitest 1059/1060; the failure was the `App.pricing` kindPending race, fixed in `f101396`).

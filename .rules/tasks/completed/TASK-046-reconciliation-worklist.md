@@ -35,3 +35,6 @@ Unit tests for the API and row mapping, app test (rows, reconcile outcome, 403),
 
 ## Verified (run 25)
 - vitest: `App.payments` (+6), `App.saved-views` (+3 generic cases for `payments-reconciliation`), `App.shell`, `App.routes`, `src/app/routes`, `src/features/payment` (+2 API cases): all pass; `npm run lint` clean; `npm run build` passes. `e2e/payments-worklist.spec.js --list`: 4 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Run 26 evidence
+- Included in the run 25 host gate at `97fe108` (Playwright 186/186, vitest 1059/1060; the failure was the `App.pricing` kindPending race, fixed in `f101396`).

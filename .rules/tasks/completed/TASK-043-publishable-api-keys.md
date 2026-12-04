@@ -39,3 +39,6 @@ Unit tests for the API and form checks, app tests (access, list, create with ste
 
 ## Verified (run 25)
 - vitest: `App.api-keys` (new, 10), `src/features/storeconfig` (+2 files), `App.routes`, `src/app/routes`, `App.shell`, `App.storeconfig`, `App.store-kind`, `App.team`, `tests/architecture`: all pass; `npm run lint` clean; `npm run build` passes. `e2e/api-keys.spec.js --list`: 2 cases (desktop + mobile); Playwright run host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
+
+## Run 26 evidence
+- Run 25 merged: `main` = `sandbox/main` = `f101396`. Host full gate at `97fe108`: lint, build, Playwright 186/186, vitest 1059/1060; the one failure (`App.pricing` stall) was a real kindPending race, fixed in `f101396`. Follow-up (run 26): `ApiKeysPage` waits for `kindPending` (loading state, no keys request), test in `App.kind-pending.test.jsx`.
