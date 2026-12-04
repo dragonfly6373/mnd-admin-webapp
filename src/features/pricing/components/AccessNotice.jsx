@@ -1,4 +1,6 @@
 import { Alert } from '@common/components/ui';
+import { LoadingState } from '@common/components/feedback/LoadingState.jsx';
+import { useCurrentStore } from '@features/storeconfig';
 import { STALL_RULE } from '../utils/pricing-copy.js';
 
 /**
@@ -7,6 +9,9 @@ import { STALL_RULE } from '../utils/pricing-copy.js';
  * @param {{ what: string, code: string, platformCode: string, isMarketStall: boolean, hasCode: boolean }} props
  */
 export function AccessNotice({ what, code, platformCode, isMarketStall, hasCode }) {
+  // The store kind decides whether the store code counts: wait for it instead of flashing the notice.
+  const { kindPending } = useCurrentStore();
+  if (kindPending) return <LoadingState label={`Loading ${what.toLowerCase()}…`} />;
   return (
     <Alert tone="info" title={`${what} are not shown to you.`}>
       {isMarketStall && hasCode
