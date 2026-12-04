@@ -1,6 +1,6 @@
 # Admin roadmap (mnd-admin-webapp)
 
-Updated in autopilot run 24 (2026-12-04) against store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
+Updated in autopilot run 25 (2026-12-04) against store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
 
 ## Active
 
@@ -18,7 +18,7 @@ Updated in autopilot run 24 (2026-12-04) against store `main` `d638b9e4`, IAM `d
 
 ## Done (completed/)
 
-TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-044, TASK-048 to TASK-051. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
+TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-044, TASK-046, TASK-048 to TASK-051. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
 
 ## Moved or blocked on another module
 
@@ -34,6 +34,5 @@ TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033
 | --- | --- | --- | --- |
 | [TASK-043](backlog/TASK-043-publishable-api-keys.md) publishable API keys | Proposed (autopilot) | nothing (store E02-T19 built) | store `d638b9e4` |
 | [TASK-045](backlog/TASK-045-variant-diagnostics.md) variant sellability diagnostics | Proposed (autopilot) | nothing (store E04-T11 built) | store `d638b9e4` |
-| [TASK-046](backlog/TASK-046-reconciliation-worklist.md) payments awaiting reconciliation | Blocked | store route (`STORE-ANSWER-2026-12-04-reconciliation-worklist.md`) | Q6 C |
 
 Region and tax-rate writes are deferred (Q7 C, regions stay read only).

@@ -49,8 +49,9 @@ describe('responsive navigation', () => {
     await signedIn();
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('list', { name: 'Catalog' })).toBeTruthy();
-    // TASK-012: payments are per order only, so the Payments section is empty and left out.
-    expect(within(nav).queryByRole('list', { name: 'Payments' })).toBeNull();
+    // TASK-046: the Payments section holds the reconciliation worklist; the other payment lists stay unavailable and left out.
+    const payments = within(nav).getByRole('list', { name: 'Payments' });
+    expect(within(payments).getAllByRole('link').map((a) => a.textContent)).toEqual(['Awaiting reconciliation']);
   });
 });
 

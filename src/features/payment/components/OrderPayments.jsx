@@ -2,20 +2,12 @@ import { useState } from 'react';
 import { Alert, Button, Card, ConfirmDialog, DataTable, DateText, EmptyState, KeyValueList, MoneyText, StatusBadge, Badge, useNotify } from '@common/components/ui';
 import { ErrorKind } from '@common/api/api-error.js';
 import { useConfirmTransferReceived, usePaymentAccess, useReconcileOperation } from '../hooks/usePayments.js';
-import { awaitsTransfer, isDirectTransfer, TRANSFER_STATUS, balancesOf, COD_STATUS, COLLECTION_STATUS, confirmOutcome, fromMinor, isAwaitingProvider, OPERATION_STATUS, paymentState, providerName, reconcileOutcome, SESSION_STATUS } from '../utils/payment-money.js';
+import { awaitsTransfer, isDirectTransfer, TRANSFER_STATUS, balancesOf, COD_STATUS, COLLECTION_STATUS, confirmOutcome, fromMinor, isAwaitingProvider, OPERATION_STATUS, paymentState, providerName, reconcileFailure, reconcileOutcome, SESSION_STATUS } from '../utils/payment-money.js';
 import { PaymentOperationDialog } from './PaymentOperationDialog.jsx';
 
 const none = <span className="text-muted">None</span>;
 const code = (value) => (value ? <code className="text-mono">{value}</code> : none);
 const date = (value) => (value ? <DateText value={value} dateStyle="medium" timeStyle="short" /> : none);
-/** Toast for a failed reconcile call, by status (never by message text). The payments were refreshed either way. */
-function reconcileFailure(error) {
-  if (error?.kind === ErrorKind.FORBIDDEN) return { tone: 'danger', title: 'Not allowed', body: 'Checking with the provider needs the payment management permission in this store.' };
-  if (error?.kind === ErrorKind.NOT_FOUND) return { tone: 'warning', title: 'Not found in this store', body: 'The payment or the attempt is no longer here. The payments were refreshed.' };
-  if (error?.kind === ErrorKind.CONFLICT) return { tone: 'warning', title: 'Could not be checked', body: `${error.message || 'The attempt cannot be checked in its current state.'} The payments were refreshed.` };
-  return { tone: 'danger', title: 'No answer from the server', body: 'The attempt may or may not have been settled. Check again: asking is safe.' };
-}
-
 /** Toast for a failed confirm call, by status (never by message text). The payments were refreshed either way. */
 function confirmFailure(error) {
   if (error?.kind === ErrorKind.FORBIDDEN) return { tone: 'danger', title: 'Not allowed', body: 'Confirming a transfer needs the payment management permission in this store.' };

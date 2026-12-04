@@ -10,7 +10,7 @@ Add `SavedViewControls` with a constant `SAVED_KEYS` to the bookings roster, the
 ## Built (run 24)
 - `bookings` (`/booking/bookings`): saves `status` only. `fulfillments` (`/fulfillments`): saves `status` only (a location belongs to one store and a saved view is per person; an order ID is a deep link; days move on). Each page has a constant `SAVED_KEYS`, `SavedViewControls` and `useApplySavedFilters` as in TASK-037. Shape `{ version: 1, filters }`, the unnamed `default` view.
 - Tests: `App.saved-views.test.jsx` (+6: the generic restore, shared-link and save/reset cases for both entities); `e2e/booking.spec.js` and `e2e/fulfillments.spec.js` stub the reads with `noSavedView`.
-- **Payments: parked.** The store-wide payment lists (`/payments/collections`, `/captures`, `/refunds`) are still `unavailable` (no staff route) and the order's Payments tab has no filters, so there is nothing to save. The reconciliation worklist (TASK-046, blocked on the store) should adopt `SavedViewControls` with entity `payments-reconciliation` when it is built.
+- **Payments: built in TASK-046 (run 25)**, entity `payments-reconciliation`, saving the page size. Earlier note:  The store-wide payment lists (`/payments/collections`, `/captures`, `/refunds`) are still `unavailable` (no staff route) and the order's Payments tab has no filters, so there is nothing to save. The reconciliation worklist (TASK-046, blocked on the store) should adopt `SavedViewControls` with entity `payments-reconciliation` when it is built.
 - No column model and no named views (decision Q4 B).
 
 ## Verified (run 24)

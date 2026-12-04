@@ -42,3 +42,15 @@ export async function reconcileOperation(client, storeId, kind, paymentId, opera
   const { data } = await client.post(`/stores/${encodeURIComponent(storeId)}/payments/${encodeURIComponent(paymentId)}/${part}/${encodeURIComponent(operationId)}/reconcile`);
   return data;
 }
+
+/**
+ * `GET /stores/{storeId}/payment-reconciliation-worklist?page=&limit=` (store E07-T34, `payment.read` in the path store):
+ * captures and refunds in `requires_reconciliation`, newest `createdAt` first, read only. `page` from 0, `limit` 1-100,
+ * `(page + 1) * limit` at most 1000 (else `400`). Pagination is in the envelope `meta`. A row is
+ * `{ orderId|null, orderDisplayId|null, operationKind: capture|refund, operationId, paymentId, collectionId, amount (number, currency
+ * units), currencyCode, providerId, state, createdAt, updatedAt }`; the order fields are null when no order of the store is linked.
+ */
+export async function listReconciliationWorklist(client, storeId, { page = 0, limit = 30 } = {}, signal) {
+  const { data, meta } = await client.get(`/stores/${encodeURIComponent(storeId)}/payment-reconciliation-worklist`, { query: { page, limit }, signal });
+  return { rows: data ?? [], total: meta?.total ?? 0, page: meta?.page ?? page, limit: meta?.limit ?? limit };
+}

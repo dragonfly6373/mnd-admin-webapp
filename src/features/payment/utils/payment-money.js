@@ -2,6 +2,7 @@
 // Amounts are BigDecimal on the backend, in major units at the currency's standard fraction digits. They are
 // validated and sent as decimal strings and compared as scaled BigInts, never through floating point. The exact
 // decimal helpers are shared in `@common/utils/money.js`; they are re-exported here for the payment screens.
+import { ErrorKind } from '@common/api/api-error.js';
 import { currencyDigits, DECIMAL, fromMinor, toMinor } from '@common/utils/money.js';
 
 export { currencyDigits, fromMinor, toMinor };
@@ -113,6 +114,14 @@ export function reconcileOutcome(kind, status) {
   if (status === 'succeeded') return { tone: 'success', title: `The ${noun} went through`, body: 'The provider confirmed it. The payment was updated.' };
   if (status === 'failed') return { tone: 'warning', title: `The ${noun} was declined`, body: 'The provider declined it, so the reserved amount was released.' };
   return { tone: 'info', title: 'Still waiting for the provider', body: 'It has not answered yet. Check again later: asking again is safe.' };
+}
+
+/** Toast for a failed reconcile call, by status (never by message text). The payments were refreshed either way. */
+export function reconcileFailure(error) {
+  if (error?.kind === ErrorKind.FORBIDDEN) return { tone: 'danger', title: 'Not allowed', body: 'Checking with the provider needs the payment management permission in this store.' };
+  if (error?.kind === ErrorKind.NOT_FOUND) return { tone: 'warning', title: 'Not found in this store', body: 'The payment or the attempt is no longer here. The payments were refreshed.' };
+  if (error?.kind === ErrorKind.CONFLICT) return { tone: 'warning', title: 'Could not be checked', body: `${error.message || 'The attempt cannot be checked in its current state.'} The payments were refreshed.` };
+  return { tone: 'danger', title: 'No answer from the server', body: 'The attempt may or may not have been settled. Check again: asking is safe.' };
 }
 
 /** A direct VietQR transfer collection that staff have not yet confirmed (TASK-048, backend E07-T18). */

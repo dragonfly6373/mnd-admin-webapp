@@ -65,6 +65,7 @@ describe('navigationFor', () => {
     expect(nav).not.toContain('/orders/:id');
     expect(nav).not.toContain('/fulfillments/:id');
     expect(nav).toContain('/fulfillments'); // TASK-011: backend E09-T06
+    expect(nav).toContain('/payments/reconciliation'); // TASK-046: backend E07-T34
     expect(nav).toContain('/returns'); // TASK-038
     expect(nav).not.toContain('/returns/:id');
     expect(nav).toContain('/fulfillments/providers'); // TASK-011: backend E09-T11

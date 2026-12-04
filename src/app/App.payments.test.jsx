@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '@common/testing/a11y.js';
-import { fail, LATER, meResponse, ok, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
+import { fail, LATER, meResponse, ok, paged, pasteIdToken, renderApp, sessionLogin } from './testing/render-app.jsx';
 
 const capture = (overrides = {}) => ({ id: 'cap_1', paymentId: 'pay_1', amount: 400000, currencyCode: 'VND', status: 'succeeded', createdBy: 'staff_1', createdAt: '2026-11-19T11:00:00Z', ...overrides });
 const refund = (overrides = {}) => ({ id: 'ref_1', paymentId: 'pay_1', amount: 100000, currencyCode: 'VND', status: 'succeeded', refundReasonId: 'rr1', reasonCode: 'damaged', note: 'Torn seam', createdBy: 'staff_2', createdAt: '2026-11-20T09:00:00Z', ...overrides });
@@ -384,5 +384,70 @@ describe('confirm a direct transfer (TASK-048)', () => {
     backend.on(CONFIRM, () => Promise.reject(new TypeError('Failed to fetch')));
     await attempt();
     expect(await screen.findByText(/may or may not have been recorded/)).toBeTruthy();
+  });
+});
+
+describe('reconciliation worklist (TASK-046)', () => {
+  const WORKLIST = 'GET /stores/s1/payment-reconciliation-worklist';
+  const row = (overrides = {}) => ({ orderId: 'ord_1', orderDisplayId: 1042, operationKind: 'capture', operationId: 'cap_9', paymentId: 'pay_9', collectionId: 'pc_9', amount: 150000, currencyCode: 'VND', providerId: 'momo', state: 'requires_reconciliation', createdAt: '2026-12-04T03:00:00Z', updatedAt: '2026-12-04T03:05:00Z', ...overrides });
+  const list = (rows, total = rows.length) => paged(rows, total, 0, 30);
+  async function open(me = meResponse(), rows = [row(), row({ operationKind: 'refund', operationId: 'ref_9', orderId: null, orderDisplayId: null })]) {
+    const view = renderApp({ path: '/payments/reconciliation', me });
+    view.backend.on('POST /auth/login', sessionLogin());
+    view.backend.fallback('GET /system/ui/views/payments-reconciliation', ok({ key: 'payments-reconciliation', name: 'default', source: 'none', configuration: null, updatedAt: null }));
+    view.backend.fallback(WORKLIST, list(rows));
+    await pasteIdToken();
+    return view;
+  }
+
+  it('lists the rows newest first as the store sends them, with the order link and a store-wide page request', async () => {
+    const { backend } = await open();
+    const link = await screen.findByRole('link', { name: '#1042' }, { timeout: 5000 });
+    expect(link.getAttribute('href')).toBe('/orders/ord_1/payments');
+    expect(screen.getByText('No order in this store')).toBeTruthy();
+    expect(backend.last(WORKLIST).url).toBe('/api/stores/s1/payment-reconciliation-worklist?page=0&limit=30');
+  });
+
+  it('is not opened without payment.read', async () => {
+    await open(only('order.read'));
+    expect(await screen.findByRole('heading', { name: "You don't have access to this page" }, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it('shows no action without payment.manage', async () => {
+    await open(only('order.read', 'payment.read'));
+    await screen.findByRole('link', { name: '#1042' }, { timeout: 5000 });
+    expect(screen.queryByRole('button', { name: /Actions for/ })).toBeNull();
+    expect(screen.getByText(/needs the payment management permission/)).toBeTruthy();
+  });
+
+  it('checks one row with the provider with no body, then reads the worklist again', async () => {
+    const { backend } = await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for capture cap_9' }, { timeout: 5000 }));
+    backend.on('POST /stores/s1/payments/pay_9/captures/cap_9/reconcile', ok({ id: 'cap_9', paymentId: 'pay_9', amount: 150000, currencyCode: 'VND', status: 'succeeded' }));
+    const reads = backend.calls.filter((c) => c.key === WORKLIST).length;
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Check with the provider' }));
+    expect(await screen.findByText('The capture went through')).toBeTruthy();
+    expect(backend.last('POST /stores/s1/payments/pay_9/captures/cap_9/reconcile').body).toBeUndefined();
+    await waitFor(() => expect(backend.calls.filter((c) => c.key === WORKLIST).length).toBeGreaterThan(reads));
+  });
+
+  it('a refund row uses the refunds route; a 403 is explained', async () => {
+    const { backend } = await open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for refund ref_9' }, { timeout: 5000 }));
+    backend.on('POST /stores/s1/payments/pay_9/refunds/ref_9/reconcile', fail(403, 'FORBIDDEN', 'No'));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Check with the provider' }));
+    expect(await screen.findByText('Checking with the provider needs the payment management permission in this store.')).toBeTruthy();
+  });
+
+  it('an empty worklist says nothing is waiting; a 403 from the store is the access state', async () => {
+    await open(meResponse(), []);
+    expect(await screen.findByText('Nothing is waiting for the provider', {}, { timeout: 5000 })).toBeTruthy();
+    cleanup();
+    const view = renderApp({ path: '/payments/reconciliation' });
+    view.backend.on('POST /auth/login', sessionLogin());
+    view.backend.fallback('GET /system/ui/views/payments-reconciliation', ok({ key: 'payments-reconciliation', name: 'default', source: 'none', configuration: null, updatedAt: null }));
+    view.backend.fallback(WORKLIST, fail(403, 'FORBIDDEN', 'No'));
+    await pasteIdToken();
+    expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toBeTruthy();
   });
 });

@@ -72,6 +72,7 @@ const LISTS = [
   { entity: 'returns', path: '/returns', saved: { status: 'requested' }, current: { status: 'received' }, url: '?status=received' },
   { entity: 'bookings', path: '/booking/bookings', saved: { status: 'CONFIRMED' }, current: { status: 'CONFIRMED' }, url: '?status=CONFIRMED' },
   { entity: 'fulfillments', path: '/fulfillments', saved: { status: 'PACKED' }, current: { status: 'PACKED' }, url: '?status=PACKED' },
+  { entity: 'payments-reconciliation', path: '/payments/reconciliation', saved: { limit: '50' }, current: { limit: '50' }, url: '?limit=50' },
   { entity: 'products', path: '/catalog/products', saved: { status: 'draft', categoryId: 'pcat_1', collectionId: '' }, current: { status: 'draft', categoryId: '', collectionId: '' }, url: '?status=draft' },
   { entity: 'customers', path: '/customers', saved: { relation: 'ordered', hasAccount: 'true' }, current: { relation: 'ordered', hasAccount: '' }, url: '?relation=ordered' },
   { entity: 'chat-reports', path: '/system/chat-reports', saved: { status: 'dismissed' }, current: { status: 'actioned' }, url: '?status=actioned', platform: true },

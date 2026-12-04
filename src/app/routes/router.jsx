@@ -127,6 +127,7 @@ const pageComponents = {
   '/settings/stall/calendar': localmarketPage('OperatingCalendarPage'),
   '/settings/stall/fees': localmarketPage('StallFeesPage'),
   '/settings/stall/photos': localmarketPage('StallPhotosPage'),
+  '/payments/reconciliation': paymentPage('ReconciliationWorklistPage'),
   '/settings/stall/payee': paymentPage('PayeeAccountPage'),
   '/system/local-market/stall-photos': localmarketPage('StallPhotoReviewPage'),
   '/system/local-market/intent-rules': localmarketPage('IntentRulesPage'),

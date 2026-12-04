@@ -188,6 +188,8 @@ export const protectedRoutes = Object.freeze([
   op('/feedback/ideas', 'Ideas', Access.store('feedback.ideas.manage'), { icon: 'message-reply-text-outline', nav: 'Feedback' }),
   op('/feedback/ideas/categories', 'Idea categories', Access.store('feedback.ideas.manage')),
 
+  // Captures and refunds awaiting the provider (TASK-046, backend E07-T34): payment.read lists; the page checks payment.manage for the action.
+  op('/payments/reconciliation', 'Awaiting reconciliation', Access.store('payment.read'), { icon: 'refresh', nav: 'Payments' }),
   op('/payments/collections', 'Payment collections', Access.store('payment.read'), { icon: 'credit-card-outline', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
   op('/payments/captures', 'Captures', Access.store('payment.read'), { icon: 'cash-check', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),
   op('/payments/refunds', 'Refunds', Access.store('payment.read'), { icon: 'cash-refund', nav: 'Payments', unavailable: PAYMENT_LISTS_PLANNED }),

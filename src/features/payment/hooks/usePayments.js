@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { createQueryKeys } from '@common/query/query-keys.js';
 import { StepUpAction, useStepUp } from '@features/iam';
@@ -81,4 +81,30 @@ export function useReconcileOperation(storeId, orderId, onChanged) {
 export function useConfirmTransferReceived(storeId, orderId, onChanged) {
   const client = useApiClient();
   return useOperation(storeId, orderId, (collectionId) => confirmTransferReceived(client, storeId, collectionId), onChanged);
+}
+
+/** The store-wide reconciliation worklist (TASK-046, backend E07-T34); keeps the previous page on screen while the next loads. */
+export function useReconciliationWorklist(storeId, { page, limit }) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: paymentKeys.list({ kind: 'reconciliation-worklist', storeId, page, limit }),
+    queryFn: ({ signal }) => api.listReconciliationWorklist(client, storeId, { page, limit }, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * "Check with the provider" from a worklist row: the same call as the order tab. Every outcome refreshes the worklist
+ * (a settled row leaves it) and every cached order payments read, a failure included.
+ */
+export function useReconcileFromWorklist(storeId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ kind, paymentId, operationId }) => api.reconcileOperation(client, storeId, kind, paymentId, operationId),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: paymentKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: paymentKeys.details() });
+    },
+  });
 }

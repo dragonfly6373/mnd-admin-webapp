@@ -8,3 +8,6 @@ export { paymentKeys, useOrderPayments, usePaymentAccess } from './hooks/usePaym
 
 // Stall payee account for direct VietQR payments (TASK-048, backend E07-T18); a Settings-layout route.
 export { PayeeAccountPage } from './pages/PayeeAccountPage.jsx';
+
+// Store-wide payments awaiting reconciliation (TASK-046, backend E07-T34).
+export { ReconciliationWorklistPage } from './pages/ReconciliationWorklistPage.jsx';
