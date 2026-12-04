@@ -76,3 +76,4 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 **Autopilot run 25, intake:** run 24 merged (`d83180a`, full host gate green); user decisions on the run-24 questions recorded in TASK-047/048/049; test-hygiene lesson added to RULES §9.
 **Autopilot run 25, TASK-046:** store-wide reconciliation worklist (`/payments/reconciliation`) over store E07-T34 with the TASK-044 row action and a saved page size; host e2e pending.
 **Autopilot run 25, TASK-049 follow-up:** the Messages tab finds the conversation with `?orderId=` (store E21-T09); the latest-100 scan is gone.
+**Autopilot run 25, TASK-043:** publishable API keys (`/settings/api-keys`) over store E02-T19: list, create with a one-time token, link/unlink, revoke; the stall and platform-code rules; host e2e pending.

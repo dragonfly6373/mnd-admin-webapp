@@ -10,12 +10,6 @@ import { StoreKind } from '@features/storeconfig';
 
 export const Layout = Object.freeze({ PUBLIC: 'public', OPERATIONAL: 'operational', SETTINGS: 'settings' });
 
-// ADR-038 D8: secret keys never reach the browser; staff management of publishable keys is planned (E02-T19).
-const API_KEYS_PLANNED = Object.freeze({
-  reason: 'Publishable key management for signed-in staff is planned on the backend but not built yet. Secret keys are never managed from the browser.',
-  request: 'backend E02-T19 (ADR-038 D8)',
-});
-
 // Claims and exchanges are phase 2 (user decision 2026-12-04 S1, backend E08-T04): there is no route to call.
 // Staff fulfillment routes and read-only shipping profiles/options exist since backend E09-T06, and the providers each
 // stock location serves since E09-T11.
@@ -212,7 +206,8 @@ export const protectedRoutes = Object.freeze([
   settings('/settings/stall/photos', 'Stall photos', Access.store('localmarket.read'), { storeKind: StoreKind.MARKET_STALL }),
   // Payee account for direct VietQR payments (TASK-048, backend E07-T18): payment.manage reads and writes it; listed only in a market stall.
   settings('/settings/stall/payee', 'Payee account', Access.store('payment.manage'), { storeKind: StoreKind.MARKET_STALL }),
-  settings('/settings/api-keys', 'API keys', Access.SESSION, { icon: 'key-outline', nav: 'Settings', unavailable: API_KEYS_PLANNED }),
+  // Publishable keys (TASK-043, backend E02-T19): the store code in a standard store or the platform code; a stall's store code does not count (the page explains).
+  settings('/settings/api-keys', 'API keys', Access.any(Access.store('store.api_keys.manage'), Access.platform('platform.api_keys.manage')), { icon: 'key-outline', nav: 'Settings' }),
 ]);
 
 export const allRoutes = Object.freeze([...publicRoutes, ...protectedRoutes]);

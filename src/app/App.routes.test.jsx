@@ -119,7 +119,7 @@ describe('navigation and availability', () => {
     expect(within(nav).getByRole('link', { name: 'Fulfillments' })).toBeTruthy(); // backend E09-T06 (TASK-011)
     expect(within(nav).getByRole('link', { name: 'Fulfillment providers' })).toBeTruthy(); // backend E09-T11 (TASK-011)
     expect(within(nav).getByRole('link', { name: 'Stock levels' })).toBeTruthy(); // inventory.read in s1 (TASK-007)
-    expect(within(nav).queryByRole('link', { name: 'API keys' })).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'API keys' })).toBeTruthy(); // TASK-043: backend E02-T19
     expect(within(nav).getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page');
   });
 
@@ -141,10 +141,10 @@ describe('navigation and availability', () => {
   });
 
   it('direct navigation to an unavailable route explains why, with the tracking request', async () => {
-    await signedIn('/settings/api-keys');
-    expect(await heading('API keys')).toBeTruthy(); // shell title from the route table
+    await signedIn('/payments/refunds');
+    expect(await heading('Refunds')).toBeTruthy(); // shell title from the route table
     expect(screen.getByRole('heading', { name: 'Not available yet' })).toBeTruthy();
-    expect(screen.getByText('backend E02-T19 (ADR-038 D8)')).toBeTruthy();
+    expect(screen.getByText('ADMIN-REQ-2026-11-17-admin-api-inventory §5 (not in backend E07-T12)')).toBeTruthy();
   });
 
   it('/settings opens the first available settings page inside the settings shell', async () => {
@@ -153,7 +153,7 @@ describe('navigation and availability', () => {
     expect(at(router)).toBe('/settings/store');
     const settingsNav = screen.getByRole('navigation', { name: 'Settings' });
     // Stall profile is listed only in a market stall (TASK-026); this store is standard.
-    expect(within(settingsNav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Store', 'Regions', 'Sales channels', 'Team', 'Customer fields']);
+    expect(within(settingsNav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Store', 'Regions', 'Sales channels', 'Team', 'Customer fields', 'API keys']);
   });
 
   it('a backend 403 is never treated as a sign-in problem', async () => {

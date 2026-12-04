@@ -41,7 +41,6 @@ describe('route table', () => {
   it('areas the backend cannot serve to staff are marked unavailable with what tracks them (decision D2)', () => {
     const tracking = Object.fromEntries(protectedRoutes.filter((r) => r.unavailable).map((r) => [r.path, r.unavailable.request]));
     expect(tracking).toEqual({
-      '/settings/api-keys': 'backend E02-T19 (ADR-038 D8)', // TASK-009: publishable keys planned
       // TASK-011: claims follow backend E08-T04. Fulfillments and shipping reads exist (E09-T06), providers too (E09-T11).
       '/orders/:id/claims': 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
       // TASK-012: staff payment reads exist per order only (the order's Payments tab); no blockchain views.
@@ -61,7 +60,7 @@ describe('navigationFor', () => {
     expect(nav).toContain('/orders');
     expect(nav).toContain('/settings/regions');
     expect(nav).toContain('/inventory/stock-levels'); // TASK-007: staff inventory routes exist (backend E04-T09)
-    expect(nav).not.toContain('/settings/api-keys');
+    expect(nav).toContain('/settings/api-keys'); // TASK-043: backend E02-T19
     expect(nav).not.toContain('/orders/:id');
     expect(nav).not.toContain('/fulfillments/:id');
     expect(nav).toContain('/fulfillments'); // TASK-011: backend E09-T06
@@ -79,7 +78,7 @@ describe('navigationFor', () => {
   });
 
   it('limits to one layout for the settings sub-navigation', () => {
-    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS, { storeKind: 'market_stall' }))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/team', '/settings/customer-fields', '/settings/stall']);
+    expect(paths(navigationFor(() => 'allowed', Layout.SETTINGS, { storeKind: 'market_stall' }))).toEqual(['/settings/store', '/settings/regions', '/settings/sales-channels', '/settings/team', '/settings/customer-fields', '/settings/stall', '/settings/api-keys']);
   });
 
   it('lists a store-kind route only in a store of that kind (TASK-026)', () => {

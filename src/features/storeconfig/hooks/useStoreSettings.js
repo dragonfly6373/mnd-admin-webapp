@@ -66,13 +66,14 @@ export function useStockLocationList(storeId, { enabled = true, providerId } = {
 }
 
 /** Every write needs a STORE_SETTINGS_CHANGE proof bound to the store it is made in (ADR-029, backend E03-T08). */
-function useGuardedWrite(storeId, write, onSuccess) {
+export function useGuardedWrite(storeId, write, onSuccess, options = {}) {
   const client = useApiClient();
   const { withStepUp } = useStepUp();
   return useMutation({
     mutationFn: (variables) =>
       withStepUp((headers) => write(client, variables, { headers }), { action: StepUpAction.STORE_SETTINGS_CHANGE, targetRef: storeId }),
     onSuccess,
+    ...options,
   });
 }
 

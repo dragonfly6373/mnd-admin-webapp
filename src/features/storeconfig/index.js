@@ -26,4 +26,5 @@ export { useStockLocationList, useStockLocationNames } from './hooks/useStoreSet
 export const StoreSettingsPage = lazy(() => import('./pages/StoreSettingsPage.jsx'));
 export const RegionsPage = lazy(() => import('./pages/RegionsPage.jsx'));
 export const SalesChannelsPage = lazy(() => import('./pages/SalesChannelsPage.jsx'));
+export const ApiKeysPage = lazy(() => import('./pages/ApiKeysPage.jsx'));
 export const TeamPage = lazy(() => import('./pages/TeamPage.jsx'));
