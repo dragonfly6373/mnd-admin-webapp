@@ -17,7 +17,7 @@ Updated in autopilot run 24 (2026-12-04) against store `main` `d638b9e4`, IAM `d
 
 ## Done (completed/)
 
-TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-044, TASK-048. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received (host e2e pending).
+TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-044, TASK-048, TASK-049. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab (host e2e pending for both).
 
 ## Moved or blocked on another module
 
@@ -35,7 +35,6 @@ TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033
 | [TASK-045](backlog/TASK-045-variant-diagnostics.md) variant sellability diagnostics | Proposed (autopilot) | nothing (store E04-T11 built) | store `d638b9e4` |
 | [TASK-046](backlog/TASK-046-reconciliation-worklist.md) payments awaiting reconciliation | Blocked | store route (`STORE-ANSWER-2026-12-04-reconciliation-worklist.md`) | Q6 C |
 | [TASK-047](backlog/TASK-047-store-team.md) Team (roles, members, invitations) | Approved; read slice now, writes after the IAM cutover | holders read (ADMIN-REQ), cutover | Q1 A |
-| [TASK-049](backlog/TASK-049-order-messages-tab.md) order Messages tab | Approved | nothing (store E21-T02 built) | Q2 A |
 | [TASK-050](backlog/TASK-050-seller-rating-card.md) seller rating card | Approved | nothing | Q3 B |
 | [TASK-051](backlog/TASK-051-saved-views-rollout-2.md) saved views rollout 2 | Approved | nothing | Q4 B |
 

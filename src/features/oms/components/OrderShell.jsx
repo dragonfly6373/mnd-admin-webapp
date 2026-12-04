@@ -18,6 +18,7 @@ export function OrderTabs({ orderId }) {
     { to: base, label: 'Summary' },
     ...(canReadFulfillments ? [{ to: `${base}/fulfillments`, label: 'Fulfillments' }] : []),
     ...(canReadPayments ? [{ to: `${base}/payments`, label: 'Payments' }] : []),
+    { to: `${base}/messages`, label: 'Messages' },
     { to: `${base}/changes`, label: 'Change history' },
   ];
   return <LinkTabs label="Order sections" items={items} />;

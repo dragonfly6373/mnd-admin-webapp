@@ -159,6 +159,7 @@ export const protectedRoutes = Object.freeze([
   op('/orders/:id/changes', 'Change history', ORDER_READ),
   // Payments (TASK-012, backend E07-T12): payment.read in the current store; order.read does not include it.
   op('/orders/:id/payments', 'Payments', Access.store('payment.read')),
+  op('/orders/:id/messages', 'Messages', ORDER_READ),
   // Fulfillments (TASK-011, backend E09-T06): the order's tab also needs order.read for the order itself.
   op('/orders/:id/fulfillments', 'Fulfillments', FULFILLMENT_READ),
   op('/orders/:id/claims', 'Claims', ORDER_READ, { unavailable: ORDER_WRITES_PLANNED }),
