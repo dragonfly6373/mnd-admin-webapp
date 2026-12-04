@@ -39,3 +39,23 @@ test('a row is checked with the provider and the list is read again', async ({ p
   await expect(page.getByRole('link', { name: '#1041' })).toHaveCount(0);
   await noSidewaysScroll(page);
 });
+
+// TASK-053 (store E07-T35): the kind filter is sent only for capture or refund, resets the page and shows the filtered total.
+test('the operation filter asks the store for one kind and shows its total', async ({ page, backend }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'desktop only (task brief)');
+  const asked = [];
+  backend.on('GET /stores/s1/payment-reconciliation-worklist', async (request) => {
+    const kind = new URL(request.url()).searchParams.get('operationKind');
+    asked.push(kind);
+    return kind === 'refund' ? paged([ROWS[1]], 1, 0, 30) : paged(ROWS, 3, 0, 30);
+  });
+  await signIn(page);
+  await openNav(page, 'Awaiting reconciliation');
+  await expect(page.getByRole('link', { name: '#1041' })).toBeVisible();
+  await page.getByLabel('Operation', { exact: true }).selectOption('refund');
+  await expect(page).toHaveURL(/\/payments\/reconciliation\?kind=refund$/);
+  await expect(page.getByRole('link', { name: '#1041' })).toHaveCount(0);
+  await expect(page.getByText('Showing 1–1 of 1')).toBeVisible();
+  expect(asked).toEqual([null, 'refund']);
+  await noSidewaysScroll(page);
+});

@@ -84,11 +84,11 @@ export function useConfirmTransferReceived(storeId, orderId, onChanged) {
 }
 
 /** The store-wide reconciliation worklist (TASK-046, backend E07-T34); keeps the previous page on screen while the next loads. */
-export function useReconciliationWorklist(storeId, { page, limit }) {
+export function useReconciliationWorklist(storeId, { page, limit, operationKind = '' }) {
   const client = useApiClient();
   return useQuery({
-    queryKey: paymentKeys.list({ kind: 'reconciliation-worklist', storeId, page, limit }),
-    queryFn: ({ signal }) => api.listReconciliationWorklist(client, storeId, { page, limit }, signal),
+    queryKey: paymentKeys.list({ kind: 'reconciliation-worklist', storeId, page, limit, operationKind }),
+    queryFn: ({ signal }) => api.listReconciliationWorklist(client, storeId, { page, limit, operationKind }, signal),
     placeholderData: keepPreviousData,
   });
 }

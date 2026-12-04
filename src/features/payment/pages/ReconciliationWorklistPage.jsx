@@ -4,12 +4,14 @@ import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterK
 import { useCurrentStore, RequireStore } from '@features/storeconfig';
 import { useReconcileFromWorklist, usePaymentAccess, useReconciliationWorklist } from '../hooks/usePayments.js';
 import { providerName, reconcileFailure, reconcileOutcome } from '../utils/payment-money.js';
+import { normalizeWorklistKind } from '../utils/worklist-kind.js';
 
 const PAGE_SIZES = ['20', '30', '50', '100'];
 // Saved with a view (TASK-046): the page size only. The route has no filter (the worklist is one fixed state), and the page
-// number moves with the data.
+// number moves with the data, and the kind filter (TASK-053) is a view of the list, not a setting.
 const SAVED_KEYS = ['limit'];
-const DEFAULTS = { page: '0', limit: '30' };
+const DEFAULTS = { page: '0', limit: '30', kind: '' };
+const KIND_OPTIONS = [{ value: '', label: 'All' }, { value: 'capture', label: 'Capture' }, { value: 'refund', label: 'Refund' }];
 const KIND = { capture: 'Capture', refund: 'Refund' };
 const code = (value) => (value ? <code className="text-mono">{value}</code> : <span className="text-muted">None</span>);
 
@@ -22,7 +24,9 @@ function Worklist({ storeId }) {
   const page = Number(filters.page) || 0;
   // The store allows at most the first 1000 rows (`(page + 1) * limit`); a page beyond it would be a 400.
   const safePage = Math.min(page, Math.max(0, Math.floor(1000 / limit) - 1));
-  const worklist = useReconciliationWorklist(storeId, { page: safePage, limit });
+  // An edited URL with any other value is treated as All; only capture or refund is ever sent to the store.
+  const kind = normalizeWorklistKind(filters.kind);
+  const worklist = useReconciliationWorklist(storeId, { page: safePage, limit, operationKind: kind });
   const reconcile = useReconcileFromWorklist(storeId);
   const { permissions } = useCurrentStore();
   const canReadOrders = permissions.includes('order.read');
@@ -59,6 +63,7 @@ function Worklist({ storeId }) {
         {!canManage && ' Checking with the provider needs the payment management permission in this store.'}
       </p>
       <SavedViewControls entity="payments-reconciliation" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
+      <Select label="Operation" value={kind} onChange={(e) => setFilters({ kind: e.target.value })} options={KIND_OPTIONS} />
       <Select label="Rows per page" value={String(limit)} onChange={(e) => setFilters({ limit: e.target.value, page: '0' })} options={PAGE_SIZES.map((n) => ({ value: n, label: n }))} />
       {page !== safePage && <Alert tone="info">The store shows the first 1000 rows only. Showing the last page it allows.</Alert>}
       <DataTable
@@ -72,8 +77,8 @@ function Worklist({ storeId }) {
         error={worklist.error}
         onRetry={() => worklist.refetch()}
         empty={
-          <EmptyState title="Nothing is waiting for the provider">
-            <p className="text-muted">Every capture and refund in this store has been settled.</p>
+          <EmptyState title={kind ? `No ${kind} is waiting for the provider` : 'Nothing is waiting for the provider'}>
+            <p className="text-muted">{kind ? `Every ${kind} in this store has been settled. Choose All to see both kinds.` : 'Every capture and refund in this store has been settled.'}</p>
           </EmptyState>
         }
       />

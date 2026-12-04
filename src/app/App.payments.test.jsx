@@ -391,8 +391,8 @@ describe('reconciliation worklist (TASK-046)', () => {
   const WORKLIST = 'GET /stores/s1/payment-reconciliation-worklist';
   const row = (overrides = {}) => ({ orderId: 'ord_1', orderDisplayId: 1042, operationKind: 'capture', operationId: 'cap_9', paymentId: 'pay_9', collectionId: 'pc_9', amount: 150000, currencyCode: 'VND', providerId: 'momo', state: 'requires_reconciliation', createdAt: '2026-12-04T03:00:00Z', updatedAt: '2026-12-04T03:05:00Z', ...overrides });
   const list = (rows, total = rows.length) => paged(rows, total, 0, 30);
-  async function open(me = meResponse(), rows = [row(), row({ operationKind: 'refund', operationId: 'ref_9', orderId: null, orderDisplayId: null })]) {
-    const view = renderApp({ path: '/payments/reconciliation', me });
+  async function open(me = meResponse(), rows = [row(), row({ operationKind: 'refund', operationId: 'ref_9', orderId: null, orderDisplayId: null })], path = '/payments/reconciliation') {
+    const view = renderApp({ path, me });
     view.backend.on('POST /auth/login', sessionLogin());
     view.backend.fallback('GET /system/ui/views/payments-reconciliation', ok({ key: 'payments-reconciliation', name: 'default', source: 'none', configuration: null, updatedAt: null }));
     view.backend.fallback(WORKLIST, list(rows));
@@ -449,5 +449,46 @@ describe('reconciliation worklist (TASK-046)', () => {
     view.backend.fallback(WORKLIST, fail(403, 'FORBIDDEN', 'No'));
     await pasteIdToken();
     expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toBeTruthy();
+  });
+
+  describe('operation kind filter (TASK-053, store E07-T35)', () => {
+    const q = (backend) => new URL(backend.last(WORKLIST).url, 'http://x').searchParams;
+
+    it('sends operationKind only for a chosen kind, resets the page, and keeps the kind in the URL', async () => {
+      const { backend, router } = await open(meResponse(), [row()], '/payments/reconciliation?page=2');
+      await screen.findByRole('link', { name: '#1042' }, { timeout: 5000 });
+      expect(q(backend).get('operationKind')).toBeNull();
+      expect(q(backend).get('page')).toBe('2');
+      backend.fallback(WORKLIST, paged([row({ operationKind: 'refund', operationId: 'ref_9' })], 41, 0, 30));
+      fireEvent.change(screen.getByLabelText('Operation'), { target: { value: 'refund' } });
+      await waitFor(() => expect(q(backend).get('operationKind')).toBe('refund'));
+      expect(q(backend).get('page')).toBe('0');
+      expect(router.state.location.search).toBe('?kind=refund');
+      expect(await screen.findByText('Showing 1–30 of 41')).toBeTruthy();
+      fireEvent.change(screen.getByLabelText('Operation'), { target: { value: '' } });
+      await waitFor(() => expect(q(backend).get('operationKind')).toBeNull());
+      expect(router.state.location.search).toBe('');
+    });
+
+    it('reads the kind from the URL, and treats an unknown value as All (never sent)', async () => {
+      const { backend } = await open(meResponse(), [row()], '/payments/reconciliation?kind=capture');
+      await screen.findByRole('link', { name: '#1042' }, { timeout: 5000 });
+      expect(q(backend).get('operationKind')).toBe('capture');
+      expect(screen.getByLabelText('Operation').value).toBe('capture');
+      cleanup();
+      for (const bad of ['Capture', 'foo']) {
+        const view = await open(meResponse(), [row()], `/payments/reconciliation?kind=${bad}`);
+        await screen.findByRole('link', { name: '#1042' }, { timeout: 5000 });
+        expect(view.backend.calls.filter((c) => c.key === WORKLIST).every((c) => !c.url.includes('operationKind'))).toBe(true);
+        expect(screen.getByLabelText('Operation').value).toBe('');
+        cleanup();
+      }
+    });
+
+    it('words the empty state for the filtered kind', async () => {
+      await open(meResponse(), [], '/payments/reconciliation?kind=refund');
+      expect(await screen.findByText('No refund is waiting for the provider', {}, { timeout: 5000 })).toBeTruthy();
+      expect(screen.getByText(/Every refund in this store has been settled/)).toBeTruthy();
+    });
   });
 });

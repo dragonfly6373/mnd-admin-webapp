@@ -43,3 +43,13 @@ describe('reconciliation worklist api', () => {
     expect(await listReconciliationWorklist(c, 's1')).toEqual({ rows: [], total: 0, page: 0, limit: 30 });
   });
 });
+
+describe('worklist operationKind (TASK-053)', () => {
+  it('sends operationKind only for capture or refund', async () => {
+    const c = { get: vi.fn(async () => ({ data: [], meta: { total: 0 } })) };
+    await listReconciliationWorklist(c, 's1', { page: 0, limit: 30, operationKind: 'refund' });
+    expect(c.get.mock.calls[0][1].query).toEqual({ page: 0, limit: 30, operationKind: 'refund' });
+    await listReconciliationWorklist(c, 's1', { page: 0, limit: 30, operationKind: 'Refund' });
+    expect(c.get.mock.calls[1][1].query).toEqual({ page: 0, limit: 30 });
+  });
+});

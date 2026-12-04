@@ -1,3 +1,5 @@
+import { worklistQuery } from '../utils/worklist-kind.js';
+
 // Staff payment operations (TASK-012). Contracts, at mnd-store-api d2e6085:
 // - Reads (E07-T12, `payment.read` in the path store): OMS's OrderPaymentController
 //   `GET /stores/{storeId}/orders/{orderId}/payments` -> { orderId, storeId, collections: PaymentCollectionDetail[] }.
@@ -50,7 +52,7 @@ export async function reconcileOperation(client, storeId, kind, paymentId, opera
  * `{ orderId|null, orderDisplayId|null, operationKind: capture|refund, operationId, paymentId, collectionId, amount (number, currency
  * units), currencyCode, providerId, state, createdAt, updatedAt }`; the order fields are null when no order of the store is linked.
  */
-export async function listReconciliationWorklist(client, storeId, { page = 0, limit = 30 } = {}, signal) {
-  const { data, meta } = await client.get(`/stores/${encodeURIComponent(storeId)}/payment-reconciliation-worklist`, { query: { page, limit }, signal });
+export async function listReconciliationWorklist(client, storeId, { page = 0, limit = 30, operationKind } = {}, signal) {
+  const { data, meta } = await client.get(`/stores/${encodeURIComponent(storeId)}/payment-reconciliation-worklist`, { query: worklistQuery({ page, limit, operationKind }), signal });
   return { rows: data ?? [], total: meta?.total ?? 0, page: meta?.page ?? page, limit: meta?.limit ?? limit };
 }
