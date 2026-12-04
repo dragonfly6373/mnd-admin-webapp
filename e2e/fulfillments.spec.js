@@ -2,7 +2,7 @@
 // actions and the ship confirmation, an order's Fulfillments tab with the plan drawer, a pickup's handoff, the providers
 // by location, and the shipping profiles page, at desktop and phone width (layout, overflow, real focus, axe). Long IDs
 // and names on purpose.
-import { axeViolations, expect, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
+import { axeViolations, expect, noSavedView, noSidewaysScroll, ok, openNav, paged, signIn, test } from './support/backend.js';
 
 const at = '2026-11-27T08:00:00Z';
 const FUL_ID = 'ful_01JD8ZK3M4N5P6Q7R8S9T0V1W2';
@@ -30,6 +30,7 @@ const page1 = (rows, limit = 20) => ok({ data: rows, total: rows.length, page: 0
 
 test.beforeEach(({ backend }) => {
   backend.signedInWith(['s1']);
+  noSavedView(backend, 'fulfillments');
   backend.on('GET /stores/s1/fulfillments', page1([ful(), ful({ id: 'ful_01JD8ZK3M4N5P6Q7R8S9T0V1W9', status: 'AWAITING_RISK_CLEARANCE' })]));
   backend.on(`GET /stores/s1/fulfillments/${FUL_ID}`, ok(ful()));
   backend.on('GET /stores/s1/stock-locations', paged(LOCATIONS, LOCATIONS.length, 0, 100));

@@ -1,6 +1,7 @@
 # TASK-037: Saved list views and layouts (client part of backend E11-T04..T06)
 
 - **Status:** Backlog (proposed in autopilot run 16; first slice and rollout built; the saved-filter rule is confirmed by user decision 2026-12-03 (H)).
+- **Run 24 status (2026-12-04):** saved views rolled out to bookings and fulfillments (TASK-051, completed); user decision Q4 B closes column visibility, layout zones and named views for now. Kept in `active/` only because more lists may follow on request.
 - **Run 23 status (2026-12-04):** moved to `active/`: first slice and rollout are built and PASSED on the host (`9aa06a1`). Remaining, each needing a product choice (see `.rules/specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`): rollout to more lists, column visibility and order, layout zones, named views, system defaults.
 - **Priority:** P4
 - **Depends on:** store-api E11-T01/T02 (`/system/ui/layouts/{zone}`, `/system/ui/views/{entity}`, store-api run 30, user decision 26b).
@@ -10,7 +11,8 @@
 `src/common/api/ui-preferences-api.js`, `src/common/hooks/useSavedView.js`, `SavedViewControls` (`@common/components/ui`). The workflow run list (`entity` `workflow-runs`) saves its `state` and `workflowId` filters as `{ version: 1, filters }`, restores them on load only when the URL carries none, and can reset. Read failure hides the controls. Tests: `src/app/App.saved-views.test.jsx`; `e2e/workflows.spec.js` stubs the read. No new dependency.
 
 ## Remaining
-- Other lists beyond the five below (pricing, feedback, local market, booking, fulfillments, catalog sub-lists): not rolled out.
+- Other lists beyond the five below and the two added in run 24 (bookings, fulfillments; TASK-051; payments has no list screen): pricing, feedback, local market, catalog sub-lists are not rolled out.
+- **User decision 2026-12-04 (Q4 B):** no column model, no named views and no layout zones for now; only the rollout above. These three items below are closed as "not wanted for now", not blocked.
 - Column visibility and order: `DataTable` has no column preference model yet; needs a design decision.
 - Layout zones (`/layouts/{zone}`): no zone exists in this app yet; product choice.
 - Named views (several per entity) and the system default (`platform.ui.defaults.manage`): product choice, not built.

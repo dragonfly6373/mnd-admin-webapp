@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { DataTable, DateText, EmptyState, FilterBar, Pagination, Select, StatusBadge, TextInput, useUrlFilters } from '@common/components/ui';
+import { DataTable, DateText, EmptyState, FilterBar, Pagination, SavedViewControls, Select, StatusBadge, TextInput, useUrlFilters } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { RequireStore, useCurrentStore } from '@features/storeconfig';
 import { NoAccess } from '../components/NoAccess.jsx';
 import { TransitionDialog } from '../components/TransitionDialog.jsx';
@@ -11,12 +12,15 @@ import { formatInZone } from '../utils/time-zone.js';
 import { ACTIONS, actionsFor } from '../utils/transition.js';
 
 const LIMIT = 20;
+// Saved with a view (TASK-051): the status only. Days move on, and a slot ID is a deep link (TASK-037, decision 2026-12-03 H).
+const SAVED_KEYS = ['status'];
 const DEFAULTS = { status: '', from: '', to: '', slotId: '', page: '0' };
 
 function Roster({ storeId, canManage }) {
   const { permissions } = useCurrentStore();
   const canSeeOrders = permissions.includes('order.read');
-  const { filters, setFilters } = useUrlFilters(DEFAULTS);
+  const { filters, setFilters, isDefault } = useUrlFilters(DEFAULTS);
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const window = rosterWindow(filters.from, filters.to);
   const roster = useRoster(storeId, { status: filters.status, slotId: filters.slotId, from: window.from, to: window.to, page, limit: LIMIT }, { enabled: !window.error });
@@ -42,6 +46,7 @@ function Roster({ storeId, canManage }) {
       <p className="text-muted">
         Bookings for this store, soonest first. Buyers are shown only by an opaque customer ID. {canManage ? 'Choose a row action to check in, complete, mark a no-show or cancel; a cancellation does not refund.' : 'Changing a booking needs the booking manage permission.'}
       </p>
+      <SavedViewControls entity="bookings" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Booking filters">
         <Select label="Status" value={filters.status} onChange={(e) => setFilters({ status: e.target.value })} options={[{ value: '', label: 'Any status' }, ...Object.entries(BOOKING_STATUS).map(([value, { label }]) => ({ value, label }))]} />
         <TextInput type="date" label="From day" value={filters.from} onChange={(e) => setFilters({ from: e.target.value })} />

@@ -1,4 +1,5 @@
-import { Alert, Button, EmptyState, FilterBar, Pagination, SearchInput, Select, useUrlFilters } from '@common/components/ui';
+import { Alert, Button, EmptyState, FilterBar, Pagination, SavedViewControls, SearchInput, Select, useUrlFilters } from '@common/components/ui';
+import { pickFilters, useApplySavedFilters } from '@common/hooks/useSavedFilterKeys.js';
 import { RequireStore, useStockLocationList } from '@features/storeconfig';
 import { FulfillmentTable } from '../components/FulfillmentTable.jsx';
 import { useFulfillmentAccess, useFulfillments } from '../hooks/useFulfillments.js';
@@ -6,11 +7,15 @@ import { optionsOf } from '../utils/order-copy.js';
 import { FULFILLMENT_STATE } from '../utils/fulfillment-copy.js';
 
 const LIMIT = 20;
+// Saved with a view (TASK-051): the status only. A location belongs to one store and the saved view is per person, and an
+// order ID is a deep link (TASK-037, decision 2026-12-03 H).
+const SAVED_KEYS = ['status'];
 const DEFAULTS = { status: '', locationId: '', orderId: '', page: '0' };
 
 function FulfillmentList({ storeId }) {
   const { canReadLocations, selfDeliveryOnly } = useFulfillmentAccess();
-  const { filters, setFilters, reset } = useUrlFilters(DEFAULTS);
+  const { filters, setFilters, reset, isDefault } = useUrlFilters(DEFAULTS);
+  const applyView = useApplySavedFilters(setFilters, SAVED_KEYS);
   const page = Number(filters.page) || 0;
   const status = FULFILLMENT_STATE[filters.status] ? filters.status : '';
   const { locationId, orderId } = filters;
@@ -28,6 +33,7 @@ function FulfillmentList({ storeId }) {
   return (
     <div className="stack">
       {selfDeliveryOnly && <Alert tone="info">You see self-delivery fulfillments only: your permission in this store is for delivering orders yourself.</Alert>}
+      <SavedViewControls entity="fulfillments" current={pickFilters(filters, SAVED_KEYS)} isDefault={isDefault} onApply={applyView} />
       <FilterBar label="Fulfillment filters" active={active} onClearAll={reset}>
         <SearchInput
           label="Order ID"

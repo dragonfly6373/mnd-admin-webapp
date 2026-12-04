@@ -71,3 +71,4 @@ The user-requested [Static Admin Design Plans](../design/README.md) live in `.ru
 **Autopilot run 24, TASK-048:** stall payee account (`/settings/stall/payee`) and a confirmed "Confirm transfer received" on the order payments tab built over store E07-T18; host e2e pending.
 **Autopilot run 24, TASK-049:** order Messages tab (seller chat, `order.read` reads, `order.manage` sends) built over store E21-T02; `ADMIN-REQ-2026-12-04-order-conversation-by-order` sent; host e2e pending.
 **Autopilot run 24, TASK-050:** seller rating card on the store settings page (store E16-T07); host e2e pending.
+**Autopilot run 24, TASK-051:** saved views rolled out to bookings and fulfillments (status only); payments has no list screen (parked); host e2e pending.
