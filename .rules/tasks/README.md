@@ -28,9 +28,8 @@ TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033
 | TASK-036 platform client provisioning | mnd-system-webapp | ADR-002 B |
 | TASK-014 cross-domain recovery | mnd-system-webapp (SYS-031) | Closed here as "moved" (user decision 2026-12-04, Q8 A) |
 
-## Backlog (approved under autopilot, run 24)
+## Backlog
 
-| Task | Brief | Needs | Source |
-| --- | --- | --- | --- |
+Empty. TASK-043, TASK-045 and TASK-046 were built in run 25. Next candidates (not yet briefed): the Team members list (waits on store run 48), Team writes and invitations (wait on the IAM cutover).
 
 Region and tax-rate writes are deferred (Q7 C, regions stay read only).
