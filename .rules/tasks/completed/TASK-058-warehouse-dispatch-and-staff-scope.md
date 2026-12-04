@@ -1,0 +1,27 @@
+# TASK-058: Warehouse dispatch (ship, deliver, handoff) and the staff location scope editor (store Epic 12, phase 1)
+
+- **Status:** Completed (autopilot run 29, 2026-12-04; brief approved under autopilot). Playwright run and live check are host-only.
+- **Priority:** P1
+- **Depends on:** TASK-057; store ADR-102 / `.rules/input/STORE-ANSWER-2026-12-04-e12-warehouse-contracts.md` §1, §2, §5, §6; TASK-011 (actions); TASK-047 (members list).
+
+## Brief (approved under autopilot)
+Ship, deliver and handoff for SELF_DELIVERY and stall pickup through the TASK-011 actions with `If-Match`, conflict handling and location scope; a dispatch list; and the staff location-scope editor (`GET|PUT /warehouse/staff/{identityId}/locations`, `store.roles.manage`), the person picked from the Team members list. Carrier fulfillments stay out (phase 2).
+
+## Contract used
+`POST …/fulfillments/{id}/ship|deliver|handoff` (existing, no body, `If-Match` accepted, replay-safe; wrong order `409 DOMAIN_CONFLICT`; `handoff` only for a pickup), `GET …/fulfillments?status=&locationId=&providerId=` (a scoped identity must pass `locationId`), `GET|PUT …/warehouse/staff/{identityId}/locations` (`{ locationIds }`, `[]` clears; response `{ storeId, identityId, restricted, locationIds }`). No missing route: no ADMIN-REQ.
+
+## Built
+- Dispatch: `/warehouse/dispatch` ("Dispatch", Warehouse section): the location's own-handling fulfillments (`providerId=SELF_DELIVERY`, which covers stall pickup) by stage (Packed, Shipped, Delivered; one backend `status` per read), polled every 10 s (`useFulfillments` now takes `query` options and is exported from `@features/oms`), `locationRequired`/404 wording, empty/error/retry. Rows open `/warehouse/fulfillments/:id`.
+- Actions: `AREA_ACTIONS` on the fulfillment page now holds pack, ship, deliver, handoff and cancel; each goes through the reused `FulfillmentActionDialog` with the version on screen as `If-Match` (`nextSteps` decides what is offered by status and code; ship and deliver on SELF_DELIVERY need `fulfillment.self_delivery`, and a missing code is named, never hidden). A `staleFulfillmentVersion` closes the dialog, says nothing was changed and the page shows the newer server state (it re-reads on close). An unknown outcome offers "Send again" (the server applies a transition once). The existing COD note stays on deliver and handoff.
+- Staff scope: `/warehouse/staff` ("Warehouse staff", `store.roles.manage`; no request without it): members from the Team roles read (`useStoreRoles`, `groupMembers`, now exported from `@features/storeconfig`), a row action "Warehouse locations" opens a drawer (`StaffScopeDrawer.jsx`) that reads the person's scope and offers "All locations (no limit)" or "Only the locations I choose" with a checkbox per location. Save stays disabled until the effective scope changes, and "limited to nobody" is refused with a message (an empty list would remove the limit). The replace-all `PUT` locks the form after an unknown outcome and offers "Send again" with the same body. Locations the person already has that the manager's own list does not offer are kept and shown by id.
+- No style change.
+
+## ASSUMPTIONS (need user confirmation)
+- Hand-over and delivery are per location: the dispatch list always sends `locationId` and `providerId=SELF_DELIVERY`, so a store with a carrier fulfillment never sees it here. `WarehouseDispatchPage.jsx`.
+- The location choices of the scope editor come from the manager's own `GET /warehouse/locations` (all of them for an unrestricted manager), so a manager limited to some locations can assign only those. `WarehouseStaffPage.jsx`.
+- The scope `identityId` is the member's user id from the Team list (the store answer's own ASSUMPTION: the same id `holderUserIds` shows). `StaffScopeDrawer.jsx`.
+- The handoff and ship buttons are both offered for a packed self-delivery fulfillment, because the fulfillment does not say whether it has a delivery address; the wrong one answers a `409` with the backend's reason (existing TASK-011 behaviour). `fulfillment-copy.js` `canHandOver`.
+- No step-up on the scope change (the store answer names none).
+
+## Verified (run 29)
+`npm run lint` clean. vitest: `src/features/warehouse` (`scope-form.test.js` 4, `pick.test.js`, `useWarehouse.test.jsx`), `src/features/oms`, `storeconfig`, `catalog`, `App.warehouse-dispatch.test.jsx` (new, 9: dispatch list params by stage, empty/error/`locationRequired`, ship, handoff and deliver with `If-Match`, stale version shows the newer state without a resend, code named for a warehouse-only holder, scope editor access/limit/lift/unknown outcome, axe), `App.warehouse-pick`, `App.warehouse-stock`, `App.routes`, `App.team`, `App.fulfillments`, `routes/`, `tests/architecture`: 36 files, 222 tests pass. `npm run build` passes. `e2e/warehouse-dispatch.spec.js --list`: 4 tests (2 per project); Playwright run: SKIPPED: host-only. Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan): the E12 slice is not closed (labels parked, E12-T06 host validation pending).

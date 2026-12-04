@@ -9,8 +9,8 @@ import { PickPanel } from '../components/PickPanel.jsx';
 import { useRefreshWarehouse, useWarehouseFulfillment, useWarehouseLocations } from '../hooks/useWarehouse.js';
 import { WarehouseCodes } from '../utils/warehouse-copy.js';
 
-/** The transitions this area offers. Phase 1: pack and cancel (TASK-057); ship, deliver and handoff follow (TASK-058). */
-export const AREA_ACTIONS = Object.freeze(['pack', 'cancel']);
+/** The transitions this area offers (phase 1, own handling): pack (TASK-057), ship, deliver, handoff and cancel (TASK-058). */
+export const AREA_ACTIONS = Object.freeze(['pack', 'ship', 'deliver', 'handoff', 'cancel']);
 
 function Fulfillment({ storeId, fulfillmentId }) {
   const { permissions } = useCurrentStore();

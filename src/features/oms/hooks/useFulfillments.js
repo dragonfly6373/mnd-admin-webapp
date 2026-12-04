@@ -10,10 +10,11 @@ import { orderKeys } from './useOrders.js';
 // Fulfillments share the `oms` keys with orders: a transition changes the order's quantities and derived status, so
 // `orderKeys.lists()` refreshes both lists, and the order's detail is refreshed by ID.
 
-/** One store's fulfillments; keeps the previous page on screen while the next one loads. */
-export function useFulfillments(storeId, params, { enabled = true } = {}) {
+/** One store's fulfillments; keeps the previous page on screen while the next one loads. `query`: extra query options (the Warehouse dispatch list polls, TASK-058). */
+export function useFulfillments(storeId, params, { enabled = true, query = {} } = {}) {
   const client = useApiClient();
   return useQuery({
+    ...query,
     queryKey: orderKeys.list({ kind: 'fulfillments', storeId, ...params }),
     queryFn: ({ signal }) => api.listFulfillments(client, storeId, params, signal),
     placeholderData: keepPreviousData,

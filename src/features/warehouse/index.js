@@ -7,3 +7,5 @@ export { WarehouseStockPage } from './pages/WarehouseStockPage.jsx';
 export { warehouseKeys } from './hooks/useWarehouse.js';
 export { WarehousePickPage } from './pages/WarehousePickPage.jsx';
 export { WarehouseFulfillmentPage } from './pages/WarehouseFulfillmentPage.jsx';
+export { WarehouseDispatchPage } from './pages/WarehouseDispatchPage.jsx';
+export { WarehouseStaffPage } from './pages/WarehouseStaffPage.jsx';

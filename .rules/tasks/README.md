@@ -18,7 +18,7 @@ Updated in autopilot run 29 (2026-12-04) against store `main` `ad4e1900`, IAM `d
 
 ## Done (completed/)
 
-TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-048 to TASK-057. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
+TASK-001 to TASK-010, TASK-012, TASK-014 (moved), TASK-016 to TASK-029, TASK-033, TASK-038 to TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-048 to TASK-058. Latest: TASK-040 stall self-delivery fee (host PASSED `113aa2f`), TASK-041 return shipments, TASK-042 masked contact phones, TASK-044 reconcile pending capture or refund (host scoped gate PASSED at `148d541` for the last three), TASK-048 stall payee account and confirm transfer received, TASK-049 order Messages tab, TASK-050 seller rating card, TASK-051 saved views for bookings and fulfillments (host e2e pending for all four).
 
 ## Moved or blocked on another module
 
@@ -47,7 +47,10 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | Region and tax-rate writes | Q7 C: regions stay read only unless the user reverses | User |
 | Columns, layout zones and named views (TASK-037) | Not wanted for now (Q4 B) | User |
 | Dynamic pricing and VietQR deep link work | Two untracked inputs (`.rules/input/`) that exist only in the user's checkout | User |
-| Full suite run | Runs when an epic closes (testing plan); no epic closed in run 27 | Host |
+| Full suite run | Runs when an epic closes (testing plan); no epic closed in runs 27 to 29 (the E12 slice waits for E12-T06 host validation) | Host |
+| Warehouse (TASK-056 to TASK-058): Playwright specs `warehouse-stock`, `warehouse-pick`, `warehouse-dispatch`, store E12-T06 browser and latency validation (10 s visibility target) | Host dev stack | Host |
+| Warehouse labels and carrier tracking (E12-T04) | Store E09-T05 carrier booking (phase 2, user decision S8) | Store / user |
+| Pack gate `store.warehouse.pick-required` (the client cannot read the switch) | Operator choice, see run 29 report | User |
 
 ## Warehouse area (run 29, store Epic 12 phase 1, user decision 2026-12-04 (E12))
 
@@ -55,5 +58,5 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | --- | --- |
 | TASK-056 shell and stock screen | Completed (run 29); host e2e pending |
 | TASK-057 pick list, pick progress, pack | Completed (run 29); host e2e pending |
-| TASK-058 ship, deliver, handoff, staff location scope | planned this run |
+| TASK-058 ship, deliver, handoff, staff location scope | Completed (run 29); host e2e pending |
 | Labels and carrier tracking (E12-T04) | PARKED until store E09-T05 (phase 2) |

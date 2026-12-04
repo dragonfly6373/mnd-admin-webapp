@@ -155,6 +155,10 @@ export const protectedRoutes = Object.freeze([
   op('/warehouse/stock', 'Warehouse stock', WAREHOUSE_ANY, { icon: 'warehouse', nav: 'Warehouse' }),
   // Picking and packing need fulfillment.warehouse (self_delivery only sees dispatch, TASK-058); the page decides each action.
   op('/warehouse/picking', 'Pick list', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery'), { icon: 'package-variant-closed', nav: 'Warehouse' }),
+  // Hand over, ship and deliver (TASK-058): the pages decide each action from the exact code (self_delivery for SELF_DELIVERY).
+  op('/warehouse/dispatch', 'Dispatch', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery'), { icon: 'truck-delivery-outline', nav: 'Warehouse' }),
+  // Who may work at which location (TASK-058, ADR-102 D2): store.roles.manage.
+  op('/warehouse/staff', 'Warehouse staff', Access.store('store.roles.manage'), { icon: 'account-group-outline', nav: 'Warehouse' }),
   op('/warehouse/fulfillments/:id', 'Warehouse fulfillment', Access.store('fulfillment.warehouse', 'fulfillment.self_delivery')),
 
   // Orders (TASK-011, backend E08-T06-A): read only, gated by the store permission order.read.

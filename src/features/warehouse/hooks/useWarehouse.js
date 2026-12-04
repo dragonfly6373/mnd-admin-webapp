@@ -118,3 +118,34 @@ export function usePick(storeId) {
     },
   });
 }
+
+// --- Staff location scope (TASK-058) -------------------------------------------------------------------------------
+
+/** One person's scope. Read only while the editor is open; a manager's edit of someone else is never polled. */
+export function useStaffScope(storeId, identityId) {
+  const client = useApiClient();
+  return useQuery({
+    queryKey: warehouseKeys.detail({ kind: 'staff-scope', id: identityId, storeId }),
+    queryFn: ({ signal }) => api.getStaffScope(client, storeId, identityId, signal),
+    enabled: Boolean(identityId),
+    refetchOnWindowFocus: false,
+    staleTime: 0,
+  });
+}
+
+/** Replaces one person's scope (`variables`: `{ identityId, locationIds }`); the answer becomes the cached scope. */
+export function useReplaceStaffScope(storeId) {
+  const client = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ identityId, locationIds }) => api.putStaffScope(client, storeId, identityId, locationIds),
+    onSuccess: (scope, { identityId }) => {
+      queryClient.setQueryData(warehouseKeys.detail({ kind: 'staff-scope', id: identityId, storeId }), scope);
+      // The caller's own eligible locations may have changed (editing oneself): re-read them.
+      queryClient.invalidateQueries({ queryKey: warehouseKeys.list({ kind: 'locations', storeId }) });
+    },
+    onError: (error, { identityId }) => {
+      if (error?.kind === 'conflict' || error?.kind === 'not-found') queryClient.invalidateQueries({ queryKey: warehouseKeys.detail({ kind: 'staff-scope', id: identityId, storeId }) });
+    },
+  });
+}

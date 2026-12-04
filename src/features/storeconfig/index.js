@@ -18,6 +18,9 @@ export { storeconfigKeys } from './api/store-api.js';
 export { useRegions, useSalesChannels } from './hooks/useStoreSettings.js';
 // The store's currencies and their precision, for money inputs in other features (catalog variant prices, TASK-008).
 export { useStoreSettings } from './hooks/useStoreSettings.js';
+// The store's roles and who holds them (TASK-047), for the Warehouse staff location scope editor (TASK-058).
+export { useStoreRoles } from './hooks/useStoreSettings.js';
+export { groupMembers, hasHolders } from './utils/team-members.js';
 // Stock-location names and the first page of locations (need inventory.read), for the fulfillment screens (TASK-011).
 export { useStockLocationList, useStockLocationNames } from './hooks/useStoreSettings.js';
 

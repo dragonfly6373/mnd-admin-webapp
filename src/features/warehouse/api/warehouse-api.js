@@ -53,3 +53,25 @@ export async function putPick(client, storeId, fulfillmentId, itemId, body, vers
   );
   return data;
 }
+
+// --- Staff location scope (TASK-058, backend E12-T01/T02 D2) -------------------------------------------------------
+const scopePath = (storeId, identityId) => `${store(storeId)}/warehouse/staff/${encodeURIComponent(identityId)}/locations`;
+
+/**
+ * `GET …/warehouse/staff/{identityId}/locations` (`store.roles.manage`): `{ storeId, identityId, restricted, locationIds }`.
+ * An identity with no scope row is unrestricted (`restricted: false`). `identityId` is the IAM identity id, the same id
+ * the Team screen shows as a member (store answer, ASSUMPTION).
+ */
+export async function getStaffScope(client, storeId, identityId, signal) {
+  const { data } = await client.get(scopePath(storeId, identityId), { signal });
+  return data;
+}
+
+/**
+ * `PUT …/warehouse/staff/{identityId}/locations` `{ locationIds }` replaces the set; `[]` clears the restriction. A
+ * replace-all `PUT` is retry-safe: the same body twice leaves the same state.
+ */
+export async function putStaffScope(client, storeId, identityId, locationIds) {
+  const { data } = await client.put(scopePath(storeId, identityId), { locationIds });
+  return data;
+}
