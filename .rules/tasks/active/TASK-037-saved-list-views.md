@@ -1,6 +1,7 @@
 # TASK-037: Saved list views and layouts (client part of backend E11-T04..T06)
 
 - **Status:** Backlog (proposed in autopilot run 16; first slice and rollout built; the saved-filter rule is confirmed by user decision 2026-12-03 (H)).
+- **Run 23 status (2026-12-04):** moved to `active/`: first slice and rollout are built and PASSED on the host (`9aa06a1`). Remaining, each needing a product choice (see `.rules/specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`): rollout to more lists, column visibility and order, layout zones, named views, system defaults.
 - **Priority:** P4
 - **Depends on:** store-api E11-T01/T02 (`/system/ui/layouts/{zone}`, `/system/ui/views/{entity}`, store-api run 30, user decision 26b).
 - **Contract** (quoted from `/contracts/backend-notes/2026-12-03-ui-layout-view-preferences.md`): "`GET /views/{entity}?name=` return `{key, name, source, configuration, updatedAt}`: `source` is `user`, `system` or `none`"; "`PUT` … with `{"configuration": {...}}` save the caller's own row. `DELETE` resets it"; "at most 64 KB (`413`)"; "ids `[A-Za-z0-9][A-Za-z0-9._:-]{0,99}`; unnamed view = name `default`".

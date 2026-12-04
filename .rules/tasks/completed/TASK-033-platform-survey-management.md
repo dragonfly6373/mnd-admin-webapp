@@ -1,6 +1,7 @@
 # TASK-033: Platform survey management
 
-- **Status:** Active. Split out of TASK-029 in autopilot run 6 (2026-12-03), as proposed in TASK-029 "Slice 11". Autopilot run 6 pre-approved activation.
+- **Status:** Completed (run 23; was Active). Split out of TASK-029 in autopilot run 6 (2026-12-03), as proposed in TASK-029 "Slice 11". Autopilot run 6 pre-approved activation.
+- **Run 23 status (2026-12-04):** COMPLETED. Every slice is built, host evidence passed and every ASSUMPTION is confirmed (user decisions 2026-12-03 E and 2026-12-04 follow-up 7). Moved to `completed/`.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-029 (store survey screens, reused here), TASK-019, TASK-020
@@ -27,7 +28,7 @@ The store survey API functions, hooks and pages already take `storeId` as their 
 Full gate for slice 2: lint clean; vitest 731/731; build clean; `playwright test --list` 106. Host e2e pending. Live: SKIPPED: host-only (live suite). No `src/styles/` change.
 
 ## Host evidence for run 6 (2026-12-03, orchestrator, run 6 result)
-At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorkers=1`), build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The two ASSUMPTIONs above are NOT confirmed yet and stay open.
+At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorkers=1`), build clean, stubbed Playwright 106/106. Live: SKIPPED: host-only (live suite). The two ASSUMPTIONs above are confirmed by user decision 2026-12-03 (E).
 
 ## Slice 4: featured-answers review list (2026-12-03, autopilot run 7)
 **Contract** (backend E16-T29, notice `ADMIN-NOTICE-2026-12-03-featured-answer-flag`; backend `main` `6524080c`): `GET /stores/{storeId}/feedback/surveys/{id}/featured-answers` and the `/system/feedback/surveys/{id}/featured-answers` twin, `feedback.surveys.manage` / platform code; `{ data: [{ responseId, questionKey, text, featuredAt }] }`, newest first, no author, withdrawn responses left out, all versions of the survey.
@@ -36,7 +37,7 @@ At `e651397` (`main` = `sandbox/main`): lint clean, vitest 745/745 (`--maxWorker
 **Gate slice 4 (2026-12-03):** `npm run lint` clean; full `npx vitest run --maxWorkers=2` 746/746 (99 files); `npm run build` clean; `npx playwright test --list`: 106 tests. **Host e2e pending.** Live: SKIPPED: host-only (live suite). No `src/styles/` change.
 
 ## Host evidence for run 7 (2026-12-03, orchestrator, run 7 result)
-At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 767/767, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of this task stay open (not yet confirmed by the user).
+At `c8a3d51` (`main` = `sandbox/main`): `npm run lint` clean, `npx vitest run --maxWorkers=1` 767/767, `npm run build` clean, stubbed `npx playwright test --workers=1` 106/106. Live: SKIPPED: host-only (live suite). The ASSUMPTIONs of this task are confirmed by user decision 2026-12-03 (E).
 
 ## Slice 3 and template publishing: built in TASK-034 (2026-12-03, autopilot run 9)
-Platform survey creation, settings edit, publishing a version (questions, skip logic, pages) and template create or new version are built under TASK-034 (user decision 2026-12-03: option A). See that task for contract, gates and ASSUMPTIONs. Nothing remains open in this task except the host evidence and the earlier ASSUMPTIONs.
+Platform survey creation, settings edit, publishing a version (questions, skip logic, pages) and template create or new version are built under TASK-034 (user decision 2026-12-03: option A). See that task for contract, gates and ASSUMPTIONs. Nothing remains open: host evidence passed (`c8a3d51`, `6deec94`) and the ASSUMPTIONs are confirmed by user decision 2026-12-03 (E).

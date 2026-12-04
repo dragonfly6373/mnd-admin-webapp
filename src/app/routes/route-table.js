@@ -16,11 +16,11 @@ const API_KEYS_PLANNED = Object.freeze({
   request: 'backend E02-T19 (ADR-038 D8)',
 });
 
-// Order writes do not exist on the backend yet (TASK-011): claims follow backend E08-T04.
+// Claims and exchanges are phase 2 (user decision 2026-12-04 S1, backend E08-T04): there is no route to call.
 // Staff fulfillment routes and read-only shipping profiles/options exist since backend E09-T06, and the providers each
 // stock location serves since E09-T11.
 const ORDER_WRITES_PLANNED = Object.freeze({
-  reason: 'Claims are planned on the backend (order lifecycle services, E08-T04) but not built yet. The order summary and change history are available.',
+  reason: 'Claims and exchanges are phase 2 (user decision 2026-12-04): buyers return items through the return flow and place a new order. The order summary, change history and returns are available.',
   request: 'ADMIN-REQ-2026-11-17-admin-api-inventory §4; backend E08-T04',
 });
 const ORDER_READ = Access.store('order.read');

@@ -1,6 +1,7 @@
 # TASK-031: Local market follow-ups (clusters, fees, calendar, photos, intent rules)
 
 - **Status:** Active (moved to `active/` in autopilot run 6, 2026-12-03). **Run 9: the cluster default fee is built too, so every slice is built; waiting for host evidence and the ASSUMPTIONs.** Approved for implementation (user decision 2026-12-02). **Slice 1 (clusters) built in run 6, slice 2 (operating calendar, fee ledger) in run 7; slice 4 part (platform stall fee actions) built in run 7; photos (slice 3) built in run 8; intent rules built in run 8; only the cluster default fee remains (blocked on the backend answer to `ADMIN-REQ-2026-12-03-readable-fee-settings`).** Re-read the backend briefs at activation.
+- **Run 23 status (2026-12-04, store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`):** built (every slice, plus the flat self-delivery fee as [TASK-040](../completed/TASK-040-stall-self-delivery-fee.md)); host PASSED at `6deec94` and `113aa2f`. Remaining: the user's confirmation of the 7 open ASSUMPTIONs below (operating calendar and fee links, photos x3, intent rules x2; the fee action placement). The store's daily fee override stays on `platform.localmarket.manage` (user decision 2026-12-04, store ADR-047 section 6), which the platform fee actions already use.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-022 (completed), TASK-026 (completed)

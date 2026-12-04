@@ -1,6 +1,7 @@
 # TASK-034: Survey authoring (versions, skip logic, pages), store and platform
 
 - **Status:** Active (autopilot run 9, 2026-12-03). **Approved by user decision 2026-12-03 (decision 17): Option A.** Built in four slices, see "Slices" below.
+- **Run 23 status (2026-12-04, store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`):** built (four slices); host PASSED at `6deec94`. Remaining: the user's confirmation of the open ASSUMPTIONs below (slices 1 to 4, not covered by decisions D, E, G or H).
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-029 (completed; store survey screens), TASK-033 (platform scope; the `PLATFORM_SCOPE` value lets one editor serve both)

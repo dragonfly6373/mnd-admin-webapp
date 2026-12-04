@@ -1,6 +1,7 @@
 # TASK-032: Platform roles and assignments
 
 - **Status:** Active (autopilot run 15, 2026-12-03). APPROVED by user decision 2026-12-03 (F): "You are cleared to proceed with implementing TASK-032 in `admin-webapp`. This covers the platform role management UI, granting/revoking RBAC permissions (`platform.*`), assigning platform roles to system users, and rendering permission audit views."
+- **Run 23 status (2026-12-04, store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`):** built: roles list and detail, grant and revoke with step-up, permission editor and role audit (the last two behind `VITE_IAM_ROUTES_LIVE`); host PASSED at `ba633fb`; all ASSUMPTIONs confirmed (user decision 2026-12-04 G). Remaining: the IAM cutover (decision 25: gateway routes `/api/system/iam/**` to mnd-iam-api) is host configuration; turn the switch on there and run the live check. Built; remaining: live cutover host-only.
 - **Priority:** P3
 - **Plan:** [Identity and application shell](../../plans/02-identity-and-application-shell.md)
 - **Depends on:** TASK-020 (completed)

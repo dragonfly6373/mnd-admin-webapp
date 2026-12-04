@@ -1,6 +1,7 @@
 # TASK-013: Implement system operations
 
 - **Status:** Active (autopilot run 12). Workflow screens built against store-api `main` `0f4924d5` (E13-T06 slice B), PROVISIONAL until the backend documents them for the admin app. Dashboard summaries, search-index status and notifications stay blocked: no staff route exists for them (E11-T03/E11-T05).
+- **Run 23 status (2026-12-04, store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`):** built: workflows (list, run detail, Resume/Cancel; `platform.workflows.read` vs `operate`), platform dashboard summary, notification log and providers, search-index status, chat moderation queue ([TASK-039](../completed/TASK-039-chat-moderation-queue.md)); host PASSED at `50920f7`. All ASSUMPTIONs of this task are confirmed (user decisions 2026-12-03 D and 2026-12-04 follow-ups 1, 5, 6; the "stay blocked" sentence in the status above is stale). Remaining: **blocked on the store** for notification retry, search reindex and moderation counts (no staff routes). The outbox operator routes (`/system/events`, `…/requeue`, store SR-03) are NEW platform operations and belong to mnd-system-webapp (ADR-002 B), not here.
 - **Priority:** P2
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Specification:** [Operations and integration](../../specs/operations-and-integration.md)
@@ -93,7 +94,7 @@ Quoted from `/contracts/admin-notes/ASSUMPTIONS-CONFIRMED-2026-12-03-D.md`: work
 Quoted from `/contracts/backend-notes/2026-12-03-workflow-resume-rename.md`: "`POST /system/workflows/{workflowId}/{transactionId}/{runId}/resume`. No alias: `/retry` now answers 404/405." The client call (`workflow-api.js` `resumeWorkflowRun`), the button and dialog copy ("Resume run"), the Vitest (`App.workflows.test.jsx`) and `e2e/workflows.spec.js` stubs use `/resume`. Path stays three segments (store ASSUMPTION, needs user confirmation; not ours to decide). Gate: lint, vitest workflows, build; e2e `--list` only.
 
 ## Run 16: saved view on the run list and envelope codes
-- The run list offers Save view / Reset view (first slice of [TASK-037](../backlog/TASK-037-saved-list-views.md)); a failed read hides the controls.
+- The run list offers Save view / Reset view (first slice of [TASK-037](../active/TASK-037-saved-list-views.md)); a failed read hides the controls.
 - Envelope codes (user decision 26a): the app branches on the HTTP status for 401/403 everywhere (`kindForStatus`, `isStepUpRequired`); no code keys on `VALIDATION_ERROR`. `ApiErrorCode` now lists `UNAUTHORIZED` and `FORBIDDEN` so both old and new codes are accepted.
 
 ## Host evidence (run 16, recorded run 17)

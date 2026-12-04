@@ -1,6 +1,7 @@
 # TASK-030: Feedback ideas (idea box) administration
 
 - **Status:** Active (autopilot run 8, 2026-12-03). Approved for implementation (user decision 2026-12-02). Slice 1 built: store and platform queues, triage, store category editor. Awaiting host e2e evidence and confirmation of the ASSUMPTIONs.
+- **Run 23 status (2026-12-04, store `main` `d638b9e4`, IAM `d03b0a2`, system `df1df11`):** built; host PASSED at `6deec94`. Remaining: the user's confirmation of the 3 ASSUMPTIONs below (not covered by decisions D, E, G, H or the 2026-12-04 follow-ups). Store E16-T11 unchanged.
 - **Priority:** P3
 - **Plan:** [Operations and finance](../../plans/04-operations-and-finance.md)
 - **Depends on:** TASK-019, TASK-029 (shares the feedback feature)
