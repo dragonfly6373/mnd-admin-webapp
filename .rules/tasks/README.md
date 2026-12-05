@@ -1,6 +1,6 @@
 # Admin roadmap (mnd-admin-webapp)
 
-Updated in autopilot run 31 (2026-12-05; run 30 against against store `main` `ad4e1900`, IAM `d03b0a2`, system `df1df11`). One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
+Updated in autopilot run 32 (2026-12-05; run 31 MERGED, gate green, see TASK-059; run 31: run 30 against against store `main` `ad4e1900`, IAM `d03b0a2`, system `df1df11`). One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
 
 ## Active
 
@@ -60,6 +60,7 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | TASK-057 pick list, pick progress, pack | Completed (run 29); host e2e pending |
 | TASK-058 ship, deliver, handoff, staff location scope | Completed (run 29); step-up on the scope write added in run 31 (user decision 2026-12-05); host e2e pending |
 | TASK-059 admin sign-in on the IAM access token (behind `VITE_IAM_ROUTES_LIVE`) | Completed (run 30, host gate green at `77b1e67`); sign-out (revoke plus end-session) added in run 31; host e2e for sign-out and the cutover rehearsal pending |
+| Intake run 32 | Platform roles tables decision (`ADMIN-DECISION-2026-12-05-platform-roles-tables.md`, TASK-032); store E20-T10 envelope codes note (verified, test added, no code change); `ADMIN-DECISION-2026-12-04-run28-ticket-check-in.md` was already taken in with TASK-055 (assumptions CONFIRMED; QR decoder stays native only) | Recorded |
 | TASK-060 Ship or Hand over by `hasDeliveryAddress` | Completed (run 30); host e2e pending |
 | Labels and carrier tracking (E12-T04) | PARKED until store E09-T05 (phase 2) |
 

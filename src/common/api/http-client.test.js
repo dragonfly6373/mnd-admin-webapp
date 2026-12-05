@@ -126,6 +126,20 @@ describe('createHttpClient: failures', () => {
     expect(onUnauthorized).toHaveBeenCalledWith(error, { accessToken: 'session-1' });
   });
 
+  it('the E20-T10 codes UNAUTHORIZED and FORBIDDEN give the same kinds as VALIDATION_ERROR (the app branches on the status)', async () => {
+    const onUnauthorized = vi.fn();
+    const onForbidden = vi.fn();
+    const a = setup({ onUnauthorized, token: 's', response: failure(401, [{ code: ApiErrorCode.UNAUTHORIZED, message: 'A valid bearer credential is required' }]) });
+    const e401 = await rejection(a.client.get('/keys'));
+    expect(e401).toMatchObject({ kind: ErrorKind.UNAUTHORIZED, status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    const b = setup({ onForbidden, response: failure(403, [{ code: ApiErrorCode.FORBIDDEN, message: 'Access is denied' }]) });
+    const e403 = await rejection(b.client.get('/keys'));
+    expect(e403).toMatchObject({ kind: ErrorKind.FORBIDDEN, status: 403, formErrors: ['Access is denied'] });
+    expect(e403.isStepUpRequired).toBe(false);
+    expect(onForbidden).toHaveBeenCalledTimes(1);
+  });
+
   it('403: forbidden kind, notifies onForbidden with method and path, and does not trigger the 401 session flow', async () => {
     const onUnauthorized = vi.fn();
     const onForbidden = vi.fn();
