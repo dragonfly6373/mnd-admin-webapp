@@ -97,8 +97,10 @@ for (const revokeStatus of [200, 500]) {
     await page.getByRole('button', { name: 'Sign out' }).click();
 
     // A failed revoke does not block sign-out: the browser still goes through end-session and lands on the sign-in page.
+    // The end-session stub sends the browser back to the admin origin `/`; signed out, the app's route guard shows `/login`.
+    await expect.poll(() => seen.endSession).toBeTruthy();
+    await page.waitForURL((url) => url.pathname === '/login');
     await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe('/');
     expect(Object.fromEntries(new URLSearchParams(seen.revoke))).toEqual({ client_id: 'admin-web', token: ACCESS_TOKEN, token_type_hint: 'access_token' });
     expect(seen.endSession).toEqual({ id_token_hint: ID_TOKEN, post_logout_redirect_uri: new URL('/', page.url()).href });
   });
