@@ -19,7 +19,7 @@ test('platform roles: list, role with holders, and the removal confirmation', as
   backend.on('GET /system/iam/platform-roles', ok([ADMIN]));
   await signIn(page);
   await openNav(page, 'Platform roles');
-  await page.getByRole('link', { name: 'Platform admin' }).click();
+  await page.getByRole('link', { name: 'Edit role Platform admin' }).click();
   await expect(page.getByRole('list', { name: 'Permissions of Platform admin' })).toBeVisible();
   await expect(page.getByText('u-2', { exact: true })).toBeVisible();
   await checkScreen(page, testInfo, 'platform-role');
@@ -46,7 +46,7 @@ test('platform roles: permission editor and audit with the switch on', async ({ 
   ], 1, 0, 50));
   await signIn(page);
   await openNav(page, 'Platform roles');
-  await page.getByRole('link', { name: 'Platform admin' }).click();
+  await page.getByRole('link', { name: 'Edit role Platform admin' }).click();
   await expect(page.getByRole('form', { name: 'Add permission' })).toBeVisible();
   await page.getByRole('button', { name: 'Remove permission platform.workflows.operate' }).click();
   await expect(page.getByRole('heading', { name: 'Remove this permission?' })).toBeVisible();

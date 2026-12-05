@@ -26,6 +26,7 @@ const NEXT_DIRECTION = { ascending: 'descending', descending: 'ascending' };
  * @param {Error|null} [props.error]  shows ErrorState in place of rows
  * @param {() => void} [props.onRetry]
  * @param {any} [props.empty]        content for an empty result; defaults to a generic EmptyState
+ * @param {boolean} [props.stacked]  below the medium breakpoint rows stack as blocks, each cell labelled by its column header
  */
 export function DataTable({
   caption,
@@ -43,6 +44,7 @@ export function DataTable({
   onRetry,
   empty,
   stickyHeader = false,
+  stacked = false,
 }) {
   const captionId = useId();
   const selectable = Boolean(selected && onSelectionChange);
@@ -100,13 +102,13 @@ export function DataTable({
           {columns.map((col) => {
             const Cell = col.rowHeader ? 'th' : 'td';
             return (
-              <Cell key={col.id} scope={col.rowHeader ? 'row' : undefined} className={col.align === 'end' ? 'cell--end text-numeric' : undefined}>
+              <Cell key={col.id} scope={col.rowHeader ? 'row' : undefined} data-label={stacked && !col.rowHeader ? col.header : undefined} className={col.align === 'end' ? 'cell--end text-numeric' : undefined}>
                 {col.cell(row)}
               </Cell>
             );
           })}
           {rowActions && (
-            <td className="cell--actions">
+            <td className="cell--actions" data-label={stacked ? 'Actions' : undefined}>
               {actionsOf(row)}
             </td>
           )}
@@ -117,7 +119,7 @@ export function DataTable({
   return (
     // A named <section> is a region landmark natively; tabIndex lets keyboard users scroll it.
     <section className="table-scroll" aria-labelledby={captionId} tabIndex={0}>
-      <table className={['data-table', stickyHeader && 'data-table--sticky'].filter(Boolean).join(' ')} aria-busy={loading || undefined}>
+      <table className={['data-table', stickyHeader && 'data-table--sticky', stacked && 'data-table--stacked'].filter(Boolean).join(' ')} aria-busy={loading || undefined}>
         <caption id={captionId}>{caption}</caption>
         <thead>
           <tr>

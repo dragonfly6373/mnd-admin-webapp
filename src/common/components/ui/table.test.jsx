@@ -126,3 +126,12 @@ describe('Pagination', () => {
     expect(screen.getByText('No results')).toBeTruthy();
   });
 });
+
+describe('DataTable stacked', () => {
+  it('adds the stacked class and labels each non-header cell with its column header', () => {
+    render(<DataTable caption="Orders" stacked columns={COLUMNS} rows={[{ id: 'o1', number: '#1', total: '10' }]} />);
+    expect(screen.getByRole('table').className).toContain('data-table--stacked');
+    expect(screen.getByRole('cell', { name: '10' }).getAttribute('data-label')).toBe('Total');
+    expect(screen.getByRole('rowheader', { name: '#1' }).getAttribute('data-label')).toBeNull();
+  });
+});

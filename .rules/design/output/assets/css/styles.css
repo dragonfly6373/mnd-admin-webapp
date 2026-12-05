@@ -1107,6 +1107,10 @@ img {
   color: var(--color-on-primary);
 }
 
+.button[aria-disabled=true] {
+  cursor: not-allowed;
+}
+
 .button--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
@@ -1138,7 +1142,9 @@ img {
   background: var(--color-danger-hover);
 }
 
-.button:disabled {
+/* aria-disabled keeps a control focusable so its tooltip can explain why it does nothing (e.g. not available yet). */
+.button:disabled,
+.button[aria-disabled=true] {
   border-style: dashed;
   border-color: var(--color-control-border);
   background: var(--color-surface-muted);
@@ -1878,6 +1884,13 @@ progress {
   white-space: nowrap;
 }
 
+/* Several actions in one cell (labelled buttons that wrap). */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .data-table--sticky thead th {
   position: sticky;
   inset-block-start: 0;
@@ -1897,6 +1910,56 @@ progress {
   min-inline-size: 40rem;
 }
 
+/* Stacked rows (DataTable `stacked`): below the medium breakpoint each row becomes a block and each cell shows its column
+   header from data-label. The header row stays in the document for assistive technology but is visually hidden. */
+@media not all and (min-width: 48rem) {
+  .table-scroll:has(.data-table--stacked) {
+    overflow-x: visible;
+    border: 0;
+  }
+  .table-scroll .data-table--stacked {
+    min-inline-size: 0;
+  }
+  .data-table--stacked thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .data-table--stacked,
+  .data-table--stacked tbody,
+  .data-table--stacked tr,
+  .data-table--stacked th,
+  .data-table--stacked td {
+    display: block;
+  }
+  .data-table--stacked tbody tr {
+    margin-block-end: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+  .data-table--stacked tbody th,
+  .data-table--stacked tbody td {
+    border-block-start: 0;
+  }
+  .data-table--stacked td[data-label]::before {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    content: attr(data-label);
+  }
+  .data-table--stacked .cell--end {
+    text-align: start;
+  }
+  .data-table--stacked .cell--actions {
+    inline-size: auto;
+    white-space: normal;
+  }
+}
 .pagination {
   display: flex;
   flex-wrap: wrap;
@@ -1954,4 +2017,9 @@ code {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+.scan-video {
+  width: 100%;
+  max-height: 20rem;
+  background: var(--color-surface-muted);
 }

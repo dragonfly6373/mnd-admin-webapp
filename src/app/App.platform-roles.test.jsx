@@ -29,17 +29,37 @@ async function at(path, me) {
 const SLOW = { timeout: 20000 };
 
 describe('platform roles: list and detail', () => {
-  it('lists the roles with counts and opens one with its permission codes', SLOW, async () => {
+  it('lists the roles as a table: name with code, description, member count, actions; Edit opens the role', SLOW, async () => {
     const { backend, container } = await at('/system/roles', meWith('platform.roles.grant'));
     backend.fallback(ROLES, ok([ADMIN, ANALYST]));
-    const link = await screen.findByRole('link', { name: 'Platform admin' }, { timeout: 5000 });
-    const row = link.closest('tr');
-    expect(within(row).getByText('platform-admin')).toBeTruthy();
-    expect(within(row).getAllByText('3').length).toBe(1);
+    const edit = await screen.findByRole('link', { name: 'Edit role Platform admin' }, { timeout: 5000 });
+    const table = screen.getByRole('table', { name: 'Platform roles' });
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Role', 'Description', 'Members', 'Actions']);
+    const row = edit.closest('tr');
+    expect(within(row).getByRole('rowheader').textContent).toBe('Platform adminplatform-admin');
+    expect(within(row).getByText('Every platform permission')).toBeTruthy();
+    expect(within(row).getByText('2')).toBeTruthy(); // holderUserIds.length, not the permission count (3)
+    expect(within(screen.getByRole('link', { name: 'Edit role Feedback analyst' }).closest('tr')).getByText('0')).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
-    fireEvent.click(link);
+    fireEvent.click(edit);
     const list = await screen.findByRole('list', { name: 'Permissions of Platform admin' }, { timeout: 5000 });
     expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(ADMIN.permissions);
+  });
+
+  it('shows Publish and Remove as unavailable until IAM supports them: focusable, explained, and they do nothing', SLOW, async () => {
+    const { backend } = await at('/system/roles', meWith('platform.roles.grant'));
+    backend.fallback(ROLES, ok([ADMIN]));
+    for (const name of ['Publish role Platform admin', 'Remove role Platform admin']) {
+      const button = await screen.findByRole('button', { name }, { timeout: 5000 });
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      fireEvent.focus(button);
+      expect(within(button.closest('.tooltip-anchor')).getByRole('tooltip').textContent).toBe('Not available yet');
+      expect(button.getAttribute('aria-describedby')).toBeTruthy();
+      fireEvent.click(button);
+    }
+    expect(screen.queryByRole('heading', { name: 'Remove this role?' })).toBeNull();
+    expect(backend.last('DELETE /system/iam/platform-roles/r-admin')).toBeUndefined();
+    expect(backend.last('POST /system/iam/platform-roles/r-admin/publish')).toBeUndefined();
   });
 
   it('says so when a role is unknown', SLOW, async () => {
