@@ -1,6 +1,6 @@
 # Admin roadmap (mnd-admin-webapp)
 
-Updated in autopilot run 30 (2026-12-04) against store `main` `ad4e1900`, IAM `d03b0a2`, system `df1df11`. One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
+Updated in autopilot run 31 (2026-12-05; run 30 against against store `main` `ad4e1900`, IAM `d03b0a2`, system `df1df11`). One row per task. Task files hold the detail; the answered product questions (Q1-Q8, user decision 2026-12-04) are in [`../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md`](../specs/ADMIN_OPEN_QUESTIONS_2026-12-04.md). Scope rule (ADR-002 B, user decision 2026-12-03): NEW platform operations are built in mnd-system-webapp.
 
 ## Active
 
@@ -58,7 +58,17 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | --- | --- |
 | TASK-056 shell and stock screen | Completed (run 29); host e2e pending |
 | TASK-057 pick list, pick progress, pack | Completed (run 29); host e2e pending |
-| TASK-058 ship, deliver, handoff, staff location scope | Completed (run 29); host e2e pending |
-| TASK-059 admin sign-in on the IAM access token (behind `VITE_IAM_ROUTES_LIVE`) | Completed (run 30); host e2e and the cutover rehearsal pending |
+| TASK-058 ship, deliver, handoff, staff location scope | Completed (run 29); step-up on the scope write added in run 31 (user decision 2026-12-05); host e2e pending |
+| TASK-059 admin sign-in on the IAM access token (behind `VITE_IAM_ROUTES_LIVE`) | Completed (run 30, host gate green at `77b1e67`); sign-out (revoke plus end-session) added in run 31; host e2e for sign-out and the cutover rehearsal pending |
 | TASK-060 Ship or Hand over by `hasDeliveryAddress` | Completed (run 30); host e2e pending |
 | Labels and carrier tracking (E12-T04) | PARKED until store E09-T05 (phase 2) |
+
+## Open questions (run 31)
+
+The run 30 assumptions (no silent renewal, switch ON without an issuer in a dev build, `VITE_OIDC_SCOPE` with no audience, `hasDeliveryAddress` absent) and the step-up on the scope write were answered by the user on 2026-12-05 (batch) and are removed from the list. Nothing is waiting for a user decision in this app. Operator and host items only:
+
+| Item | Needed from |
+| --- | --- |
+| Register `<admin origin>/` as a post-logout redirect URI of the `admin-web` client in IAM (sign-out ends at `/connect/logout`) | IAM operator |
+| Revisit silent renewal (a refresh token for `admin-web`) after the cutover rehearsal | User, after the rehearsal |
+| Playwright run of `iam-signin` (sign-out cases) and `warehouse-dispatch` (step-up on the scope) | Host |
