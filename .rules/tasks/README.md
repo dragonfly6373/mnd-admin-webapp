@@ -60,6 +60,8 @@ Region and tax-rate writes are deferred (Q7 C, regions stay read only).
 | TASK-057 pick list, pick progress, pack | Completed (run 29); host e2e pending |
 | TASK-058 ship, deliver, handoff, staff location scope | Completed (run 29); step-up on the scope write added in run 31 (user decision 2026-12-05); host e2e pending |
 | TASK-059 admin sign-in on the IAM access token (behind `VITE_IAM_ROUTES_LIVE`) | Completed (run 30, host gate green at `77b1e67`); sign-out (revoke plus end-session) added in run 31; host e2e for sign-out and the cutover rehearsal pending |
+| TASK-032 platform roles as tables (run 32): list table with Edit, gated Publish/Remove; permissions as one table with Add picker, Delete, gated On/Off | Built (run 32); host e2e pending (`platform-roles` spec) | 
+| TASK-061 wire Publish / Remove / On-Off | Backlog, blocked on IAM-REQ-2026-12-05-custom-platform-roles |
 | Intake run 32 | Platform roles tables decision (`ADMIN-DECISION-2026-12-05-platform-roles-tables.md`, TASK-032); store E20-T10 envelope codes note (verified, test added, no code change); `ADMIN-DECISION-2026-12-04-run28-ticket-check-in.md` was already taken in with TASK-055 (assumptions CONFIRMED; QR decoder stays native only) | Recorded |
 | TASK-060 Ship or Hand over by `hasDeliveryAddress` | Completed (run 30); host e2e pending |
 | Labels and carrier tracking (E12-T04) | PARKED until store E09-T05 (phase 2) |
@@ -72,4 +74,15 @@ The run 30 assumptions (no silent renewal, switch ON without an issuer in a dev 
 | --- | --- |
 | Register `<admin origin>/` as a post-logout redirect URI of the `admin-web` client in IAM (sign-out ends at `/connect/logout`) | IAM operator |
 | Revisit silent renewal (a refresh token for `admin-web`) after the cutover rehearsal | User, after the rehearsal |
+| Playwright run of `platform-roles` (new tables, add picker, disabled actions) | Host |
 | Playwright run of `iam-signin` (sign-out cases) and `warehouse-dispatch` (step-up on the scope) | Host |
+
+## Open questions (run 32)
+
+1. Add several permissions with ONE verification? The proof is bound to `<roleId>:<code>`, so each code asks for its own. Recommendation: ask IAM for a bulk grant route with a proof bound to the role (one body `{permissions[]}`); until then keep one prompt per code.
+2. The catalog read for descriptions: the app now requests `/platform-permissions` for every holder of `platform.roles.grant` (before: only for managers). Recommendation: keep (the rehearsal showed 200); if IAM limits it to manage, show no descriptions to view-only staff.
+3. Permission titles are derived from the code ("Workflows: operate") because the catalog has no display name. Recommendation: ask IAM to add a `title` to `{code, description}`; replace `permissionTitle()` then.
+4. Members column shows a count only; holders are IDs. Recommendation: show names once IAM has a user lookup.
+5. On/Off semantic (kept listed, nothing granted while Off) and Publish/Remove wait for IAM-REQ-2026-12-05-custom-platform-roles. Recommendation: wire them in TASK-061 as one run when IAM answers; confirm the step-up action for Publish and Remove then.
+6. Permission Delete is offered on every code, including template codes (the role view cannot tell). Recommendation: ask IAM for a `template` flag per permission so Delete is disabled up front.
+7. The old `VALIDATION_ERROR` code on 401/403 can be dropped after the cutover; nothing depends on it. Recommendation: no change needed.
