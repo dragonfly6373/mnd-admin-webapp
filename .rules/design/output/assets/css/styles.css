@@ -79,6 +79,7 @@
   --drawer-width: 30rem;
   --menu-min-width: 12rem;
   --tooltip-width: 16rem;
+  --pick-list-height: 20rem;
   --listbox-max-height: 16rem;
   --control-height: 2.25rem;
   --focus-width: 2px;
@@ -1218,6 +1219,17 @@ fieldset {
   padding: var(--space-4);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+/* A scrollable list of choices (checkbox picker inside a dialog). */
+.pick-list {
+  display: grid;
+  gap: var(--space-2);
+  max-block-size: var(--pick-list-height);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* A fieldset that only groups controls (e.g. to disable a whole form while it saves): no box of its own. */

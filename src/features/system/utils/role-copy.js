@@ -49,3 +49,16 @@ export const AUDIT_ACTION = {
   permissionAdded: 'Permission added',
   permissionRemoved: 'Permission removed',
 };
+
+const ACRONYMS = { iam: 'IAM', mfa: 'MFA', api: 'API', id: 'ID' };
+
+/**
+ * A readable title for a permission code: `platform.workflows.operate` -> "Workflows: operate". The catalog serves no display
+ * name (only `{ code, description }`), so the title is derived; the code stays visible next to it.
+ */
+export function permissionTitle(code) {
+  const words = String(code).replace(/^platform\./, '').split('.').map((part) => part.split(/[-_]/).map((w) => ACRONYMS[w] ?? w).join(' '));
+  const [head, ...rest] = words;
+  const first = head.charAt(0).toUpperCase() + head.slice(1);
+  return rest.length ? `${first}: ${rest.join(' ')}` : first;
+}

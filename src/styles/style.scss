@@ -486,6 +486,17 @@ fieldset {
   border-radius: var(--radius-sm);
 }
 
+/* A scrollable list of choices (checkbox picker inside a dialog). */
+.pick-list {
+  display: grid;
+  gap: var(--space-2);
+  max-block-size: var(--pick-list-height);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* A fieldset that only groups controls (e.g. to disable a whole form while it saves): no box of its own. */
 .fieldset--plain {
   padding: 0;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { PageActions } from '@common/components/layout/PageChrome.jsx';
 import { Button, Card, DataTable, EmptyState, ErrorState, KeyValueList, LinkButton, LoadingState } from '@common/components/ui';
-import { RolePermissionEditor } from '../components/RolePermissionEditor.jsx';
+import { RolePermissionTable } from '../components/RolePermissionTable.jsx';
 import { RoleAssignmentForm } from '../components/RoleAssignmentForm.jsx';
 import { RoleRevokeDialog } from '../components/RoleRevokeDialog.jsx';
 import { RolesNotice } from '../components/RolesNotice.jsx';
@@ -28,18 +28,7 @@ function RoleDetail({ role }) {
           ]}
         />
       </Card>
-      <Card title="Permissions">
-        {role.permissions.length === 0 ? (
-          <p className="text-muted">This role carries no permissions.</p>
-        ) : (
-          <ul aria-label={`Permissions of ${role.name}`} className="stack">
-            {role.permissions.map((code) => (
-              <li key={code}><code className="text-mono">{code}</code></li>
-            ))}
-          </ul>
-        )}
-      </Card>
-      {editable && <RolePermissionEditor role={role} />}
+      <RolePermissionTable role={role} live={live} editable={editable} />
       <Card title="Holders">
         <DataTable
           caption={`Holders of ${role.name}`}

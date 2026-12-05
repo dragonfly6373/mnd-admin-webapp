@@ -42,8 +42,10 @@ describe('platform roles: list and detail', () => {
     expect(within(screen.getByRole('link', { name: 'Edit role Feedback analyst' }).closest('tr')).getByText('0')).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
     fireEvent.click(edit);
-    const list = await screen.findByRole('list', { name: 'Permissions of Platform admin' }, { timeout: 5000 });
-    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(ADMIN.permissions);
+    const perms = await screen.findByRole('table', { name: 'Permissions of Platform admin' }, { timeout: 5000 });
+    expect(within(perms).getAllByRole('rowheader').map((h) => h.textContent)).toEqual([
+      'Roles: grantplatform.roles.grant', 'Roles: manageplatform.roles.manage', 'Workflows: operateplatform.workflows.operate',
+    ]);
   });
 
   it('shows Publish and Remove as unavailable until IAM supports them: focusable, explained, and they do nothing', SLOW, async () => {
