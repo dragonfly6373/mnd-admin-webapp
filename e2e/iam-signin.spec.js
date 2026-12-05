@@ -21,7 +21,7 @@ async function stubIssuer(page, seen) {
     if (url.pathname === '/.well-known/openid-configuration') {
       return route.fulfill({
         status: 200, headers: CORS, contentType: 'application/json',
-        body: JSON.stringify({ issuer: ISSUER, authorization_endpoint: `${ISSUER}/oauth2/authorize`, token_endpoint: `${ISSUER}/oauth2/token`, jwks_uri: `${ISSUER}/oauth2/jwks`, end_session_endpoint: `${ISSUER}/connect/logout` }),
+        body: JSON.stringify({ issuer: ISSUER, authorization_endpoint: `${ISSUER}/oauth2/authorize`, token_endpoint: `${ISSUER}/oauth2/token`, revocation_endpoint: `${ISSUER}/oauth2/revoke`, jwks_uri: `${ISSUER}/oauth2/jwks`, end_session_endpoint: `${ISSUER}/connect/logout` }),
       });
     }
     if (url.pathname === '/oauth2/authorize') {
@@ -37,6 +37,15 @@ async function stubIssuer(page, seen) {
         status: 200, headers: CORS, contentType: 'application/json',
         body: JSON.stringify({ access_token: ACCESS_TOKEN, id_token: ID_TOKEN, token_type: 'Bearer', expires_in: 900, scope: 'openid email profile' }),
       });
+    }
+    if (url.pathname === '/oauth2/revoke') {
+      seen.revoke = request.postData();
+      return route.fulfill({ status: seen.revokeStatus ?? 200, headers: CORS, contentType: 'application/json', body: '{}' });
+    }
+    if (url.pathname === '/connect/logout') {
+      // End-session: IAM sends the browser back to the registered post-logout URI.
+      seen.endSession = Object.fromEntries(url.searchParams);
+      return route.fulfill({ status: 302, headers: { location: url.searchParams.get('post_logout_redirect_uri') } });
     }
     return route.fulfill({ status: 404, headers: CORS });
   });
@@ -73,3 +82,24 @@ test('the app signs in at the IAM issuer and sends the IAM access token, never P
   expect(stored).not.toContain(ACCESS_TOKEN);
   expect(page.url()).not.toContain('code=');
 });
+
+// Sign-out on the IAM path (user decision 2026-12-05, batch item 12): revoke the access token, then end the IAM session.
+for (const revokeStatus of [200, 500]) {
+  test(`sign-out revokes the access token, ends the IAM session and returns to the admin origin (revoke answers ${revokeStatus})`, async ({ page, backend }) => {
+    const seen = { revokeStatus };
+    await stubIssuer(page, seen);
+    backend.signedInWith(['s1']);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Continue to sign in' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Account' }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+
+    // A failed revoke does not block sign-out: the browser still goes through end-session and lands on the sign-in page.
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+    expect(Object.fromEntries(new URLSearchParams(seen.revoke))).toEqual({ client_id: 'admin-web', token: ACCESS_TOKEN, token_type_hint: 'access_token' });
+    expect(seen.endSession).toEqual({ id_token_hint: ID_TOKEN, post_logout_redirect_uri: new URL('/', page.url()).href });
+  });
+}

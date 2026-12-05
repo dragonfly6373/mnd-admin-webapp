@@ -79,6 +79,7 @@ export function createSessionStore({
 }) {
   let state = initialState;
   let accessToken = null;
+  let idTokenHint = null; // IAM path only: the ID token IAM issued, kept in memory for end-session
   let challengeToken = null;
   let inviteToken = null;
   let returnTo = '/';
@@ -102,6 +103,7 @@ export function createSessionStore({
 
   function clearSession() {
     accessToken = null;
+    idTokenHint = null;
     challengeToken = null;
     if (expiryTimer !== null) timers.clear(expiryTimer);
     expiryTimer = null;
@@ -216,6 +218,7 @@ export function createSessionStore({
             token: result.accessToken,
             expiresAt: result.expiresAt ?? jwtExpiry(result.accessToken),
           });
+          idTokenHint = result.idTokenHint ?? null;
           return;
         }
         await loginWithIdToken(result.idToken);
@@ -315,12 +318,16 @@ export function createSessionStore({
       signedOut(SessionStatus.ANONYMOUS);
     },
 
-    /** Client-side only: the backend has no logout/revocation endpoint (stateless sessions). */
+    /**
+     * Always signs out locally first. Store-api has no logout endpoint (stateless sessions); on the IAM path the source
+     * also revokes the access token at IAM and sends the browser to the end-session endpoint (user decision 2026-12-05).
+     */
     async logout() {
+      const context = idTokenSource.flow === 'iam-access-token' ? { accessToken, idTokenHint } : undefined;
       setInvite(null);
       signedOut(SessionStatus.LOGGED_OUT);
       try {
-        await idTokenSource.signOut();
+        await idTokenSource.signOut(context);
       } catch {
         // nothing held locally
       }

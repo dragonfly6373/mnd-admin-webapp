@@ -341,7 +341,7 @@ describe('session store: IAM access-token sign-in (TASK-059, switch ON)', () => 
     flow: 'iam-access-token',
     isCallback: (url) => url.pathname === '/auth/callback',
     beginSignIn: vi.fn(async () => {}),
-    completeSignIn: vi.fn(async () => ({ accessToken, expiresAt: IN_15_MIN, state: { returnTo: '/warehouse' }, ...extra })),
+    completeSignIn: vi.fn(async () => ({ accessToken, idTokenHint: 'iam-id-token', expiresAt: IN_15_MIN, state: { returnTo: '/warehouse' }, ...extra })),
     signOut: vi.fn(async () => {}),
   });
 
@@ -369,5 +369,35 @@ describe('session store: IAM access-token sign-in (TASK-059, switch ON)', () => 
     await t.store.logout();
     expect(t.status()).toBe(SessionStatus.LOGGED_OUT);
     expect(t.store.getAccessToken()).toBeNull();
+  });
+
+  it('hands the access token and the ID token hint to the source on sign-out, after the local sign-out', async () => {
+    const source = iamSource();
+    const t = setup({ source });
+    await t.start('/auth/callback?code=abc');
+    let statusAtSignOut;
+    source.signOut.mockImplementationOnce(async () => { statusAtSignOut = t.status(); });
+    await t.store.logout();
+    expect(source.signOut).toHaveBeenCalledWith({ accessToken, idTokenHint: 'iam-id-token' });
+    expect(statusAtSignOut).toBe(SessionStatus.LOGGED_OUT);
+    expect(JSON.stringify(t.store.getSnapshot())).not.toContain('iam-id-token');
+  });
+
+  it('signs out locally even when the source throws (revoke or redirect failure)', async () => {
+    const source = iamSource();
+    source.signOut.mockRejectedValueOnce(new Error('IAM unreachable'));
+    const t = setup({ source });
+    await t.start('/auth/callback?code=abc');
+    await t.store.logout();
+    expect(t.status()).toBe(SessionStatus.LOGGED_OUT);
+    expect(t.store.getAccessToken()).toBeNull();
+  });
+
+  it('switch OFF (ID-token flow): the source gets no tokens, sign-out stays local', async () => {
+    const t = setup();
+    t.api.on('POST /auth/login', ok(authenticatedLogin));
+    await t.store.signInWithIdToken('id-token');
+    await t.store.logout();
+    expect(t.idTokenSource.signOut).toHaveBeenCalledWith(undefined);
   });
 });

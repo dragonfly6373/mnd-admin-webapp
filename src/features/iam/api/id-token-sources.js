@@ -5,7 +5,7 @@
 //   isCallback(url): true when `url` is the IdP redirect back to this app
 //   beginSignIn(state)      redirect sources: navigate to the IdP; `state` comes back on the callback
 //   completeSignIn(url)     redirect sources: exchange the code -> { idToken, state }
-//   signOut()               forget anything the source holds locally
+//   signOut(context)        forget anything the source holds locally; the IAM source also revokes and ends the IAM session
 import { InMemoryWebStorage, UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
 /**
@@ -54,10 +54,28 @@ export function createOidcIdTokenSource(config, { userManager } = {}) {
  * IAM cutover sign-in (TASK-059, user decision 2026-12-04 cutover Q3b): Authorization Code + PKCE with the `admin-web`
  * client at the IAM issuer. The IAM ACCESS token is the bearer for store-api and the IAM routes; there is no
  * POST /auth/login. Same redirect round trip and in-memory storage as the ID-token source; a completed sign-in
- * yields `{ accessToken, expiresAt, state }`. No refresh token is used: when the access token ends, the person signs in again.
+ * yields `{ accessToken, idTokenHint, expiresAt, state }`. No refresh token is used: when the access token ends, the person signs in again
+ * (confirmed by user decision 2026-12-05, batch item 12).
+ *
+ * Sign-out (user decision 2026-12-05, batch item 12): `signOut({ accessToken, idTokenHint })` revokes the access token at
+ * IAM (`/oauth2/revoke`, public client: `client_id`, `token`, `token_type_hint=access_token`; no secret), then sends the browser
+ * to the end-session endpoint (`/connect/logout`) with `id_token_hint` and `post_logout_redirect_uri` = this origin + `/` (it
+ * must equal the post-logout URI registered for `admin-web`). Both endpoints come from discovery, with the issuer paths as
+ * fallback. A failed revoke never blocks the redirect (the caller has already signed out locally).
  */
-export function createIamAccessTokenSource(config, { userManager } = {}) {
+export function createIamAccessTokenSource(config, { userManager, fetchImpl, navigate } = {}) {
   const manager = userManager ?? createOidcUserManager(config);
+  const send = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+  const go = navigate ?? ((url) => globalThis.location.assign(url));
+  const endpoint = async (read, fallbackPath) => {
+    try {
+      const found = await read();
+      if (found) return found;
+    } catch {
+      // discovery unavailable: use the standard path under the issuer
+    }
+    return `${config.issuer}${fallbackPath}`;
+  };
   const callbackPath = new URL(config.redirectUri).pathname;
 
   return {
@@ -68,13 +86,36 @@ export function createIamAccessTokenSource(config, { userManager } = {}) {
     async completeSignIn(url) {
       const user = await manager.signinCallback(url.href);
       if (!user?.access_token) throw new Error('The identity provider did not return an access token.');
-      const { access_token: accessToken, expires_at: expiresAtSeconds } = user;
+      const { access_token: accessToken, id_token: idTokenHint, expires_at: expiresAtSeconds } = user;
       const state = user.state ?? {};
       await manager.removeUser(); // nothing stays in the library's store; the session store holds the token in memory
       const expiresAt = Number.isFinite(expiresAtSeconds) ? new Date(expiresAtSeconds * 1000).toISOString() : null;
-      return { accessToken, expiresAt, state };
+      return { accessToken, idTokenHint, expiresAt, state };
     },
-    signOut: () => manager.removeUser(),
+    async signOut({ accessToken, idTokenHint } = {}) {
+      try {
+        await manager.removeUser();
+      } catch {
+        // nothing held locally
+      }
+      if (accessToken) {
+        try {
+          const revoke = await endpoint(() => manager.metadataService?.getRevocationEndpoint(false), '/oauth2/revoke');
+          await send(revoke, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ client_id: config.clientId, token: accessToken, token_type_hint: 'access_token' }),
+            signal: globalThis.AbortSignal?.timeout?.(5000),
+          });
+        } catch {
+          // a revoke failure must not block the sign-out; the token ends on its own
+        }
+      }
+      const endSession = new URL(await endpoint(() => manager.metadataService?.getEndSessionEndpoint(), '/connect/logout'));
+      if (idTokenHint) endSession.searchParams.set('id_token_hint', idTokenHint);
+      endSession.searchParams.set('post_logout_redirect_uri', `${new URL(config.redirectUri).origin}/`);
+      go(endSession.href);
+    },
   };
 }
 
