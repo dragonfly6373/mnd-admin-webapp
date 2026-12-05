@@ -69,9 +69,10 @@ export async function getStaffScope(client, storeId, identityId, signal) {
 
 /**
  * `PUT …/warehouse/staff/{identityId}/locations` `{ locationIds }` replaces the set; `[]` clears the restriction. A
- * replace-all `PUT` is retry-safe: the same body twice leaves the same state.
+ * replace-all `PUT` is retry-safe: the same body twice leaves the same state. Guarded by step-up (store run 57, user
+ * decision 2026-12-05): purpose `STORE_SETTINGS_CHANGE`, `targetRef` = the store id; the proof goes in `options.headers`.
  */
-export async function putStaffScope(client, storeId, identityId, locationIds) {
-  const { data } = await client.put(scopePath(storeId, identityId), { locationIds });
+export async function putStaffScope(client, storeId, identityId, locationIds, options = {}) {
+  const { data } = await client.put(scopePath(storeId, identityId), { locationIds }, options);
   return data;
 }

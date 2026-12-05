@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isUnknownOutcome } from '@common/api/api-error.js';
+import { StepUpCancelledError } from '@features/iam';
 import { Alert, Button, Checkbox, Drawer, ErrorState, LoadingState, RadioGroup, useNotify } from '@common/components/ui';
 import { useReplaceStaffScope, useStaffScope } from '../hooks/useWarehouse.js';
 import { checkScope, hiddenScopeIds, scopeChanged, toScopeDraft } from '../utils/scope-form.js';
@@ -28,13 +29,16 @@ function ScopeForm({ storeId, identityId, scope, offered, onClose }) {
           notify({ tone: 'success', title: 'Locations saved', body: saved.restricted ? `Limited to ${saved.locationIds.length} location(s).` : 'Not limited: all locations.' });
           onClose();
         },
-        onError: (error) => setSent(isUnknownOutcome(error) ? checked.locationIds : null),
+        onError: (failure) => {
+          setSent(isUnknownOutcome(failure) ? checked.locationIds : null);
+          if (failure instanceof StepUpCancelledError) notify({ tone: 'info', title: 'Not saved', body: 'Verification was cancelled. Your changes are still here.' });
+        },
       },
     );
   };
 
   const toggle = (id, on) => setDraft((d) => ({ ...d, ids: on ? [...new Set([...d.ids, id])] : d.ids.filter((x) => x !== id) }));
-  const error = replace.error;
+  const error = replace.error instanceof StepUpCancelledError ? null : replace.error;
 
   return (
     <form className="stack" onSubmit={submit} noValidate aria-label="Warehouse locations">
@@ -42,7 +46,8 @@ function ScopeForm({ storeId, identityId, scope, offered, onClose }) {
       {isUnknownOutcome(error) && (
         <Alert tone="danger" live="assertive" title="No answer from the server.">The change may or may not have been saved. Send it again: saving the same list twice is safe.</Alert>
       )}
-      {error?.kind === 'forbidden' && <Alert tone="danger" live="assertive">You cannot change this. It needs <code className="text-mono">store.roles.manage</code>.</Alert>}
+      {error?.isStepUpRequired && <Alert tone="danger" live="assertive">The verification was not accepted, so nothing was saved. Save again to verify once more.</Alert>}
+      {error?.kind === 'forbidden' && !error.isStepUpRequired && <Alert tone="danger" live="assertive">You cannot change this. It needs <code className="text-mono">store.roles.manage</code>.</Alert>}
       {error?.kind === 'not-found' && <Alert tone="warning" live="assertive">This person or one of the locations was not found. Close this window, open it again and check the list.</Alert>}
       {error?.kind === 'validation' && <Alert tone="danger" live="assertive">{error.formErrors[0] || 'The server did not accept this list of locations.'}</Alert>}
       {problem && <Alert tone="danger" live="assertive">{problem}</Alert>}

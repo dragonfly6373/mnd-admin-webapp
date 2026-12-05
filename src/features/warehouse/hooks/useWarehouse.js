@@ -3,6 +3,7 @@ import { useApiClient } from '@common/api/ApiClientProvider.jsx';
 import { useUrlFilters } from '@common/components/ui';
 import { POLL_LIST_MS, pollEvery } from '@common/query/polling.js';
 import { createQueryKeys } from '@common/query/query-keys.js';
+import { StepUpAction, useStepUp } from '@features/iam';
 import * as api from '../api/warehouse-api.js';
 
 /** Warehouse keys: lists `list({ kind, storeId, …params })`, details `detail({ kind, id, storeId })`. */
@@ -137,8 +138,10 @@ export function useStaffScope(storeId, identityId) {
 export function useReplaceStaffScope(storeId) {
   const client = useApiClient();
   const queryClient = useQueryClient();
+  const { withStepUp } = useStepUp();
   return useMutation({
-    mutationFn: ({ identityId, locationIds }) => api.putStaffScope(client, storeId, identityId, locationIds),
+    mutationFn: ({ identityId, locationIds }) =>
+      withStepUp((headers) => api.putStaffScope(client, storeId, identityId, locationIds, { headers }), { action: StepUpAction.STORE_SETTINGS_CHANGE, targetRef: storeId }),
     onSuccess: (scope, { identityId }) => {
       queryClient.setQueryData(warehouseKeys.detail({ kind: 'staff-scope', id: identityId, storeId }), scope);
       // The caller's own eligible locations may have changed (editing oneself): re-read them.

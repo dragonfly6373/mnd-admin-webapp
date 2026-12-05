@@ -168,4 +168,61 @@ describe('staff location scope', () => {
     const saves = view.backend.calls.filter((c) => c.key === SAVE);
     expect(saves.map((c) => c.body)).toEqual([{ locationIds: [] }, { locationIds: [] }]);
   });
+
+  describe('step-up (store run 57, user decision 2026-12-05)', () => {
+    const required = () => fail(403, 'STEP_UP_REQUIRED', 'Step-up verification is required');
+    const saved = () => ok({ storeId: 's1', identityId: 'u-1', restricted: true, locationIds: ['loc1'] });
+    const LATER = '2099-01-01T00:00:00Z';
+    async function limitToFirst() {
+      const view = await openEditor(meResponse());
+      const { drawer } = view;
+      fireEvent.click(await within(drawer).findByRole('radio', { name: 'Only the locations I choose' }, T));
+      fireEvent.click(within(drawer).getByRole('checkbox', { name: 'Stall pantry' }));
+      return view;
+    }
+    const verify = async (backend, code = '123456') => {
+      expect(await screen.findByRole('heading', { name: "Confirm it's you" })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Use authenticator app' }));
+      fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: code } });
+      backend.on('POST /auth/step-up/totp', ok({ stepUpToken: 'proof-1', action: 'STORE_SETTINGS_CHANGE', targetRef: 's1', method: 'TOTP', expiresAt: LATER }));
+      fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
+    };
+
+    it('asks for a proof for the store, sends it in the header and saves', { timeout: 30000 }, async () => {
+      const { backend, drawer } = await limitToFirst();
+      backend.on(SAVE, required(), saved());
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Save locations' }));
+      await verify(backend);
+      expect(await toast('Locations saved')).toBeTruthy();
+      expect(backend.last('POST /auth/step-up/totp').body).toMatchObject({ action: 'STORE_SETTINGS_CHANGE', targetRef: 's1' });
+      const saves = backend.calls.filter((c) => c.key === SAVE);
+      expect(saves.map((c) => c.headers.get('X-Step-Up-Token'))).toEqual([null, 'proof-1']);
+      expect(saves[1].body).toEqual({ locationIds: ['loc1'] });
+    });
+
+    it('shows the prompt again, not a generic error, when the store refuses the proof', { timeout: 30000 }, async () => {
+      const { backend, drawer } = await limitToFirst();
+      backend.on(SAVE, required(), required(), required(), saved());
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Save locations' }));
+      await verify(backend);
+      expect(await within(drawer).findByText(/verification was not accepted, so nothing was saved/)).toBeTruthy();
+      expect(within(drawer).queryByText(/store\.roles\.manage/)).toBeNull();
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Save locations' }));
+      await verify(backend);
+      expect(await toast('Locations saved')).toBeTruthy();
+      expect(backend.calls.filter((c) => c.key === SAVE)).toHaveLength(4);
+    });
+
+    it('saves nothing when verification is cancelled, and keeps the draft', { timeout: 30000 }, async () => {
+      const { backend, drawer } = await limitToFirst();
+      backend.on(SAVE, required());
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Save locations' }));
+      expect(await screen.findByRole('heading', { name: "Confirm it's you" })).toBeTruthy();
+      fireEvent.click(within(screen.getByRole('dialog', { name: /Confirm/ })).getByRole('button', { name: 'Cancel' }));
+      expect(await toast('Not saved')).toBeTruthy();
+      expect(backend.calls.filter((c) => c.key === SAVE)).toHaveLength(1);
+      expect(within(drawer).getByRole('checkbox', { name: 'Stall pantry' }).checked).toBe(true);
+      expect(within(drawer).queryByText(/No answer from the server/)).toBeNull();
+    });
+  });
 });
