@@ -17,6 +17,8 @@ async function checkScreen(page, testInfo, name) {
 test('platform roles: list, role with holders, and the removal confirmation', async ({ page, backend }, testInfo) => {
   backend.signedInWith([], { platformPermissions: ['platform.roles.grant'], mfaEnabled: true });
   backend.on('GET /system/iam/platform-roles', ok([ADMIN]));
+  // Every `platform.roles.grant` holder reads the catalog for the permission descriptions (run 32).
+  backend.on('GET /system/iam/platform-permissions', ok(ADMIN.permissions.map((code) => ({ code, description: `Allows ${code}` }))));
   await signIn(page);
   await openNav(page, 'Platform roles');
   // The roles table: name with code, description, member count, and the actions (Publish and Remove wait for IAM).
