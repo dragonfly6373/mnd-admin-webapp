@@ -19,9 +19,14 @@ After the IAM switch the admin app signs in with Authorization Code + PKCE (clie
 - Playwright: `playwright.config.js` starts a second dev server (port 5198) with the issuer, `admin-web` and the switch ON; projects `iam-desktop` / `iam-mobile` run only `e2e/iam-signin.spec.js` (issuer stubbed in the browser), the other projects ignore it.
 
 ## ASSUMPTIONS (need user confirmation)
-- No refresh token and no silent renewal: when the IAM access token ends the session expires and the person signs in again (the system app's rotating refresh token, checklist 10.2 D1, is not asked for the admin app in 10.1). `id-token-sources.js` `createIamAccessTokenSource`.
-- Sign-out is local only (clears memory); it does not revoke at IAM or call `<ISSUER>/connect/logout` (checklist D6 lists that for the system app). `session-store.js` `logout`.
-- The scope is the existing `VITE_OIDC_SCOPE` (default `openid email profile`), as checklist 10.1 says; no extra audience parameter is sent.
+- confirmed by user decision 2026-12-05 (batch), revisit after the rehearsal: no refresh token and no silent renewal: when the IAM access token ends the session expires and the person signs in again (the system app's rotating refresh token, checklist 10.2 D1, is not asked for the admin app in 10.1). `id-token-sources.js` `createIamAccessTokenSource`.
+- Sign-out was local only; built behind the switch in run 31 (user decision 2026-12-05 batch, item 12). Original note: local only (clears memory); it does not revoke at IAM or call `<ISSUER>/connect/logout` (checklist D6 lists that for the system app). `session-store.js` `logout`.
+- confirmed by user decision 2026-12-05 (batch): the scope is the existing `VITE_OIDC_SCOPE` (default `openid email profile`), as checklist 10.1 says; no extra audience parameter is sent.
+
+- Switch ON with no issuer in a dev build stays allowed (dev paste form): confirmed by user decision 2026-12-05 (batch).
+
+## Host gate (run 30, orchestrator)
+Merged at `77b1e67`. The host gate failed once on the `iam-signin` SPEC: the stubbed issuer returned no `id_token`, and oidc-client-ts refuses a token response without one when the `openid` scope is requested ("Sign-in could not be completed"). Orchestrator fix `77b1e67` adds an `id_token` to the stub. Then GREEN: lint, vitest 653/653, build, Playwright 6/6, `auth.spec.js` 10/10 (`logs/host-gate-admin-scoped-77b1e67.log`).
 
 ## Verified (run 30)
 `npm run lint` clean; `npm run build` passes. vitest (`src/common/config`, `src/features/iam`, 7 files, 66 tests) pass: session store IAM path (no `/auth/login` call, bearer is the access token, expiry timer, logout), source selection and exchange, config flag. Switch OFF: the existing session-store and source tests pass unchanged, and `e2e/auth.spec.js` (dev form, `POST /auth/login`) is untouched. `npx playwright test --list e2e/iam-signin.spec.js`: 2 tests (iam-desktop, iam-mobile); Playwright run: SKIPPED: host-only (browsers). Live: SKIPPED: host-only (live suite). Full suite: not run (scoped per testing plan).
